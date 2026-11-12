@@ -30,3 +30,6 @@ cypress/downloads
 
 # Variables de entorno locales
 .env
+
+# Instrucciones locales de Claude
+CLAUDE.md
