@@ -1,0 +1,87 @@
+import { useEffect, useId, useRef } from 'react';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import ToastProvider from '../components/Toast/ToastProvider.jsx';
+import useSesion from '../sesion/useSesion.js';
+import Footer from './Footer.jsx';
+import Header from './Header.jsx';
+import MobileNav from './MobileNav.jsx';
+import SkipLink from './SkipLink.jsx';
+import styles from './Layout.module.css';
+
+/**
+ * Lleva el foco a la página nueva al cambiar de ruta: al <h1> si la página tiene uno (se lee el título) o, si no,
+ * al <main>. No lo mueve al cargar la primera página ni cuando solo cambia el hash (pestañas de SectionNav).
+ */
+function useFocoAlNavegar(contenidoRef) {
+  const { pathname } = useLocation();
+  const anterior = useRef(pathname);
+
+  useEffect(() => {
+    if (anterior.current === pathname) return;
+    anterior.current = pathname;
+    const contenido = contenidoRef.current;
+    if (!contenido) return;
+    const titulo = contenido.querySelector('h1');
+    const destino = titulo ?? contenido;
+    if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
+    destino.focus({ preventScroll: true });
+  }, [pathname, contenidoRef]);
+}
+
+/**
+ * Marco de todas las páginas (N-106): enlace de salto, cabecera, contenido, pie y, con sesión, la barra inferior del
+ * celular. Monta el ToastProvider (los avisos suben arriba de la barra cuando está). Va como `element` del grupo de
+ * rutas en src/rutas.jsx y dibuja la página en el <Outlet />.
+ *
+ * - Lee la sesión con useSesion(): sin sesión, cabecera con menú; con sesión, la cuenta se ve siempre.
+ * - Con barra inferior reserva su alto: scroll-padding-bottom en <html> (el foco no queda tapado al tabular) y aire
+ *   al final del pie.
+ * - Al navegar, el foco va al <h1> de la página nueva (o al <main>) y ScrollRestoration lleva la vista arriba o
+ *   al ancla del hash. Cada página pone su título de pestaña con useTituloDocumento (src/layout/useTituloDocumento.js).
+ *
+ * Props
+ * - `children` reemplaza al <Outlet /> (para /catalogo y tests).
+ * - `sinLeer`  mensajes sin leer para el contador de Mensajes. TODO(X-11): hoy no hay endpoint y nadie lo pasa.
+ * - `muestra`  para /catalogo: el contenido va en un <div> (la vista del catálogo ya tiene su <main>), la barra
+ *              inferior queda en su lugar y no se monta otro ToastProvider ni ScrollRestoration.
+ * - `rutaActual` reemplaza la ruta del enrutador para marcar el destino actual (solo /catalogo).
+ */
+export default function Layout({ children, sinLeer, muestra = false, rutaActual }) {
+  const { usuario } = useSesion();
+  const contenidoRef = useRef(null);
+  const idMuestra = useId();
+  useFocoAlNavegar(contenidoRef);
+
+  const conBarra = Boolean(usuario);
+  const idContenido = muestra ? `contenido-${idMuestra}` : 'contenido';
+  const Contenido = muestra ? 'div' : 'main';
+
+  const marco = (
+    <div
+      className={`${styles.marco} ${conBarra && !muestra ? styles.conBarra : ''}`}
+      data-muestra={muestra || undefined}
+    >
+      <SkipLink destino={idContenido} muestra={muestra} />
+      <Header sinLeer={sinLeer} rutaActual={rutaActual} />
+      <Contenido
+        id={idContenido}
+        ref={contenidoRef}
+        tabIndex={-1}
+        className={`contenedor ${styles.contenido}`}
+      >
+        {children ?? <Outlet />}
+      </Contenido>
+      <Footer conBarraInferior={conBarra && !muestra} />
+      <MobileNav sinLeer={sinLeer} fija={!muestra} rutaActual={rutaActual} />
+    </div>
+  );
+
+  if (muestra) return marco;
+
+  return (
+    <ToastProvider sobreBarraInferior={conBarra}>
+      <ScrollRestoration />
+      {marco}
+    </ToastProvider>
+  );
+}

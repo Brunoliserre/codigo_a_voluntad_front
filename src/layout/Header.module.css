@@ -1,0 +1,145 @@
+/* Cabecera: portada de .encabezado, .marca, .nav y .menu-movil de la maqueta A2 Huerta. Solo tokens. */
+
+.cabecera {
+  position: relative;
+  z-index: var(--capa-encabezado);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  padding-block: var(--esp-2);
+}
+
+/* Marca: lleva a la portada. */
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  margin-right: auto;
+  color: var(--color-texto);
+  font-family: var(--fuente-titulos);
+  font-size: var(--escala-5);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulos);
+  text-decoration: none;
+}
+
+.marca:hover {
+  color: var(--color-texto);
+}
+
+.logo {
+  flex: none;
+  width: var(--marca-tamano);
+  height: var(--marca-tamano);
+  padding: var(--marca-relleno);
+  border-radius: var(--radio-circulo);
+  background: var(--color-accion);
+}
+
+.logoTrazo {
+  fill: none;
+  stroke: var(--color-accion-texto);
+}
+
+.logoPunto {
+  fill: var(--color-resalte);
+}
+
+/* Enlaces de la navegación: píldoras de 44 px. */
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-4);
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+}
+
+.enlace:hover {
+  background: var(--color-superficie-alt);
+  color: var(--color-texto);
+}
+
+/* Página actual: fondo, color y contorno; no solo el color. */
+.enlace[aria-current] {
+  background: var(--color-exito-fondo);
+  color: var(--color-accion);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-accion);
+}
+
+/* ---------- Con sesión ---------- */
+
+/* En el celular los destinos y la cuenta van en la barra inferior. */
+.soloEscritorio {
+  display: none;
+}
+
+@media (min-width: 48em) {
+  .soloEscritorio {
+    display: block;
+    min-width: 0;
+  }
+}
+
+/* ---------- Sin sesión: menú del celular ---------- */
+
+.menu {
+  display: contents;
+}
+
+.girado {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: none;
+  flex-basis: 100%;
+  padding-block: var(--esp-2);
+}
+
+.panel[data-abierto] {
+  display: block;
+}
+
+.panel .lista {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+@media (min-width: 48em) {
+  .botonMenu {
+    display: none;
+  }
+
+  .panel,
+  .panel[data-abierto] {
+    display: block;
+    flex-basis: auto;
+    padding-block: 0;
+  }
+
+  .panel .lista {
+    flex-direction: row;
+    align-items: center;
+  }
+}

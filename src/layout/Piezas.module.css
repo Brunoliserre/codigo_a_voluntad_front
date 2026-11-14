@@ -1,0 +1,45 @@
+/* Avatar e insignia de no leídos: portados de .avatar e .insignia de la maqueta A2 Huerta. Solo tokens. */
+
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-tamano);
+  height: var(--avatar-tamano);
+  border-radius: var(--radio-circulo);
+  background: var(--color-resalte);
+  color: var(--color-resalte-texto);
+  font-family: var(--fuente-titulos);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulos);
+}
+
+.chico {
+  width: var(--nav-avatar-tamano);
+  height: var(--nav-avatar-tamano);
+  font-size: var(--texto-mini);
+}
+
+/* El número es la señal; el color, refuerzo. */
+.insignia {
+  display: inline-block;
+  min-width: var(--insignia-tamano);
+  height: var(--insignia-tamano);
+  padding: 0 var(--esp-1);
+  border-radius: var(--radio-pildora);
+  background: var(--color-resalte);
+  color: var(--color-resalte-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-mini);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--insignia-tamano);
+  text-align: center;
+  box-shadow: 0 0 0 var(--insignia-anillo) var(--color-superficie);
+}
+
+/* Sobre el ícono de la barra inferior. */
+.flotante {
+  position: absolute;
+  top: calc(var(--esp-1) * -1);
+  right: var(--esp-1);
+}
