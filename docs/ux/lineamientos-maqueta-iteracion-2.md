@@ -4,7 +4,7 @@ Código a Voluntad · grupo 7 · 13/11/2026 · responsable: Nico (bloque 0 de la
 
 ## Para qué sirve este documento
 
-La segunda iteración de la maqueta Huerta tiene tres objetivos: dibujar las pantallas que faltan (cubre 5 de unas 20), resolver los hallazgos U1 a U11 y pasar los textos a voz neutra. Este documento junta en un solo lugar los criterios para hacerlo y para revisar después las pantallas de Tomás y Bruno.
+La segunda iteración de la maqueta Huerta tiene tres objetivos: dibujar las pantallas clave que faltan (login y registro, página de proyecto y confirmación de postulación; el resto va directo a React, D1 y D2 del [backlog](../backlog-nico.md)), resolver los hallazgos U1 a U11 y pasar los textos a voz neutra. Este documento junta en un solo lugar los criterios para hacerlo y para revisar después las pantallas de Tomás y Bruno.
 
 Fuentes, de mayor a menor autoridad:
 
@@ -39,6 +39,7 @@ Cada lineamiento se baja a una regla que se puede comprobar en la maqueta.
 - **Desanotar es permanente y «la interfaz gráfica lo deberá advertir apropiadamente».** Lleva un diálogo de confirmación que diga qué se pierde. La opción segura tiene el foco inicial y el botón destructivo dice lo que hace («Dar de baja mi colaboración», no «Aceptar»). Esto coincide con la decisión de la review: sin «Deshacer».
 - **Postular solo con búsqueda abierta.** Con la búsqueda cerrada, el botón se reemplaza por el estado en palabras («Búsqueda cerrada») y se explica por qué.
 - **Los datos de contacto se comparten recién al aceptar.** La pantalla lo dice antes de postular, para que la persona sepa qué se comparte y cuándo.
+- **La postulación anónima es opcional** (D5): la persona elige con un checkbox al postularse. Es anónima solo hacia el público (D7): después de aceptar, el colectivo dueño ve nombre y contacto, y la página pública muestra «Persona anónima» ocupando el lugar.
 - **El cupo no se supera.** Con el cupo lleno, «Aceptar» se ve deshabilitado (con `aria-disabled`, sigue en el orden de Tab) y el motivo es visible y se lee con el lector de pantalla (U5).
 - **El contacto restringido «debe fallar»** si no hay acceso. Va al estado «sin permiso», con un camino de vuelta.
 
@@ -59,26 +60,26 @@ El enunciado pide una **justificación del cumplimiento de los requerimientos no
 
 El enunciado pide patrones de ecommerce. DonaTrack agrega una regla: **se nombra el patrón antes de dibujar**. Nunca se compara un patrón inventado contra uno conocido. La identidad de Huerta va en la forma, no en reinventar la navegación.
 
-| Pantalla de Código a Voluntad    | Patrón de ecommerce   | Qué implica                                                                                                                                                                  |
-| -------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Landing                          | Portada de tienda     | Buscador arriba, accesos por categoría o rol, destacados. Las cifras, solo si son reales y con su fecha                                                                      |
-| Explorar proyectos               | Catálogo con filtros  | Filtros a la izquierda en escritorio y plegables en móvil («Filtrar (n)»). Orden visible. Contador «Mostrando 1 a 12 de 57 proyectos». Paginador. **Filtros en la URL** (U9) |
-| Página del proyecto              | Ficha de producto     | Título, estado y avance arriba, perfiles como «variantes» con su cupo y un solo botón principal: «Postularme a este perfil»                                                  |
-| Formulario de postulación        | Checkout corto        | Hasta 3 pasos («Paso 1 de 2»), resumen con «Cambiar» antes de enviar y qué se comparte y cuándo                                                                              |
-| Mi actividad / Mis postulaciones | Mis pedidos           | Lista con estado en palabras y detalle de cada una                                                                                                                           |
-| Mis colaboraciones con baja      | Pedido con «cancelar» | Acción destructiva aparte, con diálogo                                                                                                                                       |
-| Bandeja de mensajes              | Centro de mensajes    | Sin leer en negrita y con punto, leído apagado. Contador en la cabecera                                                                                                      |
-| Mis proyectos (colectivo)        | Panel de vendedor     | Lista de proyectos con estado y pendientes, y botón «Nuevo proyecto»                                                                                                         |
-| Alta y edición de proyecto       | Publicar producto     | Formulario en pasos: datos, perfiles y cupo, revisión                                                                                                                        |
-| Postulaciones recibidas          | Gestión de pedidos    | Filtro por estado, aceptar y rechazar en cada tarjeta, cupo siempre visible                                                                                                  |
-| Búsqueda de colaboradoras        | Catálogo con filtros  | Mismo componente que Explorar, filtrado por habilidades                                                                                                                      |
-| Login y registro                 | Cuenta de tienda      | Elección de rol antes del formulario, etiquetas visibles, errores junto al campo                                                                                             |
+| Pantalla de Código a Voluntad    | Patrón de ecommerce    | Qué implica                                                                                                                                                                  |
+| -------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Landing                          | Portada de tienda      | Buscador arriba, accesos por categoría o rol, destacados. Las cifras, solo si son reales y con su fecha                                                                      |
+| Explorar proyectos               | Catálogo con filtros   | Filtros a la izquierda en escritorio y plegables en móvil («Filtrar (n)»). Orden visible. Contador «Mostrando 1 a 12 de 57 proyectos». Paginador. **Filtros en la URL** (U9) |
+| Página del proyecto              | Ficha de producto      | Título, estado y avance arriba, perfiles como «variantes» con su cupo y un solo botón principal: «Postularme a este perfil»                                                  |
+| Confirmación de postulación      | Confirmación de pedido | Una sola pantalla, sin pasos (D8): resumen del perfil, qué se comparte y cuándo, checkbox de postulación anónima y botón «Postularme a ‹perfil›»                             |
+| Mi actividad / Mis postulaciones | Mis pedidos            | Lista con estado en palabras y detalle de cada una                                                                                                                           |
+| Mis colaboraciones con baja      | Pedido con «cancelar»  | Acción destructiva aparte, con diálogo                                                                                                                                       |
+| Bandeja de mensajes              | Centro de mensajes     | Sin leer en negrita y con punto, leído apagado. Contador en la cabecera                                                                                                      |
+| Mis proyectos (colectivo)        | Panel de vendedor      | Lista de proyectos con estado y pendientes, y botón «Nuevo proyecto»                                                                                                         |
+| Alta y edición de proyecto       | Publicar producto      | Formulario en pasos: datos, perfiles y cupo, revisión                                                                                                                        |
+| Postulaciones recibidas          | Gestión de pedidos     | Filtro por estado, aceptar y rechazar en cada tarjeta, cupo siempre visible                                                                                                  |
+| Búsqueda de colaboradoras        | Catálogo con filtros   | Mismo componente que Explorar, filtrado por habilidades                                                                                                                      |
+| Login y registro                 | Cuenta de tienda       | Elección de rol antes del formulario, etiquetas visibles, errores junto al campo                                                                                             |
 
 **Navegación** (patrones del material de UX):
 
 - Escritorio: barra superior con marca, secciones del rol y menú de cuenta con el **nombre de la cuenta**, no el rol.
-- Móvil: barra inferior con 3 a 5 destinos del rol. Si son más de 5, se muestran 4 y «Más».
-- **Una ruta por sección** (decisión de la review, resuelve U1): las pestañas pasan a ser enlaces con `aria-current="page"`. En móvil van en una fila con scroll horizontal, nunca apiladas.
+- Móvil con sesión (D13): barra inferior fija con los destinos del rol, «Mensajes» con contador (número y nombre accesible, no solo color; solo en la barra de la persona colaboradora: la del colectivo no lleva «Mensajes» hasta que exista el endpoint de enviados, extra P2) y «Cuenta». Si son más de 5, se muestran 4 y «Más». Sin sesión, cabecera de una línea con menú.
+- **Una ruta por sección** (decisión de la review, resuelve U1): las pestañas pasan a ser enlaces con `aria-current="page"`. En móvil van en una fila con scroll horizontal, nunca apiladas. **Excepción: la página de proyecto** (D14), que es una sola ruta `/proyectos/:id`: en escritorio, una página con índice de anclas; en el celular, pestañas que muestran una sección por vez, con el hash en la URL (`#equipo`).
 - Migas de pan en todo lo que esté a 2 niveles o más. El «atrás» del navegador tiene que funcionar siempre.
 
 ---
@@ -87,29 +88,29 @@ El enunciado pide patrones de ecommerce. DonaTrack agrega una regla: **se nombra
 
 La review ya fijó la lista que pasa a React. Acá se le suma, de DonaTrack, el **patrón que sigue cada componente y sus reglas**. Para la iteración 2, la regla de uso es esta: **si el componente existe, se usa tal cual; si falta, primero se agrega al catálogo y después a la pantalla.**
 
-| Componente                | Patrón                          | Reglas                                                                                                                                                                                                                   |
-| ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Button                    | Material Buttons                | Una acción principal por pantalla. Variantes: principal, secundario, sutil, peligro. El texto dice qué pasa («Aceptar a Juan Pérez»). `<button>` real. **Estilo distinto al de StatusPill** (U3)                         |
-| Field / Select / Checkbox | Material Text fields            | Etiqueta visible arriba y ayuda debajo. El error va junto al campo, enlazado con `aria-describedby`, más un resumen arriba si hay varios. El placeholder no reemplaza la etiqueta y tiene su propio token de color (U10) |
-| StatusPill                | Material Chips / badges         | El estado va siempre en palabras y el color acompaña. **No parece un botón**: sin sombra, sin cursor, sin hover                                                                                                          |
-| CupoChip                  | Chip                            | «2 de 3 lugares ocupados»: el número en texto                                                                                                                                                                            |
-| Progress                  | Material Progress (determinado) | **Dos componentes con rótulo**: `AvanceProyecto` (logros) y `CupoPerfil` (lugares). Nunca una barra sin rótulo (U3). El porcentaje, en texto                                                                             |
-| ProjectCard               | Material Cards                  | Un tema por tarjeta y el título como enlace principal. Sin botón que compita con el enlace                                                                                                                               |
-| SectionNav                | Material Navigation / Tabs      | Enlaces reales con `aria-current`. Hasta 6 en fila y con scroll horizontal en móvil                                                                                                                                      |
-| Disclosure                | Expansion panel                 | `<details>` nativo. Para filtros en móvil y para «Ver más»                                                                                                                                                               |
-| ConfirmDialog             | Material Dialogs                | `<dialog>` con `showModal()`. Fondo inerte. **Esc cierra, tocar afuera no**. Foco inicial en la opción segura y, al cerrar, vuelve al botón que lo abrió. Si falla el envío, el error va dentro del diálogo              |
-| Toast                     | Material Snackbar               | **Solo para confirmar algo que ya pasó.** `aria-live="polite"`, **no roba el foco**, dura 6 s y se pausa con el puntero o el foco encima. Botón de cerrar y Esc. Sin «Deshacer» (U2)                                     |
-| Banner                    | Material Banners                | Errores que afectan a toda la pantalla (red, 500): qué pasó, qué hacer y «Reintentar»                                                                                                                                    |
-| EmptyState                | Material Empty states           | Título, qué significa y la acción posible: «Todavía no te postulaste a ningún proyecto. Explorar proyectos»                                                                                                              |
-| LoadingState / Skeleton   | Material Progress               | Aparece si la espera pasa de 300 ms. `aria-busy` en la región. El brillo dura menos de 5 s y se apaga con «reducir movimiento»                                                                                           |
-| Pagination                | Data tables                     | `« ‹ 1 2 3 … 9 › »` en escritorio y `‹ 3 de 9 ›` en móvil. Máximo 7 casillas, la actual con `aria-current`. Conserva filtros y búsqueda. Al cambiar de página, el foco va al título de la lista                          |
-| Breadcrumbs               | Migas de pan                    | `<nav aria-label="Migas de pan">`. El último ítem no es enlace                                                                                                                                                           |
-| PostulanteCard            | Card + acciones                 | Anónima hasta aceptar: habilidades y presentación, sin nombre ni contacto (decisión de la review)                                                                                                                        |
-| MessageItem               | List item                       | Sin leer: fondo suave, punto y negrita. Leído: normal                                                                                                                                                                    |
-| LogroList                 | Checklist                       | Progreso en texto. Alta con validación visible                                                                                                                                                                           |
-| Stepper _(nuevo)_         | Material Steppers               | Para registro, postulación y alta de proyecto. Máximo 3 pasos, con «Paso N de M», Atrás/Siguiente y resumen final                                                                                                        |
-| AccountMenu _(nuevo)_     | Menu                            | Con sesión, la cuenta se ve siempre, también en la landing y en las páginas de error                                                                                                                                     |
-| ErrorPage _(nuevo)_       | —                               | 403, 404 y sesión vencida (401): qué pasó y un camino de vuelta. La 401 lleva al login y vuelve a la página de origen                                                                                                    |
+| Componente                | Patrón                          | Reglas                                                                                                                                                                                                                                                    |
+| ------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button                    | Material Buttons                | Una acción principal por pantalla. Variantes: principal, secundario, sutil, peligro. El texto dice qué pasa («Aceptar a Juan Pérez»). `<button>` real. **Estilo distinto al de StatusPill** (U3)                                                          |
+| Field / Select / Checkbox | Material Text fields            | Etiqueta visible arriba y ayuda debajo. El error va junto al campo, enlazado con `aria-describedby`, más un resumen arriba si hay varios. El placeholder no reemplaza la etiqueta y tiene su propio token de color (U10)                                  |
+| StatusPill                | Material Chips / badges         | El estado va siempre en palabras y el color acompaña. **No parece un botón**: sin sombra, sin cursor, sin hover                                                                                                                                           |
+| CupoChip                  | Chip                            | «2 de 3 lugares ocupados»: el número en texto                                                                                                                                                                                                             |
+| Progress                  | Material Progress (determinado) | **Dos componentes con rótulo y dos formas** (D15): `AvanceProyecto` (logros), barra continua, y `CupoPerfil` (lugares), barra de segmentos con uno por lugar. Nunca una barra sin rótulo (U3). El valor, en texto                                         |
+| ProjectCard               | Material Cards                  | Un tema por tarjeta y el título como enlace principal. Sin botón que compita con el enlace                                                                                                                                                                |
+| SectionNav                | Material Navigation / Tabs      | Enlaces reales con `aria-current`. Hasta 6 en fila y con scroll horizontal en móvil. En la página de proyecto, anclas en escritorio y pestañas con hash en el celular (D14)                                                                               |
+| Disclosure                | Expansion panel                 | `<details>` nativo. Para filtros en móvil y para «Ver más»                                                                                                                                                                                                |
+| ConfirmDialog             | Material Dialogs                | `<dialog>` con `showModal()` en la maqueta y Radix `Dialog` en React (D18). Fondo inerte. **Esc cierra, tocar afuera no**. Foco inicial en la opción segura y, al cerrar, vuelve al botón que lo abrió. Si falla el envío, el error va dentro del diálogo |
+| Toast                     | Material Snackbar               | **Solo para confirmar algo que ya pasó.** `aria-live="polite"`, **no roba el foco**, dura 6 s y se pausa con el puntero o el foco encima. Botón de cerrar y Esc. Sin «Deshacer» (U2)                                                                      |
+| Banner                    | Material Banners                | Errores que afectan a toda la pantalla (red, 500): qué pasó, qué hacer y «Reintentar»                                                                                                                                                                     |
+| EmptyState                | Material Empty states           | Título, qué significa y la acción posible: «Todavía no te postulaste a ningún proyecto. Explorar proyectos»                                                                                                                                               |
+| LoadingState / Skeleton   | Material Progress               | Aparece si la espera pasa de 300 ms. `aria-busy` en la región. El brillo dura menos de 5 s y se apaga con «reducir movimiento»                                                                                                                            |
+| Pagination                | Data tables                     | `« ‹ 1 2 3 … 9 › »` en escritorio y `‹ 3 de 9 ›` en móvil. Máximo 7 casillas, la actual con `aria-current`. Conserva filtros y búsqueda. Al cambiar de página, el foco va al título de la lista                                                           |
+| Breadcrumbs               | Migas de pan                    | `<nav aria-label="Migas de pan">`. El último ítem no es enlace                                                                                                                                                                                            |
+| PostulanteCard            | Card + acciones                 | Habilidades y presentación. El nombre se ve con enlace al perfil público, o «Postulación anónima N» si la persona eligió postularse anónima (D5, D6). El contacto, siempre recién al aceptar                                                              |
+| MessageItem               | List item                       | Sin leer: fondo suave, punto y negrita. Leído: normal                                                                                                                                                                                                     |
+| LogroList                 | Checklist                       | Progreso en texto. Alta con validación visible                                                                                                                                                                                                            |
+| Stepper _(nuevo)_         | Material Steppers               | Para registro y alta de proyecto; la postulación no lleva pasos (D8). Máximo 3 pasos, con «Paso N de M», Atrás/Siguiente y resumen final                                                                                                                  |
+| AccountMenu _(nuevo)_     | Menu                            | Con sesión, la cuenta se ve siempre, también en la landing y en las páginas de error. En React, Radix `DropdownMenu` (D18)                                                                                                                                |
+| ErrorPage _(nuevo)_       | —                               | 403, 404 y sesión vencida (401): qué pasó y un camino de vuelta. La 401 lleva al login y vuelve a la página de origen                                                                                                                                     |
 
 **Qué ventana usar** (regla de DonaTrack):
 
@@ -117,11 +118,13 @@ La review ya fijó la lista que pasa a React. Acá se le suma, de DonaTrack, el 
 - Un **desplegable liviano**, para menús, filtros y ayudas.
 - Una **página aparte**, para procesos largos.
 
+**Primitivas en React** (D18): Radix UI, solo `Dialog`, `DropdownMenu` y `Popover`, para lo que necesita manejo de foco complejo. Sin estilos propios: se estilan con los tokens y CSS Modules. Todo lo demás es HTML nativo.
+
 ---
 
 ## 4. Estados: toda pantalla los dibuja
 
-Es la regla de DonaTrack que más trabajo ahorra al pasar a React, porque coincide con el `{ data, loading, error }` de la Clase 10. **Cada pantalla de la maqueta se puede ver en cada estado** con un parámetro: `?estado=vacio|cargando|error|sin-permiso`. Explorar ya lo hace con `?cargando=1`.
+Es la regla de DonaTrack que más trabajo ahorra al pasar a React, porque coincide con el `{ data, loading, error }` de la Clase 10. **Cada pantalla se puede ver en cada estado.** En la maqueta HTML, con un parámetro: `?estado=vacio|cargando|error|sin-permiso` (Explorar ya lo hace con `?cargando=1`). En React, en una vista de estados dentro de `/catalogo`, con MSW (D4, D19); la app corre siempre contra la API real.
 
 | Estado                      | Cuándo                                             | Qué se ve                                                                       |
 | --------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -147,20 +150,22 @@ Reglas que acompañan la tabla:
 
 ## 5. Textos y voz
 
-### 5.1 Voz neutra (decisión de la review)
+### 5.1 Voz neutra (decisión de la review, D22)
 
 El dominio dice «colaboradora». La interfaz se reformula a neutro o usa el género de cada persona según sus pronombres.
 
-| Hoy                                       | Propuesta                                                   |
-| ----------------------------------------- | ----------------------------------------------------------- |
-| «Soy colaboradora»                        | «Quiero colaborar»                                          |
-| «Crear cuenta de colaboradora»            | «Crear mi cuenta para colaborar»                            |
-| «312 colaboradoras»                       | «312 personas colaborando», si el dato es real              |
-| «Desarrolladoras voluntarias se postulan» | «Personas que programan se postulan como voluntarias»       |
-| «colaboradoras que saben hacerlo»         | «gente que sabe hacerlo»                                    |
-| Saludo con el rol                         | Saludo con el nombre de la cuenta; el rol, como dato debajo |
+| Hoy                                       | Propuesta                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| «Soy colaboradora»                        | «Quiero colaborar»                                                                 |
+| «Crear cuenta de colaboradora»            | «Crear mi cuenta para colaborar»                                                   |
+| «312 colaboradoras»                       | «312 personas registradas para colaborar, al día de hoy», si el dato es real (D23) |
+| «Desarrolladoras voluntarias se postulan» | «Personas que programan se postulan como voluntarias»                              |
+| «colaboradoras que saben hacerlo»         | «gente que sabe hacerlo»                                                           |
+| Saludo con el rol                         | Saludo con el nombre de la cuenta; el rol, como dato debajo                        |
 
 Las formas neutras que ya existen («personas», «postulantes», «equipo») se mantienen. Cuando se habla de una persona concreta se usan los pronombres de su perfil.
+
+**Excepción de marca** (D22): la portada dice «los que saben de software». Es la única; el resto de la interfaz sigue en voz neutra.
 
 ### 5.2 Reglas de microcopy (de DonaTrack, adaptadas)
 
@@ -209,7 +214,7 @@ La metáfora de la huerta va en títulos y rótulos. **Estados, cifras, acciones
 - Texto alineado a la izquierda, nunca justificado.
 - Jerarquía por tamaño, peso y color, no por mayúsculas.
 - **60-30-10**: 60 % neutro (crema y superficies), 30 % complementario (verde) y 10 % acento (miel o mostaza). Al cerrar cada pantalla, se revisa que el acento no se use de más.
-- Los colores de respuesta (éxito, advertencia, error) son un sistema aparte de los colores de marca. **«Aceptar» lleva un token propio de acción positiva**, distinto de `--color-advertencia` (U4).
+- Los colores de respuesta (éxito, advertencia, error) son un sistema aparte de los colores de marca. **«Aceptar» usa el verde primario** (D15); no hay token de acción positiva. Se distingue de «Pendiente» por la forma: botón lleno contra píldora de contorno (U4).
 
 ### 6.3 Autocrítica antes de mostrar una pantalla (DonaTrack)
 
@@ -240,16 +245,20 @@ Los 8 principios de Dan Brown se aplican así:
 | Navegación enfocada    | El menú principal lleva solo los destinos del rol                                                  |
 | Crecimiento            | La estructura deja lugar a los extras: mapa, cifras, varios usuarios por colectivo                 |
 
-**Mapa del sitio.** Se actualiza [`mapa-sitio-entrega-3.jpg`](mapa-sitio-entrega-3.jpg) con las pantallas nuevas y una tabla de **clics por tarea**:
+**Mapa del sitio.** Se actualiza en [`mapa-sitio.md`](mapa-sitio.md), con las pantallas nuevas y una tabla de **clics por tarea**. El [`mapa-sitio-entrega-3.jpg`](mapa-sitio-entrega-3.jpg) queda como versión anterior:
 
-| Tarea                              | Desde                         | Clics máximos       |
-| ---------------------------------- | ----------------------------- | ------------------- |
-| Postularse a un perfil             | Landing                       | 3                   |
-| Aceptar o rechazar una postulación | Inicio del colectivo          | 2                   |
-| Dar de baja una colaboración       | Inicio de quien colabora      | 3                   |
-| Ver los mensajes                   | Cualquier pantalla con sesión | 1                   |
-| Crear un proyecto                  | Inicio del colectivo          | 1 más el formulario |
-| Buscar colaboradoras por habilidad | Inicio del colectivo          | 2                   |
+| Tarea                                          | Desde                         | Clics máximos       |
+| ---------------------------------------------- | ----------------------------- | ------------------- |
+| Postularse a un perfil                         | Landing                       | 3                   |
+| Encontrar un proyecto en Explorar y postularse | Explorar proyectos            | 3                   |
+| Aceptar una postulación                        | Inicio del colectivo          | 2                   |
+| Rechazar una postulación                       | Inicio del colectivo          | 3                   |
+| Dar de baja una colaboración                   | Inicio de quien colabora      | 3                   |
+| Ver los mensajes                               | Cualquier pantalla con sesión | 1                   |
+| Crear un proyecto                              | Inicio del colectivo          | 1 más el formulario |
+| Buscar colaboradoras por habilidad             | Inicio del colectivo          | 3                   |
+
+El diálogo de confirmación cuenta como un clic.
 
 Esta tabla es evidencia directa para el lineamiento «pocos clics» de la justificación.
 
@@ -261,7 +270,7 @@ Se adapta el proceso de 6 pasos de DonaTrack a lo que hace falta en esta iteraci
 
 ### 8.1 Ficha corta por flujo
 
-Antes de dibujar, cada flujo nuevo tiene una ficha breve en `docs/ux/flujos/<flujo>.md` con estas secciones:
+Solo los flujos que construyen Tomás y Bruno llevan ficha (D25). Las pantallas de Nico van directo a React. Antes de empezar, cada flujo tiene una ficha corta en `docs/ux/flujos/<flujo>.md`. La versión corta lleva las secciones 1, 2, 3, 4, 6 y 8 de esta lista; las demás se agregan solo si el flujo las necesita, y lo dudoso se resuelve con un boceto recortado (D26):
 
 1. **Para quién y para qué**: rol, situación, dispositivo y qué quiere lograr.
 2. **Patrón** de ecommerce o de Material que sigue.
@@ -278,7 +287,7 @@ Las fichas no son burocracia. Son lo que Tomás y Bruno van a leer para construi
 ### 8.2 Cuándo una pantalla está lista
 
 - [ ] Usa solo tokens y componentes del catálogo.
-- [ ] Se ve en todos sus estados (`?estado=…`) con el texto de la ficha.
+- [ ] Se ve en todos sus estados (`?estado=…` en la maqueta, vista de estados de `/catalogo` en React) con el texto de la ficha, si la pantalla tiene ficha.
 - [ ] Ningún texto promete algo que la API no hace.
 - [ ] Pasa el chequeo automático a 320, 375, 768, 1280 y 1920 px, en claro y en oscuro: axe sin problemas serios, nada desbordado, controles de 44 px o más y contraste AA.
 - [ ] Se puede usar entera con teclado y el foco nunca se pierde.
@@ -314,7 +323,7 @@ Es la deuda que señaló la review. Conviene hacerla primero porque es la base q
 
 1. **Un solo juego de tokens oscuros.** Hoy está duplicado en `estilos.css:88-118` y `119-147`. Se deja un bloque y se aplica a los dos selectores.
 2. **Tokens que faltan:**
-   - `--color-accion-positiva` (U4) y `--color-placeholder` (U10);
+   - `--color-placeholder` (U10). No se crea `--color-accion-positiva`: «Aceptar» usa el verde primario (D15);
    - los breakpoints como `--medida-quiebre-*`, documentados;
    - la escala tipográfica completa (hoy hay 1.3rem, 1.15rem y otros sueltos);
    - el color del botón de peligro y del fondo del diálogo.
@@ -325,16 +334,16 @@ Es la deuda que señaló la review. Conviene hacerla primero porque es la base q
 4. **Selectores acoplados al contexto.** `.tarjeta-pie .btn` y `.filtros .ayuda { display: none }` pasan a variantes del componente.
 5. **Clases definidas y sin uso, y usadas y sin definir.** Se borran las primeras (`.azulejo`, `.etiqueta`, `.tarjeta-acciones`, `.seccion--alt`) y se define `.icono-inline`.
 6. **Fuentes autoalojadas** (Bricolage Grotesque y Figtree son OFL).
-7. **Página de catálogo** (`catalogo.html`) con cada componente en todas sus variantes y estados. Es la referencia que Nico tiene que publicar antes de que Tomás y Bruno arranquen, y después se traduce a Storybook o a una ruta `/catalogo` en React.
+7. **Catálogo** como ruta `/catalogo` dentro de la app React, solo en desarrollo (D19), con cada componente en todas sus variantes y estados. Reemplaza al `catalogo.html` y a Storybook. Es la referencia que Nico tiene que publicar antes de que Tomás y Bruno arranquen.
 
 ### 9.2 Hallazgos U1 a U11
 
 | #   | Arreglo                                                                                                           | Componente afectado  |
 | --- | ----------------------------------------------------------------------------------------------------------------- | -------------------- |
-| U1  | Pestañas como rutas y fila con scroll horizontal en móvil                                                         | SectionNav           |
+| U1  | Pestañas como rutas y fila con scroll horizontal en móvil. La página de proyecto, una sola ruta (D14)             | SectionNav           |
 | U2  | Fuera el «Deshacer». ConfirmDialog antes y Toast simple después, sin robar el foco, con Esc y botón de cerrar     | ConfirmDialog, Toast |
-| U3  | StatusPill sin aspecto de botón. Dos barras con rótulo                                                            | StatusPill, Progress |
-| U4  | Token de acción positiva para «Aceptar»                                                                           | Button               |
+| U3  | StatusPill sin aspecto de botón. Dos barras con rótulo: continua y de segmentos (D15)                             | StatusPill, Progress |
+| U4  | «Aceptar» con el verde primario, sin token nuevo (D15)                                                            | Button               |
 | U5  | `aria-disabled` con el motivo visible y enlazado                                                                  | Button               |
 | U6  | Contadores derivados del mismo dato que la lista                                                                  | (comportamiento)     |
 | U7  | Lista equivalente al mapa, pines diferenciados por forma además de color, operables con teclado. Leaflet en React | Mapa + lista         |
@@ -351,20 +360,22 @@ Va primero lo obligatorio que define componentes que se reutilizan.
 | ----- | --------------------------------------------------------------------------- | ----------- | ----------------------------------- | ------------------------------ |
 | 1     | Login y registro por rol                                                    | Login, a, b | Tomás                               | Stepper, AccountMenu           |
 | 2     | Página de proyecto completa: perfiles, ocupantes, avance, repo y producción | e           | Nico                                | —                              |
-| 3     | Formulario de postulación                                                   | h           | Nico                                | Stepper                        |
+| 3     | Confirmación de postulación, sin pasos (D8)                                 | h           | Nico                                | —                              |
 | 4     | Mis proyectos, alta y edición, perfiles y cupo                              | c           | Bruno                               | Stepper                        |
-| 5     | Postulaciones recibidas (anónimas)                                          | h           | Tomás                               | PostulanteCard                 |
+| 5     | Postulaciones recibidas (nombre o anónimas)                                 | h           | Tomás                               | PostulanteCard                 |
 | 6     | Mis colaboraciones y Equipo con baja de ambos lados                         | i           | Tomás                               | ConfirmDialog de baja          |
 | 7     | Búsqueda de colaboradoras, perfil público y envío de mensaje                | d, f        | Bruno                               | —                              |
 | 8     | Bandeja completa y contacto restringido                                     | g, j        | Nico / Tomás                        | —                              |
 | 9     | Edición de organización y de colaboradora                                   | a, b        | Tomás                               | —                              |
 | 10    | Páginas de error: 401, 403, 404, red                                        | —           | Nico                                | ErrorPage                      |
 
+**Alcance en HTML** (D1, D2): se dibujan solo las tres primeras. El resto va directo a React, con ficha corta si lo construyen Tomás o Bruno (D25) y con un boceto recortado de lo que se discute.
+
 Extras, solo después de lo obligatorio: mensajes enviados del colectivo, usuarios del colectivo y landing con cifras reales.
 
 ### 9.4 Registro de decisiones
 
-Cada decisión de esta iteración se anota en `docs/ux/decisiones.md` con este formato:
+Cada decisión de esta iteración se anota en `docs/ux/decisiones-maqueta.md` con este formato:
 
 > **Decisión** · **Alternativas** · **Por qué** (heurística, lineamiento del enunciado o principio que aplica) · **Costo**
 
