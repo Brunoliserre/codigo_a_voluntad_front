@@ -1,0 +1,8 @@
+/* Contenedor del select: etiqueta, control, ayuda y error en una columna. El aspecto del control es el de Field
+   (Field/controles.module.css). Solo tokens. */
+
+.campo {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}

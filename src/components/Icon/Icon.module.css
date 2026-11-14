@@ -1,0 +1,25 @@
+/* Ícono: toma color y tamaño del texto. Solo tokens. */
+
+.icono {
+  display: inline-block;
+  flex: none;
+  width: var(--tam-icono);
+  height: var(--tam-icono);
+  vertical-align: var(--icono-alineacion);
+  fill: currentColor;
+}
+
+/* El de la barra de navegación */
+.nav {
+  width: var(--nav-icono-tamano);
+  height: var(--nav-icono-tamano);
+}
+
+/* Íconos de línea: contorno y sin relleno. El grosor es el de --paso-trazo (2 px sobre un viewBox de 24). */
+.trazo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--paso-trazo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

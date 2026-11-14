@@ -1,0 +1,26 @@
+/* Etiqueta, ayuda y error de un campo. Solo tokens. */
+
+.etiqueta {
+  display: block;
+  font-weight: var(--peso-medio);
+}
+
+.marca {
+  font-weight: var(--peso-normal);
+  color: var(--color-texto-suave);
+}
+
+.ayuda {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  font-size: var(--texto-chico);
+  color: var(--color-texto-suave);
+}
+
+.error {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-fuerte);
+  color: var(--color-error);
+}
