@@ -1,0 +1,111 @@
+/* Menú de la cuenta: disparador en la cabecera o en la barra inferior, y el desplegable (Radix DropdownMenu, D18).
+   Solo tokens. El desplegable va en un portal al final del body: capa --capa-velo, como un desplegable de escritorio. */
+
+/* Cabecera: avatar y nombre, en una píldora de 44 px de alto como los enlaces de la navegación. */
+.disparador {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  max-width: 100%;
+  padding: 0 var(--esp-3) 0 0;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto);
+  font-weight: var(--peso-medio);
+  cursor: pointer;
+}
+
+.disparador:hover,
+.disparador[data-state='open'] {
+  background: var(--color-superficie-alt);
+}
+
+.nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Barra inferior: la forma de un destino de la barra la pone MobileNav (prop `clases`); acá, lo propio del botón. */
+.disparadorBarra {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.disparadorBarra[data-state='open'] {
+  color: var(--color-texto);
+}
+
+/* Desplegable */
+.menu {
+  z-index: var(--capa-velo);
+  min-width: var(--ancho-tarjeta-min);
+  max-width: var(--radix-dropdown-menu-content-available-width);
+  margin-block: var(--esp-1);
+  padding: var(--esp-2);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-alta);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: entrar var(--motion-duracion-corta) var(--motion-curva) both;
+}
+
+.rotulo {
+  display: grid;
+  gap: var(--esp-1);
+  padding: var(--esp-2) var(--esp-3);
+}
+
+.rotuloNombre {
+  font-weight: var(--peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.rotuloRol {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.separador {
+  height: var(--borde-fino);
+  margin: var(--esp-1) 0;
+  background: var(--color-borde);
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-3);
+  border-radius: var(--radio-chico);
+  color: var(--color-texto);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.opcion:hover {
+  color: var(--color-texto);
+}
+
+/* Radix mueve el foco real a la opción resaltada (con flechas o con el puntero): se marca con fondo y con el
+   contorno de foco de 3 px, así no depende solo del color. */
+.opcion[data-highlighted] {
+  background: var(--color-superficie-alt);
+  outline: var(--foco);
+  outline-offset: calc(var(--foco-ancho) * -1);
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    scale: var(--motion-escala-entrada);
+  }
+}
