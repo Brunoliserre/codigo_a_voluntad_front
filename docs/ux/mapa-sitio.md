@@ -278,7 +278,7 @@ El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la
 | `/mis-proyectos/:id/editar`        | Editar proyecto         | Propuesta | Los mismos pasos que Nuevo proyecto                                                                           |
 | `/colaboradoras`                   | Buscar colaboradoras    | Propuesta | Mismo componente que Explorar, con filtro por habilidad (`?habilidad=`, propuesto). Solo colectivo con sesión |
 | `/colaboradoras/:id`               | Perfil público          | Propuesta | Solo colectivo con sesión                                                                                     |
-| `/colaboradoras/:id/mensaje`       | Enviar mensaje          | Propuesta | Podría ser un diálogo. Lo define la ficha de Bruno (N-115); el recorrido cuenta lo mismo                      |
+| `/colaboradoras/:id/mensaje`       | Enviar mensaje          | Propuesta | Podría ser un diálogo. Lo define la ficha para Bruno (N-115); el recorrido cuenta lo mismo                    |
 | `/organizacion`                    | Mi organización         | Propuesta | Datos del colectivo: se consultan y se editan en la misma pantalla                                            |
 
 ### Compartida con sesión
@@ -384,6 +384,6 @@ Los lineamientos piden 3 niveles como máximo. Se midió como los clics mínimos
 - **Buscar colaboradoras y perfil público.** Quedan solo para el colectivo con sesión. En la Entrega 3 eran públicos.
 - **Al postular se vuelve a Mis postulaciones**, con un aviso de postulación enviada. D8 no lo dice.
 - **Barra en escritorio.** La decisión 22 fija la barra del celular. Se asume que en escritorio los mismos destinos van arriba.
-- **Editar proyecto a 4 clics.** Ver «Profundidad». La resuelve la ficha N-115 (Bruno): que la edición abra en el paso que se quiere cambiar.
+- **Editar proyecto a 4 clics.** Ver «Profundidad». Pendiente para la ficha N-115 (la de flujo para Bruno): que la edición abra en el paso que se quiere cambiar.
 - **Sesión vencida con ruta propia** (`/sesion-vencida`). D9 describe el recorrido, no la ruta.
 - **Mensajes del colectivo.** Queda fuera de la barra y del diagrama hasta que entre el extra de mensajes enviados (P2, endpoint nuevo `GET /colectivos/:id/mensajes`). Si entra, se agrega a la barra, al diagrama y a la tabla de clics.

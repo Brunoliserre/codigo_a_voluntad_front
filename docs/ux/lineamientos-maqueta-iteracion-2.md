@@ -37,7 +37,7 @@ Cada lineamiento se baja a una regla que se puede comprobar en la maqueta.
 ### 1.2 Requisitos de dominio que tocan la interfaz (pág. 7)
 
 - **Desanotar es permanente y «la interfaz gráfica lo deberá advertir apropiadamente».** Lleva un diálogo de confirmación que diga qué se pierde. La opción segura tiene el foco inicial y el botón destructivo dice lo que hace («Dar de baja mi colaboración», no «Aceptar»). Esto coincide con la decisión de la review: sin «Deshacer».
-- **Postular solo con búsqueda abierta.** Con la búsqueda cerrada, el botón se reemplaza por el estado en palabras («Búsqueda cerrada») y se explica por qué.
+- **Postular solo con búsqueda abierta.** Con la búsqueda cerrada, el botón se reemplaza por el estado en palabras («Búsqueda cerrada») y se explica por qué. Con el cupo del perfil lleno, tampoco hay botón: el perfil dice «Cupo completo» y el motivo (N-203).
 - **Los datos de contacto se comparten recién al aceptar.** La pantalla lo dice antes de postular, para que la persona sepa qué se comparte y cuándo.
 - **La postulación anónima es opcional** (D5): la persona elige con un checkbox al postularse. Es anónima solo hacia el público (D7): después de aceptar, el colectivo dueño ve nombre y contacto, y la página pública muestra «Persona anónima» ocupando el lugar.
 - **El cupo no se supera.** Con el cupo lleno, «Aceptar» se ve deshabilitado (con `aria-disabled`, sigue en el orden de Tab) y el motivo es visible y se lee con el lector de pantalla (U5).
