@@ -35,7 +35,7 @@ Componentes: Field, Select, Checkbox, Button, Banner, Toast, Skeleton y ErrorPag
 4. Con 200 la pantalla queda con los datos nuevos y sale el toast.
 
 - Sin cambios, «Guardar cambios» no manda nada y dice por qué (abajo).
-- GitHub y GitLab se editan como usuario, igual que en el registro: el perfil público arma el enlace (decidido el 14/11/2026). Si se pega la dirección entera, el front la recorta al usuario antes de guardar.
+- GitHub y GitLab se editan como usuario, igual que en el registro: el perfil público arma el enlace (decidido el 14/11/2026). Propuesta, no decidida: si se pega la dirección entera, el front la recorta al usuario antes de guardar.
 - Un medio de WhatsApp o SMS se carga con el número tal como se escribe. Al colectivo le llega como enlace que abre la app y con el número al lado ([ficha de contacto](tomas-contacto-restringido.md)).
 - Si sale de la pantalla con cambios sin guardar, el navegador pregunta antes (`beforeunload` y el bloqueo de navegación de react-router).
 - Con un 401 a mitad, rige D9: se guarda el borrador en `sessionStorage`, va a sesión vencida y al volver lo repone.

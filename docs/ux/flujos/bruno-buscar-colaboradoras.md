@@ -31,7 +31,7 @@ Rutas: `/colaboradoras` («Personas» en la barra del colectivo) y `/colaborador
 - **Orden:** fijo por fecha de alta, lo más viejo primero; no hay `?orden=` (X-02 abierto; la rama `origin/feat/contrato-paginado` lo agrega).
 - **Contacto:** esta pantalla no lo muestra. `GET /colaboradoras/:id/contacto` es el contacto restringido de Tomás (N-114).
 - **No hay ubicación** de la persona en la API: no hay filtro por provincia ni localidad.
-- **GitHub y GitLab:** `cuentaGithub` y `cuentaGitlab` son texto libre. El registro pide solo el usuario («Solo tu usuario, sin la dirección.», [ficha de Tomás](tomas-login-registro.md)) y esta pantalla arma el enlace (decidido el 14/11/2026). Si el valor guardado ya es una dirección (perfiles viejos o de la seed), el front toma solo el usuario.
+- **GitHub y GitLab:** `cuentaGithub` y `cuentaGitlab` son texto libre. El registro pide solo el usuario («Solo tu usuario, sin la dirección.», [ficha de Tomás](tomas-login-registro.md)) y esta pantalla arma el enlace (decidido el 14/11/2026). Propuesta, no decidida (el front todavía no tiene el perfil público): si el valor guardado ya es una dirección (perfiles viejos o de la seed), tomar solo el usuario.
 
 ## 4. Recorrido
 
