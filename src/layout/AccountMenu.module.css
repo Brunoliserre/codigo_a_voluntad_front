@@ -37,6 +37,29 @@
   cursor: pointer;
 }
 
+/* Variante 'barra' sin las clases de MobileNav (suelta, como en /catalogo): la misma forma que un destino de la
+   barra (avatar arriba, rótulo abajo, el alto de la barra) para que el botón no quede por debajo de 44 x 44 px.
+   Dentro de MobileNav no se usa: ahí manda su clase .destino. */
+.barraSuelta {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-1);
+  min-width: var(--toque-minimo);
+  min-height: var(--nav-inferior-alto);
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--radio);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-mini);
+  font-weight: var(--peso-medio);
+  line-height: var(--interlineado-compacto);
+}
+
+.barraSuelta:hover {
+  color: var(--color-texto);
+}
+
 .disparadorBarra[data-state='open'] {
   color: var(--color-texto);
 }
