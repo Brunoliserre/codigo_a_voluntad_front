@@ -1,0 +1,26 @@
+.columna {
+  display: grid;
+  gap: var(--esp-3);
+  max-width: var(--postularme-ancho-texto);
+}
+
+.grupo {
+  display: grid;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.grupo > legend {
+  padding: 0;
+  margin-bottom: var(--esp-1);
+  font-weight: var(--peso-fuerte);
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--opcion-col-min)), 1fr));
+  gap: var(--esp-1);
+}

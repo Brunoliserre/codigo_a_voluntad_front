@@ -1,0 +1,55 @@
+/* Casilla con etiqueta clickeable, ayuda y error. Solo tokens. */
+
+.campo {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+/* La fila entera es la etiqueta: se toca en cualquier parte y mide 44 px o más de alto. */
+.fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  min-height: var(--toque-minimo);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio);
+  cursor: pointer;
+  font-weight: var(--peso-normal);
+  overflow-wrap: anywhere;
+  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.fila:hover {
+  background: var(--color-superficie-alt);
+}
+
+/* La casilla queda centrada con la primera línea del texto, aunque el texto ocupe varias. */
+.casilla {
+  flex: none;
+  width: var(--tam-icono);
+  height: var(--tam-icono);
+  margin: calc((1lh - var(--tam-icono)) / 2) 0 0;
+  accent-color: var(--color-accion);
+  cursor: inherit;
+}
+
+/* Con error la fila se contornea; el mensaje de abajo lleva «✕» y la palabra «Error». */
+.conError {
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-error);
+}
+
+.inactiva {
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+
+.inactiva:hover {
+  background: transparent;
+}
+
+/* La ayuda y el error se alinean con el texto de la etiqueta, no con la casilla. */
+.aparte {
+  padding-inline-start: calc(var(--esp-3) + var(--tam-icono) + var(--esp-3));
+  padding-inline-end: var(--esp-3);
+}

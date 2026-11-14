@@ -1,0 +1,25 @@
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.columna {
+  display: grid;
+  gap: var(--esp-3);
+  justify-items: start;
+}
+
+/* Una tarjeta angosta: prueba que un texto largo se parte y no desborda */
+.angosto {
+  display: grid;
+  gap: var(--esp-3);
+  max-width: var(--ancho-tarjeta-min);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

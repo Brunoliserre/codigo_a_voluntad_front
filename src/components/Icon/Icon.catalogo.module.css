@@ -1,0 +1,48 @@
+.grilla {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--opcion-col-min)), 1fr));
+  gap: var(--esp-3);
+}
+
+.celda {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-3);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  border: var(--borde-fino) solid var(--color-borde);
+}
+
+.celda svg {
+  font-size: var(--titulo-3);
+}
+
+.nombre {
+  font-family: var(--fuente-codigo);
+  font-size: var(--texto-chico);
+  overflow-wrap: anywhere;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-4);
+}
+
+.accion {
+  color: var(--color-accion);
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.suave {
+  color: var(--color-texto-suave);
+}
