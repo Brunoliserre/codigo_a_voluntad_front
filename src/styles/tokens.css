@@ -3,8 +3,10 @@
    Los CSS Modules y base.css usan solo var(--…).
 
    Tema: un solo juego de tokens con light-dark(claro, oscuro). Lo decide color-scheme en :root, que hoy sigue al
-   sistema (light dark). Para forzar un tema alcanza con cambiar color-scheme en :root (light o dark): no hay ningún
-   otro valor que dependa de prefers-color-scheme. El selector manual (N-401) solo tiene que hacer eso. */
+   sistema (light dark). Ojo: en desarrollo light-dark() llega nativo, pero en el build de producción Vite lo baja
+   con lightningcss a variables que solo siguen la media query prefers-color-scheme. Por eso cambiar color-scheme
+   en :root fuerza el tema en desarrollo y no en producción. El selector manual (N-401) tiene que resolver eso
+   (por ejemplo, fijando build.cssTarget en navegadores con light-dark() nativo) antes de apoyarse en color-scheme. */
 
 :root {
   color-scheme: light dark;
