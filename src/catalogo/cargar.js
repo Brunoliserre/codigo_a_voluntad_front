@@ -16,9 +16,16 @@ let arranque;
 function arrancarMocks() {
   const cargar = Object.values(mocksDelNavegador)[0];
   if (!cargar || import.meta.env.MODE === 'test') return Promise.resolve();
-  arranque ??= cargar().then(({ worker }) =>
-    worker.start({ onUnhandledRequest: 'bypass', quiet: true })
-  );
+  // Si el navegador no puede registrar el service worker (algunos navegadores embebidos o de prueba no
+  // lo permiten), el catálogo se muestra igual: los componentes no dependen de los mocks. Solo se avisa.
+  arranque ??= cargar()
+    .then(({ worker }) => worker.start({ onUnhandledRequest: 'bypass', quiet: true }))
+    .catch((error) => {
+      console.warn(
+        '[catálogo] No se pudo arrancar MSW; las vistas con datos simulados no van a andar.',
+        error
+      );
+    });
   return arranque;
 }
 
