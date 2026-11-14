@@ -63,6 +63,8 @@ describe('ProjectCard', () => {
     expect(container).toHaveTextContent('1 de 2 lugares ocupados');
     expect(container).toHaveTextContent('1 de 1 lugar ocupado · cupo completo');
     expect(container).toHaveTextContent('0 lugares ocupados, sin límite');
+    // El perfil sin límite también es un CupoChip: la cifra va en el mismo <b> que los demás.
+    expect(within(cupos).getByText(/lugares? ocupados?, sin límite/).tagName).toBe('B');
   });
 
   test('lista las habilidades requeridas sin repetir', () => {

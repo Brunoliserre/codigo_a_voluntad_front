@@ -39,6 +39,18 @@ export default {
       ),
     },
     {
+      nombre: 'Sin límite de lugares',
+      descripcion:
+        'Perfil sin tope (cupo null en el backend): dice cuántos lugares hay ocupados y que no tiene límite. Nunca se llena.',
+      render: () => (
+        <div style={fila}>
+          <CupoChip ocupados={0} lugares={null} />
+          <CupoChip ocupados={1} lugares={null} />
+          <CupoChip perfil="Diseño UX/UI" ocupados={3} lugares={null} />
+        </div>
+      ),
+    },
+    {
       nombre: 'Con el nombre del perfil',
       descripcion: 'Para listas de perfiles: cada chip dice de cuál habla.',
       render: () => (

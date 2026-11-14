@@ -156,7 +156,7 @@ export default function FilterChip({
       data-activo={elegidas.length > 0 || undefined}
     >
       {rotuloDelChip(etiqueta, elegidas)}
-      <Icon nombre="abajo" className={styles.flecha} />
+      <Icon nombre="desplegar" className={styles.flecha} />
     </button>
   );
 

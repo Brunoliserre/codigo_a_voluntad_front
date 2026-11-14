@@ -31,6 +31,10 @@ export const ICONOS = {
       <path d="M8.7 6.3a1 1 0 0 1 0 1.4L4.4 12l4.3 4.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0zm6.6 0a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4l4.3-4.3-4.3-4.3a1 1 0 0 1 0-1.4z" />
     ),
   },
+  desplegar: {
+    trazo: true,
+    dibujo: <path d="M6 9l6 6 6-6" />,
+  },
   explorar: {
     trazo: true,
     dibujo: (
@@ -63,6 +67,10 @@ export const ICONOS = {
         <path d="M4 7.5l8 6 8-6" />
       </>
     ),
+  },
+  menu: {
+    trazo: true,
+    dibujo: <path d="M4 6h16M4 12h16M4 18h16" />,
   },
   persona: {
     dibujo: (

@@ -35,6 +35,21 @@ describe('CupoChip', () => {
     expect(container).toHaveTextContent('1 de 1 lugar ocupado · cupo completo');
   });
 
+  test('sin límite de lugares (cupo null) dice cuántos hay ocupados y que no tiene tope', () => {
+    const { container, rerender } = render(<CupoChip ocupados={2} lugares={null} />);
+    expect(container).toHaveTextContent('2 lugares ocupados, sin límite');
+    expect(container).not.toHaveTextContent(/ de |cupo completo/);
+
+    rerender(<CupoChip ocupados={1} lugares={null} />);
+    expect(container).toHaveTextContent('1 lugar ocupado, sin límite');
+
+    rerender(<CupoChip ocupados={0} lugares={null} />);
+    expect(container).toHaveTextContent('0 lugares ocupados, sin límite');
+
+    rerender(<CupoChip perfil="Diseño UX/UI" ocupados={3} />);
+    expect(container).toHaveTextContent('Diseño UX/UI · 3 lugares ocupados, sin límite');
+  });
+
   test('con el nombre del perfil lo muestra antes del cupo', () => {
     const { container } = render(<CupoChip perfil="Back-end" ocupados={1} lugares={2} />);
 
@@ -50,6 +65,9 @@ describe('CupoChip', () => {
 
     rerender(<CupoChip ocupados={undefined} lugares={2} />);
     expect(container).toHaveTextContent('0 de 2 lugares ocupados');
+
+    rerender(<CupoChip ocupados={-1} lugares={null} />);
+    expect(container).toHaveTextContent('0 lugares ocupados, sin límite');
   });
 
   test('no es un control: no recibe el foco con Tab', async () => {
@@ -85,7 +103,7 @@ describe('CupoChip', () => {
     for (const variante of catalogo.variantes) {
       const Muestra = variante.render;
       const { container, unmount } = render(<Muestra />);
-      expect(container.textContent).toMatch(/de \d+ lugar(es)? ocupados?/);
+      expect(container.textContent).toMatch(/(de \d+ |\d+ )lugar(es)? ocupados?/);
       unmount();
     }
   });
@@ -104,6 +122,13 @@ describe('textoCupo', () => {
       principal: '0 de 0 lugares ocupados',
       resto: null,
       lleno: false,
+    });
+    expect(textoCupo(4, null)).toMatchObject({
+      principal: '4 lugares ocupados, sin límite',
+      lugares: null,
+      resto: null,
+      lleno: false,
+      sinLimite: true,
     });
   });
 });

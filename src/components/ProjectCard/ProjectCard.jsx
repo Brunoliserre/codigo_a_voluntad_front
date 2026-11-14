@@ -4,7 +4,6 @@ import CupoChip from '../CupoChip/CupoChip.jsx';
 import Icon from '../Icon/Icon.jsx';
 import StatusPill from '../StatusPill/StatusPill.jsx';
 import { EstadoProyecto, rotulo, tono } from '../../lib/enums.js';
-import { textoCupo } from '../../lib/formato.js';
 import { habilidadesDelProyecto, ocupadosPorPerfil, textoUbicacion } from './proyecto.js';
 import styles from './ProjectCard.module.css';
 
@@ -18,7 +17,10 @@ const NIVELES = [2, 3, 4];
  *
  * Muestra, en este orden: título, colectivo y ubicación (X-04), descripción, estado del proyecto en palabras
  * (StatusPill con rótulo y tono de lib/enums.js), habilidades buscadas, el cupo de cada perfil con CupoChip si
- * el proyecto recibe postulaciones (o en palabras por qué no las recibe) y el avance (AvanceProyecto).
+ * el proyecto recibe postulaciones (también el perfil sin límite, cupo null: «0 lugares ocupados, sin límite»; o
+ * en palabras por qué no las recibe) y el avance (AvanceProyecto).
+ * El enlace del título mide al menos --toque-minimo de alto (44 px, lineamientos 6.1) aunque el título sea de una
+ * línea; su ::after igual cubre toda la tarjeta.
  *
  * Props
  * - `proyecto` (obligatorio) el DTO de GET /api/proyectos y /api/proyectos/:id (forma de src/mocks/serializadores.js):
@@ -121,17 +123,11 @@ export default function ProjectCard({
           <ul className={styles.cupos} aria-labelledby={`${idTitulo}-cupos`}>
             {perfiles.map((perfil) => (
               <li key={perfil.id}>
-                {perfil.cupo === null || perfil.cupo === undefined ? (
-                  <span className={styles.sinLimite}>
-                    {perfil.descripcion} · {textoCupo(ocupados.get(perfil.id) ?? 0, null)}
-                  </span>
-                ) : (
-                  <CupoChip
-                    perfil={perfil.descripcion}
-                    ocupados={ocupados.get(perfil.id) ?? 0}
-                    lugares={perfil.cupo}
-                  />
-                )}
+                <CupoChip
+                  perfil={perfil.descripcion}
+                  ocupados={ocupados.get(perfil.id) ?? 0}
+                  lugares={perfil.cupo ?? null}
+                />
               </li>
             ))}
           </ul>

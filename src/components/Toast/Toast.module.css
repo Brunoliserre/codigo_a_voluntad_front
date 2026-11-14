@@ -7,7 +7,7 @@
   bottom: var(--esp-4);
   translate: -50% 0;
   z-index: var(--capa-aviso);
-  width: min(100% - 2 * var(--margen-lateral), var(--ancho-medidor));
+  width: min(100% - 2 * var(--margen-lateral), var(--toast-ancho-max));
   display: grid;
   gap: var(--esp-2);
   pointer-events: none;
@@ -63,7 +63,7 @@
   height: var(--tam-icono);
   fill: none;
   stroke: currentColor;
-  stroke-width: var(--spinner-trazo);
+  stroke-width: var(--icono-trazo);
   stroke-linecap: round;
 }
 
