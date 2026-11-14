@@ -1,0 +1,37 @@
+/* Portado de .migas de la maqueta Huerta (estilos.css). */
+.migas {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--esp-2);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--esp-2);
+  font-size: var(--texto-chico);
+}
+
+.miga {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Separador decorativo: el segundo valor de content es su texto alternativo, vacío, para que no se lea. */
+.miga + .miga::before {
+  content: '›';
+  content: '›' / '';
+  margin-right: var(--esp-2);
+  color: var(--color-texto-suave);
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  overflow-wrap: anywhere;
+}
+
+/* La página actual no es un control: se distingue por el peso, no solo por el color. */
+.actual {
+  font-weight: var(--peso-medio);
+  overflow-wrap: anywhere;
+}
