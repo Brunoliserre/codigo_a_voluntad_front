@@ -75,4 +75,4 @@ Desvíos: Esc o «Cancelar» cierran el formulario en el lugar y devuelven el fo
 ## Dudas de diseño
 
 1. **Cupo en el lugar o en el formulario del perfil.** Esta ficha deja «Cambiar el cupo» como un atajo aparte, porque es lo que más se toca. Hay que ver en un boceto si dos botones por perfil («Cambiar el cupo» y «Editar el perfil») entran a 320 px sin apilarse mal.
-2. **Búsqueda del proyecto contra búsqueda por perfil.** La API tiene una sola búsqueda por proyecto y el enunciado habla de búsqueda abierta por perfil (pregunta abierta a la cátedra). Si la cátedra pide por perfil, cambia esta pantalla y el backend.
+2. **Búsqueda por perfil (decidido el 14/11, decisión 37).** El enunciado pide la búsqueda abierta por perfil y la API la tiene por proyecto: es una dependencia nueva para Bruno (`busquedaAbierta` y `busquedaHasta` en cada perfil). La pantalla final muestra el bloque «Búsqueda» dentro de cada perfil, con su «Abrir la búsqueda» o «Cerrar la búsqueda». Mientras el backend no lo tenga, se usa la búsqueda del proyecto y el bloque queda arriba, para todos los perfiles.
