@@ -67,7 +67,7 @@
 /* Desplegable */
 .menu {
   z-index: var(--capa-velo);
-  min-width: var(--ancho-tarjeta-min);
+  min-width: var(--menu-ancho-min);
   max-width: var(--radix-dropdown-menu-content-available-width);
   margin-block: var(--esp-1);
   padding: var(--esp-2);

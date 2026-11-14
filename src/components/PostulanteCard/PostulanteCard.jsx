@@ -4,7 +4,7 @@ import Button from '../Button/Button.jsx';
 import StatusPill from '../StatusPill/StatusPill.jsx';
 import { EstadoColaboracion, TipoMedioDeContacto, rotulo, tono } from '../../lib/enums.js';
 import { fechaCorta } from '../../lib/formato.js';
-import { nombreAnonima } from './nombreAnonima.js';
+import { nombreAnonima, nombrePostulacion } from './nombreAnonima.js';
 import styles from './PostulanteCard.module.css';
 
 const NIVELES = [3, 4, 5];
@@ -23,7 +23,7 @@ const enlaceDeContacto = (medio) => {
  * - No anónima: el nombre es un enlace al perfil público (/colaboradoras/:id), ya en la postulación pendiente.
  *   (Hoy el backend oculta la identidad de toda pendiente; mostrarla en las no anónimas es la dependencia nueva
  *   «identidad de la pendiente no anónima». Mientras llegue `colaboradora` null no hay nombre que mostrar y la
- *   tarjeta usa el rótulo de `numeroAnonima`.)
+ *   tarjeta dice «Postulación N», con el número de `numeroAnonima`, sin la palabra «anónima».)
  * - Anónima pendiente: «Postulación anónima N», sin nombre ni enlace, aunque el DTO trajera `colaboradora`: la
  *   tarjeta no lo muestra, así un cambio del backend para las no anónimas no filtra el nombre de una anónima.
  *   N es la numeración propia de cada perfil (decisión 8, ver nombreAnonima.js); las que tienen nombre no llevan.
@@ -75,7 +75,9 @@ export default function PostulanteCard({
   const aceptada = estado === EstadoColaboracion.ACEPTADA;
   // D6: una anónima pendiente nunca muestra el nombre, aunque el DTO lo traiga.
   const nombre = anonima && pendiente ? null : (colaboradora?.nombreVisible ?? null);
-  const quien = nombre ?? nombreAnonima(numeroAnonima);
+  // Una no anónima sin nombre (hoy el backend oculta toda pendiente) no se rotula «anónima»: sería falso.
+  const quien =
+    nombre ?? (anonima ? nombreAnonima(numeroAnonima) : nombrePostulacion(numeroAnonima));
   const textoAceptar = nombre ? `Aceptar a ${nombre}` : `Aceptar ${quien.toLowerCase()}`;
   const textoRechazar = nombre ? `Rechazar a ${nombre}` : `Rechazar ${quien.toLowerCase()}`;
   const textoAceptando = textoAceptar.replace(/^Aceptar/, 'Aceptando') + '…';

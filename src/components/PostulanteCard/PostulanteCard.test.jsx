@@ -31,6 +31,14 @@ describe('PostulanteCard', () => {
     expect(within(tarjeta).getByRole('heading', { level: 4 })).toContainElement(enlace);
   });
 
+  test('no anónima sin nombre en el DTO (backend de hoy): «Postulación N», sin decir «anónima»', () => {
+    const p = { ...postulacion(K.valentinaTurnosFrontend), colaboradora: null };
+    montar({ postulacion: p, numeroAnonima: 3 });
+
+    expect(screen.getByRole('heading', { level: 4, name: 'Postulación 3' })).toBeInTheDocument();
+    expect(screen.queryByText(/anónima/i)).not.toBeInTheDocument();
+  });
+
   test('anónima pendiente: «Postulación anónima N», sin nombre ni enlace (D5, D6)', () => {
     montar({ postulacion: postulacion(K.camilaTurnosFrontend), numeroAnonima: 2 });
 

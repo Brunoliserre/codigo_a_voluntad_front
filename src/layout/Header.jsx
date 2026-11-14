@@ -106,7 +106,7 @@ export default function Header({ sinLeer, rutaActual }) {
               className={styles.botonMenu}
               aria-expanded={abierto}
               aria-controls={idMenu}
-              icono={<Icon nombre="abajo" className={abierto ? styles.girado : undefined} />}
+              icono={<Icon nombre="menu" />}
               onClick={() => setAbiertoEn(abierto ? null : ruta)}
             >
               Menú

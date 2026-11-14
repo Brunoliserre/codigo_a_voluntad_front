@@ -107,10 +107,6 @@
   display: contents;
 }
 
-.girado {
-  transform: rotate(180deg);
-}
-
 .panel {
   display: none;
   flex-basis: 100%;

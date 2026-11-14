@@ -5,3 +5,9 @@
  */
 export const nombreAnonima = (numero) =>
   numero ? `Postulación anónima ${numero}` : 'Postulación anónima';
+
+/**
+ * «Postulación 2»: una no anónima pendiente cuyo nombre todavía no llega del backend (dependencia nueva
+ * «identidad de la pendiente no anónima»). Provisorio: cuando el backend mande el nombre, no se usa más.
+ */
+export const nombrePostulacion = (numero) => (numero ? `Postulación ${numero}` : 'Postulación');
