@@ -1,0 +1,187 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, test, vi } from 'vitest';
+import { ID } from '../../mocks/fixtures/index.js';
+import { db } from '../../mocks/estado.js';
+import { colaboracionParaElColectivoDTO, contactoDTO } from '../../mocks/serializadores.js';
+import catalogo from './PostulanteCard.catalogo.jsx';
+import PostulanteCard from './PostulanteCard.jsx';
+
+const K = ID.colaboracion;
+const postulacion = (id) =>
+  colaboracionParaElColectivoDTO(db.colaboraciones.find((c) => c.id === id));
+const contactoDe = (id) => contactoDTO(db.colaboradoras.find((c) => c.id === id));
+
+const montar = (props) =>
+  render(
+    <MemoryRouter>
+      <PostulanteCard {...props} />
+    </MemoryRouter>
+  );
+
+describe('PostulanteCard', () => {
+  test('con nombre visible: el nombre es un enlace al perfil público (D6)', () => {
+    const p = postulacion(K.valentinaTurnosFrontend);
+    montar({ postulacion: p });
+
+    const tarjeta = screen.getByRole('article', { name: p.colaboradora.nombreVisible });
+    const enlace = within(tarjeta).getByRole('link', { name: p.colaboradora.nombreVisible });
+    expect(enlace).toHaveAttribute('href', `/colaboradoras/${p.colaboradora.id}`);
+    expect(within(tarjeta).getByRole('heading', { level: 4 })).toContainElement(enlace);
+  });
+
+  test('anónima pendiente: «Postulación anónima N», sin nombre ni enlace (D5, D6)', () => {
+    montar({ postulacion: postulacion(K.camilaTurnosFrontend), numeroAnonima: 2 });
+
+    expect(
+      screen.getByRole('heading', { level: 4, name: 'Postulación anónima 2' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  test('muestra habilidades y presentación para evaluar', () => {
+    const p = postulacion(K.valentinaTurnosFrontend);
+    montar({ postulacion: p });
+
+    const lista = screen.getByRole('list', {
+      name: `Habilidades de ${p.colaboradora.nombreVisible}`,
+    });
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(p.postulante.habilidades.length);
+    expect(screen.getByText(p.postulante.presentacion)).toBeInTheDocument();
+  });
+
+  test('el estado va en palabras (el color no es la única señal)', () => {
+    const { rerender } = montar({ postulacion: postulacion(K.valentinaTurnosFrontend) });
+    expect(screen.getByText('Pendiente')).toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <PostulanteCard postulacion={postulacion(K.tomasTurnosDiseno)} />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Rechazada')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  test('las acciones dicen a quién y llaman a los callbacks: la tarjeta no decide', async () => {
+    const user = userEvent.setup();
+    const onAceptar = vi.fn();
+    const onRechazar = vi.fn();
+    const p = postulacion(K.valentinaTurnosFrontend);
+    const nombre = p.colaboradora.nombreVisible;
+    montar({ postulacion: p, onAceptar, onRechazar });
+
+    await user.click(screen.getByRole('button', { name: `Aceptar a ${nombre}` }));
+    expect(onAceptar).toHaveBeenCalledWith(p);
+
+    await user.click(screen.getByRole('button', { name: `Rechazar a ${nombre}` }));
+    expect(onRechazar).toHaveBeenCalledWith(p);
+    // La tarjeta no cambia de estado por su cuenta
+    expect(screen.getByText('Pendiente')).toBeInTheDocument();
+  });
+
+  test('en una anónima, los botones nombran la postulación', () => {
+    montar({
+      postulacion: postulacion(K.camilaTurnosFrontend),
+      numeroAnonima: 1,
+      onAceptar: () => {},
+      onRechazar: () => {},
+    });
+
+    expect(screen.getByRole('button', { name: 'Aceptar postulación anónima 1' })).toHaveAttribute(
+      'data-variante',
+      'principal'
+    );
+    expect(screen.getByRole('button', { name: 'Rechazar postulación anónima 1' })).toHaveAttribute(
+      'data-variante',
+      'contorno'
+    );
+  });
+
+  test('con teclado: Tab llega a Aceptar y a Rechazar, Enter y Espacio los activan', async () => {
+    const user = userEvent.setup();
+    const onAceptar = vi.fn();
+    const onRechazar = vi.fn();
+    const p = postulacion(K.valentinaTurnosFrontend);
+    montar({ postulacion: p, onAceptar, onRechazar });
+
+    await user.tab(); // enlace al perfil
+    await user.tab();
+    expect(screen.getByRole('button', { name: /^Aceptar a/ })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onAceptar).toHaveBeenCalledTimes(1);
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: /^Rechazar a/ })).toHaveFocus();
+    await user.keyboard(' ');
+    expect(onRechazar).toHaveBeenCalledTimes(1);
+  });
+
+  test('con el cupo completo, Aceptar sigue alcanzable, explica por qué y no hace nada', async () => {
+    const user = userEvent.setup();
+    const onAceptar = vi.fn();
+    montar({
+      postulacion: postulacion(K.valentinaTurnosFrontend),
+      onAceptar,
+      motivoSinAceptar: 'El perfil tiene el cupo completo.',
+    });
+
+    const boton = screen.getByRole('button', { name: /^Aceptar a/ });
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    expect(boton).toHaveAccessibleDescription('El perfil tiene el cupo completo.');
+    await user.click(boton);
+    expect(onAceptar).not.toHaveBeenCalled();
+  });
+
+  test('el contacto se ve solo con la postulación aceptada (D6)', () => {
+    const contacto = contactoDe(ID.colaboradora.valentina);
+    montar({ postulacion: postulacion(K.valentinaTurnosFrontend), contacto });
+    expect(screen.queryByText('Contacto')).not.toBeInTheDocument();
+  });
+
+  test('aceptada: muestra el contacto con su medio preferido', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: contactoDe(ID.colaboradora.ana),
+    });
+
+    expect(screen.getByText('Contacto')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ana@mail.com' })).toHaveAttribute(
+      'href',
+      'mailto:ana@mail.com'
+    );
+    expect(screen.getByText(/Email: .*\(el que prefiere\)/)).toBeInTheDocument();
+    expect(screen.getByText(/En el equipo desde el/)).toBeInTheDocument();
+  });
+
+  test('anónima aceptada: el dueño ve el nombre y una nota de cómo se ve en público (D7)', () => {
+    const p = postulacion(K.luciaTurnosBackend);
+    montar({ postulacion: p, contacto: contactoDe(ID.colaboradora.lucia) });
+
+    expect(screen.getByRole('link', { name: p.colaboradora.nombreVisible })).toBeInTheDocument();
+    expect(screen.getByText(/aparece como «Persona anónima»/)).toBeInTheDocument();
+    expect(screen.getByText('lucia.fernandez@mail.com')).toBeInTheDocument();
+  });
+
+  test('aceptada sin medios de contacto lo dice', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: contactoDe(ID.colaboradora.sinContacto),
+    });
+    expect(screen.getByText('No cargó medios de contacto.')).toBeInTheDocument();
+  });
+
+  test('toda variante del catálogo se monta', () => {
+    for (const variante of catalogo.variantes) {
+      const Muestra = variante.render;
+      const { unmount } = render(
+        <MemoryRouter>
+          <Muestra />
+        </MemoryRouter>
+      );
+      expect(screen.getAllByRole('article').length).toBeGreaterThan(0);
+      unmount();
+    }
+  });
+});
