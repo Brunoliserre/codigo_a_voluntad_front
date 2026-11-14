@@ -1,6 +1,6 @@
 # Lineamientos para la segunda iteración de la maqueta
 
-Código a Voluntad · grupo 7 · 13/11/2026 · responsable: Nico (bloque 0 de la [review de E3](../review-entrega-3.md#división-de-trabajo-sugerida))
+Código a Voluntad · grupo 7 · 13/11/2026, actualizado el 14/11/2026 (N-010) · responsable: Nico (bloque 0 de la [review de E3](../review-entrega-3.md#división-de-trabajo-sugerida))
 
 ## Para qué sirve este documento
 
@@ -45,10 +45,10 @@ Cada lineamiento se baja a una regla que se puede comprobar en la maqueta.
 
 ### 1.3 Lo que aporta la Clase 10 al diseño de componentes
 
-- **Componentizar** para legibilidad, reutilización y parametrización (D2). Cada componente de la maqueta tiene que poder nombrarse como un componente de React con sus props.
-- **Datos de arriba hacia abajo** y estado en el ancestro común (D15-16). Un contador no se actualiza a mano: sale del mismo dato que la lista (U6).
-- **Un hook de pedido que devuelve `{ data, loading, error }`** (D31). Cada pantalla de la maqueta dibuja esos tres estados, más el vacío.
-- **`useContext` para la sesión**, sin anidar demasiados Providers (D28-29).
+- **Componentizar** para legibilidad, reutilización y parametrización. Cada componente de la maqueta tiene que poder nombrarse como un componente de React con sus props.
+- **Datos de arriba hacia abajo** y estado en el ancestro común. Un contador no se actualiza a mano: sale del mismo dato que la lista (U6).
+- **Un hook de pedido que devuelve `{ data, loading, error }`**. Cada pantalla de la maqueta dibuja esos tres estados, más el vacío.
+- **`useContext` para la sesión**, sin anidar demasiados Providers.
 
 ### 1.4 Entregable escrito
 
@@ -60,20 +60,20 @@ El enunciado pide una **justificación del cumplimiento de los requerimientos no
 
 El enunciado pide patrones de ecommerce. DonaTrack agrega una regla: **se nombra el patrón antes de dibujar**. Nunca se compara un patrón inventado contra uno conocido. La identidad de Huerta va en la forma, no en reinventar la navegación.
 
-| Pantalla de Código a Voluntad    | Patrón de ecommerce    | Qué implica                                                                                                                                                                  |
-| -------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Landing                          | Portada de tienda      | Buscador arriba, accesos por categoría o rol, destacados. Las cifras, solo si son reales y con su fecha                                                                      |
-| Explorar proyectos               | Catálogo con filtros   | Filtros a la izquierda en escritorio y plegables en móvil («Filtrar (n)»). Orden visible. Contador «Mostrando 1 a 12 de 57 proyectos». Paginador. **Filtros en la URL** (U9) |
-| Página del proyecto              | Ficha de producto      | Título, estado y avance arriba, perfiles como «variantes» con su cupo y un solo botón principal: «Postularme a este perfil»                                                  |
-| Confirmación de postulación      | Confirmación de pedido | Una sola pantalla, sin pasos (D8): resumen del perfil, qué se comparte y cuándo, checkbox de postulación anónima y botón «Postularme a ‹perfil›»                             |
-| Mi actividad / Mis postulaciones | Mis pedidos            | Lista con estado en palabras y detalle de cada una                                                                                                                           |
-| Mis colaboraciones con baja      | Pedido con «cancelar»  | Acción destructiva aparte, con diálogo                                                                                                                                       |
-| Bandeja de mensajes              | Centro de mensajes     | Sin leer en negrita y con punto, leído apagado. Contador en la cabecera                                                                                                      |
-| Mis proyectos (colectivo)        | Panel de vendedor      | Lista de proyectos con estado y pendientes, y botón «Nuevo proyecto»                                                                                                         |
-| Alta y edición de proyecto       | Publicar producto      | Formulario en pasos: datos, perfiles y cupo, revisión                                                                                                                        |
-| Postulaciones recibidas          | Gestión de pedidos     | Filtro por estado, aceptar y rechazar en cada tarjeta, cupo siempre visible                                                                                                  |
-| Búsqueda de colaboradoras        | Catálogo con filtros   | Mismo componente que Explorar, filtrado por habilidades                                                                                                                      |
-| Login y registro                 | Cuenta de tienda       | Elección de rol antes del formulario, etiquetas visibles, errores junto al campo                                                                                             |
+| Pantalla de Código a Voluntad    | Patrón de ecommerce    | Qué implica                                                                                                                                                                                                                  |
+| -------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Landing                          | Portada de tienda      | Buscador arriba, accesos por categoría o rol, destacados. Las cifras, solo si son reales y con su fecha                                                                                                                      |
+| Explorar proyectos               | Catálogo con filtros   | Buscador y chips de filtro; en el celular, las opciones de cada chip en una hoja inferior con «Listo» (decisiones 7 y 11). Orden visible. Contador «Mostrando 1 a 12 de 57 proyectos». Paginador. **Filtros en la URL** (U9) |
+| Página del proyecto              | Ficha de producto      | Título, estado y avance arriba, perfiles como «variantes» con su cupo y un solo botón principal: «Postularme a ‹perfil›»                                                                                                     |
+| Confirmación de postulación      | Confirmación de pedido | Una sola pantalla, sin pasos (D8): resumen del perfil, qué se comparte y cuándo, checkbox de postulación anónima y botón «Postularme a ‹perfil›»                                                                             |
+| Mi actividad / Mis postulaciones | Mis pedidos            | Lista con estado en palabras y detalle de cada una                                                                                                                                                                           |
+| Mis colaboraciones con baja      | Pedido con «cancelar»  | Acción destructiva aparte, con diálogo                                                                                                                                                                                       |
+| Bandeja de mensajes              | Centro de mensajes     | Sin leer en negrita y con punto, leído apagado. Contador en la barra de navegación (D13, depende de X-11)                                                                                                                    |
+| Mis proyectos (colectivo)        | Panel de vendedor      | Lista de proyectos con estado y pendientes, y botón «Nuevo proyecto»                                                                                                                                                         |
+| Alta y edición de proyecto       | Publicar producto      | Formulario en pasos: datos, perfiles y cupo, revisión                                                                                                                                                                        |
+| Postulaciones recibidas          | Gestión de pedidos     | Filtro por estado, aceptar y rechazar en cada tarjeta, cupo siempre visible                                                                                                                                                  |
+| Búsqueda de colaboradoras        | Catálogo con filtros   | Mismo componente que Explorar, filtrado por habilidades                                                                                                                                                                      |
+| Login y registro                 | Cuenta de tienda       | Elección de rol antes del formulario, etiquetas visibles, errores junto al campo                                                                                                                                             |
 
 **Navegación** (patrones del material de UX):
 
@@ -97,7 +97,7 @@ La review ya fijó la lista que pasa a React. Acá se le suma, de DonaTrack, el 
 | Progress                  | Material Progress (determinado) | **Dos componentes con rótulo y dos formas** (D15): `AvanceProyecto` (logros), barra continua, y `CupoPerfil` (lugares), barra de segmentos con uno por lugar. Nunca una barra sin rótulo (U3). El valor, en texto                                         |
 | ProjectCard               | Material Cards                  | Un tema por tarjeta y el título como enlace principal. Sin botón que compita con el enlace                                                                                                                                                                |
 | SectionNav                | Material Navigation / Tabs      | Enlaces reales con `aria-current`. Hasta 6 en fila y con scroll horizontal en móvil. En la página de proyecto, anclas en escritorio y pestañas con hash en el celular (D14)                                                                               |
-| Disclosure                | Expansion panel                 | `<details>` nativo. Para filtros en móvil y para «Ver más»                                                                                                                                                                                                |
+| Disclosure                | Expansion panel                 | `<details>` nativo. Para «Ver más»                                                                                                                                                                                                                        |
 | ConfirmDialog             | Material Dialogs                | `<dialog>` con `showModal()` en la maqueta y Radix `Dialog` en React (D18). Fondo inerte. **Esc cierra, tocar afuera no**. Foco inicial en la opción segura y, al cerrar, vuelve al botón que lo abrió. Si falla el envío, el error va dentro del diálogo |
 | Toast                     | Material Snackbar               | **Solo para confirmar algo que ya pasó.** `aria-live="polite"`, **no roba el foco**, dura 6 s y se pausa con el puntero o el foco encima. Botón de cerrar y Esc. Sin «Deshacer» (U2)                                                                      |
 | Banner                    | Material Banners                | Errores que afectan a toda la pantalla (red, 500): qué pasó, qué hacer y «Reintentar»                                                                                                                                                                     |
@@ -150,9 +150,9 @@ Reglas que acompañan la tabla:
 
 ## 5. Textos y voz
 
-### 5.1 Voz neutra (decisión de la review, D22)
+### 5.1 Voz neutra (D22)
 
-El dominio dice «colaboradora». La interfaz se reformula a neutro o usa el género de cada persona según sus pronombres.
+El dominio dice «colaboradora». La interfaz se reformula a neutro (D22).
 
 | Hoy                                       | Propuesta                                                                          |
 | ----------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -163,7 +163,7 @@ El dominio dice «colaboradora». La interfaz se reformula a neutro o usa el gé
 | «colaboradoras que saben hacerlo»         | «gente que sabe hacerlo»                                                           |
 | Saludo con el rol                         | Saludo con el nombre de la cuenta; el rol, como dato debajo                        |
 
-Las formas neutras que ya existen («personas», «postulantes», «equipo») se mantienen. Cuando se habla de una persona concreta se usan los pronombres de su perfil.
+Las formas neutras que ya existen («personas», «postulantes», «equipo») se mantienen.
 
 **Excepción de marca** (D22): la portada dice «los que saben de software». Es la única; el resto de la interfaz sigue en voz neutra.
 
@@ -237,7 +237,7 @@ Los 8 principios de Dan Brown se aplican así:
 | Principio              | Aplicación                                                                                         |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
 | Objetos                | Proyecto, perfil, postulación, colaboración y mensaje, cada uno con su página y sus estados        |
-| Elecciones             | Pocas opciones a la vez: filtros plegables en móvil y un botón principal por pantalla              |
+| Elecciones             | Pocas opciones a la vez: chips de filtro que se aplican solos y un botón principal por pantalla    |
 | Divulgación progresiva | La ficha del proyecto muestra primero estado, avance y perfiles. Logros e historia, a pedido       |
 | Ejemplos               | Las tarjetas muestran habilidades y cupo, no solo el título                                        |
 | Puertas delanteras     | Se entra a un proyecto por URL directa (desde un mensaje, por ejemplo) y la página dice dónde está |
@@ -254,7 +254,7 @@ Los 8 principios de Dan Brown se aplican así:
 | Aceptar una postulación                        | Inicio del colectivo          | 2                   |
 | Rechazar una postulación                       | Inicio del colectivo          | 3                   |
 | Dar de baja una colaboración                   | Inicio de quien colabora      | 3                   |
-| Ver los mensajes                               | Cualquier pantalla con sesión | 1                   |
+| Ver los mensajes (persona colaboradora)        | Cualquier pantalla con sesión | 1                   |
 | Crear un proyecto                              | Inicio del colectivo          | 1 más el formulario |
 | Buscar colaboradoras por habilidad             | Inicio del colectivo          | 3                   |
 
@@ -321,13 +321,13 @@ Si una pantalla admite dos disposiciones razonables (por ejemplo, filtros latera
 
 Es la deuda que señaló la review. Conviene hacerla primero porque es la base que pasa a React.
 
-1. **Un solo juego de tokens oscuros.** Hoy está duplicado en `estilos.css:88-118` y `119-147`. Se deja un bloque y se aplica a los dos selectores.
+1. **Un solo juego de tokens oscuros.** Al 13/11 estaba duplicado en `estilos.css:88-118` y `119-147`. Se deja un bloque y se aplica a los dos selectores.
 2. **Tokens que faltan:**
    - `--color-placeholder` (U10). No se crea `--color-accion-positiva`: «Aceptar» usa el verde primario (D15);
    - los breakpoints como `--medida-quiebre-*`, documentados;
-   - la escala tipográfica completa (hoy hay 1.3rem, 1.15rem y otros sueltos);
+   - la escala tipográfica completa (al 13/11 había 1.3rem, 1.15rem y otros sueltos);
    - el color del botón de peligro y del fondo del diálogo.
-3. **Los 27 estilos inline**, afuera:
+3. **Los 27 estilos inline** (al 13/11), afuera:
    - las barras pasan a `--avance: 40%` por custom property;
    - el sprite SVG, a una clase;
    - los márgenes, a utilidades de espaciado.
@@ -347,7 +347,7 @@ Es la deuda que señaló la review. Conviene hacerla primero porque es la base q
 | U5  | `aria-disabled` con el motivo visible y enlazado                                                                  | Button               |
 | U6  | Contadores derivados del mismo dato que la lista                                                                  | (comportamiento)     |
 | U7  | Lista equivalente al mapa, pines diferenciados por forma además de color, operables con teclado. Leaflet en React | Mapa + lista         |
-| U8  | Cabecera compacta en móvil y filtros en un Disclosure «Filtrar (n)»                                               | Header, Disclosure   |
+| U8  | Cabecera compacta en móvil y chips de filtro (decisiones 7 y 11)                                                  | Header, filtros      |
 | U9  | Sin «Aplicar»: los filtros escriben la query string                                                               | Filtros              |
 | U10 | Placeholder por token                                                                                             | Field                |
 | U11 | Revisión de textos con el filtro de tono y voz neutra                                                             | Todos                |
