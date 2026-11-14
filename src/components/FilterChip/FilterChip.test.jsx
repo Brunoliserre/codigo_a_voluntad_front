@@ -52,6 +52,11 @@ describe.each(['desplegable', 'hoja'])('FilterChip en modo %s', (modo) => {
     render(<Pantalla modo={modo} />);
     const chip = screen.getByRole('button', { name: 'Habilidades' });
     expect(chip).toHaveAttribute('aria-expanded', 'false');
+    // El chevrón «desplegar» es decorativo: no suma nada al nombre del botón.
+    expect(chip.querySelector('svg[data-icono="desplegar"]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
 
     await user.tab();
     await user.tab();

@@ -40,6 +40,36 @@ describe('PostulanteCard', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  test('anónima pendiente con colaboradora en el DTO: igual no muestra el nombre (defensa de D6)', async () => {
+    const user = userEvent.setup();
+    const base = postulacion(K.camilaTurnosFrontend);
+    const p = {
+      ...base,
+      colaboradora: { id: 'colaboradora-filtrada', nombreVisible: 'Nombre Filtrado' },
+    };
+    expect(p.anonima).toBe(true);
+    expect(p.estado).toBe('PENDIENTE');
+    const onAceptar = vi.fn();
+    montar({ postulacion: p, numeroAnonima: 3, onAceptar, onRechazar: () => {} });
+
+    const tarjeta = screen.getByRole('article', { name: 'Postulación anónima 3' });
+    expect(tarjeta).not.toHaveTextContent('Nombre Filtrado');
+    expect(within(tarjeta).queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText(/aparece como «Persona anónima»/)).not.toBeInTheDocument();
+    expect(
+      within(tarjeta).getByRole('list', { name: 'Habilidades de Postulación anónima 3' })
+    ).toBeInTheDocument();
+
+    const aceptar = screen.getByRole('button', { name: 'Aceptar postulación anónima 3' });
+    expect(
+      screen.getByRole('button', { name: 'Rechazar postulación anónima 3' })
+    ).toBeInTheDocument();
+    await user.tab();
+    expect(aceptar).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onAceptar).toHaveBeenCalledWith(p);
+  });
+
   test('muestra habilidades y presentación para evaluar', () => {
     const p = postulacion(K.valentinaTurnosFrontend);
     montar({ postulacion: p });

@@ -19,16 +19,22 @@ const enlaceDeContacto = (medio) => {
  * Tarjeta de una postulación, vista por el colectivo dueño del proyecto (Postulaciones recibidas, N-005).
  * Patrón Card + acciones (lineamientos, sección 3).
  *
- * Quién se postuló (D5, D6, D7):
- * - Con nombre visible: el nombre es un enlace al perfil público (/colaboradoras/:id).
- * - Anónima: «Postulación anónima N», sin nombre ni enlace.
+ * Quién se postuló (D5, D6, D7). La persona elige al postularse si es anónima (casilla, D5):
+ * - No anónima: el nombre es un enlace al perfil público (/colaboradoras/:id), ya en la postulación pendiente.
+ *   (Hoy el backend oculta la identidad de toda pendiente; mostrarla en las no anónimas es la dependencia nueva
+ *   «identidad de la pendiente no anónima». Mientras llegue `colaboradora` null no hay nombre que mostrar y la
+ *   tarjeta usa el rótulo de `numeroAnonima`.)
+ * - Anónima pendiente: «Postulación anónima N», sin nombre ni enlace, aunque el DTO trajera `colaboradora`: la
+ *   tarjeta no lo muestra, así un cambio del backend para las no anónimas no filtra el nombre de una anónima.
+ *   N es la numeración propia de cada perfil (decisión 8, ver nombreAnonima.js); las que tienen nombre no llevan.
  * - Anónima ya aceptada: el colectivo dueño ve el nombre (el backend lo devuelve en `colaboradora`) y una nota
  *   dice que en la página pública aparece como «Persona anónima».
  * - El contacto se muestra solo si la postulación está ACEPTADA y la pantalla pasa `contacto`.
  *
  * Acciones: solo con la postulación PENDIENTE y si la pantalla pasa los callbacks. La tarjeta no decide nada ni
- * abre diálogos: «Aceptar» llama a `onAceptar` y «Rechazar» a `onRechazar`, y la pantalla confirma con
- * ConfirmDialog y llama a la API (decisión 12). «Aceptar» va con la variante principal (verde, decisión 24) y
+ * abre diálogos: «Aceptar» llama a `onAceptar` y «Rechazar» a `onRechazar`. Cómo las usa la pantalla (decisión 12
+ * de la maqueta, confirmada el 14/11): «Aceptar» es directo, sin diálogo: llama a la API y avisa con un toast;
+ * «Rechazar» confirma antes con ConfirmDialog. «Aceptar» va con la variante principal (verde, decisión 24) y
  * «Rechazar» con contorno. Los dos dicen a quién: «Aceptar a Ana», «Rechazar postulación anónima 1».
  *
  * Props
@@ -36,7 +42,8 @@ const enlaceDeContacto = (medio) => {
  *                 src/mocks/serializadores.js): id, estado, anonima, fechaPostulacion, fechaInicio,
  *                 perfil { descripcion }, colaboradora { id, nombreVisible } | null,
  *                 postulante { habilidades, presentacion }.
- * - `numeroAnonima` el N de «Postulación anónima N». Lo calcula la pantalla (por perfil y orden de llegada).
+ * - `numeroAnonima` el N de «Postulación anónima N». Lo calcula la pantalla: numeración propia de cada perfil,
+ *                 por orden de llegada (decisión 8). Solo para las anónimas.
  * - `contacto`    el DTO de GET /api/colaboradoras/:id/contacto ({ medioPreferido, mediosDeContacto }). Solo se
  *                 muestra con la postulación aceptada.
  * - `onAceptar(postulacion)`, `onRechazar(postulacion)` callbacks de las acciones. Sin callback no hay botón.
@@ -66,7 +73,8 @@ export default function PostulanteCard({
   const { estado, colaboradora, anonima, perfil, postulante } = postulacion;
   const pendiente = estado === EstadoColaboracion.PENDIENTE;
   const aceptada = estado === EstadoColaboracion.ACEPTADA;
-  const nombre = colaboradora?.nombreVisible ?? null;
+  // D6: una anónima pendiente nunca muestra el nombre, aunque el DTO lo traiga.
+  const nombre = anonima && pendiente ? null : (colaboradora?.nombreVisible ?? null);
   const quien = nombre ?? nombreAnonima(numeroAnonima);
   const textoAceptar = nombre ? `Aceptar a ${nombre}` : `Aceptar ${quien.toLowerCase()}`;
   const textoRechazar = nombre ? `Rechazar a ${nombre}` : `Rechazar ${quien.toLowerCase()}`;

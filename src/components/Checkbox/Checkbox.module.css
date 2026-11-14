@@ -27,9 +27,9 @@
 /* La casilla queda centrada con la primera línea del texto, aunque el texto ocupe varias. */
 .casilla {
   flex: none;
-  width: var(--tam-icono);
-  height: var(--tam-icono);
-  margin: calc((1lh - var(--tam-icono)) / 2) 0 0;
+  width: var(--casilla-tamano);
+  height: var(--casilla-tamano);
+  margin: calc((1lh - var(--casilla-tamano)) / 2) 0 0;
   accent-color: var(--color-accion);
   cursor: inherit;
 }
@@ -50,6 +50,6 @@
 
 /* La ayuda y el error se alinean con el texto de la etiqueta, no con la casilla. */
 .aparte {
-  padding-inline-start: calc(var(--esp-3) + var(--tam-icono) + var(--esp-3));
+  padding-inline-start: calc(var(--esp-3) + var(--casilla-tamano) + var(--esp-3));
   padding-inline-end: var(--esp-3);
 }

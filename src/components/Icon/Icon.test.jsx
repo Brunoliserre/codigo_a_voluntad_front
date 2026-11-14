@@ -39,11 +39,23 @@ describe('Icon', () => {
   test('junta los íconos de todas las pantallas de la maqueta, sin duplicar', () => {
     const nombres = Object.keys(ICONOS);
 
-    expect(nombres).toHaveLength(15);
+    expect(nombres).toHaveLength(17);
     expect(new Set(nombres).size).toBe(nombres.length);
     expect(nombres).toEqual(
       expect.arrayContaining(['pin', 'luna', 'sol', 'lista', 'mapa', 'check', 'abajo', 'persona'])
     );
+  });
+
+  test('desplegar (chevrón) y menu (hamburguesa) son íconos de línea, como los de la navegación', () => {
+    for (const nombre of ['desplegar', 'menu']) {
+      expect(ICONOS[nombre]?.trazo, nombre).toBe(true);
+      const { container, unmount } = render(<Icon nombre={nombre} />);
+      expect(
+        container.querySelector(`svg[data-icono="${nombre}"] path`),
+        nombre
+      ).toBeInTheDocument();
+      unmount();
+    }
   });
 
   test('un nombre inexistente avisa por consola y no dibuja nada', () => {

@@ -49,7 +49,7 @@
   height: var(--tam-icono);
   fill: none;
   stroke: var(--banner-acento);
-  stroke-width: var(--spinner-trazo);
+  stroke-width: var(--icono-trazo);
   stroke-linecap: round;
 }
 

@@ -111,9 +111,9 @@
 
 .marca {
   flex: none;
-  width: var(--tam-icono);
-  height: var(--tam-icono);
-  margin: calc((1lh - var(--tam-icono)) / 2) 0 0;
+  width: var(--casilla-tamano);
+  height: var(--casilla-tamano);
+  margin: calc((1lh - var(--casilla-tamano)) / 2) 0 0;
   accent-color: var(--color-accion);
   cursor: inherit;
 }

@@ -51,6 +51,24 @@ export default {
       ),
     },
     {
+      nombre: 'Desplegar, abajo y menú',
+      descripcion:
+        '«desplegar» es el chevrón de un control que abre una lista o un panel (FilterChip) y gira al abrir; «abajo» es una flecha con asta. «menu» es la hamburguesa de tres líneas.',
+      render: () => (
+        <div className={styles.fila}>
+          <span>
+            <Icon nombre="desplegar" /> desplegar
+          </span>
+          <span>
+            <Icon nombre="abajo" /> abajo
+          </span>
+          <span>
+            <Icon nombre="menu" /> menu
+          </span>
+        </div>
+      ),
+    },
+    {
       nombre: 'Color',
       descripcion: 'Usan currentColor: cambian con el color del texto, también en el tema oscuro.',
       render: () => (

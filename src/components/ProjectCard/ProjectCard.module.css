@@ -23,7 +23,12 @@
   font-size: var(--titulo-3);
 }
 
+/* El enlace mismo mide al menos 44 px de alto (lineamientos 6.1), no solo su ::after: con un título de una línea
+   el texto queda centrado en ese alto. */
 .enlace {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--toque-minimo);
   color: inherit;
   text-decoration: none;
 }
@@ -98,16 +103,6 @@
   padding: var(--pildora-relleno-bloque) var(--esp-3);
   border-radius: var(--radio-pildora);
   box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
-  font-size: var(--texto-chico);
-}
-
-/* Perfil sin tope de lugares: mismo aspecto que un CupoChip libre (CupoChip no acepta cupo null). */
-.sinLimite {
-  display: inline-block;
-  max-width: 100%;
-  padding: var(--pildora-relleno-bloque) var(--esp-3);
-  border-radius: var(--radio-pildora);
-  background: var(--color-superficie-alt);
   font-size: var(--texto-chico);
 }
 

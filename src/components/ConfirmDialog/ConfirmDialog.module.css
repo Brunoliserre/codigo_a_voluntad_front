@@ -14,7 +14,7 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  width: min(100% - 2 * var(--margen-lateral), var(--acceso-ancho-max));
+  width: min(100% - 2 * var(--margen-lateral), var(--dialogo-ancho-max));
   max-height: calc(100dvh - 2 * var(--esp-4));
   overflow-y: auto;
   padding: var(--esp-5);
@@ -66,7 +66,7 @@
   margin-top: var(--esp-1);
   fill: none;
   stroke: var(--color-error);
-  stroke-width: var(--spinner-trazo);
+  stroke-width: var(--icono-trazo);
   stroke-linecap: round;
 }
 
