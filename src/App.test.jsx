@@ -1,13 +1,24 @@
 import { render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
-import App from './App.jsx';
+import { rutas } from './rutas.jsx';
 
-// Test de humo: comprueba que Vitest, jsdom y Testing Library están bien configurados.
-// Se reemplaza por el test de integración de la primera funcionalidad real.
+function montar(ruta) {
+  const router = createMemoryRouter(rutas, { initialEntries: [ruta] });
+  render(<RouterProvider router={router} />);
+}
+
 describe('App', () => {
-  test('se renderiza', () => {
-    render(<App />);
+  test('la portada provisoria muestra el nombre del sitio y lleva al catálogo en desarrollo', () => {
+    montar('/');
 
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Código a Voluntad' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver el catálogo de componentes' })).toHaveAttribute(
+      'href',
+      '/catalogo'
+    );
   });
 });
