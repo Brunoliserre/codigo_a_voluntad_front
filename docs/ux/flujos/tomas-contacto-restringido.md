@@ -32,7 +32,9 @@ Componentes: Skeleton, Banner y Button. El bloque es una `<dl>` con estilos de t
 
 1. En una tarjeta del equipo (o recién aceptada), el bloque pide el contacto de esa persona.
 2. Con 200 muestra el nombre visible, el medio preferido marcado en palabras y los demás medios.
-3. El email es un enlace `mailto:`; WhatsApp y SMS, texto seleccionable.
+3. El email es un enlace `mailto:`. WhatsApp es un enlace que abre la app (`https://wa.me/‹número›`) y SMS, un enlace `sms:‹número›`; al lado, el número visible y seleccionable, para copiarlo si el enlace no abre (decidido el 14/11/2026).
+
+- El backend guarda el `valor` como texto libre y no valida el formato del número. Propuesta, no decidida (lo decidido: enlace que abre la app y número visible al lado): para el enlace, el front deja solo los dígitos (y el `+` inicial en `sms:`); el número visible va tal como lo cargó la persona. Si después de limpiar no queda ningún dígito, no hay enlace: solo el texto.
 
 - **403:** el bloque se reemplaza por el estado «sin permiso», con un camino de vuelta, y la lista del equipo se vuelve a pedir (la persona pudo darse de baja recién o el proyecto finalizarse).
 - **401:** rige D9, sesión vencida y regreso.
@@ -42,28 +44,29 @@ Componentes: Skeleton, Banner y Button. El bloque es una `<dl>` con estilos de t
 
 ## 5. Estados
 
-| Estado            | Texto                                                                                                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Con datos         | Título del bloque: «Contacto de ‹nombre›». Medio preferido con el rótulo «Prefiere este medio». Ayuda: «Usalo solo para coordinar el trabajo en este proyecto.»                                         |
-| Vacío             | «‹nombre› todavía no cargó medios de contacto.»                                                                                                                                                         |
-| Cargando          | Skeleton de dos renglones con `aria-busy` en el bloque                                                                                                                                                  |
-| Error de red      | «No pudimos cargar el contacto. Revisá la conexión y probá de nuevo.» Botón «Reintentar»                                                                                                                |
-| Sin permiso (403) | «No tenés acceso a este contacto. Un colectivo ve el contacto de una persona solo mientras está en el equipo de uno de sus proyectos activos.» Botón «Volver a cargar el equipo»                        |
-| No existe (404)   | «No encontramos a esta persona.» Se vuelve a pedir la lista                                                                                                                                             |
-| Validación        | No aplica: no hay campos                                                                                                                                                                                |
-| Éxito             | No aplica: es una lectura, sin toast                                                                                                                                                                    |
-| Deshabilitado     | Pendiente o rechazada: no hay bloque ni botón para pedirlo; la tarjeta dice «El contacto se ve al aceptar la postulación.» Proyecto finalizado: «El proyecto está finalizado: ya no se ve el contacto.» |
-| 409               | No aplica: este GET no responde 409                                                                                                                                                                     |
+| Estado            | Texto                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Con datos         | Título del bloque: «Contacto de ‹nombre›». Medio preferido con el rótulo «Prefiere este medio». WhatsApp: enlace que abre la app (`wa.me/…`) y el número al lado. SMS: enlace `sms:` y el número al lado. Propuesta de texto, no decidida: «Abrir WhatsApp», «Mandar un SMS» y, en la ayuda, «Si el enlace no abre, copiá el número.». Ayuda: «Usalo solo para coordinar el trabajo en este proyecto.» |
+| Vacío             | «‹nombre› todavía no cargó medios de contacto.»                                                                                                                                                                                                                                                                                                                                                        |
+| Cargando          | Skeleton de dos renglones con `aria-busy` en el bloque                                                                                                                                                                                                                                                                                                                                                 |
+| Error de red      | «No pudimos cargar el contacto. Revisá la conexión y probá de nuevo.» Botón «Reintentar»                                                                                                                                                                                                                                                                                                               |
+| Sin permiso (403) | «No tenés acceso a este contacto. Un colectivo ve el contacto de una persona solo mientras está en el equipo de uno de sus proyectos activos.» Botón «Volver a cargar el equipo»                                                                                                                                                                                                                       |
+| No existe (404)   | «No encontramos a esta persona.» Se vuelve a pedir la lista                                                                                                                                                                                                                                                                                                                                            |
+| Validación        | No aplica: no hay campos                                                                                                                                                                                                                                                                                                                                                                               |
+| Éxito             | No aplica: es una lectura, sin toast                                                                                                                                                                                                                                                                                                                                                                   |
+| Deshabilitado     | Pendiente o rechazada: no hay bloque ni botón para pedirlo; la tarjeta dice «El contacto se ve al aceptar la postulación.» Proyecto finalizado: «El proyecto está finalizado: ya no se ve el contacto.»                                                                                                                                                                                                |
+| 409               | No aplica: este GET no responde 409                                                                                                                                                                                                                                                                                                                                                                    |
 
 ## 6. Accesibilidad
 
 - `<section aria-labelledby>` con su `<h4>` «Contacto de ‹nombre›». Los medios, una `<dl>`: `<dt>` el tipo y `<dd>` el valor.
 - «Prefiere este medio» va en texto junto al medio, no como un ícono ni un color solo.
-- El enlace de email tiene nombre completo: «Escribir a ‹nombre› por email: ‹valor›».
+- El enlace de email tiene nombre completo: «Escribir a ‹nombre› por email: ‹valor›». Los de WhatsApp y SMS también (propuesta, no decidida): «Abrir WhatsApp para escribirle a ‹nombre›» y «Mandarle un SMS a ‹nombre›»; el de WhatsApp avisa que abre otra app o sitio.
+- El número queda como texto aparte del enlace, para que se pueda seleccionar sin activar el enlace.
 - Cargando, error y sin permiso se anuncian en una región `aria-live="polite"` del bloque; el foco no se mueve. Si el 403 llega después de una acción de la persona (por ejemplo, al volver a cargar), el foco va al título del bloque.
 - Los valores no se cortan con elipsis: se parten en varias líneas (`overflow-wrap`) para que se lean enteros a 320 px.
 
 ## Dudas de diseño
 
 - **403 en el bloque o en la pantalla.** El [mapa del sitio](../mapa-sitio.md#colectivo) dice que sin acceso «la pantalla falla con Sin permiso (403)». Esta ficha propone que falle solo el bloque, para no tapar al resto del equipo. Hace falta decidirlo con un boceto de la tarjeta en los dos casos.
-- **Enlaces de acción.** ¿WhatsApp y SMS van como enlaces (`https://wa.me/…`, `sms:`) o como texto para copiar? El backend no valida el formato del número, así que un enlace puede no abrir.
+- Decidido el 14/11/2026: WhatsApp y SMS van como enlace que abre la app (`wa.me/…`, `sms:`), con el número visible al lado para copiarlo.
