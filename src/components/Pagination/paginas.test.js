@@ -1,0 +1,128 @@
+import { describe, expect, test } from 'vitest';
+import { MAX_CASILLAS, SALTO, calcularCasillas, enlaceAPagina, limitarPagina } from './paginas.js';
+
+describe('calcularCasillas', () => {
+  test('1 página: una sola casilla', () => {
+    expect(calcularCasillas(1, 1)).toEqual([1]);
+  });
+
+  test('2 páginas: las dos, sea cual sea la actual', () => {
+    expect(calcularCasillas(1, 2)).toEqual([1, 2]);
+    expect(calcularCasillas(2, 2)).toEqual([1, 2]);
+  });
+
+  test('7 páginas: caben todas, sin saltos', () => {
+    for (const actual of [1, 4, 7]) {
+      expect(calcularCasillas(actual, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    }
+  });
+
+  test('8 páginas: ya hay un salto en cada posición de la actual', () => {
+    expect(calcularCasillas(1, 8)).toEqual([1, 2, 3, 4, 5, SALTO, 8]);
+    expect(calcularCasillas(4, 8)).toEqual([1, 2, 3, 4, 5, SALTO, 8]);
+    expect(calcularCasillas(5, 8)).toEqual([1, SALTO, 4, 5, 6, 7, 8]);
+    expect(calcularCasillas(8, 8)).toEqual([1, SALTO, 4, 5, 6, 7, 8]);
+  });
+
+  test('9 páginas: salto al final, en los dos lados y al principio', () => {
+    expect(calcularCasillas(1, 9)).toEqual([1, 2, 3, 4, 5, SALTO, 9]);
+    expect(calcularCasillas(3, 9)).toEqual([1, 2, 3, 4, 5, SALTO, 9]);
+    expect(calcularCasillas(4, 9)).toEqual([1, 2, 3, 4, 5, SALTO, 9]);
+    expect(calcularCasillas(5, 9)).toEqual([1, SALTO, 4, 5, 6, SALTO, 9]);
+    expect(calcularCasillas(6, 9)).toEqual([1, SALTO, 5, 6, 7, 8, 9]);
+    expect(calcularCasillas(9, 9)).toEqual([1, SALTO, 5, 6, 7, 8, 9]);
+  });
+
+  test('50 páginas: extremos y medio', () => {
+    expect(calcularCasillas(1, 50)).toEqual([1, 2, 3, 4, 5, SALTO, 50]);
+    expect(calcularCasillas(25, 50)).toEqual([1, SALTO, 24, 25, 26, SALTO, 50]);
+    expect(calcularCasillas(46, 50)).toEqual([1, SALTO, 45, 46, 47, SALTO, 50]);
+    expect(calcularCasillas(47, 50)).toEqual([1, SALTO, 46, 47, 48, 49, 50]);
+    expect(calcularCasillas(48, 50)).toEqual([1, SALTO, 46, 47, 48, 49, 50]);
+    expect(calcularCasillas(50, 50)).toEqual([1, SALTO, 46, 47, 48, 49, 50]);
+  });
+
+  test('nunca pasa de 7 casillas y siempre incluye la primera, la última y la actual', () => {
+    for (const total of [1, 2, 3, 6, 7, 8, 9, 10, 11, 20, 50, 200]) {
+      for (let actual = 1; actual <= total; actual++) {
+        const casillas = calcularCasillas(actual, total);
+        expect(casillas.length).toBeLessThanOrEqual(MAX_CASILLAS);
+        expect(casillas).toContain(1);
+        expect(casillas).toContain(total);
+        expect(casillas).toContain(actual);
+      }
+    }
+  });
+
+  test('las páginas van en orden creciente y un salto solo reemplaza páginas que se omiten', () => {
+    for (const total of [8, 9, 10, 20, 50]) {
+      for (let actual = 1; actual <= total; actual++) {
+        const casillas = calcularCasillas(actual, total);
+        casillas.forEach((casilla, i) => {
+          if (casilla !== SALTO) return;
+          const antes = casillas[i - 1];
+          const despues = casillas[i + 1];
+          expect(despues - antes).toBeGreaterThan(1);
+        });
+        const numeros = casillas.filter((casilla) => casilla !== SALTO);
+        expect(numeros).toEqual([...numeros].sort((a, b) => a - b));
+      }
+    }
+  });
+
+  test('una actual fuera de rango se limita a la última o a la primera', () => {
+    expect(calcularCasillas(99, 9)).toEqual(calcularCasillas(9, 9));
+    expect(calcularCasillas(0, 9)).toEqual(calcularCasillas(1, 9));
+    expect(calcularCasillas(-4, 9)).toEqual(calcularCasillas(1, 9));
+    expect(calcularCasillas(NaN, 9)).toEqual(calcularCasillas(1, 9));
+  });
+
+  test('sin páginas no hay casillas', () => {
+    expect(calcularCasillas(1, 0)).toEqual([]);
+    expect(calcularCasillas(1, -3)).toEqual([]);
+  });
+
+  test('el máximo se puede cambiar', () => {
+    expect(calcularCasillas(1, 20, 5)).toEqual([1, 2, 3, SALTO, 20]);
+    expect(calcularCasillas(10, 20, 5)).toEqual([1, SALTO, 10, SALTO, 20]);
+    expect(calcularCasillas(1, 20, 9).length).toBe(9);
+  });
+});
+
+describe('limitarPagina', () => {
+  test('deja pasar una página válida', () => {
+    expect(limitarPagina(3, 9)).toBe(3);
+    expect(limitarPagina('3', 9)).toBe(3);
+  });
+
+  test('más allá de la última se toma la última', () => {
+    expect(limitarPagina(12, 9)).toBe(9);
+  });
+
+  test('lo que no es un número válido es la primera', () => {
+    expect(limitarPagina(null, 9)).toBe(1);
+    expect(limitarPagina('abc', 9)).toBe(1);
+    expect(limitarPagina(0, 9)).toBe(1);
+    expect(limitarPagina(-2, 9)).toBe(1);
+    expect(limitarPagina(undefined, 9)).toBe(1);
+  });
+});
+
+describe('enlaceAPagina', () => {
+  test('cambia solo la página y conserva el resto de la query', () => {
+    expect(enlaceAPagina('/proyectos', '?q=huerta&perfil=back&pagina=3', 4)).toBe(
+      '/proyectos?q=huerta&perfil=back&pagina=4'
+    );
+  });
+
+  test('agrega la página si no estaba, también la 1', () => {
+    expect(enlaceAPagina('/proyectos', '', 1)).toBe('/proyectos?pagina=1');
+    expect(enlaceAPagina('/proyectos', '?q=comedor', 2)).toBe('/proyectos?q=comedor&pagina=2');
+  });
+
+  test('conserva los valores repetidos y los caracteres especiales', () => {
+    expect(enlaceAPagina('/proyectos', 'perfil=back&perfil=front&q=a%20b', 2)).toBe(
+      '/proyectos?perfil=back&perfil=front&q=a+b&pagina=2'
+    );
+  });
+});
