@@ -1,0 +1,284 @@
+import {
+  ESTADOS_DE_PARTICIPACION,
+  EstadoColaboracion,
+  EstadoDeEnvio,
+  EstadoEntregaExterna,
+  EstadoProyecto,
+} from './dominio.js';
+import { db } from './estado.js';
+
+/**
+ * De las tablas de los fixtures a lo que responde la API: son los DTO de src/dtos/ del backend (origin/dev)
+ * más el contrato final de X-04 (datos embebidos). Lo que depende de la fecha de hoy (`aceptaPostulaciones`) se
+ * calcula al responder.
+ */
+
+// --- Cálculos de dominio ---
+
+export const nombreVisible = (colaboradora) =>
+  colaboradora.nickname ?? [colaboradora.nombre, colaboradora.apellido].filter(Boolean).join(' ');
+
+/** Activo, con la convocatoria abierta y la fecha de cierre (si hay) todavía no vencida. */
+export const aceptaPostulaciones = (proyecto, hoy = new Date()) =>
+  proyecto.estado === EstadoProyecto.ACTIVO &&
+  proyecto.busquedaAbierta &&
+  (!proyecto.busquedaHasta || new Date(proyecto.busquedaHasta) >= hoy);
+
+/** Porcentaje del último logro cargado (por fecha); 0 si todavía no hay logros. */
+export const porcentajeActual = (proyecto) => {
+  const ultimo = [...proyecto.logros].sort((a, b) => new Date(b.fecha) - new Date(a.fecha))[0];
+  return ultimo ? ultimo.porcentajeConcrecion : 0;
+};
+
+export const esParticipacion = (colaboracion) =>
+  ESTADOS_DE_PARTICIPACION.includes(colaboracion.estado);
+
+/** Cuántas personas ocupan hoy el cupo de un perfil (las ACEPTADAS). */
+export const ocupantesDelPerfil = (perfilId) =>
+  db.colaboraciones.filter(
+    (c) => c.perfilId === perfilId && c.estado === EstadoColaboracion.ACEPTADA
+  ).length;
+
+const proyectoDe = (colaboracion) => db.proyectos.find((p) => p.id === colaboracion.proyectoId);
+const perfilDe = (colaboracion) =>
+  proyectoDe(colaboracion).perfiles.find((p) => p.id === colaboracion.perfilId);
+const colaboradoraDe = (colaboracion) =>
+  db.colaboradoras.find((c) => c.id === colaboracion.colaboradoraId);
+
+// --- DTO ---
+
+export const habilidadDTO = (habilidad) => ({
+  id: habilidad.id,
+  titulo: habilidad.titulo,
+  codigo: habilidad.codigo,
+  descripcion: habilidad.descripcion,
+});
+
+const habilidadesDeIds = (ids) =>
+  ids
+    .map((id) => db.habilidades.find((h) => h.id === id))
+    .filter(Boolean)
+    .map(habilidadDTO);
+
+export const usuarioDTO = (usuario) => ({
+  id: usuario.id,
+  email: usuario.email,
+  rol: usuario.rol,
+  colectivoId: usuario.colectivoId,
+  colaboradoraId: usuario.colaboradoraId,
+});
+
+export const colectivoDTO = (colectivo) => ({
+  id: colectivo.id,
+  nombre: colectivo.nombre,
+  descripcion: colectivo.descripcion,
+  tipoColectivo: colectivo.tipoColectivo,
+  ubicacion: colectivo.ubicacion,
+  alcanceNacional: colectivo.ubicacion === null,
+});
+
+/**
+ * Colectivo embebido en el proyecto. X-04: nombre y ubicación (origin/feat/codigo-de-error trae solo
+ * `{ id, nombre }`; la ubicación es lo que falta para que Explorar no pida cada colectivo por separado).
+ */
+const colectivoResumen = (colectivoId) => {
+  const colectivo = db.colectivos.find((c) => c.id === colectivoId);
+  return colectivo
+    ? { id: colectivo.id, nombre: colectivo.nombre, ubicacion: colectivo.ubicacion } // X-04
+    : null;
+};
+
+export const perfilDTO = (perfil) => ({
+  id: perfil.id,
+  descripcion: perfil.descripcion,
+  compromiso: { unidad: perfil.compromiso.unidad, cantidad: perfil.compromiso.cantidad },
+  modalidades: perfil.modalidades,
+  cupo: perfil.cupo ?? null,
+  habilidadesRequeridas: habilidadesDeIds(perfil.habilidadesRequeridasIds),
+  habilidadesOpcionales: habilidadesDeIds(perfil.habilidadesOpcionalesIds),
+});
+
+export const logroDTO = (logro) => ({
+  id: logro.id,
+  descripcion: logro.descripcion,
+  porcentajeConcrecion: logro.porcentajeConcrecion,
+  fecha: logro.fecha,
+});
+
+export const proyectoDTO = (proyecto) => ({
+  id: proyecto.id,
+  titulo: proyecto.titulo,
+  descripcion: proyecto.descripcion,
+  estado: proyecto.estado,
+  colectivoId: proyecto.colectivoId,
+  colectivo: colectivoResumen(proyecto.colectivoId), // X-04
+  enlaceSistema: proyecto.enlaceSistema,
+  enlaceCodigoFuente: proyecto.enlaceCodigoFuente,
+  busquedaAbierta: proyecto.busquedaAbierta,
+  busquedaHasta: proyecto.busquedaHasta,
+  aceptaPostulaciones: aceptaPostulaciones(proyecto),
+  porcentajeActual: porcentajeActual(proyecto),
+  perfiles: proyecto.perfiles.map(perfilDTO),
+  logros: proyecto.logros.map(logroDTO),
+  // Quiénes participan (ACEPTADA, ocupan el perfil) o participaron (FINALIZADA). De una anónima se muestra
+  // la contribución pero no quién la hizo (D7: «Persona anónima» ocupando el lugar)
+  colaboraciones: db.colaboraciones
+    .filter((c) => c.proyectoId === proyecto.id && esParticipacion(c))
+    .map((c) => ({
+      id: c.id,
+      estado: c.estado,
+      perfilId: c.perfilId,
+      anonima: c.anonima,
+      colaboradora: c.anonima
+        ? null
+        : { id: c.colaboradoraId, nombreVisible: nombreVisible(colaboradoraDe(c)) },
+      fechaInicio: c.fechaInicio,
+      fechaFin: c.fechaFin,
+    })),
+});
+
+const quienEs = (colaboracion) => {
+  const colaboradora = colaboradoraDe(colaboracion);
+  return { id: colaboradora.id, nombreVisible: nombreVisible(colaboradora) };
+};
+
+/** Colaboración tal como la ve la propia persona (con motivoBaja y bajaPor). Anónima: colaboradora null. */
+export const colaboracionDTO = (colaboracion) => {
+  const proyecto = proyectoDe(colaboracion);
+  const perfil = perfilDe(colaboracion);
+  return {
+    id: colaboracion.id,
+    estado: colaboracion.estado,
+    fechaPostulacion: colaboracion.fechaPostulacion,
+    fechaInicio: colaboracion.fechaInicio,
+    fechaFin: colaboracion.fechaFin,
+    motivoBaja: colaboracion.motivoBaja,
+    bajaPor: colaboracion.bajaPor,
+    anonima: colaboracion.anonima,
+    proyecto: { id: proyecto.id, titulo: proyecto.titulo, estado: proyecto.estado },
+    perfil: {
+      id: perfil.id,
+      descripcion: perfil.descripcion,
+      compromiso: { unidad: perfil.compromiso.unidad, cantidad: perfil.compromiso.cantidad },
+      modalidades: perfil.modalidades,
+    },
+    colaboradora: colaboracion.anonima ? null : quienEs(colaboracion),
+  };
+};
+
+/** Vista pública (GET /colaboraciones): sin motivoBaja ni bajaPor. */
+export const colaboracionPublicaDTO = (colaboracion) => {
+  const publica = colaboracionDTO(colaboracion);
+  delete publica.motivoBaja;
+  delete publica.bajaPor;
+  return publica;
+};
+
+/**
+ * Vista del colectivo dueño del proyecto (GET /proyectos/:id/postulaciones y sus cambios de estado).
+ *  - D6: una postulación con nombre visible muestra el nombre (con enlace al perfil público); una anónima no,
+ *    y la tarjeta dice «Postulación anónima N».
+ *  - D7 / X-08: una anónima ya aceptada se le revela al colectivo dueño (nombre y contacto); hacia el público
+ *    sigue siendo «Persona anónima». El backend de origin/dev todavía no revela nada antes de aceptar ni
+ *    después: depende de X-08 y de que D6 llegue al backend.
+ *  - `postulante`: habilidades y presentación para evaluar.
+ */
+export const colaboracionParaElColectivoDTO = (colaboracion) => {
+  const colaboradora = colaboradoraDe(colaboracion);
+  const reveladaAlColectivo = !colaboracion.anonima || colaboracion.fechaInicio !== null; // D6, D7, X-08
+  return {
+    ...colaboracionDTO(colaboracion),
+    colaboradora: reveladaAlColectivo ? quienEs(colaboracion) : null,
+    postulante: {
+      habilidades: habilidadesDeIds(colaboradora.habilidadIds),
+      presentacion: colaboradora.presentacion,
+    },
+  };
+};
+
+/**
+ * Perfil público de la colaboradora. Solo el tipo de cada medio de contacto (el valor es privado). Sus
+ * colaboraciones son las participaciones con nombre visible: las postulaciones en curso y las anónimas no
+ * figuran, para no revelar a quién corresponde una anónima.
+ */
+export const colaboradoraDTO = (colaboradora) => ({
+  id: colaboradora.id,
+  nombre: colaboradora.nombre,
+  apellido: colaboradora.apellido,
+  nickname: colaboradora.nickname,
+  nombreVisible: nombreVisible(colaboradora),
+  cuentaGithub: colaboradora.cuentaGithub,
+  cuentaGitlab: colaboradora.cuentaGitlab,
+  presentacion: colaboradora.presentacion,
+  aceptaMensajesInternos: colaboradora.aceptaMensajesInternos,
+  aceptaNotificacionesExternas: colaboradora.aceptaNotificacionesExternas,
+  medioPreferido: colaboradora.medioPreferido,
+  mediosDeContacto: colaboradora.mediosDeContacto.map((medio) => ({ tipo: medio.tipo })),
+  pronombres: colaboradora.pronombres.map((p) => ({
+    pronombre: p.pronombre,
+    otroPronombre: p.otroPronombre ?? null,
+  })),
+  habilidades: habilidadesDeIds(colaboradora.habilidadIds),
+  colaboraciones: db.colaboraciones
+    .filter((c) => c.colaboradoraId === colaboradora.id && esParticipacion(c) && !c.anonima)
+    .map((c) => ({
+      id: c.id,
+      estado: c.estado,
+      proyectoId: c.proyectoId,
+      proyectoTitulo: proyectoDe(c).titulo,
+      perfilDescripcion: perfilDe(c)?.descripcion ?? null,
+      fechaInicio: c.fechaInicio,
+      fechaFin: c.fechaFin,
+    })),
+});
+
+/** Único lugar donde sale el valor de cada medio de contacto. */
+export const contactoDTO = (colaboradora) => ({
+  colaboradoraId: colaboradora.id,
+  nombreVisible: nombreVisible(colaboradora),
+  medioPreferido: colaboradora.medioPreferido,
+  mediosDeContacto: colaboradora.mediosDeContacto.map((m) => ({ tipo: m.tipo, valor: m.valor })),
+});
+
+const estadoEntregaExterna = (intentos) => {
+  if (intentos.length === 0) return EstadoEntregaExterna.NO_APLICA;
+  return intentos.some((i) => i.estado === EstadoDeEnvio.ENVIADO)
+    ? EstadoEntregaExterna.ENVIADA
+    : EstadoEntregaExterna.FALLIDA;
+};
+
+/**
+ * Mensaje interno con los datos embebidos de X-04 (origin/feat/codigo-de-error): el colectivo y el proyecto
+ * (título) y el perfil, para mostrar la bandeja sin pedir cada uno por separado. Son null si ya no existen.
+ */
+export const mensajeDTO = (mensaje) => {
+  const colectivo = db.colectivos.find((c) => c.id === mensaje.colectivoId);
+  const proyecto = db.proyectos.find((p) => p.id === mensaje.proyectoId);
+  const perfil = mensaje.perfilId
+    ? proyecto?.perfiles.find((p) => p.id === mensaje.perfilId)
+    : null;
+  return {
+    id: mensaje.id,
+    colectivoId: mensaje.colectivoId,
+    proyectoId: mensaje.proyectoId,
+    perfilId: mensaje.perfilId,
+    enviadoPorId: mensaje.enviadoPorId,
+    colectivo: colectivo ? { id: colectivo.id, nombre: colectivo.nombre } : null, // X-04
+    proyecto: proyecto ? { id: proyecto.id, titulo: proyecto.titulo } : null, // X-04
+    perfil: perfil ? { id: perfil.id, descripcion: perfil.descripcion } : null, // X-04
+    contenido: mensaje.contenido,
+    fecha: mensaje.fecha,
+    leido: mensaje.leido,
+    envioExterno: {
+      estado: estadoEntregaExterna(mensaje.intentos),
+      intentos: mensaje.intentos.map((i) => ({ medio: i.medio, estado: i.estado, fecha: i.fecha })),
+    },
+  };
+};
+
+export const provinciaDTO = (provincia) => ({ id: provincia.id, nombre: provincia.nombre });
+export const localidadDTO = (localidad) => ({
+  id: localidad.id,
+  nombre: localidad.nombre,
+  municipio: localidad.municipio ? { ...localidad.municipio } : null,
+});
