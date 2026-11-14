@@ -1,0 +1,137 @@
+/* Banner: portado de .banner y .banner--error de la maqueta A2 Huerta (estilos.css). Solo tokens. */
+
+.banner {
+  display: grid;
+  gap: var(--esp-2);
+  justify-items: start;
+  padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-5);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+}
+
+/* La franja de la izquierda refuerza el título; el estado ya lo dicen el título y el ícono. */
+.aviso {
+  background: var(--color-advertencia-fondo);
+  box-shadow: inset var(--banner-marca-ancho) 0 0 var(--color-advertencia);
+  --banner-acento: var(--color-advertencia);
+}
+
+.error {
+  background: var(--color-error-fondo);
+  box-shadow: inset var(--banner-marca-ancho) 0 0 var(--color-error);
+  --banner-acento: var(--color-error);
+}
+
+/* Recibe el foco por código (enfocar): el contorno se separa un poco y sigue la forma del banner. */
+.banner:focus-visible {
+  outline-offset: var(--esp-1);
+  border-radius: var(--radio);
+}
+
+.titulo {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: start;
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+  font-size: var(--texto-grande);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulos);
+}
+
+.icono {
+  display: inline-flex;
+  flex: none;
+}
+
+.icono svg {
+  width: var(--tam-icono);
+  height: var(--tam-icono);
+  fill: none;
+  stroke: var(--banner-acento);
+  stroke-width: var(--spinner-trazo);
+  stroke-linecap: round;
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--esp-2);
+  justify-items: start;
+}
+
+.cuerpo p,
+.cuerpo ul {
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+/* Enlaces sueltos dentro del banner (acciones o texto): con alto de toque. */
+.banner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  font-weight: var(--peso-fuerte);
+}
+
+/* Botón «Reintentar»: el .btn--chico.btn--contorno de la maqueta. Se reemplaza por Button (N-103) cuando exista. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  min-width: var(--toque-minimo);
+  padding: var(--esp-1) var(--esp-4);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-compacto);
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-borde-control);
+  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.boton:hover {
+  background: var(--color-superficie-alt);
+}
+
+.boton[aria-busy='true'] {
+  cursor: progress;
+}
+
+.boton[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: var(--spinner-tamano);
+  height: var(--spinner-tamano);
+  border-radius: var(--radio-circulo);
+  border: var(--spinner-trazo) solid currentColor;
+  border-right-color: transparent;
+  animation: girar var(--motion-duracion-giro) linear infinite;
+}
+
+@keyframes girar {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton {
+    transition: none;
+  }
+
+  .boton[aria-busy='true']::before {
+    animation: none;
+  }
+}

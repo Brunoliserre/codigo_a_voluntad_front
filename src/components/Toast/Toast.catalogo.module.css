@@ -1,0 +1,20 @@
+/* Solo para las muestras de /catalogo: el botón que dispara el aviso, hasta que exista Button (N-103). */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toque-objetivo);
+  padding: var(--esp-2) var(--esp-5);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-compacto);
+  cursor: pointer;
+  background: var(--color-superficie-alt);
+  color: var(--color-texto);
+}
+
+.boton:hover {
+  background: var(--color-superficie-fuerte);
+}

@@ -1,0 +1,195 @@
+/* ConfirmDialog: portado de `dialog` de la maqueta A2 Huerta (estilos.css). Radix monta velo y contenido en un portal
+   al final del body: van con --capa-velo y --capa-hoja. Solo tokens. */
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-velo);
+  background: var(--color-velo);
+}
+
+.dialogo {
+  position: fixed;
+  z-index: var(--capa-hoja);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(100% - 2 * var(--margen-lateral), var(--acceso-ancho-max));
+  max-height: calc(100dvh - 2 * var(--esp-4));
+  overflow-y: auto;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra-alta);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+/* El contorno de foco del propio diálogo no hace falta: el foco va siempre a un botón. */
+.dialogo:focus {
+  outline: none;
+}
+
+.titulo {
+  font-size: var(--escala-6);
+  font-variation-settings: normal;
+}
+
+.descripcion,
+.contenido p {
+  margin: 0 0 var(--esp-4);
+}
+
+.contenido ul {
+  margin: 0 0 var(--esp-4);
+}
+
+.error {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: start;
+  margin-bottom: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-error-fondo);
+  color: var(--color-texto);
+  box-shadow: inset var(--banner-marca-ancho) 0 0 var(--color-error);
+}
+
+.error p {
+  margin: 0;
+}
+
+.errorIcono {
+  flex: none;
+  width: var(--tam-icono);
+  height: var(--tam-icono);
+  margin-top: var(--esp-1);
+  fill: none;
+  stroke: var(--color-error);
+  stroke-width: var(--spinner-trazo);
+  stroke-linecap: round;
+}
+
+/* La opción segura queda a la derecha en escritorio y abajo al partirse en el celular (wrap-reverse). */
+.botones {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  margin-top: var(--esp-4);
+}
+
+/* Botones: los de .btn de la maqueta. Se reemplazan por Button (N-103) cuando exista. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-objetivo);
+  min-width: var(--toque-minimo);
+  padding: var(--esp-2) var(--esp-5);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-compacto);
+  cursor: pointer;
+  background: var(--color-superficie-alt);
+  color: var(--color-texto);
+  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.boton:hover {
+  background: var(--color-superficie-fuerte);
+}
+
+.principal {
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+}
+
+.principal:hover {
+  background: var(--color-accion-hover);
+}
+
+.peligro,
+.peligro:hover {
+  background: var(--color-peligro-fondo);
+  color: var(--color-peligro-texto);
+}
+
+.boton[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* Enviando: el texto cambia («Retirando…») y un indicador gira al lado; con «reducir movimiento» no gira. */
+.boton[aria-busy='true'] {
+  cursor: progress;
+}
+
+.boton[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: var(--spinner-tamano);
+  height: var(--spinner-tamano);
+  border-radius: var(--radio-circulo);
+  border: var(--spinner-trazo) solid currentColor;
+  border-right-color: transparent;
+  animation: girar var(--motion-duracion-giro) linear infinite;
+}
+
+/* Movimiento (A2: blando): escala leve + fundido al entrar, fundido al salir. Radix espera el fin de la animación
+   para desmontar. */
+.velo[data-state='open'] {
+  animation: fundido-entrar var(--motion-duracion-media) var(--motion-curva-estado) both;
+}
+
+.velo[data-state='closed'] {
+  animation: fundido-salir var(--motion-duracion-corta) var(--motion-curva-salida) forwards;
+}
+
+.dialogo[data-state='open'] {
+  animation: dialogo-entrar var(--motion-duracion-media) var(--motion-curva) both;
+}
+
+.dialogo[data-state='closed'] {
+  animation: fundido-salir var(--motion-duracion-corta) var(--motion-curva-salida) forwards;
+}
+
+@keyframes dialogo-entrar {
+  from {
+    opacity: 0;
+    scale: var(--motion-escala-entrada);
+  }
+}
+
+@keyframes fundido-entrar {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fundido-salir {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes girar {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velo[data-state],
+  .dialogo[data-state],
+  .boton {
+    animation: none;
+    transition: none;
+  }
+
+  .boton[aria-busy='true']::before {
+    animation: none;
+  }
+}
