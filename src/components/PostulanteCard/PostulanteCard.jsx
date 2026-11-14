@@ -1,0 +1,193 @@
+import { useId } from 'react';
+import { Link } from 'react-router-dom';
+import Button from '../Button/Button.jsx';
+import StatusPill from '../StatusPill/StatusPill.jsx';
+import { EstadoColaboracion, TipoMedioDeContacto, rotulo, tono } from '../../lib/enums.js';
+import { fechaCorta } from '../../lib/formato.js';
+import { nombreAnonima } from './nombreAnonima.js';
+import styles from './PostulanteCard.module.css';
+
+const NIVELES = [3, 4, 5];
+
+const enlaceDeContacto = (medio) => {
+  if (medio.tipo === TipoMedioDeContacto.EMAIL) return `mailto:${medio.valor}`;
+  if (medio.tipo === TipoMedioDeContacto.SMS) return `sms:${medio.valor.replace(/[^\d+]/g, '')}`;
+  return null;
+};
+
+/**
+ * Tarjeta de una postulación, vista por el colectivo dueño del proyecto (Postulaciones recibidas, N-005).
+ * Patrón Card + acciones (lineamientos, sección 3).
+ *
+ * Quién se postuló (D5, D6, D7):
+ * - Con nombre visible: el nombre es un enlace al perfil público (/colaboradoras/:id).
+ * - Anónima: «Postulación anónima N», sin nombre ni enlace.
+ * - Anónima ya aceptada: el colectivo dueño ve el nombre (el backend lo devuelve en `colaboradora`) y una nota
+ *   dice que en la página pública aparece como «Persona anónima».
+ * - El contacto se muestra solo si la postulación está ACEPTADA y la pantalla pasa `contacto`.
+ *
+ * Acciones: solo con la postulación PENDIENTE y si la pantalla pasa los callbacks. La tarjeta no decide nada ni
+ * abre diálogos: «Aceptar» llama a `onAceptar` y «Rechazar» a `onRechazar`, y la pantalla confirma con
+ * ConfirmDialog y llama a la API (decisión 12). «Aceptar» va con la variante principal (verde, decisión 24) y
+ * «Rechazar» con contorno. Los dos dicen a quién: «Aceptar a Ana», «Rechazar postulación anónima 1».
+ *
+ * Props
+ * - `postulacion` (obligatorio) el DTO de GET /api/proyectos/:id/postulaciones (colaboracionParaElColectivoDTO en
+ *                 src/mocks/serializadores.js): id, estado, anonima, fechaPostulacion, fechaInicio,
+ *                 perfil { descripcion }, colaboradora { id, nombreVisible } | null,
+ *                 postulante { habilidades, presentacion }.
+ * - `numeroAnonima` el N de «Postulación anónima N». Lo calcula la pantalla (por perfil y orden de llegada).
+ * - `contacto`    el DTO de GET /api/colaboradoras/:id/contacto ({ medioPreferido, mediosDeContacto }). Solo se
+ *                 muestra con la postulación aceptada.
+ * - `onAceptar(postulacion)`, `onRechazar(postulacion)` callbacks de las acciones. Sin callback no hay botón.
+ * - `motivoSinAceptar` texto que explica por qué no se puede aceptar (cupo completo, decisión 20). Con él,
+ *                 «Aceptar» queda con aria-disabled, sigue alcanzable con Tab y la nota se lee junto al botón.
+ * - `accionEnCurso` 'aceptar' | 'rechazar' | null: muestra el botón ocupado mientras la API responde.
+ * - `nivelTitulo` 3 | 4 (por defecto) | 5.
+ * - `className` y el resto de las props van al <article>.
+ */
+export default function PostulanteCard({
+  postulacion,
+  numeroAnonima,
+  contacto,
+  onAceptar,
+  onRechazar,
+  motivoSinAceptar,
+  accionEnCurso = null,
+  nivelTitulo = 4,
+  className,
+  ...rest
+}) {
+  const idBase = useId();
+  const idTitulo = `${idBase}-titulo`;
+  const idMotivo = `${idBase}-motivo`;
+  const Titulo = `h${NIVELES.includes(nivelTitulo) ? nivelTitulo : 4}`;
+
+  const { estado, colaboradora, anonima, perfil, postulante } = postulacion;
+  const pendiente = estado === EstadoColaboracion.PENDIENTE;
+  const aceptada = estado === EstadoColaboracion.ACEPTADA;
+  const nombre = colaboradora?.nombreVisible ?? null;
+  const quien = nombre ?? nombreAnonima(numeroAnonima);
+  const textoAceptar = nombre ? `Aceptar a ${nombre}` : `Aceptar ${quien.toLowerCase()}`;
+  const textoRechazar = nombre ? `Rechazar a ${nombre}` : `Rechazar ${quien.toLowerCase()}`;
+  const textoAceptando = textoAceptar.replace(/^Aceptar/, 'Aceptando') + '…';
+  const textoRechazando = textoRechazar.replace(/^Rechazar/, 'Rechazando') + '…';
+  const habilidades = postulante?.habilidades ?? [];
+  const presentacion = postulante?.presentacion?.trim();
+  const conAcciones = pendiente && (onAceptar || onRechazar);
+
+  const clases = [styles.tarjeta, styles[estado?.toLowerCase()], className]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <article {...rest} className={clases} aria-labelledby={idTitulo} data-estado={estado}>
+      <div className={styles.cabeza}>
+        <Titulo id={idTitulo} className={styles.nombre}>
+          {nombre ? (
+            <Link to={`/colaboradoras/${colaboradora.id}`} className={styles.enlace}>
+              {nombre}
+            </Link>
+          ) : (
+            quien
+          )}
+        </Titulo>
+        <StatusPill
+          texto={rotulo(EstadoColaboracion, estado)}
+          tono={tono(EstadoColaboracion, estado)}
+        />
+      </div>
+
+      <p className={styles.meta}>
+        {perfil?.descripcion ? <span>{perfil.descripcion}</span> : null}
+        {aceptada && postulacion.fechaInicio ? (
+          <span>En el equipo desde el {fechaCorta(postulacion.fechaInicio)}</span>
+        ) : postulacion.fechaPostulacion ? (
+          <span>Se postuló el {fechaCorta(postulacion.fechaPostulacion)}</span>
+        ) : null}
+      </p>
+
+      {anonima && nombre ? (
+        <p className={styles.nota}>
+          Se postuló de forma anónima. Su nombre lo ve solo tu colectivo; en la página pública del
+          proyecto aparece como «Persona anónima».
+        </p>
+      ) : null}
+
+      {habilidades.length > 0 ? (
+        <ul className={styles.habilidades} aria-label={`Habilidades de ${quien}`}>
+          {habilidades.map((habilidad) => (
+            <li key={habilidad.id} className={styles.habilidad}>
+              {habilidad.titulo}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {presentacion ? (
+        <blockquote className={styles.presentacion}>
+          <p>{presentacion}</p>
+        </blockquote>
+      ) : (
+        <p className={styles.meta}>No escribió una presentación.</p>
+      )}
+
+      {aceptada && contacto ? (
+        <div className={styles.contacto}>
+          <p className={styles.contactoTitulo}>Contacto</p>
+          {contacto.mediosDeContacto?.length ? (
+            <ul className={styles.medios}>
+              {contacto.mediosDeContacto.map((medio) => {
+                const href = enlaceDeContacto(medio);
+                const preferido = medio.tipo === contacto.medioPreferido;
+                return (
+                  <li key={`${medio.tipo}-${medio.valor}`}>
+                    {rotulo(TipoMedioDeContacto, medio.tipo)}:{' '}
+                    {href ? <a href={href}>{medio.valor}</a> : medio.valor}
+                    {preferido ? ' (el que prefiere)' : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className={styles.meta}>No cargó medios de contacto.</p>
+          )}
+        </div>
+      ) : null}
+
+      {conAcciones ? (
+        <div className={styles.acciones}>
+          {onAceptar ? (
+            <Button
+              variante="principal"
+              tamano="chico"
+              aria-disabled={motivoSinAceptar ? 'true' : undefined}
+              aria-describedby={motivoSinAceptar ? idMotivo : undefined}
+              cargando={accionEnCurso === 'aceptar'}
+              textoCargando={textoAceptando}
+              onClick={() => onAceptar(postulacion)}
+            >
+              {textoAceptar}
+            </Button>
+          ) : null}
+          {onRechazar ? (
+            <Button
+              variante="contorno"
+              tamano="chico"
+              cargando={accionEnCurso === 'rechazar'}
+              textoCargando={textoRechazando}
+              onClick={() => onRechazar(postulacion)}
+            >
+              {textoRechazar}
+            </Button>
+          ) : null}
+          {motivoSinAceptar && onAceptar ? (
+            <p id={idMotivo} className={styles.motivo}>
+              {motivoSinAceptar}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </article>
+  );
+}
