@@ -30,11 +30,13 @@ Componentes: Field, Select, Checkbox, Button, Banner, Toast, Skeleton y ErrorPag
 ## 4. Recorrido con desvíos
 
 1. Abre `/perfil`. Se piden `GET /colaboradoras/:id`, su contacto y las habilidades.
-2. Ve cuatro bloques: «Cuenta» (email, solo lectura), «Tu perfil público» (alias, nombre, apellido, pronombres, presentación, GitHub, GitLab), «Habilidades» y «Mensajes y contacto».
+2. Ve cuatro bloques: «Cuenta» (email, solo lectura), «Tu perfil público» (alias, nombre, apellido, pronombres, presentación, usuario de GitHub, usuario de GitLab), «Habilidades» y «Mensajes y contacto».
 3. Cambia lo que quiere y toca «Guardar cambios». El botón pasa a «Guardando…».
 4. Con 200 la pantalla queda con los datos nuevos y sale el toast.
 
 - Sin cambios, «Guardar cambios» no manda nada y dice por qué (abajo).
+- GitHub y GitLab se editan como usuario, igual que en el registro: el perfil público arma el enlace (decidido el 14/11/2026). Si se pega la dirección entera, el front la recorta al usuario antes de guardar.
+- Un medio de WhatsApp o SMS se carga con el número tal como se escribe. Al colectivo le llega como enlace que abre la app y con el número al lado ([ficha de contacto](tomas-contacto-restringido.md)).
 - Si sale de la pantalla con cambios sin guardar, el navegador pregunta antes (`beforeunload` y el bloqueo de navegación de react-router).
 - Con un 401 a mitad, rige D9: se guarda el borrador en `sessionStorage`, va a sesión vencida y al volver lo repone.
 - Una cuenta de colectivo que entra a `/perfil` ve «Sin permiso» con un enlace a «Mi organización».
@@ -43,7 +45,7 @@ Componentes: Field, Select, Checkbox, Button, Banner, Toast, Skeleton y ErrorPag
 
 | Estado               | Texto                                                                                                                                                                                                                                                                                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Con datos            | `<h1>` «Mi perfil». Bajada del bloque público: «Esto es público: lo puede ver cualquier persona que entre a tu perfil.» Bajada de contacto: «Tus medios de contacto los ve un colectivo solo mientras formás parte del equipo de uno de sus proyectos.»                                                                                  |
+| Con datos            | `<h1>` «Mi perfil». Bajada del bloque público: «Esto es público: lo puede ver cualquier persona que entre a tu perfil.» Bajada de contacto: «Tus medios de contacto los ve un colectivo solo mientras formás parte del equipo de uno de sus proyectos.» Ayuda de GitHub y GitLab: «Solo tu usuario, sin la dirección.»                   |
 | Vacío                | No hay perfil vacío: siempre tiene alias o nombre. Sin habilidades: «Todavía no marcaste habilidades. Ayudan a los colectivos a encontrarte.» Sin medios: «Todavía no cargaste medios de contacto.»                                                                                                                                      |
 | Cargando             | Skeleton de los cuatro bloques, con `aria-busy` en el formulario                                                                                                                                                                                                                                                                         |
 | Validación           | Los textos del registro, campo por campo (ver [ingresar y crear cuenta](tomas-login-registro.md#5-estados)). Más: «El medio preferido tiene que ser uno de los que cargaste.» Con dos o más, resumen «Revisá estos datos antes de guardar»                                                                                               |
