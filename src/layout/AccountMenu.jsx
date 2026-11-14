@@ -21,7 +21,9 @@ import styles from './AccountMenu.module.css';
  * - `variante` 'cabecera' (por defecto: avatar y nombre) | 'barra' (avatar y «Cuenta», para la barra inferior;
  *              el menú abre hacia arriba).
  * - `clases`   `{ disparador, icono }`: clases que suma el botón en la variante 'barra', para que tenga la misma
- *              forma que los otros destinos de la barra (las pasa MobileNav).
+ *              forma que los otros destinos de la barra (las pasa MobileNav). Sin `clases.disparador` (suelto,
+ *              como en /catalogo), el botón toma una forma propia: avatar arriba, «Cuenta» abajo y el alto de la
+ *              barra inferior, nunca menos de 44 x 44 px.
  *
  *   <AccountMenu />
  *   <AccountMenu variante="barra" />
@@ -44,7 +46,7 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
       <DropdownMenu.Trigger
         className={
           enBarra
-            ? [clases.disparador, styles.disparadorBarra].filter(Boolean).join(' ')
+            ? [clases.disparador ?? styles.barraSuelta, styles.disparadorBarra].join(' ')
             : styles.disparador
         }
       >

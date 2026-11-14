@@ -70,6 +70,8 @@ export function destinosDe(usuario) {
 export function inicioDe(rol) {
   if (rol === Rol.COLABORADORA) return '/mi-actividad/postulaciones';
   if (rol === Rol.COLECTIVO) return '/mis-proyectos';
+  // Provisoria (decisión de Nico del 14/11/2026): la administración queda fuera del alcance de la Entrega 3.
+  if (rol === Rol.ADMIN) return '/admin';
   return '/';
 }
 

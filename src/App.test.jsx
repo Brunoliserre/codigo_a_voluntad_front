@@ -10,6 +10,7 @@ import SesionProvider from './sesion/SesionProvider.jsx';
 
 const colaboradora = { ...usuarios.find((u) => u.rol === Rol.COLABORADORA), nombre: 'anadev' };
 const colectivo = { ...usuarios.find((u) => u.rol === Rol.COLECTIVO), nombre: 'Comedor Alegre' };
+const admin = usuarios.find((u) => u.rol === Rol.ADMIN);
 
 function montar(ruta, usuario = null) {
   const router = createMemoryRouter(rutas, { initialEntries: [ruta] });
@@ -53,6 +54,7 @@ const MAPA = [
   ['/colaboradoras/4', 'Perfil de la persona', colectivo],
   ['/colaboradoras/4/mensaje', 'Enviar un mensaje', colectivo],
   ['/organizacion', 'Mi organización', colectivo],
+  ['/admin', 'Administración', admin],
 ];
 
 describe('mapa de rutas', () => {
@@ -98,6 +100,24 @@ describe('mapa de rutas', () => {
     ).toBeInTheDocument();
   });
 
+  test('/admin es el inicio provisorio de la administración y lo dice', () => {
+    montar('/admin', admin);
+    expect(
+      screen.getByText(
+        'Pantalla provisoria: la administración queda fuera del alcance de la Entrega 3.'
+      )
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Administración · Código a Voluntad');
+  });
+
+  test('con sesión de administración, la 404 lleva a /admin', () => {
+    montar('/cualquier-cosa', admin);
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/admin');
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: `Cuenta de ${admin.email}` })
+    ).toBeInTheDocument();
+  });
+
   test('/mi-actividad lleva a Mis postulaciones (inicio de la persona colaboradora, D28)', () => {
     const router = montar('/mi-actividad', colaboradora);
     expect(router.state.location.pathname).toBe('/mi-actividad/postulaciones');
@@ -125,6 +145,34 @@ describe('navegación', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Explorar proyectos' })
     ).toBeInTheDocument();
+  });
+
+  test('el registro lee el paso de la URL (?paso=N) y sin paso, o con uno inválido, es el 1', () => {
+    for (const [ruta, texto] of [
+      ['/registro/colaboradora', 'Paso 1 de 3'],
+      ['/registro/colaboradora?paso=2', 'Paso 2 de 3'],
+      ['/registro/colectivo?paso=3', 'Paso 3 de 3'],
+      ['/registro/colectivo?paso=9', 'Paso 1 de 3'],
+      ['/registro/colectivo?paso=dos', 'Paso 1 de 3'],
+    ]) {
+      const vista = render(
+        <SesionProvider usuario={null}>
+          <RouterProvider router={createMemoryRouter(rutas, { initialEntries: [ruta] })} />
+        </SesionProvider>
+      );
+      expect(within(screen.getByRole('main')).getByText(texto)).toBeInTheDocument();
+      vista.unmount();
+    }
+  });
+
+  test('en el registro, «atrás» vuelve al paso anterior', async () => {
+    const router = montar('/registro/colaboradora?paso=1');
+    await act(() => router.navigate('/registro/colaboradora?paso=2'));
+    expect(screen.getByText('Paso 2 de 3')).toBeInTheDocument();
+
+    await act(() => router.navigate(-1));
+    expect(router.state.location.search).toBe('?paso=1');
+    expect(screen.getByText('Paso 1 de 3')).toBeInTheDocument();
   });
 
   test('«atrás» funciona entre las secciones de Mi actividad, que son rutas', async () => {

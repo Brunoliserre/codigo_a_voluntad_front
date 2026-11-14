@@ -11,8 +11,8 @@ import { Outlet } from 'react-router-dom';
  *   - Sin sesión: <Navigate to={`/ingresar?volver=${encodeURIComponent(origen)}`} replace />, donde `origen` es
  *     la ruta actual con su search y su hash. Al ingresar, Ingresar vuelve ahí (mapa del sitio, regla 6).
  *   - Con sesión y un rol que no está en `roles`: <ErrorPage tipo="sin-permiso" /> en el lugar, sin cambiar la
- *     URL (el 403 no tiene ruta). Su «Ir al inicio» lleva al inicio del rol (D28): /mi-actividad/postulaciones
- *     o /mis-proyectos.
+ *     URL (el 403 no tiene ruta). Su «Ir al inicio» lleva al inicio del rol (D28, inicioDe en
+ *     src/layout/destinos.js): /mi-actividad/postulaciones, /mis-proyectos o /admin (provisoria).
  *   - Con el rol correcto: lo de ahora.
  *
  * @param {object} props
