@@ -1,0 +1,27 @@
+/* Chip de cupo: texto, no control. Libre = relleno suave; lleno = solo contorno (no se distingue solo por color). */
+.chip {
+  display: inline-block;
+  max-width: 100%; /* con un nombre de perfil largo se parte en líneas en vez de desbordar a 320 px */
+  padding: var(--pildora-relleno-bloque) var(--esp-3);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-alt);
+  color: var(--color-texto);
+  font-size: var(--texto-chico);
+  line-height: var(--interlineado);
+  overflow-wrap: anywhere;
+}
+
+.cifra {
+  font-weight: var(--peso-fuerte);
+  color: var(--color-accion);
+}
+
+.lleno {
+  background: transparent;
+  color: var(--color-texto-suave);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde-control);
+}
+
+.lleno .cifra {
+  color: var(--color-texto-suave);
+}
