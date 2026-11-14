@@ -1,0 +1,46 @@
+/* Barra continua de avance (decisión 25). El ancho es un dato: llega en la custom property --avance (estilo en línea). */
+.medidor {
+  display: grid;
+  gap: var(--esp-1);
+  max-width: 100%;
+}
+
+.texto {
+  margin: 0;
+  font-size: var(--texto-chico);
+  color: var(--color-texto-suave);
+}
+
+.texto b {
+  color: var(--color-texto);
+}
+
+.pista {
+  height: var(--alto-barra);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde-control);
+  overflow: hidden;
+}
+
+.relleno {
+  display: block;
+  height: 100%;
+  width: var(--avance, 0%);
+  background: var(--color-accion);
+  border-radius: var(--radio-pildora);
+  transition: width var(--motion-duracion-media) var(--motion-curva-estado);
+}
+
+/* Versión de «Avance y logros»: más ancha, con la barra y el texto más grandes. */
+.grande {
+  max-width: var(--ancho-medidor);
+}
+
+.grande .texto {
+  font-size: var(--texto-base);
+}
+
+.grande .pista {
+  height: var(--alto-barra-grande);
+}
