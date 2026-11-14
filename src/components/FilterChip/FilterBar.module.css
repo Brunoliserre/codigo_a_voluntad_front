@@ -1,0 +1,37 @@
+/* Fila de chips: `.filtros-chips` de la maqueta A2 Huerta (estilos.css). Solo tokens. */
+
+/* Celular: una sola línea que se desliza de costado, sin barra visible. El margen negativo lleva la fila hasta el
+   borde de la pantalla y el relleno devuelve el aire (también para el contorno de foco). */
+.fila {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--esp-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: calc(var(--esp-2) * -1) calc(var(--margen-lateral) * -1);
+  padding: var(--esp-2) var(--margen-lateral);
+}
+
+.fila::-webkit-scrollbar {
+  display: none;
+}
+
+.fila > * {
+  flex: none;
+}
+
+/* Tableta y escritorio: los chips se parten en líneas si no entran. */
+@media (min-width: 48em) {
+  .fila {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fila > * {
+    flex: 0 1 auto;
+  }
+}
