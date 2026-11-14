@@ -171,7 +171,7 @@ Repositorio: este. **Arranca cuando el bloque 0 del backend esté mergeado en `d
 
 Si hay que recortar, salen en este orden: N-304, N-303, N-403, N-402, N-207, N-401, N-116.
 
-El cliente de API de Bruno (X-10) frena todo el paso 2: sin él no hay pantallas con datos.
+El cliente de API de Bruno (X-10) frena N-200 a N-206 y N-208: sin él no hay pantallas con datos. N-207 y N-209 no lo necesitan.
 
 ## 6. Para hablar con el grupo
 
