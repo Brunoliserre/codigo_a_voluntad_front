@@ -70,7 +70,7 @@ export function notasDePostulacion({ estado, anonima, bajaPor, motivoBaja }) {
       break;
     case EstadoColaboracion.RECHAZADA:
       notas.push(
-        'El colectivo no aceptó esta postulación. No se puede volver a postular a este proyecto.'
+        'El colectivo no aceptó esta postulación. No podés volver a postularte a este proyecto.'
       );
       break;
     case EstadoColaboracion.CANCELADA:

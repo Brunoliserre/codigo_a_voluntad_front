@@ -22,7 +22,9 @@
   color: var(--color-texto-suave);
 }
 
+/* Está después del título en el DOM (se lee título, estado) y se ve arriba: nada enfocable cambia de lugar. */
 .cabeza {
+  order: -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

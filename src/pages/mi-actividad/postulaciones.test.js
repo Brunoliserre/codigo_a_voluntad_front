@@ -48,6 +48,13 @@ describe('contadores', () => {
 });
 
 describe('notas de cada postulación', () => {
+  test('una rechazada habla de vos: «No podés volver a postularte a este proyecto»', () => {
+    const [nota] = notasDePostulacion({ estado: E.RECHAZADA, anonima: false });
+    expect(nota).toBe(
+      'El colectivo no aceptó esta postulación. No podés volver a postularte a este proyecto.'
+    );
+  });
+
   test('una pendiente dice que el colectivo no respondió y, si es anónima, que no ve el nombre', () => {
     expect(notasDePostulacion({ estado: E.PENDIENTE, anonima: false })).toHaveLength(1);
     const anonima = notasDePostulacion({ estado: E.PENDIENTE, anonima: true });
