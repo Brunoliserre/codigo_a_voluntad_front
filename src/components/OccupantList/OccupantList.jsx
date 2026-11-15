@@ -56,13 +56,13 @@ function Fila({ persona, meta }) {
   );
 }
 
-function LugarLibre({ enlace }) {
+function LugarLibre({ enlace, texto }) {
   return (
     <li className={`${styles.lugar} ${styles.lugarLibre}`}>
       <div className={styles.cabecera}>
         <Avatar variante="libre" />
         <div className={styles.texto}>
-          <p className={styles.nombre}>Lugar libre</p>
+          <p className={styles.nombre}>{texto}</p>
           {enlace ? (
             <Link to={enlace.to} className={styles.enlace}>
               {enlace.texto}
@@ -150,6 +150,9 @@ export function Participaron({
  * - `enlaceLibre` { to, texto, contexto? }: enlace dentro de cada lugar libre («Ver el perfil para postularte»).
  *   `contexto` es un texto que solo leen los lectores de pantalla («a Frontend»). Sin `enlaceLibre`, el lugar libre
  *   es solo texto: es lo que va cuando el perfil no recibe postulaciones.
+ * - `textoLibre` lo que dice cada lugar libre; por defecto «Lugar libre». Si el perfil no recibe postulaciones
+ *   (búsqueda cerrada o vencida, proyecto pausado o finalizado), la pantalla pasa «Lugar sin ocupar»: «libre» se
+ *   leería como un lugar abierto (el mismo criterio que el cupo con `recibePostulaciones: false`).
  * - `textoVacio` frase cuando no hay ocupantes ni lugares libres; por defecto «Todavía nadie ocupa este perfil.».
  *   `null` no dibuja nada (la pantalla pone su propio vacío).
  * - `participaron`, `participaronPlegable`, `tituloParticiparon`, `nivelParticiparon`: ver `Participaron`.
@@ -179,6 +182,7 @@ export default function OccupantList({
   ocupantes = [],
   libres = 0,
   enlaceLibre,
+  textoLibre = 'Lugar libre',
   textoVacio = 'Todavía nadie ocupa este perfil.',
   participaron = [],
   participaronPlegable = false,
@@ -207,7 +211,7 @@ export default function OccupantList({
             />
           ))}
           {Array.from({ length: cantidadLibres }, (_, i) => (
-            <LugarLibre key={`libre-${i}`} enlace={enlaceLibre} />
+            <LugarLibre key={`libre-${i}`} enlace={enlaceLibre} texto={textoLibre} />
           ))}
         </ul>
       )}

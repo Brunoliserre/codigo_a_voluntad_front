@@ -70,10 +70,15 @@ export default {
     },
     {
       nombre: 'Perfil sin postulaciones',
-      descripcion: 'Sin `enlaceLibre` (búsqueda cerrada, cupo lleno o sin sesión): solo el texto.',
+      descripcion:
+        'Sin `enlaceLibre` y con `textoLibre="Lugar sin ocupar"` (búsqueda cerrada o vencida, proyecto pausado): solo el texto, sin «libre», que se leería como un lugar abierto.',
       render: () => (
         <div style={columna}>
-          <OccupantList ocupantes={OCUPANTES.slice(0, 1)} libres={1} />
+          <OccupantList
+            ocupantes={OCUPANTES.slice(0, 1)}
+            libres={1}
+            textoLibre="Lugar sin ocupar"
+          />
         </div>
       ),
     },

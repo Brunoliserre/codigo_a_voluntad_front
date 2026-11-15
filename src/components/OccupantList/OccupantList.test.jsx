@@ -33,6 +33,14 @@ describe('OccupantList: ocupantes y lugares libres', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  test('textoLibre: un perfil que no recibe postulaciones dice «Lugar sin ocupar», no «Lugar libre»', () => {
+    montar(<OccupantList ocupantes={[valentina]} libres={1} textoLibre="Lugar sin ocupar" />);
+
+    const filas = screen.getAllByRole('listitem');
+    expect(filas[1]).toHaveTextContent('Lugar sin ocupar');
+    expect(screen.queryByText('Lugar libre')).not.toBeInTheDocument();
+  });
+
   test('enlaceLibre: el enlace lleva al destino y su nombre accesible dice a qué perfil', () => {
     montar(
       <OccupantList

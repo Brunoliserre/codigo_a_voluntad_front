@@ -242,7 +242,10 @@ function EquipoDelPerfil({ proyecto, perfil, puedePostularse }) {
   const nivelParticiparon = useNivelDeTitulo(4);
   const { ocupantes, participaron } = equipoDelPerfil(proyecto, perfil.id);
   const tieneCupo = perfil.cupo !== null && perfil.cupo !== undefined;
-  const libres = tieneCupo ? Math.max(0, perfil.cupo - ocupantes.length) : 0;
+  // Un proyecto finalizado o cancelado no tiene lugares: su equipo es historia («Participaron»). Pausado o con la
+  // búsqueda cerrada, los lugares existen pero no se ofrecen: dicen «Lugar sin ocupar», no «Lugar libre».
+  const terminado = [EstadoProyecto.FINALIZADO, EstadoProyecto.CANCELADO].includes(proyecto.estado);
+  const libres = tieneCupo && !terminado ? Math.max(0, perfil.cupo - ocupantes.length) : 0;
   const { acepta } = estadoDelPerfil(proyecto, perfil);
   return (
     <div className={styles.grupo}>
@@ -252,6 +255,7 @@ function EquipoDelPerfil({ proyecto, perfil, puedePostularse }) {
       <OccupantList
         ocupantes={ocupantes.map(aPersona)}
         libres={libres}
+        textoLibre={acepta ? undefined : 'Lugar sin ocupar'}
         enlaceLibre={
           acepta && puedePostularse
             ? {
@@ -259,6 +263,14 @@ function EquipoDelPerfil({ proyecto, perfil, puedePostularse }) {
                 texto: 'Ver el perfil para postularte',
                 contexto: `a ${perfil.descripcion}`,
               }
+            : undefined
+        }
+        // Terminado, «Todavía nadie ocupa este perfil» promete que alguien lo va a ocupar: lo dice «Participaron».
+        textoVacio={
+          terminado
+            ? participaron.length > 0
+              ? null
+              : 'Nadie participó de este perfil.'
             : undefined
         }
         participaron={participaron.map(aPersona)}
