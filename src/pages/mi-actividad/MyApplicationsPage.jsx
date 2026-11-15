@@ -57,8 +57,8 @@ export default function MyApplicationsPage() {
   let error = consulta.error ?? null;
   if (!cargandoSesion && !usuario) error = errorSinSesion();
   else if (!cargandoSesion && !usuario?.colaboradoraId) error = errorSinPermiso();
-  // 401, 403 y 404 reemplazan la pantalla: la página de error pone el título de la pestaña (el de más arriba
-  // taparía el suyo). La red y el servidor van en un aviso y la pestaña sigue diciendo «Mis postulaciones».
+  // 401, 403 y 404 reemplazan la pantalla: la página de error pone el título de la pestaña (con dos a la vez
+  // gana el último que se montó o cambió: TituloDePestana). La red y el servidor van en un aviso y la pestaña sigue diciendo «Mis postulaciones».
   const reemplaza = error !== null && tipoDeError(error) !== 'red';
 
   function cambiarOrden(siguiente) {

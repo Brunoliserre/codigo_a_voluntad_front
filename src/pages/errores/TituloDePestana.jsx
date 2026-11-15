@@ -15,9 +15,11 @@ function PonerTitulo({ titulo }) {
  *   contenido y quiere conservar su propio título.
  * - Dentro de una muestra de /catalogo no la toca (`useEnMuestra`): la pestaña es la del catálogo. La pantalla no
  *   tiene que preguntarlo antes.
- * - Si hay dos en el mismo árbol, gana el de más arriba (su efecto corre después). Una pantalla que dibuja una
- *   página de error en lugar de su contenido no pone el suyo en ese caso: deja que lo ponga la página de error, o le
- *   pasa `tituloPestana={null}` a la página de error y pone el suyo.
+ * - Si hay dos a la vez, gana el último que se montó o cambió: cada uno escribe la pestaña en su efecto, que corre al
+ *   montarse y cada vez que cambia su título. Si se montan juntos, el de más arriba corre después y gana; si después
+ *   cambia el de más abajo (o se monta uno nuevo, como una página de error que aparece), gana ese. Por eso una
+ *   pantalla que dibuja una página de error en lugar de su contenido no pone el suyo en ese caso: deja que lo ponga
+ *   la página de error, o le pasa `tituloPestana={null}` a la página de error y pone el suyo.
  *
  * Es un componente y no un hook para poder omitirlo con una condición: un hook no puede llamarse a veces sí y a
  * veces no.

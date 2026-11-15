@@ -21,8 +21,8 @@ import { tipoDeError } from './tipoDeError.js';
  *
  * Cada página pone el título de la pestaña, el <h1> (o el nivel que se le pase) y se lleva el foco; en una muestra
  * de /catalogo baja el título dos niveles, no mueve el foco ni toca la pestaña (src/catalogo/enMuestra.js). La
- * pantalla que dibuja esto en lugar de su contenido no pone además su propio TituloDePestana: el de más arriba
- * taparía el del error.
+ * pantalla que dibuja esto en lugar de su contenido no pone además su propio TituloDePestana: con dos a la vez gana
+ * el último que se montó o cambió (TituloDePestana), y la pestaña dependería del orden.
  *
  * Props comunes (van a la página que se dibuje)
  * - `error`                   el del hook (`consulta.error`).

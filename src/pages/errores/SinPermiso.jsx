@@ -25,8 +25,8 @@ import TituloDePestana from './TituloDePestana.jsx';
  *                            foco, título en un párrafo bajo el <h1> de la pantalla.
  * - `rutaInicio`             por defecto, el inicio del rol de la sesión. `rutaIngreso`: por defecto /ingresar.
  * - `tituloPestana`          por defecto, «Sin permiso». `null`: no toca la pestaña. Si la pantalla ya pone la
- *                            suya con useTituloDocumento, pasá `null`: el de la pantalla, que está más arriba en
- *                            el árbol, se aplicaría después y taparía este.
+ *                            suya, pasá `null`: con dos a la vez gana el último que se montó o cambió
+ *                            (TituloDePestana), y la pestaña dependería del orden.
  *
  * @example
  *   if (error?.status === 403) return <SinPermiso />;
