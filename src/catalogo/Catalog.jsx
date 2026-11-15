@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import ProveedorDeConsultas from '../api/ProveedorDeConsultas.jsx';
 import { agrupar, entradas, slug } from './entradas.js';
 import styles from './Catalog.module.css';
 
@@ -54,8 +55,14 @@ function CatalogIndex({ tituloRef }) {
   );
 }
 
+// Cada muestra tiene su propia caché de consultas (src/api): una vista de pantalla con hooks de datos anda sin
+// preparar nada y no comparte datos con otra variante. Las muestras sin hooks no se enteran.
 function Muestra({ render: Render }) {
-  return <Render />;
+  return (
+    <ProveedorDeConsultas>
+      <Render />
+    </ProveedorDeConsultas>
+  );
 }
 
 function CatalogEntry({ tituloRef }) {
