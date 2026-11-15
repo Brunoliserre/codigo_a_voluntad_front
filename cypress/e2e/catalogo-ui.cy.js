@@ -112,8 +112,16 @@ function armarInforme(tema, problemas) {
 
 describe('Catálogo: reglas de UI (N-110)', () => {
   let ids = [];
+  // axe-core se lee del disco una sola vez. cy.injectAxe() lo relee en cada entrada (unas 60 veces por corrida)
+  // y en el CI alguna de esas lecturas llegó a pasar los 10 s del timeout y cortaba el chequeo.
+  let fuenteAxe = '';
 
   before(() => {
+    cy.readFile('node_modules/axe-core/axe.min.js', { log: false, timeout: 60000 }).then(
+      (fuente) => {
+        fuenteAxe = fuente;
+      }
+    );
     cy.visit('/catalogo');
     cy.get('main h1', { timeout: 30000 }).should('have.text', 'Catálogo');
     cy.get('main a[href^="/catalogo/"]').then(($enlaces) => {
@@ -178,7 +186,7 @@ describe('Catálogo: reglas de UI (N-110)', () => {
             })
           );
           cy.then(() => {
-            if (abierta) cy.injectAxe();
+            if (abierta) cy.window({ log: false }).then((win) => win.eval(fuenteAxe));
           });
         };
 
