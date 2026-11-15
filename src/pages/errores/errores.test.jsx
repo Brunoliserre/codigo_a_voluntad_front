@@ -422,10 +422,10 @@ describe('integración con el marco', () => {
   });
 });
 
-describe('vista de estados de /catalogo', () => {
+describe('vista de estados de /catalogo (MuestraDePantalla)', () => {
   test.each(entrada.variantes.map((variante) => [variante.nombre, variante.render]))(
-    '«%s» se dibuja con un camino de vuelta, sin <h1> ni <h2> y sin tocar la pestaña',
-    (_nombre, render) => {
+    '«%s» se dibuja con un camino de vuelta, con su título desde <h3> y sin tocar el foco ni la pestaña',
+    async (_nombre, render) => {
       const Muestra = render;
       document.title = 'Catálogo · Código a Voluntad';
       renderConQuery(
@@ -433,11 +433,82 @@ describe('vista de estados de /catalogo', () => {
           <Muestra />
         </MemoryRouter>
       );
+      // La pantalla se dibuja en otra raíz de React: se espera a que aparezca su salida
+      await waitFor(() =>
+        expect(
+          [...screen.queryAllByRole('link'), ...screen.queryAllByRole('button')].length
+        ).toBeGreaterThan(0)
+      );
       expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
       expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
-      const salidas = [...screen.queryAllByRole('link'), ...screen.queryAllByRole('button')];
-      expect(salidas.length).toBeGreaterThan(0);
       expect(document.title).toBe('Catálogo · Código a Voluntad');
+      expect(document.body).toHaveFocus();
     }
   );
+
+  test('las páginas dibujan el título como <h3> (dos niveles más que en la app)', async () => {
+    const [, sinPermiso, sesion] = [
+      entrada.variantes[0],
+      entrada.variantes.find((v) => v.nombre === 'Sin permiso (403)'),
+      entrada.variantes.find((v) => v.nombre === 'Sesión vencida con ruta de origen'),
+    ];
+    const SinPermisoMuestra = sinPermiso.render;
+    const SesionMuestra = sesion.render;
+    renderConQuery(
+      <MemoryRouter>
+        <SinPermisoMuestra />
+        <SesionMuestra />
+      </MemoryRouter>
+    );
+    expect(
+      await screen.findByRole('heading', {
+        level: 3,
+        name: 'No tenés permiso para ver esta página',
+      })
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Tu sesión venció' })
+    ).toBeInTheDocument();
+  });
+
+  test('la sesión vencida de la muestra lee ?volver= de su propia ruta', async () => {
+    const con = entrada.variantes.find((v) => v.nombre === 'Sesión vencida con ruta de origen');
+    const sin = entrada.variantes.find((v) => v.nombre === 'Sesión vencida sin ruta de origen');
+    const Con = con.render;
+    const Sin = sin.render;
+    renderConQuery(
+      <MemoryRouter>
+        <section aria-label="con">
+          <Con />
+        </section>
+        <section aria-label="sin">
+          <Sin />
+        </section>
+      </MemoryRouter>
+    );
+    const conRegion = screen.getByRole('region', { name: 'con' });
+    const sinRegion = screen.getByRole('region', { name: 'sin' });
+    expect(
+      await within(conRegion).findByRole('link', { name: 'Ingresar de nuevo' })
+    ).toHaveAttribute('href', `/ingresar?volver=${encodeURIComponent('/mis-proyectos/7/equipo')}`);
+    expect(
+      await within(sinRegion).findByRole('link', { name: 'Ingresar de nuevo' })
+    ).toHaveAttribute('href', '/ingresar');
+  });
+
+  test('«Error de red»: «Reintentar» pasa a «Reintentando…» y vuelve', async () => {
+    const user = userEvent.setup();
+    const variante = entrada.variantes.find((v) => v.nombre === 'Error de red');
+    const Muestra = variante.render;
+    renderConQuery(
+      <MemoryRouter>
+        <Muestra />
+      </MemoryRouter>
+    );
+    await user.click(await screen.findByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByRole('button', { name: /Reintentando…/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Reintentar' }, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
 });

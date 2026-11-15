@@ -1,3 +1,4 @@
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import { inicioDe } from '../../layout/destinos.js';
 import useSesion from '../../sesion/useSesion.js';
@@ -11,7 +12,8 @@ import TituloDePestana from './TituloDePestana.jsx';
  * Dice qué pasó y ofrece dos caminos de vuelta: el inicio del rol de la sesión (D28) e ingresar con otra cuenta.
  *
  * Sobre ErrorPage (`tipo="sin-permiso"`): pone el <h1>, le da el foco al montarse y el título de la pestaña. Tiene
- * que ir dentro del <main> de la página y de un Router. No pide nada a la API.
+ * que ir dentro del <main> de la página y de un Router. No pide nada a la API. En una muestra de /catalogo baja
+ * el título a <h3>, no mueve el foco ni toca la pestaña (src/catalogo/enMuestra.js).
  *
  * Props (todas opcionales)
  * - `titulo`, `descripcion`  para una pantalla concreta.
@@ -21,7 +23,6 @@ import TituloDePestana from './TituloDePestana.jsx';
  * - `tituloPestana`          por defecto, «Sin permiso». `null`: no toca la pestaña. Si la pantalla ya pone la
  *                            suya con useTituloDocumento, pasá `null`: el de la pantalla, que está más arriba en
  *                            el árbol, se aplicaría después y taparía este.
- * - `nivelTitulo`, `enfocar` los de ErrorPage; solo /catalogo los cambia.
  *
  * @example
  *   if (error?.status === 403) return <SinPermiso />;
@@ -33,10 +34,10 @@ export default function SinPermiso({
   rutaInicio,
   rutaIngreso,
   tituloPestana = 'Sin permiso',
-  nivelTitulo,
-  enfocar,
 }) {
   const { usuario } = useSesion();
+  const enMuestra = useEnMuestra();
+  const nivelTitulo = useNivelDeTitulo(1);
   return (
     <>
       <TituloDePestana titulo={tituloPestana} />
@@ -48,7 +49,7 @@ export default function SinPermiso({
         rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
         rutaIngreso={rutaIngreso}
         nivelTitulo={nivelTitulo}
-        enfocar={enfocar}
+        enfocar={!enMuestra}
       />
     </>
   );

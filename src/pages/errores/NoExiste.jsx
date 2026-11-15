@@ -1,3 +1,4 @@
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import { inicioDe } from '../../layout/destinos.js';
 import useSesion from '../../sesion/useSesion.js';
@@ -9,7 +10,8 @@ import TituloDePestana from './TituloDePestana.jsx';
  * proyectos y el inicio del rol (D28; sin sesión, la portada).
  *
  * Sobre ErrorPage (`tipo="no-existe"`): pone el <h1>, le da el foco al montarse y el título de la pestaña. Tiene
- * que ir dentro del <main> de la página y de un Router. No pide nada a la API.
+ * que ir dentro del <main> de la página y de un Router. No pide nada a la API. En una muestra de /catalogo baja
+ * el título a <h3>, no mueve el foco ni toca la pestaña (src/catalogo/enMuestra.js).
  *
  * Props (todas opcionales)
  * - `titulo`, `descripcion`  para un recurso concreto: «No encontramos este proyecto».
@@ -18,7 +20,6 @@ import TituloDePestana from './TituloDePestana.jsx';
  * - `rutaInicio`             por defecto, el inicio del rol de la sesión. `rutaExplorar`: por defecto /proyectos.
  * - `tituloPestana`          por defecto, `titulo` o «No encontramos esta página». `null`: no toca la pestaña
  *                            (la pantalla que ya pone la suya).
- * - `nivelTitulo`, `enfocar` los de ErrorPage; solo /catalogo los cambia.
  *
  * @example
  *   if (error?.status === 404) return <NoExiste titulo="No encontramos este proyecto" />;
@@ -30,10 +31,10 @@ export default function NoExiste({
   rutaInicio,
   rutaExplorar,
   tituloPestana = titulo ?? 'No encontramos esta página',
-  nivelTitulo,
-  enfocar,
 }) {
   const { usuario } = useSesion();
+  const enMuestra = useEnMuestra();
+  const nivelTitulo = useNivelDeTitulo(1);
   return (
     <>
       <TituloDePestana titulo={tituloPestana} />
@@ -45,7 +46,7 @@ export default function NoExiste({
         rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
         rutaExplorar={rutaExplorar}
         nivelTitulo={nivelTitulo}
-        enfocar={enfocar}
+        enfocar={!enMuestra}
       />
     </>
   );
