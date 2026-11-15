@@ -117,12 +117,21 @@ function CatalogEntry({ tituloRef }) {
  * El worker de MSW vive solo mientras se está en /catalogo (ver cargar.js): se arranca al montar y se detiene al
  * desmontar, por ejemplo cuando un enlace de una muestra lleva a una pantalla de la app.
  */
+// La parada se difiere un turno: en StrictMode (desarrollo) el efecto se desmonta y se vuelve a montar enseguida, y
+// detener el worker en ese hueco dejaba salir a la red real (502) los pedidos de las muestras sin handlers propios.
+let paradaPendiente = null;
+
 function useMocksMientrasEsteMontado(mocks) {
   useEffect(() => {
     if (!mocks) return undefined;
+    clearTimeout(paradaPendiente);
+    paradaPendiente = null;
     mocks.arrancar();
     return () => {
-      mocks.detener();
+      paradaPendiente = setTimeout(() => {
+        paradaPendiente = null;
+        mocks.detener();
+      }, 0);
     };
   }, [mocks]);
 }
