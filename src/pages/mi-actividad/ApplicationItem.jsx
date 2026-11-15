@@ -19,10 +19,15 @@ const CLASE_POR_ESTADO = {
  * Una postulación de la persona en Mis postulaciones (N-205): el estado en palabras (StatusPill), la fecha, el
  * proyecto como enlace, el perfil, lo que pasó con ella y, según el estado, la acción que corresponde.
  *
- * - PENDIENTE: «Retirar postulación» (abre el diálogo de confirmación que maneja la vista).
+ * - PENDIENTE: «Retirar postulación», en variante sutil (abre el diálogo de confirmación que maneja la vista, que
+ *   es quien protege la acción: el botón no compite con el estado ni con el resto de la lista).
  * - ACEPTADA: lleva a Mis colaboraciones, donde está la baja.
  * - RECHAZADA: sigue explorando.
  * - El resto no tiene acción: la nota dice lo que pasó.
+ *
+ * Orden de lectura: el título va primero en el DOM y el estado y la fecha (`.cabeza`) inmediatamente después, así
+ * quien salta por encabezados oye el título y enseguida el estado. Visualmente la cabeza se ve arriba (`order: -1`
+ * en el CSS); no tiene nada enfocable, así que el orden de foco no cambia.
  *
  * El título (un <h3>; dentro de una muestra de /catalogo baja solo, ver src/catalogo/enMuestra.js) lleva `tabIndex={-1}`: es adonde va el foco después de retirar la postulación, que
  * sigue en la lista con su estado nuevo.
@@ -46,16 +51,6 @@ export default function ApplicationItem({ postulacion, onRetirar, registrarTitul
       className={`${styles.tarjeta} ${CLASE_POR_ESTADO[estado] ?? ''}`}
       aria-labelledby={idTitulo}
     >
-      <div className={styles.cabeza}>
-        <StatusPill
-          texto={rotulo(EstadoColaboracion, estado)}
-          tono={tono(EstadoColaboracion, estado)}
-        />
-        <p className={styles.fecha}>
-          Enviada el <time dateTime={fechaPostulacion}>{fechaLarga(fechaPostulacion)}</time>
-        </p>
-      </div>
-
       <Encabezado
         nivel={3}
         id={idTitulo}
@@ -67,6 +62,16 @@ export default function ApplicationItem({ postulacion, onRetirar, registrarTitul
           {proyecto.titulo}
         </Link>
       </Encabezado>
+
+      <div className={styles.cabeza}>
+        <StatusPill
+          texto={rotulo(EstadoColaboracion, estado)}
+          tono={tono(EstadoColaboracion, estado)}
+        />
+        <p className={styles.fecha}>
+          Enviada el <time dateTime={fechaPostulacion}>{fechaLarga(fechaPostulacion)}</time>
+        </p>
+      </div>
 
       <p className={styles.meta}>
         <span>Perfil: {perfil.descripcion}</span>
@@ -86,7 +91,7 @@ export default function ApplicationItem({ postulacion, onRetirar, registrarTitul
       {estado === EstadoColaboracion.PENDIENTE && (
         <div className={styles.acciones}>
           <Button
-            variante="peligro"
+            variante="sutil"
             tamano="chico"
             onClick={(evento) => onRetirar?.(postulacion, evento)}
           >

@@ -72,6 +72,24 @@ describe('Mis postulaciones: con datos', () => {
     ).toHaveAttribute('href', '/mi-actividad/colaboraciones');
   });
 
+  test('en cada tarjeta el título va antes que el estado en el DOM (quien salta por encabezados oye después el estado)', async () => {
+    montar();
+    const tarjeta = (await screen.findByRole('heading', { level: 3, name: MAPA })).closest(
+      'article'
+    );
+    const estado = within(tarjeta).getByText('Pendiente');
+    expect(
+      titulo(MAPA).compareDocumentPosition(estado) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  test('«Retirar postulación» es un botón sutil: no compite con el estado, el diálogo ya protege', async () => {
+    montar();
+    await screen.findByRole('heading', { level: 3, name: MAPA });
+    const [boton] = principal().getAllByRole('button', { name: /^Retirar postulación/ });
+    expect(boton).toHaveAttribute('data-variante', 'sutil');
+  });
+
   test('solo una pendiente se puede retirar', async () => {
     montar();
     await screen.findByRole('heading', { level: 3, name: MAPA });
