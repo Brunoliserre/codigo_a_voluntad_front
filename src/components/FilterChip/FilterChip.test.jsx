@@ -188,6 +188,80 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button', { name: 'Antes' })).toBeInTheDocument();
   });
 
+  test('desplegable: Tab desde el último control cierra y sigue con lo que viene después del chip', async () => {
+    const user = userEvent.setup();
+    const onAplicar = vi.fn();
+    render(
+      <>
+        <Pantalla modo="desplegable" onAplicar={onAplicar} />
+        <button type="button">Después</button>
+      </>
+    );
+    const chip = screen.getByRole('button', { name: 'Habilidades' });
+
+    chip.focus();
+    await user.keyboard('{Enter}');
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    expect(within(panel).getByRole('checkbox', { name: 'Desarrollo web con React' })).toHaveFocus();
+    // Tres casillas, «Limpiar» y «Aplicar»: cuatro Tab llegan al último control sin dar la vuelta.
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(within(panel).getByRole('button', { name: 'Aplicar' })).toHaveFocus();
+
+    await user.tab();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(chip).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Después' })).toHaveFocus();
+    expect(onAplicar).not.toHaveBeenCalled();
+  });
+
+  test('desplegable: Shift+Tab desde el primer control cierra y vuelve al chip', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Pantalla modo="desplegable" />
+        <button type="button">Después</button>
+      </>
+    );
+    const chip = screen.getByRole('button', { name: 'Habilidades' });
+
+    chip.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('checkbox', { name: 'Desarrollo web con React' })).toHaveFocus();
+    await user.tab({ shift: true });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(chip).toHaveFocus();
+  });
+
+  test('desplegable: sin nada después del chip, Tab desde el último control vuelve al chip', async () => {
+    const user = userEvent.setup();
+    render(<Pantalla modo="desplegable" />);
+    const chip = screen.getByRole('button', { name: 'Habilidades' });
+
+    await user.click(chip);
+    screen.getByRole('button', { name: 'Aplicar' }).focus();
+    await user.tab();
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(chip).toHaveFocus();
+  });
+
+  test('desplegable: Tab entre controles del medio no cierra', async () => {
+    const user = userEvent.setup();
+    render(<Pantalla modo="desplegable" />);
+
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    screen.getByRole('checkbox', { name: 'Diseño UX/UI' }).focus();
+    await user.tab();
+    await user.tab({ shift: true });
+
+    expect(screen.getByRole('dialog', { name: 'Habilidades' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Diseño UX/UI' })).toHaveFocus();
+  });
+
   test('modo auto: hoja por debajo del quiebre y desplegable desde el quiebre', async () => {
     const user = userEvent.setup();
 

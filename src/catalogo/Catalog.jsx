@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Link, Route, Routes, useParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { agrupar, entradas, slug } from './entradas.js';
 import styles from './Catalog.module.css';
 
@@ -11,11 +11,29 @@ function useTitulo(titulo) {
   }, [titulo]);
 }
 
-function CatalogIndex() {
+/**
+ * El catálogo va fuera del Layout, así que no tiene su useFocoAlNavegar: al pasar del índice a una entrada el enlace
+ * se desmonta y el foco quedaría en el <body>. Acá el foco va al <h1> de la vista nueva (tabIndex={-1}; el contorno
+ * es el :focus-visible de base.css, como en el Layout). No se mueve al cargar la página, solo al navegar adentro.
+ */
+function useFocoAlNavegar(tituloRef) {
+  const { pathname } = useLocation();
+  const anterior = useRef(pathname);
+
+  useEffect(() => {
+    if (anterior.current === pathname) return;
+    anterior.current = pathname;
+    tituloRef.current?.focus({ preventScroll: true });
+  }, [pathname, tituloRef]);
+}
+
+function CatalogIndex({ tituloRef }) {
   useTitulo('Índice');
   return (
     <main className={`contenedor ${styles.pagina}`}>
-      <h1>Catálogo</h1>
+      <h1 ref={tituloRef} tabIndex={-1}>
+        Catálogo
+      </h1>
       <p>Cada componente y cada pantalla con sus variantes. Solo existe en desarrollo.</p>
       {agrupar(entradas).map(({ grupo, entradas: delGrupo }) => (
         <section key={grupo} aria-labelledby={`grupo-${slug(grupo)}`} className={styles.grupo}>
@@ -40,7 +58,7 @@ function Muestra({ render: Render }) {
   return <Render />;
 }
 
-function CatalogEntry() {
+function CatalogEntry({ tituloRef }) {
   const { id } = useParams();
   const entrada = entradas.find((candidata) => candidata.id === id);
   useTitulo(entrada ? entrada.titulo : 'No existe');
@@ -48,7 +66,9 @@ function CatalogEntry() {
   if (!entrada) {
     return (
       <main className={`contenedor ${styles.pagina}`}>
-        <h1>No existe esa entrada del catálogo</h1>
+        <h1 ref={tituloRef} tabIndex={-1}>
+          No existe esa entrada del catálogo
+        </h1>
         <p>No hay ningún archivo que genere «{id}».</p>
         <Link to="/catalogo" className={styles.enlace}>
           Volver al catálogo
@@ -64,7 +84,9 @@ function CatalogEntry() {
           Catálogo
         </Link>
       </nav>
-      <h1>{entrada.titulo}</h1>
+      <h1 ref={tituloRef} tabIndex={-1}>
+        {entrada.titulo}
+      </h1>
       {entrada.descripcion && <p>{entrada.descripcion}</p>}
       {entrada.variantes.map((variante) => {
         const ancla = `${entrada.id}--${slug(variante.nombre)}`;
@@ -85,10 +107,12 @@ function CatalogEntry() {
 }
 
 export default function Catalog() {
+  const tituloRef = useRef(null);
+  useFocoAlNavegar(tituloRef);
   return (
     <Routes>
-      <Route index element={<CatalogIndex />} />
-      <Route path=":id" element={<CatalogEntry />} />
+      <Route index element={<CatalogIndex tituloRef={tituloRef} />} />
+      <Route path=":id" element={<CatalogEntry tituloRef={tituloRef} />} />
     </Routes>
   );
 }
