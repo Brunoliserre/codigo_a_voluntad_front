@@ -6,6 +6,7 @@ import {
   EstadoEntregaExterna,
   EstadoProyecto,
   Modalidad,
+  ORDENES,
   OrigenBaja,
   ROTULO_DESCONOCIDO,
   Rol,
@@ -21,7 +22,7 @@ import {
   tonoDeColaboracion,
 } from './enums.js';
 
-// Valores esperados: copiados de ddsw-martes-2c2026-backend-group-7, rama origin/dev (1b0ddeb). Si el
+// Valores esperados: copiados de ddsw-martes-2c2026-backend-group-7, rama origin/main (39b0251). Si el
 // backend cambia un valor, el test del enum correspondiente falla y hay que actualizar enums.js.
 const DEL_BACKEND = [
   {
@@ -132,6 +133,25 @@ describe.each(DEL_BACKEND)('$nombre', ({ enumeracion, archivo, valores, conTono 
       expect(tonosValidos).toContain(t);
       if (!conTono) expect(t).toBe(Tono.NEUTRO);
     }
+  });
+});
+
+// src/schemas/comunes.schema.js del backend: ORDENES = { RECIENTES: 'recientes', ANTIGUOS: 'antiguos' }. Va aparte
+// porque, a diferencia de los demás, la clave no es igual al valor
+describe('ORDENES', () => {
+  test('coincide con el backend (comunes.schema.js) y está congelado', () => {
+    expect(ORDENES).toEqual({ RECIENTES: 'recientes', ANTIGUOS: 'antiguos' });
+    expect(Object.isFrozen(ORDENES)).toBe(true);
+  });
+
+  test('tiene rótulos en español, con el más reciente primero, y no es un estado', () => {
+    expect(opciones(ORDENES)).toEqual([
+      { valor: 'recientes', rotulo: 'Más recientes' },
+      { valor: 'antiguos', rotulo: 'Más antiguos' },
+    ]);
+    expect(rotulo(ORDENES, ORDENES.ANTIGUOS)).toBe('Más antiguos');
+    expect(rotulo(ORDENES, 'por_nombre')).toBe(ROTULO_DESCONOCIDO);
+    expect(tono(ORDENES, ORDENES.RECIENTES)).toBe(Tono.NEUTRO);
   });
 });
 

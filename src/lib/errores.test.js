@@ -8,8 +8,8 @@ import {
   fraseDeEstado,
 } from './errores.js';
 
-// Códigos esperados: copiados de ddsw-martes-2c2026-backend-group-7, rama origin/feat/codigo-de-error
-// (sin mergear, X-03), archivo src/errors/codigos.js. Cuando se mergee a dev, revisar que no cambió.
+// Códigos esperados: copiados de ddsw-martes-2c2026-backend-group-7, rama origin/main (39b0251), archivo
+// src/errors/codigos.js (X-03). Si el backend suma o quita uno, revisar la lista.
 const DEL_BACKEND = [
   'DATOS_INVALIDOS',
   'JSON_INVALIDO',
@@ -28,6 +28,7 @@ const DEL_BACKEND = [
   'HABILIDAD_DUPLICADA',
   'ESTADO_COLABORACION_INVALIDO',
   'COLABORACION_MODIFICADA',
+  'PROYECTO_MODIFICADO',
   'POSTULACION_EN_CURSO',
   'POSTULACION_RECHAZADA',
   'POSTULACION_DADA_DE_BAJA',
@@ -44,8 +45,9 @@ const DEL_BACKEND = [
   'ERROR_INTERNO',
 ];
 
-describe('códigos de error (X-03, sin mergear)', () => {
+describe('códigos de error (X-03)', () => {
   test('coinciden con los del backend', () => {
+    expect(DEL_BACKEND).toHaveLength(32);
     expect(Object.values(CodigoDeError).sort()).toEqual([...DEL_BACKEND].sort());
     expect(Object.keys(CodigoDeError).sort()).toEqual([...DEL_BACKEND].sort());
     expect(Object.isFrozen(CodigoDeError)).toBe(true);
@@ -63,6 +65,18 @@ describe('fraseDeCodigo', () => {
       'Ya existe una cuenta con ese email. Iniciá sesión o usá otro email.'
     );
     expect(fraseDeCodigo(CodigoDeError.POSTULACION_EN_CURSO)).toMatch(/postulación en curso/);
+  });
+
+  test('PROYECTO_MODIFICADO dice qué pasó y qué hacer, sin jerga ni promesas, y no es la frase inesperada', () => {
+    const frase = fraseDeCodigo(CodigoDeError.PROYECTO_MODIFICADO);
+
+    expect(frase).toBe(
+      'El proyecto cambió mientras se procesaba el pedido. Actualizá la página, revisá cómo quedó y volvé a intentar.'
+    );
+    expect(frase).not.toBe(FRASES.INESPERADO);
+    expect(frase).not.toMatch(/409|PROYECTO_MODIFICADO|!/);
+    // Con código manda el código aunque el estado sea un 409 sin más
+    expect(fraseDeError({ codigo: 'PROYECTO_MODIFICADO', status: 409 })).toBe(frase);
   });
 
   test('un código desconocido da la frase de error inesperado, sin mostrar el código', () => {
@@ -92,7 +106,7 @@ describe('fraseDeEstado', () => {
     expect(fraseDeEstado(409)).toBe(FRASES.CONFLICTO_SIN_CODIGO);
   });
 
-  test('un 409 sin código (proyecto cambiado por otro pedido) pide revisar cómo quedó sin prometer que ya se recargó, no dice que algo salió mal', () => {
+  test('un 409 sin código pide revisar cómo quedó sin prometer que ya se recargó, no dice que algo salió mal', () => {
     expect(FRASES.CONFLICTO_SIN_CODIGO).toBe(
       'Alguien cambió esto mientras lo tenías abierto. Revisá cómo quedó antes de seguir.'
     );
