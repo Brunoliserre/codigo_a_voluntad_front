@@ -1,11 +1,3 @@
-import ErrorPage from '../components/ErrorPage/ErrorPage.jsx';
-import { inicioDe } from '../layout/destinos.js';
-import useTituloDocumento from '../layout/useTituloDocumento.js';
-import useSesion from '../sesion/useSesion.js';
-
-/** No existe (404): la ruta comodín y los parámetros que no corresponden. «Ir al inicio» lleva al inicio del rol. */
-export default function NotFoundPage() {
-  const { usuario } = useSesion();
-  useTituloDocumento('No encontramos esta página');
-  return <ErrorPage tipo="no-existe" rutaInicio={inicioDe(usuario?.rol)} />;
-}
+// La 404 (N-208) vive en src/pages/errores/NoExiste.jsx, reutilizable por las pantallas cuyo recurso no existe.
+// Acá queda como la página de la ruta comodín de src/rutas.jsx, que no se toca.
+export { default } from './errores/NoExiste.jsx';
