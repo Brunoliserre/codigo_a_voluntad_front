@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { server } from '../../mocks/server.js';
 import entrada from './ProjectView.catalogo.jsx';
 
-// La vista de estados de /catalogo no sale a la red: cada variante trae su caché precargada.
+// La vista de estados de /catalogo no sale a la red: cada variante es una MuestraDePantalla con su caché precargada.
 
 const TITULOS = {
   'Con datos': 'Sistema de turnos para el comedor',
@@ -18,7 +18,7 @@ const TITULOS = {
   'Datos incompletos': 'Sistema de turnos para el comedor',
   Cargando: 'Cargando el proyecto',
   'Error de red': 'Página del proyecto',
-  'Sin permiso (403)': 'No tenés permiso para ver esta página',
+  'Sin permiso (403)': 'No tenés permiso para ver este proyecto',
   'No existe (404)': 'No encontramos este proyecto',
 };
 
@@ -56,4 +56,17 @@ describe('vista de estados de la página de proyecto', () => {
       expect(pedidos).toEqual([]);
     }
   );
+
+  test('los encabezados de la pantalla bajan dos niveles dentro de la muestra', async () => {
+    const Render = entrada.variantes.find((v) => v.nombre === 'Con datos').render;
+    render(<Render />);
+    await screen.findByRole('heading', { level: 3, name: TITULOS['Con datos'] });
+    expect(screen.getByRole('heading', { level: 4, name: 'Perfiles' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        level: 5,
+        name: 'Desarrollo de la interfaz de reserva con React',
+      })
+    ).toBeInTheDocument();
+  });
 });

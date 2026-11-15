@@ -1,40 +1,26 @@
-import { useState } from 'react';
-import ProveedorDeConsultas from '../../api/ProveedorDeConsultas.jsx';
 import { claves } from '../../api/claves.js';
-import { ErrorDeApi } from '../../api/cliente.js';
-import { crearQueryClient } from '../../api/queryClient.js';
-import { CodigoDeError, FRASES, fraseDeCodigo } from '../../lib/errores.js';
+import MuestraDePantalla from '../../catalogo/MuestraDePantalla.jsx';
+import {
+  errorDeMuestra,
+  ponerCargando,
+  ponerDatos,
+  ponerError,
+} from '../../catalogo/estadosDeConsulta.js';
 import { ID } from '../../mocks/fixtures/ids.js';
 import { usuarios } from '../../mocks/fixtures/usuarios.js';
 import { db } from '../../mocks/estado.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
-import SesionProvider from '../../sesion/SesionProvider.jsx';
-import ProjectView from './ProjectView.jsx';
+import ProjectPage from '../ProjectPage.jsx';
 
 /*
  * Vista de estados de la página de proyecto (N-203) para /catalogo.
  *
- * Cómo se arma cada estado: con un QueryClient PRECARGADO y sin red, no con worker.use(...) de MSW. /catalogo
- * dibuja todas las variantes de una entrada a la vez y los handlers de MSW son globales: un escenario de una
- * variante (por ejemplo, la red caída en GET /api/proyectos/:id) cambiaría también a las demás. Con una caché
- * propia por variante, cada una queda en su estado sin importar el orden en que se abren ni cuántas hay en pantalla:
- * - con datos: `setQueryData` con el DTO que arman los serializadores de los mocks a partir de los fixtures
- *   (el mismo que respondería MSW) y `staleTime: Infinity`, así no se vuelve a pedir;
- * - cargando: una consulta en curso que no termina nunca (el hook se suma a ella y no pide nada);
- * - errores: una consulta que falla con el mismo ErrorDeApi que armaría el cliente, y `retryOnMount: false`.
- * La pantalla usa igual su hook real (useProyecto). Solo «Reintentar» del error de red sale a la red: ahí responde
- * el worker de MSW con los fixtures, que es justo el camino de vuelta.
- *
- * Además, este archivo no importa src/mocks/browser.js: /catalogo y sus entradas también se cargan en Vitest, donde
- * msw/browser no arranca.
+ * Cada variante es la pantalla real (ProjectPage, que lee :id de la ruta) dentro de MuestraDePantalla: un router, una
+ * caché y una sesión propios, aislados de las demás variantes. La caché se precarga SIN RED con estadosDeConsulta.js
+ * (datos, cargando o un ErrorDeApi de errorDeMuestra), así cada variante queda en su estado sin importar cuántas hay
+ * en pantalla. La pantalla usa igual su hook real (useProyecto). Solo «Reintentar» del error de red sale a la red: ahí
+ * responde MSW con los fixtures, que es justo el camino de vuelta.
  */
-
-const clienteSinRed = () =>
-  crearQueryClient({
-    defaultOptions: {
-      queries: { retry: false, retryOnMount: false, staleTime: Infinity, gcTime: Infinity },
-    },
-  });
 
 // El DTO sale de las tablas de los mocks (una copia de los fixtures). Solo se leen: no se reinician, para no
 // borrarle la sesión simulada ni los datos a otra entrada del catálogo.
@@ -43,50 +29,25 @@ function dtoDe(proyectoId, cambiar = (dto) => dto) {
   return cambiar(proyectoDTO(proyecto));
 }
 
-const errorDeApi = (status, codigo) =>
-  new ErrorDeApi({
-    status,
-    codigo,
-    frase: fraseDeCodigo(codigo),
-    sinRespuesta: false,
-    cuerpo: null,
-  });
-
-const errorDeRed = () =>
-  new ErrorDeApi({
-    status: null,
-    codigo: null,
-    frase: FRASES.RED,
-    sinRespuesta: true,
-    cuerpo: null,
-  });
-
 /**
- * Una variante: arma su caché una sola vez (al montarse) y dibuja la pantalla como muestra.
- * `preparar(client, clave)` deja la consulta del detalle en el estado que se quiere ver.
+ * Una variante: la página de `id` con la consulta del detalle en el estado que deja `preparar(client, clave)`.
  */
 function Vista({ id, preparar, usuario = null }) {
-  const [client] = useState(() => {
-    const nuevo = clienteSinRed();
-    preparar(nuevo, claves.proyectos.detalle(id));
-    return nuevo;
-  });
   return (
-    <ProveedorDeConsultas client={client}>
-      <SesionProvider usuario={usuario}>
-        <ProjectView id={id} muestra />
-      </SesionProvider>
-    </ProveedorDeConsultas>
+    <MuestraDePantalla
+      ruta={`/proyectos/${id}`}
+      patron="/proyectos/:id"
+      usuario={usuario}
+      preparar={(client) => preparar(client, claves.proyectos.detalle(id))}
+    >
+      <ProjectPage />
+    </MuestraDePantalla>
   );
 }
 
-const conDatos = (dto) => (client, clave) => client.setQueryData(clave, dto);
-const nuncaLlega = () => (client, clave) => {
-  client.prefetchQuery({ queryKey: clave, queryFn: () => new Promise(() => {}) });
-};
-const falla = (crearError) => (client, clave) => {
-  client.prefetchQuery({ queryKey: clave, queryFn: () => Promise.reject(crearError()) });
-};
+const conDatos = (dto) => (client, clave) => ponerDatos(client, clave, dto);
+const nuncaLlega = () => (client, clave) => ponerCargando(client, clave);
+const falla = (crearError) => (client, clave) => ponerError(client, clave, crearError());
 
 const colectivoComedor = usuarios.find((u) => u.id === ID.usuario.colectivoComedor);
 const colaboradoraAna = usuarios.find((u) => u.id === ID.usuario.colaboradoraAna);
@@ -95,7 +56,7 @@ export default {
   titulo: 'Página de proyecto',
   grupo: 'Pantallas',
   descripcion:
-    'N-203, /proyectos/:id. Cabecera, perfiles con cupo y estado de la búsqueda, equipo (con «Persona anónima», D7) y avance. En escritorio se ven las tres secciones con el índice de anclas; en el celular, una por vez con el hash. Cada variante tiene su caché precargada, sin red.',
+    'N-203, /proyectos/:id. Cabecera, perfiles con cupo y estado de la búsqueda, equipo (con «Persona anónima», D7) y avance. En escritorio se ven las tres secciones con el índice de anclas; en el celular, una por vez con el hash. Cada variante es la pantalla real en una muestra aislada, con su caché precargada y sin red.',
   variantes: [
     {
       nombre: 'Con datos',
@@ -206,25 +167,16 @@ export default {
     {
       nombre: 'Error de red',
       descripcion: 'Banner con «Reintentar» (que acá responde MSW con los fixtures).',
-      render: () => <Vista id={ID.proyecto.turnos} preparar={falla(errorDeRed)} />,
+      render: () => <Vista id={ID.proyecto.turnos} preparar={falla(errorDeMuestra.red)} />,
     },
     {
       nombre: 'Sin permiso (403)',
-      render: () => (
-        <Vista
-          id={ID.proyecto.turnos}
-          preparar={falla(() => errorDeApi(403, CodigoDeError.SIN_PERMISO))}
-        />
-      ),
+      descripcion: 'La página de error con el texto para un proyecto y un camino de vuelta.',
+      render: () => <Vista id={ID.proyecto.turnos} preparar={falla(errorDeMuestra.sinPermiso)} />,
     },
     {
       nombre: 'No existe (404)',
-      render: () => (
-        <Vista
-          id={ID.inexistente}
-          preparar={falla(() => errorDeApi(404, CodigoDeError.NO_ENCONTRADO))}
-        />
-      ),
+      render: () => <Vista id={ID.inexistente} preparar={falla(errorDeMuestra.noEncontrado)} />,
     },
   ],
 };

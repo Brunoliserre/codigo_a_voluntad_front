@@ -1,5 +1,5 @@
 /* Tarjeta de un perfil en la página de proyecto (maqueta: .papel.perfil-tarjeta). Solo tokens.
-   Las habilidades son texto, no controles: sin borde de botón, sin hover y sin cursor de mano. */
+   Las habilidades las dibuja SkillList. */
 
 .tarjeta {
   display: flex;
@@ -47,33 +47,6 @@
 
 .datos dd {
   margin: 0;
-}
-
-.habilidades {
-  display: grid;
-  gap: var(--esp-1);
-}
-
-.rotulo {
-  margin: 0;
-  color: var(--color-texto-suave);
-  font-size: var(--texto-chico);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  padding: var(--esp-1) var(--esp-3);
-  border-radius: var(--radio-pildora);
-  background: var(--color-superficie-alt);
-  font-size: var(--texto-chico);
 }
 
 /* La acción (o el motivo de que no la haya) va al pie, alineada entre tarjetas de distinta altura. */

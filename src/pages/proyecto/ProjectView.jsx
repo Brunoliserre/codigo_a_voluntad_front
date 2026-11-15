@@ -2,11 +2,14 @@ import { Link } from 'react-router-dom';
 import { useProyecto } from '../../api/proyectos.js';
 import AvanceProyecto from '../../components/AvanceProyecto/AvanceProyecto.jsx';
 import Banner from '../../components/Banner/Banner.jsx';
+import Encabezado from '../../catalogo/Encabezado.jsx';
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Breadcrumbs from '../../components/Breadcrumbs/Breadcrumbs.jsx';
 import Button from '../../components/Button/Button.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import Icon from '../../components/Icon/Icon.jsx';
+import OccupantList from '../../components/OccupantList/OccupantList.jsx';
 import LogroList from '../../components/LogroList/LogroList.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import StatusPill from '../../components/StatusPill/StatusPill.jsx';
@@ -17,12 +20,13 @@ import { EstadoProyecto, Rol, rotulo, tono } from '../../lib/enums.js';
 import { cantidadDe, textoCupo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
 import ProfileCard from './ProfileCard.jsx';
-import TeamGroup from './TeamGroup.jsx';
 import {
   IDS_DE_SECCIONES,
   SECCIONES,
+  anclaDePerfil,
   enlaceWeb,
   equipoDelPerfil,
+  estadoDelPerfil,
   resumenDeLugares,
   textoUbicacion,
 } from './proyecto.js';
@@ -36,12 +40,6 @@ const TITULO_CARGANDO = 'Cargando el proyecto';
 function TituloDePestana({ titulo }) {
   useTituloDocumento(titulo);
   return null;
-}
-
-/** Un encabezado del nivel que toca (en /catalogo, la pantalla baja dos niveles). */
-function Encabezado({ nivel, ...resto }) {
-  const Etiqueta = `h${Math.min(6, Math.max(1, nivel))}`;
-  return <Etiqueta {...resto} />;
 }
 
 function Enlaces({ proyecto }) {
@@ -71,7 +69,7 @@ function Enlaces({ proyecto }) {
   );
 }
 
-function Cabecera({ proyecto, nivel, esDueno }) {
+function Cabecera({ proyecto, esDueno }) {
   const ubicacion = textoUbicacion(proyecto.colectivo);
   const nombreColectivo = proyecto.colectivo?.nombre?.trim();
   const parrafos = String(proyecto.descripcion ?? '')
@@ -85,7 +83,7 @@ function Cabecera({ proyecto, nivel, esDueno }) {
         <Breadcrumbs
           items={[{ texto: 'Explorar proyectos', href: '/proyectos' }, { texto: proyecto.titulo }]}
         />
-        <Encabezado nivel={nivel} className={styles.titulo}>
+        <Encabezado nivel={1} className={styles.titulo}>
           {proyecto.titulo}
         </Encabezado>
         <div className={styles.datos}>
@@ -123,7 +121,7 @@ function Cabecera({ proyecto, nivel, esDueno }) {
       </div>
 
       <aside className={styles.ficha} aria-labelledby={`ficha-${proyecto.id}`}>
-        <Encabezado nivel={nivel + 1} id={`ficha-${proyecto.id}`} className={styles.tituloFicha}>
+        <Encabezado nivel={2} id={`ficha-${proyecto.id}`} className={styles.tituloFicha}>
           El proyecto en marcha
         </Encabezado>
         {(proyecto.logros ?? []).length > 0 ? (
@@ -137,13 +135,13 @@ function Cabecera({ proyecto, nivel, esDueno }) {
   );
 }
 
-function Perfiles({ proyecto, nivel, puedePostularse, sinCuenta, rolSinPostulacion }) {
+function Perfiles({ proyecto, puedePostularse, sinCuenta, rolSinPostulacion }) {
   const perfiles = proyecto.perfiles ?? [];
-  const H3 = nivel + 2;
+  const nivelVacio = useNivelDeTitulo(3);
   if (perfiles.length === 0) {
     return (
       <EmptyState
-        nivel={H3}
+        nivel={nivelVacio}
         titulo="Este proyecto todavía no tiene perfiles"
         descripcion="El colectivo todavía no cargó qué perfiles busca, así que por ahora no hay dónde postularse."
       >
@@ -163,7 +161,6 @@ function Perfiles({ proyecto, nivel, puedePostularse, sinCuenta, rolSinPostulaci
             proyecto={proyecto}
             perfil={perfil}
             puedePostularse={puedePostularse}
-            nivel={H3}
           />
         ))}
       </ul>
@@ -187,8 +184,53 @@ function Perfiles({ proyecto, nivel, puedePostularse, sinCuenta, rolSinPostulaci
   );
 }
 
-function Equipo({ proyecto, nivel, puedePostularse }) {
+/** Para OccupantList: una colaboración del DTO como persona ya resuelta (D7: sin colaboradora es anónima). */
+const aPersona = (c) => ({
+  id: c.id,
+  nombre: c.colaboradora?.nombreVisible,
+  anonima: c.anonima || !c.colaboradora,
+  desde: c.fechaInicio,
+  hasta: c.fechaFin,
+});
+
+/**
+ * Quién ocupa cada lugar de un perfil (sección Equipo, decisión 23): el título del perfil lo pone la pantalla; las
+ * personas aceptadas, los lugares libres y «Participaron», OccupantList. Una colaboración anónima ocupa su lugar
+ * como «Persona anónima» (D7).
+ */
+function EquipoDelPerfil({ proyecto, perfil, puedePostularse }) {
+  const nivelParticiparon = useNivelDeTitulo(4);
+  const { ocupantes, participaron } = equipoDelPerfil(proyecto, perfil.id);
+  const tieneCupo = perfil.cupo !== null && perfil.cupo !== undefined;
+  const libres = tieneCupo ? Math.max(0, perfil.cupo - ocupantes.length) : 0;
+  const { acepta } = estadoDelPerfil(proyecto, perfil);
+  return (
+    <div className={styles.grupo}>
+      <Encabezado nivel={3} className={styles.tituloGrupo}>
+        {perfil.descripcion}
+      </Encabezado>
+      <OccupantList
+        ocupantes={ocupantes.map(aPersona)}
+        libres={libres}
+        enlaceLibre={
+          acepta && puedePostularse
+            ? {
+                to: { hash: anclaDePerfil(perfil.id) },
+                texto: 'Ver el perfil para postularte',
+                contexto: `a ${perfil.descripcion}`,
+              }
+            : undefined
+        }
+        participaron={participaron.map(aPersona)}
+        nivelParticiparon={nivelParticiparon}
+      />
+    </div>
+  );
+}
+
+function Equipo({ proyecto, puedePostularse }) {
   const perfiles = proyecto.perfiles ?? [];
+  const nivelVacio = useNivelDeTitulo(3);
   const hayAlguien = perfiles.some((perfil) => {
     const { ocupantes, participaron } = equipoDelPerfil(proyecto, perfil.id);
     return ocupantes.length > 0 || participaron.length > 0;
@@ -196,7 +238,7 @@ function Equipo({ proyecto, nivel, puedePostularse }) {
   if (!hayAlguien) {
     return (
       <EmptyState
-        nivel={nivel + 2}
+        nivel={nivelVacio}
         titulo="Todavía no hay nadie en el equipo"
         descripcion="Cada persona aparece acá cuando el colectivo acepta su postulación."
       />
@@ -213,12 +255,11 @@ function Equipo({ proyecto, nivel, puedePostularse }) {
       <p className={styles.intro}>{resumen} Quién ocupa cada lugar, por perfil.</p>
       <div className={styles.equipo}>
         {perfiles.map((perfil) => (
-          <TeamGroup
+          <EquipoDelPerfil
             key={perfil.id}
             proyecto={proyecto}
             perfil={perfil}
             puedePostularse={puedePostularse}
-            nivel={nivel + 2}
           />
         ))}
       </div>
@@ -232,12 +273,13 @@ function Equipo({ proyecto, nivel, puedePostularse }) {
   );
 }
 
-function Avance({ proyecto, nivel }) {
+function Avance({ proyecto }) {
   const logros = proyecto.logros ?? [];
+  const nivelVacio = useNivelDeTitulo(3);
   if (logros.length === 0) {
     return (
       <EmptyState
-        nivel={nivel + 2}
+        nivel={nivelVacio}
         titulo="Todavía no hay logros cargados"
         descripcion="Cuando el colectivo cargue los logros del proyecto, se ven acá con su avance."
       />
@@ -253,7 +295,7 @@ function Avance({ proyecto, nivel }) {
   );
 }
 
-function Contenido({ proyecto, nivel }) {
+function Contenido({ proyecto }) {
   const { usuario } = useSesion();
   const { activa, unaPorVez } = useSeccionActiva(IDS_DE_SECCIONES);
   const sinCuenta = !usuario;
@@ -268,19 +310,18 @@ function Contenido({ proyecto, nivel }) {
     perfiles: (
       <Perfiles
         proyecto={proyecto}
-        nivel={nivel}
         puedePostularse={puedePostularse}
         sinCuenta={sinCuenta}
         rolSinPostulacion={!puedePostularse}
       />
     ),
-    equipo: <Equipo proyecto={proyecto} nivel={nivel} puedePostularse={puedePostularse} />,
-    avance: <Avance proyecto={proyecto} nivel={nivel} />,
+    equipo: <Equipo proyecto={proyecto} puedePostularse={puedePostularse} />,
+    avance: <Avance proyecto={proyecto} />,
   };
 
   return (
     <div className={styles.pagina}>
-      <Cabecera proyecto={proyecto} nivel={nivel} esDueno={esDueno} />
+      <Cabecera proyecto={proyecto} esDueno={esDueno} />
       <SectionNav modo="anclas" etiqueta="Secciones del proyecto" items={SECCIONES} />
       {SECCIONES.map(({ id, texto }) => (
         <section
@@ -290,7 +331,7 @@ function Contenido({ proyecto, nivel }) {
           aria-labelledby={`titulo-${id}`}
           hidden={unaPorVez && activa !== id}
         >
-          <Encabezado nivel={nivel + 1} id={`titulo-${id}`} className={styles.tituloSeccion}>
+          <Encabezado nivel={2} id={`titulo-${id}`} className={styles.tituloSeccion}>
             {texto}
           </Encabezado>
           {cuerpos[id]}
@@ -313,14 +354,17 @@ const esNoExiste = (error) => error?.status === 404 || error?.status === 400;
  * dibujo), error de red o del servidor (Banner con «Reintentar»), sin permiso (403), no existe (404; también un id
  * con forma inválida, que el backend responde con 400) y, con datos, los vacíos de cada sección.
  *
+ * Los encabezados se escriben con el nivel que tienen en la app (el título es el <h1>). Dentro de una muestra de
+ * /catalogo (MuestraDePantalla) bajan dos niveles solos, no se pone el título de la pestaña y la página de error no
+ * se lleva el foco (convención de src/catalogo/enMuestra.js).
+ *
  * Props
- * - `id`      id del proyecto (de la ruta).
- * - `muestra` para /catalogo: los encabezados bajan dos niveles (la vista ya tiene su <h1> y sus <h2>), no cambia el
- *             título de la pestaña y la página de error no se lleva el foco.
+ * - `id` id del proyecto (de la ruta).
  */
-export default function ProjectView({ id, muestra = false }) {
+export default function ProjectView({ id }) {
   const consulta = useProyecto(id);
-  const nivel = muestra ? 3 : 1;
+  const enMuestra = useEnMuestra();
+  const nivel = useNivelDeTitulo(1);
   const { data: proyecto, isPending, isError, error, refetch, isFetching } = consulta;
 
   let titulo;
@@ -334,17 +378,24 @@ export default function ProjectView({ id, muestra = false }) {
         descripcion="Puede que el colectivo lo haya eliminado o que el enlace esté incompleto."
         acciones={[{ texto: 'Explorar proyectos', href: '/proyectos' }]}
         nivelTitulo={nivel}
-        enfocar={!muestra}
+        enfocar={!enMuestra}
       />
     );
   } else if (isError && error?.status === 403) {
     titulo = 'Sin permiso';
-    cuerpo = <ErrorPage tipo="sin-permiso" nivelTitulo={nivel} enfocar={!muestra} />;
+    cuerpo = (
+      <ErrorPage
+        tipo="sin-permiso"
+        recurso="este proyecto"
+        nivelTitulo={nivel}
+        enfocar={!enMuestra}
+      />
+    );
   } else if (isError) {
     titulo = TITULO_ERROR;
     cuerpo = (
       <div className={styles.pagina}>
-        <Encabezado nivel={nivel} className="visually-hidden">
+        <Encabezado nivel={1} className="visually-hidden">
           Página del proyecto
         </Encabezado>
         <Banner
@@ -365,7 +416,7 @@ export default function ProjectView({ id, muestra = false }) {
     titulo = TITULO_CARGANDO;
     cuerpo = (
       <div className={styles.pagina}>
-        <Encabezado nivel={nivel} className="visually-hidden">
+        <Encabezado nivel={1} className="visually-hidden">
           {TITULO_CARGANDO}
         </Encabezado>
         <Skeleton cargando etiqueta={`${TITULO_CARGANDO}…`} forma="lista" cantidad={3} />
@@ -373,12 +424,12 @@ export default function ProjectView({ id, muestra = false }) {
     );
   } else {
     titulo = proyecto.titulo;
-    cuerpo = <Contenido proyecto={proyecto} nivel={nivel} />;
+    cuerpo = <Contenido proyecto={proyecto} />;
   }
 
   return (
     <>
-      {muestra ? null : <TituloDePestana titulo={titulo} />}
+      {enMuestra ? null : <TituloDePestana titulo={titulo} />}
       {cuerpo}
     </>
   );
