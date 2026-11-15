@@ -72,8 +72,10 @@ function Enlaces({ proyecto }) {
 
 /**
  * `plegar` (celular, el mismo corte que las pestañas): la descripción y los enlaces van en un Disclosure, como en la
- * maqueta (proyecto.html), así las pestañas y el primer «Postularme» suben hacia la primera pantalla. En escritorio, todo
- * a la vista como hasta ahora.
+ * maqueta (proyecto.html), y «El proyecto en marcha» se achica a la barra de avance, sin la tarjeta, con su título
+ * solo para lectores de pantalla y en la misma fila que el estado (el detalle sigue en la sección Avance y logros).
+ * Así las pestañas y el primer
+ * «Postularme» suben hacia la primera pantalla. En escritorio, todo a la vista como hasta ahora.
  */
 function Cabecera({ proyecto, esDueno, plegar = false }) {
   const ubicacion = textoUbicacion(proyecto.colectivo);
@@ -82,6 +84,36 @@ function Cabecera({ proyecto, esDueno, plegar = false }) {
     .split(/\n+/)
     .map((p) => p.trim())
     .filter(Boolean);
+
+  const estado = (
+    <p className={styles.estado}>
+      <span className="visually-hidden">Estado del proyecto: </span>
+      <StatusPill
+        texto={rotulo(EstadoProyecto, proyecto.estado)}
+        tono={tono(EstadoProyecto, proyecto.estado)}
+      />
+    </p>
+  );
+  const ficha = (
+    <aside
+      className={plegar ? styles.fichaCompacta : styles.ficha}
+      aria-labelledby={`ficha-${proyecto.id}`}
+    >
+      <Encabezado
+        nivel={2}
+        id={`ficha-${proyecto.id}`}
+        className={plegar ? 'visually-hidden' : styles.tituloFicha}
+      >
+        El proyecto en marcha
+      </Encabezado>
+      {(proyecto.logros ?? []).length > 0 ? (
+        <AvanceProyecto porcentaje={proyecto.porcentajeActual} />
+      ) : (
+        <AvanceProyecto total={0} />
+      )}
+      {plegar ? null : <Enlaces proyecto={proyecto} />}
+    </aside>
+  );
 
   return (
     <div className={styles.cabecera}>
@@ -104,23 +136,24 @@ function Cabecera({ proyecto, esDueno, plegar = false }) {
               ) : null}
             </p>
           ) : null}
-          <p className={styles.estado}>
-            <span className="visually-hidden">Estado del proyecto: </span>
-            <StatusPill
-              texto={rotulo(EstadoProyecto, proyecto.estado)}
-              tono={tono(EstadoProyecto, proyecto.estado)}
-            />
-          </p>
+          {plegar ? null : estado}
         </div>
         {plegar ? (
-          <Disclosure titulo="De qué se trata y enlaces">
-            {parrafos.map((parrafo, i) => (
-              <p key={i} className={styles.descripcion}>
-                {parrafo}
-              </p>
-            ))}
-            <Enlaces proyecto={proyecto} />
-          </Disclosure>
+          <>
+            {/* En el celular el estado y el avance comparten una fila, así la primera pantalla llega más abajo. */}
+            <div className={styles.estadoYAvance}>
+              {estado}
+              {ficha}
+            </div>
+            <Disclosure titulo="De qué se trata y enlaces">
+              {parrafos.map((parrafo, i) => (
+                <p key={i} className={styles.descripcion}>
+                  {parrafo}
+                </p>
+              ))}
+              <Enlaces proyecto={proyecto} />
+            </Disclosure>
+          </>
         ) : (
           parrafos.map((parrafo, i) => (
             <p key={i} className={styles.descripcion}>
@@ -137,17 +170,7 @@ function Cabecera({ proyecto, esDueno, plegar = false }) {
         ) : null}
       </div>
 
-      <aside className={styles.ficha} aria-labelledby={`ficha-${proyecto.id}`}>
-        <Encabezado nivel={2} id={`ficha-${proyecto.id}`} className={styles.tituloFicha}>
-          El proyecto en marcha
-        </Encabezado>
-        {(proyecto.logros ?? []).length > 0 ? (
-          <AvanceProyecto porcentaje={proyecto.porcentajeActual} />
-        ) : (
-          <AvanceProyecto total={0} />
-        )}
-        {plegar ? null : <Enlaces proyecto={proyecto} />}
-      </aside>
+      {plegar ? null : ficha}
     </div>
   );
 }
@@ -337,7 +360,7 @@ function Contenido({ proyecto }) {
   };
 
   return (
-    <div className={styles.pagina}>
+    <div className={unaPorVez ? `${styles.pagina} ${styles.plegada}` : styles.pagina}>
       <Cabecera proyecto={proyecto} esDueno={esDueno} plegar={unaPorVez} />
       <SectionNav modo="anclas" etiqueta="Secciones del proyecto" items={SECCIONES} />
       {SECCIONES.map(({ id, texto }) => (
@@ -348,7 +371,12 @@ function Contenido({ proyecto }) {
           aria-labelledby={`titulo-${id}`}
           hidden={unaPorVez && activa !== id}
         >
-          <Encabezado nivel={2} id={`titulo-${id}`} className={styles.tituloSeccion}>
+          {/* En el celular el título de la sección repite la pestaña elegida: queda solo para lectores de pantalla. */}
+          <Encabezado
+            nivel={2}
+            id={`titulo-${id}`}
+            className={unaPorVez ? 'visually-hidden' : styles.tituloSeccion}
+          >
             {texto}
           </Encabezado>
           {cuerpos[id]}

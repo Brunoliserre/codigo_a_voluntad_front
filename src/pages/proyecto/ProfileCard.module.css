@@ -66,3 +66,11 @@
 .nota {
   color: var(--color-texto-suave);
 }
+
+/* En el celular, la tarjeta con menos aire: el primer «Postularme» queda más arriba (lineamientos 8.2). */
+@media (max-width: 47.99em) {
+  .tarjeta {
+    gap: var(--esp-2);
+    padding: var(--esp-4);
+  }
+}

@@ -82,6 +82,21 @@
   box-shadow: var(--sombra);
 }
 
+/* En el celular (pantalla en modo una sección por vez): el estado del proyecto y, al lado, solo la barra de avance,
+   sin tarjeta. Si no entran en una fila, el avance baja. */
+.estadoYAvance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+
+.fichaCompacta {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .tituloFicha {
   margin: 0;
   font-size: var(--titulo-3);
@@ -154,6 +169,34 @@
 .tituloGrupo {
   margin: 0;
   font-size: var(--titulo-3);
+}
+
+/* En el celular (una sección por vez) los bloques van más juntos, para que las pestañas y el primer «Postularme»
+   entren en la primera pantalla (lineamientos 8.2). */
+.plegada,
+.plegada .cabecera {
+  gap: var(--esp-3);
+}
+
+.plegada .principal {
+  gap: var(--esp-2);
+}
+
+/* El colectivo y su ubicación corren como un texto seguido: no ocupan una fila cada uno. */
+.plegada .colectivo {
+  display: block;
+}
+
+.plegada .colectivo strong {
+  margin-inline-end: var(--esp-3);
+}
+
+.plegada .ubicacion {
+  display: inline;
+}
+
+.plegada .seccion {
+  gap: var(--esp-3);
 }
 
 @media (min-width: 64em) {
