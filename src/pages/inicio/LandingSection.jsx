@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
+import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import styles from './LandingSection.module.css';
 
 /**
@@ -8,7 +9,7 @@ import styles from './LandingSection.module.css';
  *
  * Props
  * - `titulo`        (obligatorio) el encabezado de la sección.
- * - `nivel`         nivel del encabezado, de 2 a 6 (por defecto 2).
+ * - `nivel`         nivel del encabezado en la app, de 2 a 6 (por defecto 2). Dentro de una muestra de /catalogo baja solo.
  * - `tituloOculto`  el encabezado solo lo leen los lectores de pantalla (la sección se explica sola, como las cifras).
  * - `bajada`        una línea debajo del título. Opcional.
  * - `enlace`        `{ texto, ruta }`: enlace de salida a la derecha del título («Ver todos los proyectos»). Opcional.
@@ -23,7 +24,7 @@ export default function LandingSection({
   children,
 }) {
   const idTitulo = useId();
-  const Encabezado = `h${Math.min(6, Math.max(2, nivel))}`;
+  const Encabezado = `h${useNivelDeTitulo(Math.min(6, Math.max(2, nivel)))}`;
   return (
     <section className={styles.seccion} aria-labelledby={idTitulo}>
       {tituloOculto ? (

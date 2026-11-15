@@ -20,10 +20,9 @@ const personasRegistradas = (cantidad) =>
  * Estados: cargando (Skeleton), con datos, error (Banner con «Reintentar»; la API puede responder 403 o 404 y la
  * frase sale de `error.frase`). Una cifra en cero es un dato real y se muestra: «0 proyectos».
  *
- * Props
- * - `nivelTitulo`  nivel del encabezado (oculto) de la sección. Por defecto 2.
+ * Sin props: el encabezado (oculto) de la sección es un <h2>; dentro de una muestra de /catalogo baja solo.
  */
-export default function PlatformFigures({ nivelTitulo = 2 }) {
+export default function PlatformFigures() {
   const proyectos = useTotalDeProyectos();
   const personas = useTotalDeColaboradoras();
 
@@ -35,11 +34,7 @@ export default function PlatformFigures({ nivelTitulo = 2 }) {
   const cargando = [proyectos, personas].some((c) => c.isPending);
 
   return (
-    <LandingSection
-      titulo="Cifras de la plataforma, al día de hoy"
-      nivel={nivelTitulo}
-      tituloOculto
-    >
+    <LandingSection titulo="Cifras de la plataforma, al día de hoy" nivel={2} tituloOculto>
       <Skeleton cargando={cargando} etiqueta="Cargando cifras…" forma="lineas" cantidad={2}>
         {cifras.length > 0 && (
           <>

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import Encabezado from '../../catalogo/Encabezado.jsx';
 import useSesion from '../../sesion/useSesion.js';
 import FeaturedProjects from './FeaturedProjects.jsx';
 import PlatformFigures from './PlatformFigures.jsx';
@@ -26,15 +27,12 @@ import styles from './Landing.module.css';
  * Esta vista no pone el título de la pestaña ni da foco: lo hace LandingPage. Así /catalogo puede mostrarla varias
  * veces en una página sin que se pisen.
  *
- * Props
- * - `nivelTitulo`  nivel del encabezado de la portada (1 por defecto). Las secciones bajan uno y las tarjetas, otro.
- *                  Solo se cambia en /catalogo, donde la vista ya tiene su <h1> y un <h2> por variante.
+ * Sin props. Los encabezados se escriben con el nivel que tienen en la app (el título <h1>, las secciones <h2>, las
+ * tarjetas <h3>); dentro de <MuestraDePantalla> bajan solos (src/catalogo/enMuestra.js).
  */
-export default function Landing({ nivelTitulo = 1 }) {
+export default function Landing() {
   const { usuario } = useSesion();
   const idTitulo = useId();
-  const Titulo = `h${nivelTitulo}`;
-  const nivelSeccion = nivelTitulo + 1;
 
   return (
     <>
@@ -57,9 +55,9 @@ export default function Landing({ nivelTitulo = 1 }) {
           </svg>
         </div>
         <div className={styles.texto}>
-          <Titulo id={idTitulo} className={styles.titulo}>
+          <Encabezado nivel={1} id={idTitulo} className={styles.titulo}>
             Una red que junta causas con quienes saben programar.
-          </Titulo>
+          </Encabezado>
           {/* D22: voz neutra en toda la interfaz; esta bajada es la excepción de marca («los que saben de software»). */}
           <p className={styles.bajada}>
             Los colectivos publican sus proyectos, los que saben de software se postulan y, cuando
@@ -69,9 +67,9 @@ export default function Landing({ nivelTitulo = 1 }) {
         </div>
       </section>
 
-      <PlatformFigures nivelTitulo={nivelSeccion} />
-      <RoleEntrances nivelTitulo={nivelSeccion} />
-      <FeaturedProjects nivelTitulo={nivelSeccion} />
+      <PlatformFigures />
+      <RoleEntrances />
+      <FeaturedProjects />
     </>
   );
 }

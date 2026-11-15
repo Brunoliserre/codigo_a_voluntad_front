@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Button from '../../components/Button/Button.jsx';
 import { inicioDe } from '../../layout/destinos.js';
 import { Rol } from '../../lib/enums.js';
@@ -66,8 +67,8 @@ const ACCESOS_CON_SESION = {
   },
 };
 
-function CartelDeRol({ cartel, nivel }) {
-  const Titulo = `h${Math.min(6, nivel)}`;
+function CartelDeRol({ cartel }) {
+  const Titulo = `h${useNivelDeTitulo(3)}`;
   const clase = cartel.clave === 'colectivo' ? styles.cartelColectivo : styles.cartelColaboradora;
   return (
     <article className={`${styles.cartel} ${clase}`}>
@@ -98,22 +99,21 @@ function CartelDeRol({ cartel, nivel }) {
  * - Con sesión (D28): un solo acceso a la sección del rol con pendientes: Mi actividad / Postulaciones para la
  *   persona colaboradora, Mis proyectos para el colectivo y la página provisoria de administración.
  *
- * Props
- * - `nivelTitulo`  nivel del encabezado de la sección. Los carteles bajan un nivel. Por defecto 2.
+ * Sin props: la sección es un <h2> y los carteles, <h3>; dentro de una muestra de /catalogo bajan dos niveles.
  */
-export default function RoleEntrances({ nivelTitulo = 2 }) {
+export default function RoleEntrances() {
   const { usuario } = useSesion();
 
   if (!usuario) {
     return (
       <LandingSection
         titulo="Elegí por dónde entrar"
-        nivel={nivelTitulo}
+        nivel={2}
         bajada="Quienes colaboran comparten su contacto recién cuando el colectivo acepta su postulación."
       >
         <div className={styles.carteles}>
           {CARTELES.map((cartel) => (
-            <CartelDeRol key={cartel.clave} cartel={cartel} nivel={nivelTitulo + 1} />
+            <CartelDeRol key={cartel.clave} cartel={cartel} />
           ))}
         </div>
       </LandingSection>
@@ -126,7 +126,7 @@ export default function RoleEntrances({ nivelTitulo = 2 }) {
   if (!acceso) return null;
 
   return (
-    <LandingSection titulo={acceso.titulo} nivel={nivelTitulo} bajada={acceso.texto}>
+    <LandingSection titulo={acceso.titulo} nivel={2} bajada={acceso.texto}>
       <Button as={Link} to={inicioDe(usuario.rol)} variante="principal">
         {acceso.boton}
       </Button>
