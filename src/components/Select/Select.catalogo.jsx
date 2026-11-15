@@ -1,12 +1,13 @@
 import { useState } from 'react';
+import { TipoColectivo, opciones } from '../../lib/enums.js';
 import Select from './Select.jsx';
 import styles from './Select.catalogo.module.css';
 
 const provincias = [
-  { valor: 'BA', etiqueta: 'Buenos Aires' },
-  { valor: 'CABA', etiqueta: 'Ciudad de Buenos Aires' },
-  { valor: 'CB', etiqueta: 'Córdoba' },
-  { valor: 'SF', etiqueta: 'Santa Fe' },
+  { valor: 'BA', rotulo: 'Buenos Aires' },
+  { valor: 'CABA', rotulo: 'Ciudad de Buenos Aires' },
+  { valor: 'CB', rotulo: 'Córdoba' },
+  { valor: 'SF', rotulo: 'Santa Fe' },
 ];
 
 /** Un select controlado, para ver cómo cambia el valor. */
@@ -41,6 +42,20 @@ export default {
       render: () => (
         <div className={styles.columna}>
           <Select etiqueta="Provincia" opciones={provincias} defaultValue="SF" />
+        </div>
+      ),
+    },
+    {
+      nombre: 'Con las opciones de un enum',
+      descripcion:
+        '`opciones(TipoColectivo)` de lib/enums.js se pasa tal cual: la forma es { valor, rotulo }. También vale { valor, etiqueta }.',
+      render: () => (
+        <div className={styles.columna}>
+          <Select
+            etiqueta="Tipo de colectivo"
+            placeholder="Elegí el tipo"
+            opciones={opciones(TipoColectivo)}
+          />
         </div>
       ),
     },
@@ -150,7 +165,7 @@ export default {
             opciones={[
               {
                 valor: 'x',
-                etiqueta:
+                rotulo:
                   'Isla Grande de Tierra del Fuego, Antártida e Islas del Atlántico Sur, Argentina',
               },
             ]}

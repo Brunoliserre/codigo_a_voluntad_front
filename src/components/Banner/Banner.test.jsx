@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import Banner from './Banner.jsx';
+import Icon from '../Icon/Icon.jsx';
 import entrada from './Banner.catalogo.jsx';
 
 describe('Banner', () => {
@@ -78,6 +79,27 @@ describe('Banner', () => {
     const banner = screen.getByText('Revisá estos datos antes de seguir').closest('[tabindex]');
     expect(banner).toHaveAttribute('tabindex', '-1');
     expect(banner).toHaveFocus();
+  });
+
+  test('anuncio="ninguno" es un grupo con el título como nombre accesible', () => {
+    render(
+      <Banner titulo="Revisá estos datos antes de seguir" anuncio="ninguno" enfocar>
+        <p>Falta el email.</p>
+      </Banner>
+    );
+
+    const grupo = screen.getByRole('group', { name: 'Revisá estos datos antes de seguir' });
+    expect(grupo).toHaveFocus();
+    expect(grupo).toHaveTextContent('Falta el email.');
+  });
+
+  test('un <Icon> por la prop icono reemplaza al ícono propio y no lleva su estilo de trazo', () => {
+    render(<Banner tipo="aviso" titulo="Tu sesión venció" icono={<Icon nombre="check" />} />);
+
+    const estado = screen.getByRole('status', { name: 'Tu sesión venció' });
+    const icono = estado.querySelector('svg');
+    expect(icono).toHaveAttribute('data-icono', 'check');
+    expect(estado.querySelectorAll('svg')).toHaveLength(1);
   });
 
   test('las acciones extra quedan dentro del banner', () => {

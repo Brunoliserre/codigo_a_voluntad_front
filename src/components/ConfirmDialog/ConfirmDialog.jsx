@@ -147,6 +147,7 @@ export default function ConfirmDialog({
           {children && <div className={styles.contenido}>{children}</div>}
           {mensajeError && (
             <div role="alert" className={styles.error}>
+              {/* Icon (D21) no trae un ícono de error: el ✕ es propio, igual que el de Banner. */}
               <svg
                 className={styles.errorIcono}
                 viewBox="0 0 24 24"

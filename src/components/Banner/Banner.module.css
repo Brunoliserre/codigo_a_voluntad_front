@@ -42,9 +42,11 @@
 .icono {
   display: inline-flex;
   flex: none;
+  color: var(--banner-acento); /* un <Icon> (currentColor) toma el color del banner */
 }
 
-.icono svg {
+/* Solo los íconos propios del banner son de trazo; un <Icon> pasado por `icono` se dibuja como es. */
+.icono .propio {
   width: var(--tam-icono);
   height: var(--tam-icono);
   fill: none;

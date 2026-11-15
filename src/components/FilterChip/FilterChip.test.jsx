@@ -68,10 +68,10 @@ describe.each(['desplegable', 'hoja'])('FilterChip en modo %s', (modo) => {
     expect(within(panel).getByRole('checkbox', { name: 'Desarrollo web con React' })).toHaveFocus();
   });
 
-  test('Esc cierra sin aplicar y el foco vuelve al chip', async () => {
+  test('con borrador, Esc cierra sin aplicar y el foco vuelve al chip', async () => {
     const user = userEvent.setup();
     const onAplicar = vi.fn();
-    render(<Pantalla modo={modo} onAplicar={onAplicar} />);
+    render(<Pantalla modo={modo} onAplicar={onAplicar} aplicarAlElegir={false} />);
     const chip = screen.getByRole('button', { name: 'Habilidades' });
 
     await user.click(chip);
@@ -85,16 +85,37 @@ describe.each(['desplegable', 'hoja'])('FilterChip en modo %s', (modo) => {
     expect(chip).toHaveAccessibleName('Habilidades');
   });
 
-  test('Aplicar llama con los valores en el orden de las opciones, cierra y el chip dice lo elegido', async () => {
+  test('por defecto se aplica al elegir, sin «Aplicar»: cada cambio avisa y Esc deja lo elegido', async () => {
     const user = userEvent.setup();
     const onAplicar = vi.fn();
     render(<Pantalla modo={modo} onAplicar={onAplicar} />);
+    const chip = screen.getByRole('button', { name: 'Habilidades' });
+
+    await user.click(chip);
+    expect(screen.queryByRole('button', { name: 'Aplicar' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Testing automatizado' }));
+    expect(onAplicar).toHaveBeenLastCalledWith(['testing']);
+    await user.click(screen.getByRole('checkbox', { name: 'Desarrollo web con React' }));
+    expect(onAplicar).toHaveBeenLastCalledWith(['react', 'testing']);
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(chip).toHaveFocus();
+    expect(chip).toHaveTextContent('Habilidades · 2');
+    expect(onAplicar).toHaveBeenCalledTimes(2);
+  });
+
+  test('con borrador, Aplicar llama con los valores en el orden de las opciones, cierra y el chip dice lo elegido', async () => {
+    const user = userEvent.setup();
+    const onAplicar = vi.fn();
+    render(<Pantalla modo={modo} onAplicar={onAplicar} aplicarAlElegir={false} />);
 
     await user.click(screen.getByRole('button', { name: 'Habilidades' }));
     await user.click(screen.getByRole('checkbox', { name: 'Testing automatizado' }));
     await user.click(screen.getByRole('checkbox', { name: 'Desarrollo web con React' }));
     await user.click(screen.getByRole('button', { name: 'Aplicar' }));
 
+    expect(onAplicar).toHaveBeenCalledTimes(1);
     expect(onAplicar).toHaveBeenCalledWith(['react', 'testing']);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     const chip = screen.getByRole('button', { name: 'Habilidades: 2 opciones elegidas' });
@@ -142,7 +163,7 @@ describe.each(['desplegable', 'hoja'])('FilterChip en modo %s', (modo) => {
     const radios = screen.getAllByRole('radio');
     expect(radios.length).toBe(opciones(EstadoProyecto).length);
     await user.click(radios[1]);
-    await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    await user.click(screen.getByRole('button', { name: 'Listo' }));
 
     const elegida = opciones(EstadoProyecto)[1];
     expect(onAplicar).toHaveBeenCalledWith([elegida.valor]);
@@ -203,18 +224,67 @@ describe('FilterChip', () => {
     await user.keyboard('{Enter}');
     const panel = screen.getByRole('dialog', { name: 'Habilidades' });
     expect(within(panel).getByRole('checkbox', { name: 'Desarrollo web con React' })).toHaveFocus();
-    // Tres casillas, «Limpiar» y «Aplicar»: cuatro Tab llegan al último control sin dar la vuelta.
+    // Tres casillas, «Limpiar» y «Listo»: cuatro Tab llegan al último control sin dar la vuelta.
     await user.tab();
     await user.tab();
     await user.tab();
     await user.tab();
-    expect(within(panel).getByRole('button', { name: 'Aplicar' })).toHaveFocus();
+    expect(within(panel).getByRole('button', { name: 'Listo' })).toHaveFocus();
 
     await user.tab();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(chip).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('button', { name: 'Después' })).toHaveFocus();
     expect(onAplicar).not.toHaveBeenCalled();
+  });
+
+  test('desplegable: Tab salta lo que no se ve después del chip (display:none, hidden, <details> cerrado)', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Pantalla modo="desplegable" />
+        <button type="button" style={{ display: 'none' }}>
+          Solo en celular
+        </button>
+        <div style={{ visibility: 'hidden' }}>
+          <button type="button">Invisible</button>
+        </div>
+        <details>
+          <summary>Más</summary>
+          <button type="button">Adentro</button>
+        </details>
+        <button type="button">Después</button>
+      </>
+    );
+    const chip = screen.getByRole('button', { name: 'Habilidades' });
+
+    await user.click(chip);
+    screen.getByRole('button', { name: 'Listo' }).focus();
+    await user.tab();
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // El primer control que se ve es el <summary> del <details> cerrado: no cae en <body>.
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toHaveTextContent('Más');
+  });
+
+  test('desplegable: si el control siguiente no acepta el foco, el foco vuelve al chip', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Pantalla modo="desplegable" />
+        <button type="button">Después</button>
+      </>
+    );
+    const chip = screen.getByRole('button', { name: 'Habilidades' });
+    screen.getByRole('button', { name: 'Después' }).focus = () => {};
+
+    await user.click(chip);
+    screen.getByRole('button', { name: 'Listo' }).focus();
+    await user.tab();
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(chip).toHaveFocus();
   });
 
   test('desplegable: Shift+Tab desde el primer control cierra y vuelve al chip', async () => {
@@ -242,7 +312,7 @@ describe('FilterChip', () => {
     const chip = screen.getByRole('button', { name: 'Habilidades' });
 
     await user.click(chip);
-    screen.getByRole('button', { name: 'Aplicar' }).focus();
+    screen.getByRole('button', { name: 'Listo' }).focus();
     await user.tab();
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -323,10 +393,47 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button', { name: 'Habilidades' })).toBeInTheDocument();
   });
 
-  test('aplicarAlElegir aplica cada cambio y el pie dice Listo', async () => {
+  test('valores y opciones en null no rompen el chip: cuenta como no controlado y sin opciones', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Pantalla modo="hoja" valores={null} valoresIniciales={['ux']} />);
+    expect(screen.getByRole('button', { name: 'Habilidades: Diseño UX/UI' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Habilidades/ }));
+    await user.click(screen.getByRole('checkbox', { name: 'Testing automatizado' }));
+    await user.click(screen.getByRole('button', { name: 'Listo' }));
+    expect(screen.getByRole('button', { name: 'Habilidades: 2 opciones elegidas' })).toBeVisible();
+
+    rerender(<Pantalla modo="hoja" opciones={null} valoresIniciales={null} />);
+    expect(screen.getByRole('button', { name: /Habilidades/ })).toBeVisible();
+  });
+
+  test('con borrador y valores controlados, «Aplicar» avisa y la pantalla manda', async () => {
+    function Controlado() {
+      const [valores, setValores] = useState([]);
+      return (
+        <FilterChip
+          etiqueta="Habilidades"
+          opciones={HABILIDADES}
+          modo="desplegable"
+          aplicarAlElegir={false}
+          valores={valores}
+          onAplicar={setValores}
+        />
+      );
+    }
+    const user = userEvent.setup();
+    render(<Controlado />);
+
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Diseño UX/UI' }));
+    expect(screen.getByRole('button', { name: 'Habilidades' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    expect(screen.getByRole('button', { name: 'Habilidades: Diseño UX/UI' })).toBeInTheDocument();
+  });
+
+  test('el pie por defecto es «Limpiar» y «Listo»: Listo solo cierra', async () => {
     const user = userEvent.setup();
     const onAplicar = vi.fn();
-    render(<Pantalla modo="hoja" aplicarAlElegir onAplicar={onAplicar} />);
+    render(<Pantalla modo="hoja" onAplicar={onAplicar} />);
 
     await user.click(screen.getByRole('button', { name: 'Habilidades' }));
     await user.click(screen.getByRole('checkbox', { name: 'Diseño UX/UI' }));

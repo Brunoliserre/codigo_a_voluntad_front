@@ -85,4 +85,22 @@ describe('catálogo', () => {
       })
     ).toThrow(/ya lo usa/);
   });
+
+  test('rechaza dos variantes con el mismo nombre o con el mismo slug', () => {
+    const conVariantes = (...nombres) => ({
+      './Chip.catalogo.jsx': {
+        default: {
+          titulo: 'Chip',
+          grupo: 'Componentes',
+          variantes: nombres.map((nombre) => ({ ...variante, nombre })),
+        },
+      },
+    });
+
+    expect(() => armarEntradas(conVariantes('Con ícono', 'Con ícono'))).toThrow(/repite el ancla/);
+    expect(() => armarEntradas(conVariantes('Con ícono', 'Con icono'))).toThrow(
+      /«Con icono» repite el ancla «con-icono» de «Con ícono»/
+    );
+    expect(() => armarEntradas(conVariantes('Con ícono', 'Sin ícono'))).not.toThrow();
+  });
 });

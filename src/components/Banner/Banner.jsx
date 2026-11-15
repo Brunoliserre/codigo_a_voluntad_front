@@ -2,21 +2,24 @@ import { useEffect, useId, useRef } from 'react';
 import Button from '../Button/Button.jsx';
 import styles from './Banner.module.css';
 
-// Íconos provisorios hasta que exista Icon (D21): acompañan al título, que ya dice el estado en palabras.
+// Icon (D21) no trae íconos de error ni de aviso, así que estos dos son propios del banner (y el ✕ de ConfirmDialog, que
+// dibuja el suyo). Acompañan al título, que ya dice el estado en palabras. Llevan la clase `propio`: el estilo de trazo
+// es solo de ellos, para que un <Icon> relleno que llegue por la prop `icono` no se vea como contorno vacío.
 const ICONOS = {
   error: (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className={styles.propio} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   ),
   aviso: (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className={styles.propio} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M12 5v9M12 18.5v.5" />
     </svg>
   ),
 };
 
-const ROLES = { alerta: 'alert', estado: 'status', ninguno: undefined };
+// `ninguno` usa role="group": un div sin rol no puede tener nombre accesible (ARIA 1.2) y el título es el nombre del banner.
+const ROLES = { alerta: 'alert', estado: 'status', ninguno: 'group' };
 
 /**
  * Aviso que afecta a toda la pantalla (red caída, error del servidor, sesión vencida, un conflicto que impide seguir).
@@ -31,7 +34,8 @@ const ROLES = { alerta: 'alert', estado: 'status', ninguno: undefined };
  *   envío o una carga. Montalo recién cuando pasa el error: si ya estaba en la página al cargar, no se anuncia.
  * - `estado` (role="status", por defecto en `aviso`): información que no interrumpe, como «Tu sesión venció» al llegar
  *   al ingreso.
- * - `ninguno`: el banner está desde el principio o recibe el foco al aparecer (`enfocar`); así se lee una sola vez.
+ * - `ninguno` (role="group", con el título como nombre): el banner está desde el principio o recibe el foco al
+ *   aparecer (`enfocar`); así se lee una sola vez. El foco va al banner, que se lee entero (título y cuerpo).
  *
  * @param {object} props
  * @param {'error' | 'aviso'} [props.tipo] Por defecto, `error`.
@@ -43,7 +47,7 @@ const ROLES = { alerta: 'alert', estado: 'status', ninguno: undefined };
  * @param {string} [props.textoReintentando] Por defecto, «Reintentando…».
  * @param {import('react').ReactNode} [props.acciones] Otras salidas, en general enlaces: «Revisar en Mi actividad».
  * @param {'alerta' | 'estado' | 'ninguno'} [props.anuncio] Ver arriba.
- * @param {boolean} [props.enfocar] Toma el foco al montarse (tabindex="-1"). Usalo con `anuncio="ninguno"`.
+ * @param {boolean} [props.enfocar] Toma el foco al montarse: el foco va al banner entero (tabindex="-1"), no solo al título. Usalo con `anuncio="ninguno"`.
  * @param {import('react').ReactNode} [props.icono] Reemplaza al ícono de la variante; `null` lo saca.
  */
 export default function Banner({

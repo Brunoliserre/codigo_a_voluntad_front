@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import Stepper from './Stepper.jsx';
@@ -78,6 +78,19 @@ describe('Stepper', () => {
   test('no mueve el foco al montarse', () => {
     render(<Registro />);
     expect(document.body).toHaveFocus();
+  });
+
+  test('en StrictMode (que corre los efectos dos veces) tampoco mueve el foco al montarse', async () => {
+    const user = userEvent.setup();
+    render(
+      <StrictMode>
+        <Registro />
+      </StrictMode>
+    );
+    expect(document.body).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Siguiente: tu perfil' }));
+    expect(screen.getByRole('heading', { name: 'Paso 2 de 3: Tu perfil' })).toHaveFocus();
   });
 
   test('Siguiente avanza, marca el paso como completo en texto y lleva el foco al título', async () => {

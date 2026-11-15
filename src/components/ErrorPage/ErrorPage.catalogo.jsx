@@ -1,6 +1,6 @@
 import ErrorPage from './ErrorPage.jsx';
 
-// En /catalogo la vista ya tiene su <h1>: las muestras usan nivelTitulo={2} y enfocar={false} para no robar el foco.
+// En /catalogo la vista ya tiene su <h1>: cada variante ya tiene su <h2>: las muestras usan nivelTitulo={3} (el contrato del catálogo no admite otro h2 adentro) y enfocar={false} para no robar el foco.
 // En una pantalla real se usa <ErrorPage tipo="…" /> tal cual.
 
 export default {
@@ -12,12 +12,12 @@ export default {
     {
       nombre: 'No existe',
       descripcion: 'El 404. Sugiere ir a Explorar.',
-      render: () => <ErrorPage tipo="no-existe" nivelTitulo={2} enfocar={false} />,
+      render: () => <ErrorPage tipo="no-existe" nivelTitulo={3} enfocar={false} />,
     },
     {
       nombre: 'Sin permiso',
       descripcion: 'El 403. El rol no puede ver esta página.',
-      render: () => <ErrorPage tipo="sin-permiso" nivelTitulo={2} enfocar={false} />,
+      render: () => <ErrorPage tipo="sin-permiso" nivelTitulo={3} enfocar={false} />,
     },
     {
       nombre: 'Sesión vencida',
@@ -27,7 +27,7 @@ export default {
         <ErrorPage
           tipo="sesion-vencida"
           rutaIngreso="/ingresar?volver=%2Fproyectos%2F7"
-          nivelTitulo={2}
+          nivelTitulo={3}
           enfocar={false}
         />
       ),
@@ -37,7 +37,7 @@ export default {
       descripcion: 'Para una pantalla concreta, como el proyecto que ya no existe.',
       render: () => (
         <ErrorPage
-          nivelTitulo={2}
+          nivelTitulo={3}
           enfocar={false}
           titulo="No encontramos este proyecto"
           descripcion="Puede que el colectivo lo haya eliminado o que el enlace esté incompleto."
@@ -50,7 +50,7 @@ export default {
       descripcion: 'Para revisar que no desborde a 320 px ni con el texto al 200 %.',
       render: () => (
         <ErrorPage
-          nivelTitulo={2}
+          nivelTitulo={3}
           enfocar={false}
           titulo="No encontramos el proyecto de registro de raciones y donaciones del comedor comunitario"
           descripcion="Puede que el colectivo lo haya eliminado, que el enlace que seguiste esté incompleto o que lo hayan cambiado de nombre hace poco. Probá buscándolo desde Explorar proyectos."

@@ -4,9 +4,11 @@
 
    Tema: un solo juego de tokens con light-dark(claro, oscuro). Lo decide color-scheme en :root, que hoy sigue al
    sistema (light dark). Ojo: en desarrollo light-dark() llega nativo, pero en el build de producción Vite lo baja
-   con lightningcss a variables que solo siguen la media query prefers-color-scheme. Por eso cambiar color-scheme
-   en :root fuerza el tema en desarrollo y no en producción. El selector manual (N-401) tiene que resolver eso
-   (por ejemplo, fijando build.cssTarget en navegadores con light-dark() nativo) antes de apoyarse en color-scheme. */
+   con lightningcss a variables que siguen la media query prefers-color-scheme. Lo que se compila bien es una regla
+   CSS con color-scheme (por ejemplo, [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas
+   variables. Lo que no funciona en producción es cambiar color-scheme en línea desde JS (element.style): fuerza el
+   tema en desarrollo y no en el build. El selector manual (N-401) tiene que ir por una regla CSS, o fijar
+   build.cssTarget en navegadores con light-dark() nativo, antes de apoyarse en color-scheme. */
 
 :root {
   color-scheme: light dark;
@@ -238,8 +240,9 @@
   --medida-quiebre-ancho: 64em;
 }
 
-/* En pantallas angostas el texto chico sube a 16 px, como en la maqueta. */
-@media (max-width: 30em) {
+/* En pantallas angostas el texto chico sube a 16 px, como en la maqueta. 29.99em y no 30em: a exactamente 30em ya
+   valen las reglas min-width: 30em de EmptyState y ErrorPage, y no tienen que cumplirse las dos a la vez. */
+@media (max-width: 29.99em) {
   :root {
     --texto-chico: 1rem;
   }

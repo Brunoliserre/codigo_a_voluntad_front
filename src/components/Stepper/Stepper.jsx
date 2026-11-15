@@ -114,7 +114,8 @@ export default function Stepper({
   const [fallo, setFallo] = useState(null);
   const tituloRef = useRef(null);
   const focoPendienteRef = useRef(null);
-  const montadoRef = useRef(false);
+  // El paso con el que se corrió el efecto por última vez: el foco se mueve solo cuando el paso cambió de verdad.
+  const pasoAnteriorRef = useRef(null);
   const tituloId = useId();
   const motivoId = useId();
 
@@ -127,12 +128,12 @@ export default function Stepper({
   const datosDelPaso = pasos[actual - 1];
   const Titulo = `h${nivelTitulo}`;
 
-  // Al cambiar de paso (no al montarse), el foco va al título o al campo que pidió irAPaso.
+  // Al cambiar de paso (no al montarse), el foco va al título o al campo que pidió irAPaso. Se compara con el paso
+  // anterior y no con «ya se montó»: en desarrollo, StrictMode corre el efecto dos veces en el primer montaje.
   useEffect(() => {
-    if (!montadoRef.current) {
-      montadoRef.current = true;
-      return;
-    }
+    if (pasoAnteriorRef.current === null) pasoAnteriorRef.current = actual;
+    if (pasoAnteriorRef.current === actual) return;
+    pasoAnteriorRef.current = actual;
     const idCampo = focoPendienteRef.current;
     focoPendienteRef.current = null;
     const campo = idCampo ? document.getElementById(idCampo) : null;
