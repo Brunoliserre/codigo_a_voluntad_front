@@ -8,6 +8,7 @@ import { entrarComo, escenarios, ID } from '../../mocks';
 import { db } from '../../mocks/estado.js';
 import { crearId } from '../../mocks/fixtures/ids.js';
 import { server } from '../../mocks/server.js';
+import { SesionContext } from '../../sesion/SesionContext.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
 import ConfirmApplicationPage from './ConfirmApplicationPage.jsx';
 
@@ -19,7 +20,9 @@ function sesionDeAna() {
   return entrarComo('colaboradora');
 }
 
-function montar({ proyectoId, perfilId, usuario }) {
+// `sesion`: un valor de SesionContext para la pantalla (por ejemplo, la sesión todavía cargando). Va por dentro del
+// SesionProvider de renderConQuery, así que gana sobre `usuario`.
+function montar({ proyectoId, perfilId, usuario, sesion }) {
   const router = createMemoryRouter(
     [
       { path: '/proyectos/:id/postular/:perfilId', element: <ConfirmApplicationPage /> },
@@ -29,7 +32,11 @@ function montar({ proyectoId, perfilId, usuario }) {
     ],
     { initialEntries: [`/proyectos/${proyectoId}/postular/${perfilId}`] }
   );
-  const vista = renderConQuery(<RouterProvider router={router} />, { usuario });
+  const pagina = <RouterProvider router={router} />;
+  const vista = renderConQuery(
+    sesion ? <SesionContext.Provider value={sesion}>{pagina}</SesionContext.Provider> : pagina,
+    { usuario }
+  );
   return { router, ...vista };
 }
 
@@ -138,6 +145,52 @@ describe('Confirmación de postulación: camino feliz', () => {
 
     await user.click(ocupado);
     expect(pedidos).toBe(1);
+  });
+});
+
+describe('Confirmación de postulación: la postulación enviada y la recarga del proyecto', () => {
+  // El detalle del proyecto que quedó en la caché, para saber cuándo terminó una recarga
+  const estadoDelDetalle = (client) =>
+    client.getQueryState(['proyectos', 'detalle', FERIA.proyectoId])?.status;
+
+  test('si la recarga que sigue al envío falla, la confirmación sigue y no hay aviso de error', async () => {
+    const user = userEvent.setup();
+    const usuario = sesionDeAna();
+    // El primer GET (la carga) pasa a los handlers de base; el que dispara el envío al invalidar, falla
+    let pedidos = 0;
+    server.use(
+      http.get(GET_PROYECTO, () => {
+        pedidos += 1;
+        return pedidos > 1 ? HttpResponse.error() : undefined;
+      })
+    );
+    const { client } = montar({ ...FERIA, usuario });
+
+    await user.click(await esperarElFormulario());
+
+    const exito = await screen.findByRole('region', { name: 'Postulación enviada' });
+    await waitFor(() => expect(estadoDelDetalle(client)).toBe('error'));
+    expect(pedidos).toBeGreaterThan(1);
+    expect(exito).toBeInTheDocument();
+    expect(within(exito).getByText('Pendiente')).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos actualizar el perfil')).not.toBeInTheDocument();
+    expect(screen.queryByText('No pudimos cargar el perfil')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('una recarga que falla con los datos a la vista va en un aviso arriba y el formulario sigue', async () => {
+    const usuario = sesionDeAna();
+    const { client } = montar({ ...FERIA, usuario });
+    await esperarElFormulario();
+
+    server.use(http.get(GET_PROYECTO, () => HttpResponse.error()));
+    await client.invalidateQueries({ queryKey: ['proyectos', 'detalle', FERIA.proyectoId] });
+
+    expect(await screen.findByText('No pudimos actualizar el perfil')).toBeInTheDocument();
+    expect(screen.getByText(FRASES.RED)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: BOTON })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Resumen del perfil' })).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos cargar el perfil')).not.toBeInTheDocument();
   });
 });
 
@@ -396,6 +449,43 @@ describe('Confirmación de postulación: errores al cargar', () => {
     expect(screen.getByRole('link', { name: 'Ingresar de nuevo' }).getAttribute('href')).toContain(
       encodeURIComponent(`/proyectos/${FERIA.proyectoId}/postular/${FERIA.perfilId}`)
     );
+  });
+});
+
+describe('Confirmación de postulación: el título de la pestaña', () => {
+  test.each([
+    ['403', () => escenarios.sinPermiso(GET_PROYECTO), 'No tenés permiso para ver este proyecto'],
+    ['404', () => escenarios.noEncontrado(GET_PROYECTO), 'No encontramos este proyecto'],
+  ])('un %s al cargar no le cambia la pestaña a la pantalla', async (_caso, escenario, titulo) => {
+    const usuario = sesionDeAna();
+    server.use(escenario());
+    montar({ ...FERIA, usuario });
+
+    expect(await screen.findByRole('heading', { level: 2, name: titulo })).toBeInTheDocument();
+    expect(document.title).toBe('Confirmación de postulación · Código a Voluntad');
+  });
+});
+
+describe('Confirmación de postulación: mientras se averigua la sesión', () => {
+  test.each([
+    ['sin usuario todavía', null],
+    ['con la persona que colabora', 'colaboradora'],
+  ])('%s: Skeleton, sin «Ingresá…» ni el formulario', (_caso, rol) => {
+    const usuario = rol ? entrarComo(rol) : null;
+    const { container } = montar({
+      ...FERIA,
+      usuario,
+      sesion: { usuario, cargando: true, salir: async () => {} },
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Confirmación de postulación' })
+    ).toBeInTheDocument();
+    expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+    expect(screen.queryByText('Para postularte, ingresá con tu cuenta')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ingresar' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Esta cuenta no puede postularse')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Postularme a/ })).not.toBeInTheDocument();
   });
 });
 

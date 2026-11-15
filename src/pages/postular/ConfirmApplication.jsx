@@ -156,6 +156,8 @@ export default function ConfirmApplication({ proyectoId, perfilId }) {
           error={consulta.error}
           recurso="este proyecto"
           tratar400ComoNoExiste
+          // La pestaña la pone ConfirmApplicationPage («Confirmación de postulación»): el error va debajo del <h1>
+          tituloPestana={null}
           onReintentar={() => consulta.refetch()}
           reintentando={consulta.isFetching}
           nivelTitulo={2}
