@@ -1,0 +1,13 @@
+/* Buscador de la portada: una bandeja sobre el fondo, como en la maqueta Huerta. Solo tokens. */
+
+.buscador {
+  display: grid;
+  gap: var(--esp-3);
+  width: 100%;
+  margin-top: var(--esp-5);
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-alta);
+  text-align: left;
+}
