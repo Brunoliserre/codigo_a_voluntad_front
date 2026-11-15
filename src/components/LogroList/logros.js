@@ -3,15 +3,18 @@ import { numero } from '../../lib/formato.js';
 
 const ESPACIO_SIN_CORTE = '\u00A0';
 
-/** Los logros del más viejo al más nuevo: el avance se lee subiendo. */
-export const ordenarLogros = (logros = []) =>
-  [...logros].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+/**
+ * Los logros para mostrar, del más nuevo al más viejo en orden de carga (el que se acaba de cargar va arriba).
+ * `logros` llega en el orden de carga, como lo devuelve la API; no se ordena por `fecha`, que es opcional y se
+ * puede corregir. Acepta null o undefined como lista vacía.
+ */
+export const ordenarLogros = (logros) => [...(logros ?? [])].reverse();
 
-/** El avance del proyecto es el porcentaje del último logro cargado (por fecha); 0 si no hay. */
-export const avanceDeLogros = (logros = []) => {
-  const ordenados = ordenarLogros(logros);
-  return ordenados.length ? ordenados[ordenados.length - 1].porcentajeConcrecion : 0;
-};
+/** El último logro cargado (el último del arreglo, como el backend), o undefined si no hay. */
+export const ultimoLogro = (logros) => (logros ?? []).at(-1);
+
+/** El avance del proyecto es el porcentaje del último logro cargado (orden de carga, no de fecha); 0 si no hay. */
+export const avanceDeLogros = (logros) => ultimoLogro(logros)?.porcentajeConcrecion ?? 0;
 
 /** «45 %» o «42,5 %», con espacio sin corte. */
 export const textoPorcentaje = (valor) =>

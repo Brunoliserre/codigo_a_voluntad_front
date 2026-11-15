@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ID } from '../../mocks/fixtures/index.js';
 import { db } from '../../mocks/estado.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
+import Button from '../Button/Button.jsx';
 import LogroList from './LogroList.jsx';
 import styles from './LogroList.catalogo.module.css';
 
@@ -41,6 +42,7 @@ function ConAlta({ inicial, falla = false }) {
           rechazar(new Error('sin conexión'));
           return;
         }
+        // El logro nuevo va al final del arreglo (orden de carga) y la lista lo muestra arriba.
         setLogros((actual) => [
           ...actual,
           { id: `nuevo-${actual.length}`, fecha: new Date().toISOString(), ...datos },
@@ -95,7 +97,7 @@ export default {
     {
       nombre: 'Modo edición',
       descripcion:
-        'Probá enviar vacío o con 140: el error queda junto al campo y el foco va al primero que falla.',
+        'Probá enviar vacío o con 140: el error queda junto al campo y el foco va al primero que falla. Con un número menor al avance actual, avisa sin bloquear.',
       render: () => <ConAlta inicial={turnos.logros} />,
     },
     {
@@ -113,6 +115,27 @@ export default {
       render: () => (
         <div className={styles.columna}>
           <LogroList logros={turnos.logros} onAgregar={() => {}} agregando />
+        </div>
+      ),
+    },
+    {
+      nombre: 'Con acciones por logro',
+      descripcion: 'La pantalla pone sus botones al pie de cada logro (Corregir, Borrar).',
+      render: () => (
+        <div className={styles.columna}>
+          <LogroList
+            logros={turnos.logros}
+            accionesDe={(logro) => (
+              <>
+                <Button variante="contorno">
+                  Corregir <span className="visually-hidden">el logro {logro.descripcion}</span>
+                </Button>
+                <Button variante="contorno">
+                  Borrar <span className="visually-hidden">el logro {logro.descripcion}</span>
+                </Button>
+              </>
+            )}
+          />
         </div>
       ),
     },

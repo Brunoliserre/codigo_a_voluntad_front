@@ -9,6 +9,17 @@
   overflow-wrap: anywhere;
 }
 
+.avance {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.segun {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
 .rotulo {
   margin: 0;
   color: var(--color-texto-suave);
@@ -54,6 +65,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--esp-1) var(--esp-3);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+/* Aviso de porcentaje menor: informa, no bloquea ni es un error. */
+.aviso {
+  margin: 0;
   color: var(--color-texto-suave);
   font-size: var(--texto-chico);
 }
