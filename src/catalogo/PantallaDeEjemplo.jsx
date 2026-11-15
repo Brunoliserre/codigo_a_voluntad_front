@@ -8,6 +8,7 @@ import useSesion from '../sesion/useSesion.js';
 import { LIMITE_DE_EJEMPLO } from './datosDeEjemplo.js';
 import Encabezado from './Encabezado.jsx';
 import { useEnMuestra, useNivelDeTitulo } from './enMuestra.js';
+import styles from './PantallaDeEjemplo.module.css';
 
 /**
  * Una pantalla mínima para mostrar y probar <MuestraDePantalla> (MuestraDePantalla.catalogo.jsx y su test). No es
@@ -54,7 +55,9 @@ export default function PantallaDeEjemplo() {
           {data.resultados.map((proyecto) => (
             <li key={proyecto.id}>
               <Encabezado nivel={2}>
-                <Link to={`/proyectos/${proyecto.id}`}>{proyecto.titulo}</Link>
+                <Link to={`/proyectos/${proyecto.id}`} className={styles.enlace}>
+                  {proyecto.titulo}
+                </Link>
               </Encabezado>
             </li>
           ))}
