@@ -1,13 +1,12 @@
 import { useState } from 'react';
+import Button from '../Button/Button.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
-import styles from './ConfirmDialog.module.css';
 
-// Los botones que abren cada muestra usan las clases del diálogo hasta que exista Button (N-103).
 function Abrir({ children, peligro = false, ...props }) {
   return (
-    <button type="button" className={`${styles.boton} ${peligro ? styles.peligro : ''}`} {...props}>
+    <Button variante={peligro ? 'peligro' : 'secundario'} {...props}>
       {children}
-    </button>
+    </Button>
   );
 }
 

@@ -1,5 +1,4 @@
-/* Portado de .estado-pagina y .vacio de la maqueta Huerta (estilos.css). Los enlaces de acción llevan el aspecto
-   de .btn (principal y contorno) hasta que Button (N-103) esté integrado. */
+/* Portado de .estado-pagina y .vacio de la maqueta Huerta (estilos.css). Los enlaces de acción son Button. */
 .pagina {
   display: grid;
   justify-items: center;
@@ -37,41 +36,6 @@
   justify-content: center;
   gap: var(--esp-2);
   margin-top: var(--esp-2);
-}
-
-.accion {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--toque-objetivo);
-  padding: var(--esp-2) var(--esp-5);
-  border-radius: var(--radio-pildora);
-  font-weight: var(--peso-fuerte);
-  line-height: var(--interlineado-compacto);
-  text-decoration: none;
-  background: transparent;
-  color: var(--color-texto);
-  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-borde-control);
-}
-
-.accion:hover {
-  background: var(--color-superficie-alt);
-  color: var(--color-texto);
-}
-
-.accion:focus-visible {
-  border-radius: var(--radio-pildora);
-}
-
-.principal {
-  background: var(--color-accion);
-  color: var(--color-accion-texto);
-  box-shadow: none;
-}
-
-.principal:hover {
-  background: var(--color-accion-hover);
-  color: var(--color-accion-texto);
 }
 
 @media (min-width: 30em) {

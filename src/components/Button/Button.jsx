@@ -46,6 +46,8 @@ function estaInactivo(valor) {
  * - `disabled`   deshabilitado nativo: no recibe foco. Solo para lo que no se puede hacer y no hace falta
  *                explicar. Si hay que decir por qué (cupo lleno, decisión 20), usá `aria-disabled="true"` junto
  *                con `aria-describedby` apuntando a la nota: sigue alcanzable con Tab y el clic no hace nada.
+ *                Todo botón inactivo (`disabled` o `aria-disabled`) va acompañado de una nota que dice por qué
+ *                (lineamientos, sección 4).
  * - `onClick`, `className` y el resto de las props van al elemento.
  *
  * Ejemplos

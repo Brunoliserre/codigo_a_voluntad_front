@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useRef, useState } from 'react';
+import Button from '../Button/Button.jsx';
 import styles from './ConfirmDialog.module.css';
 
 const ERROR_POR_DEFECTO =
@@ -18,8 +19,8 @@ function enfocable(elemento) {
  * - Al cerrar, el foco vuelve al elemento que tenía el foco al abrirse (el botón que lo abrió). Si ese elemento ya no
  *   está o quedó deshabilitado (por ejemplo, el ítem se retiró), va a `focoAlCerrar` si se pasa, y si no, al <main>.
  * - Confirmar llama a `onConfirmar`. Si devuelve una promesa, mientras está pendiente el diálogo queda «enviando»:
- *   el botón de confirmar muestra `textoConfirmando` con aria-busy, los dos botones quedan con aria-disabled (no se
- *   usa `disabled` para que el foco no se pierda) y NO se puede cerrar (ni Esc ni Cancelar): la acción ya salió y
+ *   el botón de confirmar (Button con `cargando`) muestra `textoConfirmando` con aria-busy, los dos botones quedan con
+ *   aria-disabled (no se usa `disabled` para que el foco no se pierda) y NO se puede cerrar (ni Esc ni Cancelar): la acción ya salió y
  *   cerrar a mitad dejaría a la persona sin saber cómo terminó. La maqueta no tiene este estado; es una decisión del
  *   paso 1 (N-104).
  * - Si la promesa se cumple, el diálogo se cierra. Si se rechaza, queda abierto y muestra el error adentro
@@ -39,7 +40,7 @@ function enfocable(elemento) {
  * @param {string} [props.textoConfirmando] Texto mientras se envía: «Retirando…». Por defecto, «Enviando…».
  * @param {string} [props.textoCancelar] Opción segura. Por defecto, «Cancelar».
  * @param {() => (void | Promise<unknown>)} props.onConfirmar Acción. Si devuelve una promesa, se espera.
- * @param {boolean} [props.peligro] Botón de confirmar en variante peligro (acciones destructivas).
+ * @param {boolean} [props.peligro] Botón de confirmar en variante `peligro-lleno` (acciones destructivas); si no, `principal`.
  * @param {string} [props.error] Error de envío que se muestra dentro del diálogo. Lo decide la pantalla.
  * @param {import('react').RefObject<HTMLElement>} [props.focoAlCerrar] Destino del foco al cerrar, si no sirve el de origen.
  */
@@ -158,24 +159,22 @@ export default function ConfirmDialog({
             </div>
           )}
           <div className={styles.botones}>
-            <button
+            <Button
               ref={cancelarRef}
-              type="button"
-              className={styles.boton}
+              variante="secundario"
               aria-disabled={enviando || undefined}
               onClick={() => cambiar(false)}
             >
               {textoCancelar}
-            </button>
-            <button
-              type="button"
-              className={`${styles.boton} ${peligro ? styles.peligro : styles.principal}`}
-              aria-disabled={enviando || undefined}
-              aria-busy={enviando || undefined}
+            </Button>
+            <Button
+              variante={peligro ? 'peligro-lleno' : 'principal'}
+              cargando={enviando}
+              textoCargando={textoConfirmando}
               onClick={confirmar}
             >
-              {enviando ? textoConfirmando : textoConfirmar}
-            </button>
+              {textoConfirmar}
+            </Button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
