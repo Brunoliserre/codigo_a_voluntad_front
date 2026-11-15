@@ -316,8 +316,11 @@ describe('Mis postulaciones: estados', () => {
     );
   });
 
-  test('sin sesión: dice que venció y lleva a ingresar volviendo a esta página', async () => {
-    montar(RUTA, null);
+  // Con RutaPrivada conectada (X-09), sin sesión ni se llega a la pantalla: se va a Ingresar. Lo que la pantalla
+  // dibuja es el 401 de la API con la sesión del front viva (el JWT venció entre dos pedidos)
+  test('la API responde 401: dice que venció y lleva a ingresar volviendo a esta página', async () => {
+    server.use(escenarios.sinSesion(API_POSTULACIONES));
+    montar();
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Tu sesión venció' })
     ).toBeInTheDocument();
@@ -327,8 +330,9 @@ describe('Mis postulaciones: estados', () => {
     );
   });
 
-  test('sin sesión en otra página y otro orden, «Ingresar de nuevo» vuelve con la query', async () => {
-    montar(`${RUTA}?pagina=2&orden=antiguos`, null);
+  test('la API responde 401 en otra página y otro orden: «Ingresar de nuevo» vuelve con la query', async () => {
+    server.use(escenarios.sinSesion(API_POSTULACIONES));
+    montar(`${RUTA}?pagina=2&orden=antiguos`);
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Tu sesión venció' })
     ).toBeInTheDocument();
@@ -346,14 +350,26 @@ describe('Mis postulaciones: estados', () => {
     expect(document.title).toBe('Mis postulaciones · Código a Voluntad');
   });
 
-  test('con la sesión de otro rol, sin permiso y sin quedar cargando', async () => {
+  test('sin sesión no llega a la pantalla: la ruta privada lleva a Ingresar con la ruta de origen', async () => {
+    const router = montar(`${RUTA}?pagina=2`, null);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/ingresar'));
+    expect(router.state.location.search).toBe(
+      `?volver=${encodeURIComponent('/mi-actividad/postulaciones?pagina=2')}`
+    );
+  });
+
+  // El título «…para ver tus postulaciones» es el de la 403 de la API (test de arriba); con otro rol la ruta
+  // privada ni deja entrar y dice lo genérico
+  test('con la sesión de otro rol, la ruta privada dice que no tiene permiso y sin quedar cargando', async () => {
     montar(RUTA, 'colectivo');
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'No tenés permiso para ver tus postulaciones',
+        name: 'No tenés permiso para ver esta página',
       })
     ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mis postulaciones' })).not.toBeInTheDocument();
   });
 });
 

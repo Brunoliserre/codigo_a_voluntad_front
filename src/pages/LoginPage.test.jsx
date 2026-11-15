@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
+import ProveedorDeConsultas from '../api/ProveedorDeConsultas.jsx';
 import { FRASES, FRASES_POR_CODIGO } from '../lib/errores.js';
 import { CLAVE_DE_PRUEBA, entrarComo, escenarios } from '../mocks';
 import { server } from '../mocks/server.js';
@@ -17,9 +18,11 @@ beforeAll(() => {
 function montar(ruta) {
   const router = createMemoryRouter(rutas, { initialEntries: [ruta] });
   render(
-    <SesionProvider>
-      <RouterProvider router={router} />
-    </SesionProvider>
+    <ProveedorDeConsultas>
+      <SesionProvider>
+        <RouterProvider router={router} />
+      </SesionProvider>
+    </ProveedorDeConsultas>
   );
   return router;
 }
