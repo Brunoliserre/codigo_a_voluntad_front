@@ -4,7 +4,7 @@ import CupoPerfil from '../../components/CupoPerfil/CupoPerfil.jsx';
 import SkillList from '../../components/SkillList/SkillList.jsx';
 import { Modalidad, rotulo } from '../../lib/enums.js';
 import { textoCompromiso } from '../../lib/formato.js';
-import { ocupantesDelPerfil } from './motivos.js';
+import { equipoDelPerfil } from '../proyecto/proyecto.js';
 import styles from './ApplicationSummary.module.css';
 
 function Fila({ rotulo: nombre, children }) {
@@ -60,7 +60,7 @@ export default function ApplicationSummary({ proyecto, perfil }) {
         <Fila rotulo="Lugares">
           <CupoPerfil
             className={styles.cupo}
-            ocupados={ocupantesDelPerfil(proyecto, perfil.id)}
+            ocupados={equipoDelPerfil(proyecto, perfil.id).ocupantes.length}
             lugares={perfil.cupo}
           />
         </Fila>

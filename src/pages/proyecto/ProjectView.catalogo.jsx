@@ -166,7 +166,8 @@ export default {
     },
     {
       nombre: 'Error de red',
-      descripcion: 'Banner con «Reintentar» (que acá responde MSW con los fixtures).',
+      descripcion:
+        'La página de error de red (ErrorDePantalla) con «Reintentar» (que acá responde MSW con los fixtures).',
       render: () => <Vista id={ID.proyecto.turnos} preparar={falla(errorDeMuestra.red)} />,
     },
     {

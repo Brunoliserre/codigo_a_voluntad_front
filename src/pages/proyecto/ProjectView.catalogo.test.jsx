@@ -17,7 +17,7 @@ const TITULOS = {
   Vacío: 'Tablero de la feria de la vendimia',
   'Datos incompletos': 'Sistema de turnos para el comedor',
   Cargando: 'Cargando el proyecto',
-  'Error de red': 'Página del proyecto',
+  'Error de red': 'No pudimos cargar este proyecto',
   'Sin permiso (403)': 'No tenés permiso para ver este proyecto',
   'No existe (404)': 'No encontramos este proyecto',
 };

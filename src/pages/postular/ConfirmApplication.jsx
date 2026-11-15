@@ -6,12 +6,12 @@ import Banner from '../../components/Banner/Banner.jsx';
 import Breadcrumbs from '../../components/Breadcrumbs/Breadcrumbs.jsx';
 import Button from '../../components/Button/Button.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
-import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import Encabezado from '../../catalogo/Encabezado.jsx';
 import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import { inicioDe } from '../../layout/destinos.js';
 import useSesion from '../../sesion/useSesion.js';
+import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
 import ApplicationSent from './ApplicationSent.jsx';
 import ApplicationSummary from './ApplicationSummary.jsx';
 import SharingNotice from './SharingNotice.jsx';
@@ -49,10 +49,12 @@ function Acciones({ lista }) {
  * cuándo, casilla de postulación anónima (D5) y el botón «Postularme a ‹perfil›».
  *
  * Datos: `useProyecto` (src/api/proyectos.js) y `usePostular` (src/api/postulaciones.js). Nada más llama a la API.
- * Estados: sin sesión, cuenta que no es de una persona que colabora, cargando (Skeleton), 401, 403, 404 o enlace
- * mal formado, error de red o del servidor (con «Reintentar»), perfil que no existe, perfil que ya no recibe
- * postulaciones (se dice por qué y no hay botón), con datos, enviando, error al enviar (cada código con su frase,
- * ver motivos.js) y postulación enviada.
+ * Estados: sesión cargando (Skeleton), sin sesión, cuenta que no es de una persona que colabora, cargando (Skeleton),
+ * 401, 403, 404 o enlace mal formado, error de red o del servidor (con «Reintentar»; los errores al cargar los
+ * dibuja ErrorDePantalla), perfil que no existe, perfil que ya no recibe postulaciones (se dice por qué y no hay
+ * botón), con datos, falla al recargar con datos (aviso arriba, el formulario sigue), enviando, error al enviar (cada
+ * código con su frase, ver motivos.js) y postulación enviada. La postulación enviada manda sobre cualquier error de
+ * la recarga que dispara el envío.
  *
  * El <h1> está desde el primer dibujo, también mientras carga y en cada error (el Layout lleva el foco ahí al
  * navegar).
@@ -68,9 +70,11 @@ export default function ConfirmApplication({ proyectoId, perfilId }) {
   const enMuestra = useEnMuestra();
   // Las secciones de la pantalla (resumen, qué se comparte, avisos) son <h2> en la app
   const nivelSeccion = useNivelDeTitulo(2);
-  const { usuario } = useSesion();
+  const { usuario, cargando: cargandoSesion } = useSesion();
   const colaboradoraId = usuario?.colaboradoraId ?? null;
   const [anonima, setAnonima] = useState(false);
+  // El proyecto y el perfil tal como estaban al enviar: la confirmación no depende de la recarga posterior
+  const [enviado, setEnviado] = useState(null);
   // Sin persona que colabora con sesión no hay nada que pedir: la pantalla lleva a ingresar
   const consulta = useProyecto(proyectoId, { enabled: Boolean(proyectoId && colaboradoraId) });
   const postular = usePostular();
@@ -78,14 +82,21 @@ export default function ConfirmApplication({ proyectoId, perfilId }) {
   const volver = rutaDelFormulario(proyectoId, perfilId);
   const rutaIngreso = rutaDeIngreso(volver);
   const proyecto = consulta.data;
+  // Defensa: un DTO sin `perfiles` (o un id raro en la URL que trajo otra cosa) no rompe la pantalla
+  const perfil = proyecto ? (proyecto.perfiles ?? []).find((c) => c.id === perfilId) : undefined;
 
   function enviar(evento) {
     evento.preventDefault();
     if (postular.isPending) return;
+    setEnviado({ proyecto, perfil });
     postular.mutate({ proyectoId, perfilId, anonima });
   }
 
   function cuerpo() {
+    // Mientras se averigua la sesión no se sabe si hay que ingresar: no se dice nada todavía
+    if (cargandoSesion) {
+      return <Skeleton cargando etiqueta="Cargando el perfil…" forma="tarjeta" />;
+    }
     if (!usuario) {
       return (
         <EmptyState
@@ -127,53 +138,37 @@ export default function ConfirmApplication({ proyectoId, perfilId }) {
   }
 
   function resultado() {
-    if (consulta.isError) {
-      const { status, frase } = consulta.error;
-      if (status === 404 || status === 400) {
-        // 400: el id del enlace no es un id (un enlace incompleto). Para la persona es lo mismo que un 404
-        return (
-          <ErrorPage
-            tipo="no-existe"
-            recurso="este proyecto"
-            descripcion="Puede que el proyecto ya no exista o que el enlace esté incompleto."
-            nivelTitulo={nivelSeccion}
-            enfocar={!enMuestra}
-          />
-        );
-      }
-      if (status === 403) {
-        return (
-          <ErrorPage
-            tipo="sin-permiso"
-            rutaIngreso={rutaIngreso}
-            nivelTitulo={nivelSeccion}
-            enfocar={!enMuestra}
-          />
-        );
-      }
-      if (status === 401) {
-        return (
-          <ErrorPage
-            tipo="sesion-vencida"
-            rutaIngreso={rutaIngreso}
-            nivelTitulo={nivelSeccion}
-            enfocar={!enMuestra}
-          />
-        );
-      }
+    // La postulación ya salió: eso manda sobre la consulta. Al enviar se invalida el detalle del proyecto, y si esa
+    // recarga falla (o trae otra cosa) la confirmación no se tiene que perder: se dibuja con lo que había al enviar.
+    if (postular.isSuccess && enviado) {
       return (
-        <Banner
-          titulo="No pudimos cargar el perfil"
+        <ApplicationSent
+          proyecto={enviado.proyecto}
+          perfil={enviado.perfil}
+          colaboracion={postular.data}
+        />
+      );
+    }
+    // Sin datos, el error ocupa el lugar del formulario; con datos (falló una recarga), va en un aviso arriba
+    if (consulta.isError && !proyecto) {
+      return (
+        <ErrorDePantalla
+          error={consulta.error}
+          recurso="este proyecto"
+          tratar400ComoNoExiste
           onReintentar={() => consulta.refetch()}
           reintentando={consulta.isFetching}
-        >
-          <p className={styles.textoAviso}>{frase}</p>
-        </Banner>
+          nivelTitulo={2}
+          rutaIngreso={rutaIngreso}
+          noExiste={{
+            descripcion: 'Puede que el proyecto ya no exista o que el enlace esté incompleto.',
+          }}
+          red={{ variante: 'banner', titulo: 'No pudimos cargar el perfil' }}
+        />
       );
     }
     if (!proyecto) return null;
 
-    const perfil = proyecto.perfiles.find((candidato) => candidato.id === perfilId);
     if (!perfil) {
       return (
         <EmptyState
@@ -188,9 +183,15 @@ export default function ConfirmApplication({ proyectoId, perfilId }) {
       );
     }
 
-    if (postular.isSuccess) {
-      return <ApplicationSent proyecto={proyecto} perfil={perfil} colaboracion={postular.data} />;
-    }
+    const avisoDeRecarga = consulta.isError ? (
+      <Banner
+        titulo="No pudimos actualizar el perfil"
+        onReintentar={() => consulta.refetch()}
+        reintentando={consulta.isFetching}
+      >
+        <p className={styles.textoAviso}>{consulta.error?.frase}</p>
+      </Banner>
+    ) : null;
 
     const bloqueo = motivoDeBloqueo(proyecto, perfil);
     const salida = postular.isError
@@ -230,6 +231,7 @@ export default function ConfirmApplication({ proyectoId, perfilId }) {
 
     return (
       <div className={styles.contenido}>
+        {avisoDeRecarga}
         {aviso}
         <Marco
           {...propsDelMarco}

@@ -7,6 +7,7 @@ import SkillList from '../../components/SkillList/SkillList.jsx';
 import StatusPill from '../../components/StatusPill/StatusPill.jsx';
 import { Modalidad, rotulo } from '../../lib/enums.js';
 import { textoCompromiso } from '../../lib/formato.js';
+import { rutaDelFormulario } from '../postular/motivos.js';
 import { anclaDePerfil, equipoDelPerfil, estadoDelPerfil } from './proyecto.js';
 import styles from './ProfileCard.module.css';
 
@@ -34,7 +35,8 @@ export default function ProfileCard({ proyecto, perfil, puedePostularse }) {
   const modalidades = (perfil.modalidades ?? []).map((m) => rotulo(Modalidad, m)).join(', ');
 
   return (
-    <li id={anclaDePerfil(perfil.id)} className={styles.tarjeta}>
+    // tabIndex -1: la página le da el foco al llegar a `#perfil-‹id›` (desde «Ver el perfil para postularte»)
+    <li id={anclaDePerfil(perfil.id)} className={styles.tarjeta} tabIndex={-1}>
       <Encabezado nivel={3} className={styles.titulo}>
         {nombre}
       </Encabezado>
@@ -48,7 +50,7 @@ export default function ProfileCard({ proyecto, perfil, puedePostularse }) {
         {estado.acepta && puedePostularse ? (
           <Button
             as={Link}
-            to={`/proyectos/${proyecto.id}/postular/${perfil.id}`}
+            to={rutaDelFormulario(proyecto.id, perfil.id)}
             variante="principal"
             aria-describedby={estado.motivo ? idMotivo : undefined}
           >

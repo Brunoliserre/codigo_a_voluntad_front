@@ -57,7 +57,7 @@ describe('vista de estados de la confirmación de postulación', () => {
 
   test.each([
     ['Error de red', () => screen.findByRole('alert')],
-    ['Sin permiso (403)', () => screen.findByText('No tenés permiso para ver esta página')],
+    ['Sin permiso (403)', () => screen.findByText('No tenés permiso para ver este proyecto')],
     ['No existe (404)', () => screen.findByText('No encontramos este proyecto')],
     ['Sesión vencida (401)', () => screen.findAllByText('Tu sesión venció')],
     [

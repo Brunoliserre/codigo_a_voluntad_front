@@ -17,9 +17,9 @@
 // aparece recién cuando el colectivo acepta. La pantalla no ofrece el botón con el cupo lleno porque lo piden los
 // lineamientos (1.2) y N-203; si el código llegara igual, se dice con las mismas palabras.
 
-import { EstadoColaboracion, EstadoProyecto } from '../../lib/enums.js';
 import { CodigoDeError } from '../../lib/errores.js';
 import { fechaLarga } from '../../lib/formato.js';
+import { Bloqueo, disponibilidadDelPerfil } from '../proyecto/proyecto.js';
 
 const EXPLORAR = Object.freeze({ texto: 'Explorar proyectos', href: '/proyectos' });
 const MIS_POSTULACIONES = Object.freeze({
@@ -27,9 +27,10 @@ const MIS_POSTULACIONES = Object.freeze({
   href: '/mi-actividad/postulaciones',
 });
 
-export const rutaDelProyecto = (proyectoId) => `/proyectos/${proyectoId}`;
+// Los ids van codificados: uno de la URL (`..%2Fhabilidades`) no puede armar otra ruta
+export const rutaDelProyecto = (proyectoId) => `/proyectos/${encodeURIComponent(proyectoId)}`;
 export const rutaDelFormulario = (proyectoId, perfilId) =>
-  `/proyectos/${proyectoId}/postular/${perfilId}`;
+  `${rutaDelProyecto(proyectoId)}/postular/${encodeURIComponent(perfilId)}`;
 export const rutaDeIngreso = (volver) => `/ingresar?volver=${encodeURIComponent(volver)}`;
 
 const volverAlProyecto = (proyectoId) => ({
@@ -41,75 +42,75 @@ const verOtrosPerfiles = (proyectoId) => ({
   href: `${rutaDelProyecto(proyectoId)}#perfiles`,
 });
 
-/** Cuántas personas ocupan hoy un perfil: las colaboraciones ACEPTADAS del DTO del proyecto. */
-export function ocupantesDelPerfil(proyecto, perfilId) {
-  return (proyecto.colaboraciones ?? []).filter(
-    (colaboracion) =>
-      colaboracion.perfilId === perfilId && colaboracion.estado === EstadoColaboracion.ACEPTADA
-  ).length;
-}
-
 const TEXTO_OTROS_PROYECTOS = 'Podés explorar otros proyectos que estén buscando gente.';
 
+const CUPO_COMPLETO = Object.freeze({
+  titulo: 'Este perfil tiene el cupo completo',
+  texto:
+    'Todos los lugares de este perfil están ocupados, así que por ahora no podés postularte. Mirá los otros perfiles del proyecto.',
+});
+
 /**
- * ¿El perfil todavía recibe postulaciones? Si no, por qué, en palabras. Devuelve `null` si se puede postular.
+ * ¿El perfil todavía recibe postulaciones? Si no, por qué, en palabras. Devuelve `null` si se puede postular. La
+ * regla es la misma que la de la página de proyecto (`disponibilidadDelPerfil`, src/pages/proyecto/proyecto.js),
+ * fecha de cierre incluida: acá solo van las palabras de esta pantalla.
  *
  * @param {object} proyecto DTO de GET /proyectos/:id
  * @param {object} perfil   uno de `proyecto.perfiles`
+ * @param {Date} [hoy]
  * @returns {{ titulo: string, texto: string, acciones: {texto: string, href: string}[] } | null}
  */
-export function motivoDeBloqueo(proyecto, perfil) {
+export function motivoDeBloqueo(proyecto, perfil, hoy = new Date()) {
+  const { bloqueo } = disponibilidadDelPerfil(proyecto, perfil, hoy);
   const otrosProyectos = [EXPLORAR, volverAlProyecto(proyecto.id)];
+  const otrosPerfiles = [verOtrosPerfiles(proyecto.id), volverAlProyecto(proyecto.id)];
 
-  if (proyecto.estado === EstadoProyecto.FINALIZADO) {
-    return {
-      titulo: 'Este proyecto ya finalizó',
-      texto: `Un proyecto finalizado no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
-      acciones: otrosProyectos,
-    };
-  }
-  if (proyecto.estado === EstadoProyecto.PAUSADO) {
-    return {
-      titulo: 'Este proyecto está pausado',
-      texto: `Mientras esté pausado no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
-      acciones: otrosProyectos,
-    };
-  }
-  if (proyecto.estado === EstadoProyecto.CANCELADO) {
-    return {
-      titulo: 'Este proyecto fue cancelado',
-      texto: `Un proyecto cancelado no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
-      acciones: otrosProyectos,
-    };
-  }
-  if (!proyecto.busquedaAbierta) {
-    return {
-      titulo: 'La búsqueda de este proyecto está cerrada',
-      texto: `El colectivo cerró la convocatoria, así que no recibe postulaciones por ahora. ${TEXTO_OTROS_PROYECTOS}`,
-      acciones: otrosProyectos,
-    };
-  }
-  if (proyecto.aceptaPostulaciones === false) {
-    // Convocatoria abierta, pero con una fecha de cierre que ya pasó
-    return {
-      titulo: proyecto.busquedaHasta
-        ? `La convocatoria cerró el ${fechaLarga(proyecto.busquedaHasta)}`
-        : 'La búsqueda de este proyecto está cerrada',
-      texto: `Pasó la fecha de cierre, así que no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
-      acciones: otrosProyectos,
-    };
-  }
-  if (perfil.cupo !== null && perfil.cupo !== undefined) {
-    if (ocupantesDelPerfil(proyecto, perfil.id) >= perfil.cupo) {
+  switch (bloqueo) {
+    case Bloqueo.FINALIZADO:
       return {
-        titulo: 'Este perfil tiene el cupo completo',
-        texto:
-          'Todos los lugares de este perfil están ocupados, así que por ahora no podés postularte. Mirá los otros perfiles del proyecto.',
-        acciones: [verOtrosPerfiles(proyecto.id), volverAlProyecto(proyecto.id)],
+        titulo: 'Este proyecto ya finalizó',
+        texto: `Un proyecto finalizado no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
+        acciones: otrosProyectos,
       };
-    }
+    case Bloqueo.PAUSADO:
+      return {
+        titulo: 'Este proyecto está pausado',
+        texto: `Mientras esté pausado no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
+        acciones: otrosProyectos,
+      };
+    case Bloqueo.CANCELADO:
+      return {
+        titulo: 'Este proyecto fue cancelado',
+        texto: `Un proyecto cancelado no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
+        acciones: otrosProyectos,
+      };
+    case Bloqueo.BUSQUEDA_CERRADA:
+      return {
+        titulo: 'La búsqueda de este proyecto está cerrada',
+        texto: `El colectivo cerró la convocatoria, así que no recibe postulaciones por ahora. ${TEXTO_OTROS_PROYECTOS}`,
+        acciones: otrosProyectos,
+      };
+    case Bloqueo.BUSQUEDA_VENCIDA:
+      // Convocatoria abierta, pero con una fecha de cierre que ya pasó
+      return {
+        titulo: proyecto.busquedaHasta
+          ? `La convocatoria cerró el ${fechaLarga(proyecto.busquedaHasta)}`
+          : 'La búsqueda de este proyecto está cerrada',
+        texto: `Pasó la fecha de cierre, así que no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
+        acciones: otrosProyectos,
+      };
+    case Bloqueo.SIN_LUGARES:
+      return {
+        titulo: 'Este perfil no tiene lugares',
+        texto:
+          'El colectivo no abrió lugares para este perfil, así que no podés postularte. Mirá los otros perfiles del proyecto.',
+        acciones: otrosPerfiles,
+      };
+    case Bloqueo.CUPO_COMPLETO:
+      return { ...CUPO_COMPLETO, acciones: otrosPerfiles };
+    default:
+      return null;
   }
-  return null;
 }
 
 // Errores del envío que no se arreglan reintentando: el botón no vuelve y el aviso ofrece adónde ir.
@@ -136,11 +137,9 @@ const SALIDAS_DEFINITIVAS = {
     acciones: [EXPLORAR],
   }),
   [CodigoDeError.CUPO_COMPLETO]: (c) => ({
-    titulo: 'Este perfil tiene el cupo completo',
     // La frase del código habla de aceptar una postulación y le toca al colectivo: acá se dice lo que le pasa a quien
     // se postula
-    texto:
-      'Todos los lugares de este perfil están ocupados, así que por ahora no podés postularte. Mirá los otros perfiles del proyecto.',
+    ...CUPO_COMPLETO,
     acciones: [verOtrosPerfiles(c.proyectoId)],
   }),
   [CodigoDeError.HABILIDAD_INCOMPATIBLE]: (c) => ({
