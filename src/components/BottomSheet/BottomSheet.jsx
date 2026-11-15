@@ -12,8 +12,10 @@ const PRIMER_CAMPO = 'input:not([disabled]), select:not([disabled]), textarea:no
  * Comportamiento:
  * - Modal: velo detrás (--capa-velo) y la hoja encima (--capa-hoja), en un portal al final del body. El resto de la
  *   página queda inerte y el foco queda atrapado en la hoja.
- * - Se cierra con Esc, con «Cerrar» (arriba, a la derecha del título) y tocando el velo: es un panel liviano, no
- *   una confirmación. Lo que se elige adentro lo decide la pantalla: la hoja no aplica nada al cerrarse.
+ * - Se cierra con Esc, con «Cerrar» (arriba, a la derecha del título), tocando el velo y con el «Listo» del pie (que
+ *   cierra la hoja desde `onAbiertaChange`, como hace FilterChip): es un panel liviano, no una confirmación. Lo que
+ *   se elige adentro lo decide la pantalla: la hoja no aplica nada al cerrarse, y los filtros se aplican al elegir
+ *   (decisiones 7 y 11), sin «Aplicar».
  * - Al abrir, el foco va al primer campo de la hoja (la primera opción); si no hay campos, a «Cerrar».
  * - Al cerrar, el foco vuelve a lo que tenía el foco al abrirse (el chip o el botón que la abrió).
  * - El título se ve siempre y es el nombre accesible del diálogo.
@@ -29,7 +31,7 @@ const PRIMER_CAMPO = 'input:not([disabled]), select:not([disabled]), textarea:no
  * @param {string} props.titulo Lo que se elige: «Habilidades». Se ve arriba y nombra al diálogo.
  * @param {string} [props.descripcion] Una línea debajo del título, conectada como descripción.
  * @param {import('react').ReactNode} props.children Contenido: en general, un <fieldset> con opciones.
- * @param {import('react').ReactNode} [props.pie] Botones fijos al pie de la hoja («Limpiar», «Aplicar»).
+ * @param {import('react').ReactNode} [props.pie] Botones fijos al pie de la hoja («Limpiar», «Listo»).
  * @param {string} [props.textoCerrar] Por defecto, «Cerrar».
  */
 export default function BottomSheet({

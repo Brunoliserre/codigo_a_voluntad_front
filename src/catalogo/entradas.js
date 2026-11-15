@@ -12,7 +12,7 @@
  *     descripcion: 'Acción de la pantalla.',  // opcional: una línea debajo del título
  *     variantes: [                            // obligatorio: al menos una
  *       {
- *         nombre: 'Principal',                // obligatorio: es el <h2> de la variante; único dentro del archivo
+ *         nombre: 'Principal',                // obligatorio: es el <h2> de la variante; único dentro del archivo, también por su slug
  *         descripcion: 'Una por pantalla.',   // opcional
  *         render: () => <Button variante="principal">Guardar cambios</Button>,  // obligatorio
  *       },
@@ -23,6 +23,8 @@
  * - El id de la entrada sale del nombre del archivo, sin `.catalogo.jsx`, en minúsculas y con guiones:
  *   `Button.catalogo.jsx` → `button`, `ProjectCard.catalogo.jsx` → `project-card`. La URL es /catalogo/:id.
  *   Dos archivos con el mismo id son un error.
+ * - El nombre de cada variante da el ancla (`slug(nombre)`: sin tildes ni mayúsculas): «Con ícono» y «Con icono» chocan
+ *   y son un error.
  * - `render` se monta como un componente (<Render />): puede usar hooks y estado propio.
  * - La vista de cada entrada ya pone el <main>, el <h1> (titulo) y un <h2> por variante (nombre): el render no
  *   agrega encabezados de nivel 1 ni 2, ni un <main>.
@@ -70,6 +72,18 @@ function validar(ruta, entrada) {
         if (typeof variante.render !== 'function')
           problemas.push(`a la variante ${i + 1} le falta render`);
       });
+    // El ancla de cada variante sale de slug(nombre): dos nombres con el mismo slug («Con ícono» y «Con icono»)
+    // repetirían el id y las keys.
+    const vistos = new Map();
+    for (const variante of Array.isArray(entrada.variantes) ? entrada.variantes : []) {
+      if (!variante?.nombre) continue;
+      const ancla = slug(variante.nombre);
+      if (vistos.has(ancla)) {
+        problemas.push(
+          `la variante «${variante.nombre}» repite el ancla «${ancla}» de «${vistos.get(ancla)}»`
+        );
+      } else vistos.set(ancla, variante.nombre);
+    }
   }
   if (problemas.length) throw new Error(`${ruta}: ${problemas.join('; ')}`);
 }

@@ -35,14 +35,37 @@ const SELECTOR_TABULABLE = [
   'input:not([type="hidden"])',
   'select',
   'textarea',
+  'details > summary:first-of-type',
   '[tabindex]',
   '[contenteditable="true"]',
 ].join(',');
 
 /**
- * Controles a los que llega Tab dentro de `raiz`, en orden. Deja afuera los deshabilitados, los ocultos, los de
- * tabindex negativo y las guardas de foco de Radix; de cada grupo de botones de opción cuenta uno solo (el marcado o
- * el primero), como hace el navegador.
+ * Si el elemento se ve (y por lo tanto puede recibir el foco): sin display:none ni visibility:hidden propios o de un
+ * ancestro (decisiones 10 y 23: la misma página trae controles que una media query oculta según el ancho) y fuera de
+ * un <details> cerrado, salvo su <summary>.
+ */
+function seVe(elemento) {
+  const detalle = elemento.closest('details:not([open])');
+  if (detalle && !(elemento.localName === 'summary' && elemento.parentElement === detalle)) {
+    return false;
+  }
+  if (typeof elemento.checkVisibility === 'function') {
+    return elemento.checkVisibility({ visibilityProperty: true });
+  }
+  // Sin checkVisibility (jsdom, un navegador viejo): se recorre la cadena de ancestros con el estilo calculado.
+  const visibilidad = getComputedStyle(elemento).visibility;
+  if (visibilidad === 'hidden' || visibilidad === 'collapse') return false;
+  for (let nodo = elemento; nodo; nodo = nodo.parentElement) {
+    if (getComputedStyle(nodo).display === 'none') return false;
+  }
+  return true;
+}
+
+/**
+ * Controles a los que llega Tab dentro de `raiz`, en orden. Deja afuera los deshabilitados, los ocultos (con el
+ * atributo hidden o con CSS: ver `seVe`), los de tabindex negativo y las guardas de foco de Radix; de cada grupo de
+ * botones de opción cuenta uno solo (el marcado o el primero), como hace el navegador.
  */
 function tabulables(raiz) {
   const grupos = new Map();
@@ -53,8 +76,9 @@ function tabulables(raiz) {
   return [...raiz.querySelectorAll(SELECTOR_TABULABLE)].filter(
     (elemento) =>
       !elemento.disabled &&
-      elemento.tabIndex >= 0 &&
+      (elemento.tabIndex >= 0 || elemento.localName === 'summary') &&
       !elemento.closest('[hidden], [inert], [data-radix-focus-guard]') &&
+      seVe(elemento) &&
       (elemento.type !== 'radio' || !elemento.name || grupos.get(elemento.name) === elemento)
   );
 }
@@ -101,22 +125,27 @@ function rotuloDelChip(etiqueta, elegidas) {
  * - 'desplegable' o 'hoja': fuerza uno (tests, /catalogo).
  *
  * Teclado y foco: el chip es un <button> con aria-expanded. Enter o Espacio lo abren y el foco va a la primera opción.
- * Esc cierra y devuelve el foco al chip; también vuelve al chip después de «Aplicar» o «Limpiar». En el desplegable,
+ * Esc cierra y devuelve el foco al chip; también vuelve al chip después de «Listo» o «Limpiar». En el desplegable,
  * tocar afuera o salir con Tab lo cierra: Tab desde el último control lleva el foco al control que sigue al chip en la
  * página y Shift+Tab desde el primero lo devuelve al chip (el panel va en un portal, así que el orden de Tab de la
  * página no lo incluye); la hoja es modal (foco atrapado, velo, título visible).
  *
- * Qué se aplica: lo elegido dentro del panel es un borrador. «Aplicar» llama a `onAplicar(valores)` con la lista de
- * valores (en el orden de `opciones`) y cierra. «Limpiar» llama a `onAplicar([])` y cierra. Cerrar de otra forma (Esc,
- * tocar afuera, «Cerrar» en la hoja) descarta el borrador. Con `aplicarAlElegir` no hay borrador: cada cambio llama a
- * `onAplicar` en el momento y el botón del pie dice «Listo» (solo cierra), como los filtros de la maqueta
- * (decisiones 7 y 11).
+ * Qué se aplica (decisiones 7 y 11 de la maqueta): por defecto, los filtros se aplican solos. Cada cambio llama a
+ * `onAplicar(valores)` en el momento (la lista, en el orden de `opciones`) y la pantalla se actualiza sin esperar;
+ * el pie lleva «Limpiar» (llama a `onAplicar([])` y cierra) y «Listo» (solo cierra). Cerrar de cualquier forma (Esc,
+ * tocar afuera, «Cerrar» en la hoja) deja lo elegido, porque ya está aplicado.
+ *
+ * Excepción explícita: con `aplicarAlElegir={false}` lo elegido dentro del panel es un borrador. «Aplicar» llama a
+ * `onAplicar(valores)` y cierra, y cerrar de otra forma descarta el borrador. Es el modo para un filtro que cuesta
+ * mucho recalcular o que se confirma como un conjunto; ninguna pantalla lo usa hoy, y no se pide «Aplicar» en los
+ * filtros de la lista (lineamientos U9).
  *
  * El chip NO toca la URL: la pantalla recibe `onAplicar` y sincroniza ?filtros (N-202). D11: el chip de provincia no
  * se dibuja hasta que exista X-05.
  *
  * Controlado o no: con `valores` manda la pantalla (lo aplicado, por ejemplo leído de la URL) y tiene que actualizarlo
- * en `onAplicar`; sin `valores`, el chip guarda lo aplicado y arranca con `valoresIniciales`.
+ * en `onAplicar`; sin `valores` (o con null, como un parámetro de URL ausente), el chip guarda lo aplicado y arranca con
+ * `valoresIniciales`.
  *
  * @param {object} props
  * @param {string} props.etiqueta Nombre del filtro: «Habilidades». Es el texto del chip sin filtro.
@@ -125,12 +154,13 @@ function rotuloDelChip(etiqueta, elegidas) {
  * @param {string[]} [props.valores] Controlado: los valores aplicados.
  * @param {string[]} [props.valoresIniciales] No controlado: lo aplicado al empezar.
  * @param {(valores: string[]) => void} [props.onAplicar] Avisa lo aplicado. Siempre una lista (vacía si se limpió).
- * @param {boolean} [props.aplicarAlElegir] Aplica cada cambio en el momento; el pie dice «Listo».
+ * @param {boolean} [props.aplicarAlElegir] true (por defecto): aplica cada cambio en el momento y el pie dice «Listo».
+ *   false: modo con borrador y botón «Aplicar» (excepción, ver arriba).
  * @param {'auto' | 'desplegable' | 'hoja'} [props.modo] Ver arriba.
  * @param {string} [props.leyenda] Título del panel y <legend> de las opciones. Por defecto, `etiqueta`.
- * @param {string} [props.textoAplicar] Por defecto, «Aplicar».
+ * @param {string} [props.textoAplicar] Solo con `aplicarAlElegir={false}`. Por defecto, «Aplicar».
  * @param {string} [props.textoLimpiar] Por defecto, «Limpiar».
- * @param {string} [props.textoListo] Por defecto, «Listo».
+ * @param {string} [props.textoListo] Por defecto, «Listo» (el pie con `aplicarAlElegir`).
  * @param {string} [props.className] Va al chip.
  */
 export default function FilterChip({
@@ -140,7 +170,7 @@ export default function FilterChip({
   valores,
   valoresIniciales = [],
   onAplicar,
-  aplicarAlElegir = false,
+  aplicarAlElegir = true,
   modo = 'auto',
   leyenda,
   textoAplicar = 'Aplicar',
@@ -148,8 +178,9 @@ export default function FilterChip({
   textoListo = 'Listo',
   className,
 }) {
-  const controlado = valores !== undefined;
-  const [aplicadosPropios, setAplicadosPropios] = useState(valoresIniciales);
+  // null cuenta como «sin valores»: un parámetro de URL ausente no vuelve controlado al chip ni lo rompe.
+  const controlado = valores != null;
+  const [aplicadosPropios, setAplicadosPropios] = useState(valoresIniciales ?? []);
   const [abierto, setAbierto] = useState(false);
   const [borrador, setBorrador] = useState([]);
   const modoPanel = useModoPanel(modo);
@@ -160,7 +191,8 @@ export default function FilterChip({
   const salioConTab = useRef(false);
 
   const aplicados = controlado ? valores : aplicadosPropios;
-  const elegidas = opciones.filter((opcion) => aplicados.includes(opcion.valor));
+  const lista = opciones ?? [];
+  const elegidas = lista.filter((opcion) => aplicados.includes(opcion.valor));
   const enPanel = aplicarAlElegir ? aplicados : borrador;
   const titulo = leyenda ?? etiqueta;
 
@@ -181,7 +213,7 @@ export default function FilterChip({
       const conjunto = new Set(enPanel);
       if (marcada) conjunto.add(valor);
       else conjunto.delete(valor);
-      siguiente = opciones.map((opcion) => opcion.valor).filter((v) => conjunto.has(v));
+      siguiente = lista.map((opcion) => opcion.valor).filter((v) => conjunto.has(v));
     } else {
       siguiente = [valor];
     }
@@ -213,7 +245,7 @@ export default function FilterChip({
       <legend id={leyendaId} className={hoja ? 'visually-hidden' : styles.leyenda}>
         {titulo}
       </legend>
-      {opciones.map((opcion) =>
+      {lista.map((opcion) =>
         multiple ? (
           <Checkbox
             key={opcion.valor}
@@ -289,6 +321,11 @@ export default function FilterChip({
       if (siguiente) {
         salioConTab.current = true;
         siguiente.focus();
+        if (document.activeElement !== siguiente) {
+          // El control no aceptó el foco (algo lo oculta de una forma que `seVe` no ve): el foco vuelve al chip.
+          salioConTab.current = false;
+          chipActual.focus();
+        }
       } else {
         // No hay nada después del chip en la página: el foco vuelve al chip.
         chipActual?.focus();

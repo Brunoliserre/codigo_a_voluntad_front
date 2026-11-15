@@ -82,6 +82,38 @@ describe('BottomSheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  test('el «Listo» del pie cierra la hoja y el foco vuelve al botón que la abrió', async () => {
+    function ConListo() {
+      const [abierta, setAbierta] = useState(false);
+      return (
+        <BottomSheet
+          abierta={abierta}
+          onAbiertaChange={setAbierta}
+          disparador={<button type="button">Elegir la modalidad</button>}
+          titulo="Modalidad"
+          pie={
+            <button type="button" onClick={() => setAbierta(false)}>
+              Listo
+            </button>
+          }
+        >
+          <label>
+            <input type="checkbox" /> Presencial
+          </label>
+        </BottomSheet>
+      );
+    }
+    const user = userEvent.setup();
+    render(<ConListo />);
+    const abrir = screen.getByRole('button', { name: 'Elegir la modalidad' });
+
+    await user.click(abrir);
+    await user.click(screen.getByRole('button', { name: 'Listo' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(abrir).toHaveFocus();
+  });
+
   test('cada variante del catálogo se monta con su botón para abrir', () => {
     for (const variante of entrada.variantes) {
       const Render = variante.render;

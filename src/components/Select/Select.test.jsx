@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { TipoColectivo, opciones, rotulo } from '../../lib/enums.js';
 import Select from './Select.jsx';
 import catalogo from './Select.catalogo.jsx';
 
@@ -40,6 +41,18 @@ describe('Select', () => {
         .map((o) => o.textContent)
     ).toEqual(['Buenos Aires', 'Córdoba', 'Santa Fe', 'Sin lugares']);
     expect(screen.getByRole('option', { name: 'Sin lugares' })).toBeDisabled();
+  });
+
+  test('acepta opciones(Enum) de lib/enums.js tal cual: { valor, rotulo }', () => {
+    render(<Select etiqueta="Tipo de colectivo" opciones={opciones(TipoColectivo)} />);
+
+    const lista = screen.getByRole('combobox', { name: 'Tipo de colectivo' });
+    const textos = within(lista)
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    expect(textos).toEqual(opciones(TipoColectivo).map((o) => o.rotulo));
+    expect(textos.every((texto) => texto.length > 0)).toBe(true);
+    expect(screen.getByRole('option', { name: rotulo(TipoColectivo, 'ONG') })).toHaveValue('ONG');
   });
 
   test('dibuja las opciones por children, también agrupadas', () => {

@@ -70,12 +70,12 @@ export default {
   titulo: 'FilterChip',
   grupo: 'Componentes',
   descripcion:
-    'Chip de filtro con sus opciones: desplegable desde 48em y hoja inferior en el celular. No toca la URL: avisa onAplicar(valores).',
+    'Chip de filtro con sus opciones: desplegable desde 48em y hoja inferior en el celular. Los filtros se aplican al elegir (sin «Aplicar», decisiones 7 y 11) y el pie dice «Limpiar» y «Listo». No toca la URL: avisa onAplicar(valores).',
   variantes: [
     {
       nombre: 'Sin filtro',
       descripcion:
-        'El modo se elige por el ancho de la ventana. Achicala por debajo de 48em para ver la hoja.',
+        'Cada opción que marcás se aplica en el momento (mirá el aviso de abajo). El modo se elige por el ancho de la ventana: achicala por debajo de 48em para ver la hoja.',
       render: () => (
         <ConAviso>
           {(avisar) => (
@@ -141,16 +141,16 @@ export default {
       ),
     },
     {
-      nombre: 'Se aplica al elegir',
+      nombre: 'Con borrador (excepción)',
       descripcion:
-        'aplicarAlElegir: cada cambio llama a onAplicar y el pie dice «Listo» (decisiones 7 y 11 de la maqueta).',
+        'aplicarAlElegir={false}: lo elegido es un borrador hasta apretar «Aplicar»; Esc o tocar afuera lo descartan. Ninguna pantalla lo usa hoy: por defecto los filtros se aplican al elegir.',
       render: () => (
         <ConAviso>
           {(avisar) => (
             <FilterChip
               etiqueta="Habilidades"
               opciones={opcionesDeHabilidades}
-              aplicarAlElegir
+              aplicarAlElegir={false}
               onAplicar={avisar}
             />
           )}

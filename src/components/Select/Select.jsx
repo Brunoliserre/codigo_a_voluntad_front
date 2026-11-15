@@ -9,12 +9,15 @@ import styles from './Select.module.css';
  * Esc) y el selector del celular salen gratis y accesibles.
  *
  * Las opciones llegan por la prop `opciones` o como `children` (<option> y <optgroup> comunes):
- *   <Select etiqueta="Provincia" opciones={[{ valor: 'SF', etiqueta: 'Santa Fe' }]} />
+ *   <Select etiqueta="Provincia" opciones={opciones(TipoColectivo)} />
+ *   <Select etiqueta="Provincia" opciones={[{ valor: 'SF', rotulo: 'Santa Fe' }]} />
  *   <Select etiqueta="Medio preferido"><option value="EMAIL">Email</option></Select>
  *
  * Props
  * - `etiqueta`   (obligatoria) el texto del <label>.
- * - `opciones`   lista de `{ valor, etiqueta, deshabilitada? }`. Se dibujan antes que los `children`.
+ * - `opciones`   lista de `{ valor, rotulo, deshabilitada? }`, la forma de `opciones(Enum)` de lib/enums.js. También
+ *                acepta `etiqueta` en lugar de `rotulo` (`{ valor: 'SF', etiqueta: 'Santa Fe' }`). Se dibujan antes que
+ *                los `children`.
  * - `placeholder` texto de la primera opción, sin valor («Elegí una provincia»). Sirve para que el campo arranque
  *                sin elegir. Con `required` obliga a elegir otra. No reemplaza a la etiqueta.
  * - `ayuda`, `error`, `required`, `opcional`, `id`, `className`, `ref`: igual que en Field. `error` marca el campo
@@ -63,7 +66,7 @@ export default function Select({
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {opciones.map((opcion) => (
           <option key={opcion.valor} value={opcion.valor} disabled={opcion.deshabilitada}>
-            {opcion.etiqueta}
+            {opcion.rotulo ?? opcion.etiqueta}
           </option>
         ))}
         {children}
