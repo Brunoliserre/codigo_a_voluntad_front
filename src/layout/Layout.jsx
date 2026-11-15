@@ -11,21 +11,31 @@ import styles from './Layout.module.css';
 /**
  * Lleva el foco a la página nueva al cambiar de ruta: al <h1> si la página tiene uno (se lee el título) o, si no,
  * al <main>. No lo mueve al cargar la primera página ni cuando solo cambia el hash (pestañas de SectionNav).
+ * También lo lleva ahí cuando se cierra la sesión sin cambiar de ruta («Salir» estando en la portada): el
+ * disparador del menú de cuenta, que tenía el foco, desaparece y el foco quedaría en el <body>.
+ *
+ * Busca el <h1> en el momento del commit. Por eso, para Tomás y Bruno: el <h1> se dibuja también mientras la
+ * pantalla carga (el Skeleton va debajo del título, no en su lugar), y para cargar una página perezosa se usa
+ * `lazy` en la ruta (src/rutas.jsx), no React.lazy con Suspense: con Suspense el <h1> todavía no está y el foco
+ * cae en el <main>.
  */
-function useFocoAlNavegar(contenidoRef) {
+function useFocoAlNavegar(contenidoRef, conSesion) {
   const { pathname } = useLocation();
-  const anterior = useRef(pathname);
+  const anterior = useRef({ pathname, conSesion });
 
   useEffect(() => {
-    if (anterior.current === pathname) return;
-    anterior.current = pathname;
+    const previo = anterior.current;
+    anterior.current = { pathname, conSesion };
+    const cambioDeRuta = previo.pathname !== pathname;
+    const cerroSesion = previo.conSesion && !conSesion;
+    if (!cambioDeRuta && !cerroSesion) return;
     const contenido = contenidoRef.current;
     if (!contenido) return;
     const titulo = contenido.querySelector('h1');
     const destino = titulo ?? contenido;
     if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
     destino.focus({ preventScroll: true });
-  }, [pathname, contenidoRef]);
+  }, [pathname, conSesion, contenidoRef]);
 }
 
 /**
@@ -37,7 +47,8 @@ function useFocoAlNavegar(contenidoRef) {
  * - Con barra inferior reserva su alto: scroll-padding-bottom en <html> (el foco no queda tapado al tabular) y aire
  *   al final del pie.
  * - Al navegar, el foco va al <h1> de la página nueva (o al <main>) y ScrollRestoration lleva la vista arriba o
- *   al ancla del hash. Cada página pone su título de pestaña con useTituloDocumento (src/layout/useTituloDocumento.js).
+ *   al ancla del hash. El <h1> tiene que estar en el primer dibujo de la página, también mientras carga (ver
+ *   useFocoAlNavegar). Cada página pone su título de pestaña con useTituloDocumento (src/layout/useTituloDocumento.js).
  *
  * Props
  * - `children` reemplaza al <Outlet /> (para /catalogo y tests).
@@ -50,7 +61,7 @@ export default function Layout({ children, sinLeer, muestra = false, rutaActual 
   const { usuario } = useSesion();
   const contenidoRef = useRef(null);
   const idMuestra = useId();
-  useFocoAlNavegar(contenidoRef);
+  useFocoAlNavegar(contenidoRef, Boolean(usuario));
 
   const conBarra = Boolean(usuario);
   const idContenido = muestra ? `contenido-${idMuestra}` : 'contenido';

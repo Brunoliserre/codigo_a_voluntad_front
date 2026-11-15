@@ -58,7 +58,7 @@ describe('ProjectCard', () => {
   test('con búsqueda abierta lista el cupo de cada perfil en texto, también el completo y el sin límite', () => {
     const { container } = montar(proyecto(ID.proyecto.turnos));
 
-    const cupos = screen.getByRole('list', { name: 'Perfiles con búsqueda abierta' });
+    const cupos = screen.getByRole('list', { name: 'Perfiles y cupos' });
     expect(within(cupos).getAllByRole('listitem')).toHaveLength(3);
     expect(container).toHaveTextContent('1 de 2 lugares ocupados');
     expect(container).toHaveTextContent('1 de 1 lugar ocupado · cupo completo');
@@ -81,7 +81,7 @@ describe('ProjectCard', () => {
   test('sin búsqueda no muestra cupos y dice por qué', () => {
     montar(proyecto(ID.proyecto.catalogoBibliotecas));
 
-    expect(screen.queryByRole('list', { name: 'Perfiles con búsqueda abierta' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Perfiles y cupos' })).toBeNull();
     expect(screen.getByText('No recibe postulaciones por ahora.')).toBeInTheDocument();
   });
 
@@ -130,6 +130,35 @@ describe('ProjectCard', () => {
   test('el nivel del título se puede cambiar', () => {
     montar(proyecto(ID.proyecto.turnos), { nivelTitulo: 2 });
     expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument();
+  });
+
+  test('con `enlace`, el título lleva a otro destino (Mis proyectos: la gestión)', () => {
+    const dto = proyecto(ID.proyecto.turnos);
+    montar(dto, { enlace: `/mis-proyectos/${dto.id}/postulaciones` });
+    expect(screen.getByRole('link', { name: dto.titulo })).toHaveAttribute(
+      'href',
+      `/mis-proyectos/${dto.id}/postulaciones`
+    );
+  });
+
+  test('el mismo proyecto dos veces en la página no repite ids', () => {
+    const dto = proyecto(ID.proyecto.turnos);
+    const { container } = render(
+      <MemoryRouter>
+        <ProjectCard proyecto={dto} />
+        <ProjectCard proyecto={dto} />
+      </MemoryRouter>
+    );
+
+    const ids = [...container.querySelectorAll('[id]')].map((nodo) => nodo.id);
+    expect(ids).toEqual([...new Set(ids)]);
+    const [primera, segunda] = screen.getAllByRole('article', { name: dto.titulo });
+    expect(within(segunda).getByRole('list', { name: 'Perfiles y cupos' })).not.toBe(
+      within(primera).getByRole('list', { name: 'Perfiles y cupos' })
+    );
+    expect(segunda.getAttribute('aria-labelledby')).not.toBe(
+      primera.getAttribute('aria-labelledby')
+    );
   });
 
   test('ayudantes: ubicación, habilidades y ocupados', () => {

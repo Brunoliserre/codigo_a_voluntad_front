@@ -106,9 +106,28 @@ function CatalogEntry({ tituloRef }) {
   );
 }
 
-export default function Catalog() {
+/**
+ * El worker de MSW vive solo mientras se está en /catalogo (ver cargar.js): se arranca al montar y se detiene al
+ * desmontar, por ejemplo cuando un enlace de una muestra lleva a una pantalla de la app.
+ */
+function useMocksMientrasEsteMontado(mocks) {
+  useEffect(() => {
+    if (!mocks) return undefined;
+    mocks.arrancar();
+    return () => {
+      mocks.detener();
+    };
+  }, [mocks]);
+}
+
+/**
+ * Props
+ * - `mocks` `{ arrancar, detener }` del worker de MSW (lo pasa cargar.js). Sin él (tests), no hace nada.
+ */
+export default function Catalog({ mocks }) {
   const tituloRef = useRef(null);
   useFocoAlNavegar(tituloRef);
+  useMocksMientrasEsteMontado(mocks);
   return (
     <Routes>
       <Route index element={<CatalogIndex tituloRef={tituloRef} />} />

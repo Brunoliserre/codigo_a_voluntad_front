@@ -11,6 +11,7 @@ import { createContext } from 'react';
  *   `rol` es un valor de `Rol` (src/lib/enums.js): 'COLABORADORA', 'COLECTIVO' o 'ADMIN'.
  * - `cargando`: `true` mientras se averigua si hay sesión (hoy siempre `false`).
  * - `salir()`: cierra la sesión. Puede devolver una promesa; el layout la espera y después lleva a la portada.
+ *   Si rechaza, el menú de cuenta muestra un Toast con FRASES.RED y no navega.
  */
 export const VALOR_SIN_SESION = Object.freeze({
   usuario: null,

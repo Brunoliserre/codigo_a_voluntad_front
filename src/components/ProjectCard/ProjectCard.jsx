@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import AvanceProyecto from '../AvanceProyecto/AvanceProyecto.jsx';
 import CupoChip from '../CupoChip/CupoChip.jsx';
@@ -11,14 +12,15 @@ const NIVELES = [2, 3, 4];
 
 /**
  * Tarjeta de un proyecto para Explorar, la portada y Mis proyectos (lineamientos, sección 3: Material Cards).
- * Un tema por tarjeta: el título es el único enlace y lleva a /proyectos/:id. Toda la tarjeta se puede tocar
+ * Un tema por tarjeta: el título es el único enlace y lleva a /proyectos/:id (o a `enlace`). Toda la tarjeta se puede tocar
  * (patrón del enlace estirado: el ::after del enlace cubre la tarjeta), sin interactivos anidados ni un botón
  * que compita con el título. Con Tab hay una sola parada por tarjeta.
  *
  * Muestra, en este orden: título, colectivo y ubicación (X-04), descripción, estado del proyecto en palabras
  * (StatusPill con rótulo y tono de lib/enums.js), habilidades buscadas, el cupo de cada perfil con CupoChip si
- * el proyecto recibe postulaciones (también el perfil sin límite, cupo null: «0 lugares ocupados, sin límite»; o
- * en palabras por qué no las recibe) y el avance (AvanceProyecto).
+ * el proyecto recibe postulaciones (bajo «Perfiles y cupos»: cada perfil dice el suyo, también el completo y el sin
+ * límite, cupo null: «0 lugares ocupados, sin límite», decisión 37; o en palabras por qué no las recibe) y el
+ * avance (AvanceProyecto).
  * El enlace del título mide al menos --toque-minimo de alto (44 px, lineamientos 6.1) aunque el título sea de una
  * línea; su ::after igual cubre toda la tarjeta.
  *
@@ -27,6 +29,8 @@ const NIVELES = [2, 3, 4];
  *              id, titulo, descripcion, estado, colectivo { nombre, ubicacion }, aceptaPostulaciones,
  *              porcentajeActual, perfiles [{ id, descripcion, cupo, habilidadesRequeridas }], logros y
  *              colaboraciones [{ perfilId, estado }].
+ * - `enlace` destino del título. Por defecto `/proyectos/:id` (Explorar y la portada). En Mis proyectos, la
+ *              gestión: `enlace={`/mis-proyectos/${p.id}/postulaciones`}` (ficha bruno-mis-proyectos.md).
  * - `nivelTitulo` 2 | 3 (por defecto) | 4: nivel del encabezado, según dónde esté la lista.
  * - `conDescripcion` muestra la descripción (por defecto sí). En la portada puede ir sin ella.
  * - `className` va al <article>; el resto de las props, también.
@@ -40,13 +44,15 @@ const NIVELES = [2, 3, 4];
  */
 export default function ProjectCard({
   proyecto,
+  enlace,
   nivelTitulo = 3,
   conDescripcion = true,
   className,
   ...rest
 }) {
   const Titulo = `h${NIVELES.includes(nivelTitulo) ? nivelTitulo : 3}`;
-  const idTitulo = `proyecto-${proyecto.id}-titulo`;
+  // useId y no el id del proyecto: el mismo proyecto puede aparecer dos veces en una página (dos listas).
+  const idTitulo = `proyecto-${useId()}-titulo`;
   const habilidades = habilidadesDelProyecto(proyecto);
   const ocupados = ocupadosPorPerfil(proyecto);
   const perfiles = proyecto.perfiles ?? [];
@@ -76,7 +82,7 @@ export default function ProjectCard({
   return (
     <article {...rest} className={clases} aria-labelledby={idTitulo}>
       <Titulo id={idTitulo} className={styles.titulo}>
-        <Link to={`/proyectos/${proyecto.id}`} className={styles.enlace}>
+        <Link to={enlace ?? `/proyectos/${proyecto.id}`} className={styles.enlace}>
           {proyecto.titulo}
         </Link>
       </Titulo>
@@ -118,7 +124,7 @@ export default function ProjectCard({
       {proyecto.aceptaPostulaciones && perfiles.length > 0 && !todoCompleto ? (
         <div className={styles.bloque}>
           <p className={styles.rotulo} id={`${idTitulo}-cupos`}>
-            Perfiles con búsqueda abierta
+            Perfiles y cupos
           </p>
           <ul className={styles.cupos} aria-labelledby={`${idTitulo}-cupos`}>
             {perfiles.map((perfil) => (

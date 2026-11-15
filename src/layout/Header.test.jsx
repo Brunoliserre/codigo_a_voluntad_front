@@ -80,6 +80,22 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Menú' })).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('elegir el destino donde ya se está cierra el menú y deja el foco en «Menú»', async () => {
+    const user = userEvent.setup();
+    const router = montar({ ruta: '/proyectos' });
+    const boton = screen.getByRole('button', { name: 'Menú' });
+
+    boton.focus();
+    await user.keyboard('{Enter}');
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Explorar proyectos' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(router.state.location.pathname).toBe('/proyectos');
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+    expect(boton).toHaveFocus();
+  });
+
   test('con sesión: destinos del rol, contador y cuenta', () => {
     montar({ usuario: colaboradora, ruta: '/mi-actividad/colaboraciones', sinLeer: 2 });
     const nav = screen.getByRole('navigation', { name: 'Principal' });

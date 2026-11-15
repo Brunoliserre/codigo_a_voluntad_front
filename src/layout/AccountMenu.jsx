@@ -1,6 +1,8 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ContextoToast } from '../components/Toast/contexto.js';
+import { FRASES } from '../lib/errores.js';
 import useSesion from '../sesion/useSesion.js';
 import { enlacesDeCuenta, nombreDe, rotuloDeRol } from './destinos.js';
 import { Avatar } from './Piezas.jsx';
@@ -15,7 +17,12 @@ import styles from './AccountMenu.module.css';
  * cierra con el foco en el disparador (patrón de menú de WAI-ARIA): Radix, solo, anula Tab con el menú abierto.
  * Opciones: el nombre y el rol de la cuenta (rótulo, no se elige), «Mi perfil» (persona colaboradora) o
  * «Mi organización» (colectivo) y «Salir». «Salir» llama a `salir()` de la sesión y, cuando termina, lleva a la
- * portada.
+ * portada. Si `salir()` rechaza (por ejemplo, sin conexión), no navega, avisa con un Toast (FRASES.RED, si hay un
+ * ToastProvider arriba) y devuelve el foco al disparador.
+ *
+ * Foco: al elegir una opción que navega («Mi perfil», «Mi organización» o «Salir»), el menú NO devuelve el foco
+ * al disparador al cerrarse: lo deja al Layout, que lo lleva al <h1> de la página nueva. Con Esc o Tab, sí vuelve
+ * al disparador.
  *
  * Sin sesión no dibuja nada: «Ingresar» y «Crear cuenta» los pone la cabecera.
  *
@@ -33,14 +40,26 @@ import styles from './AccountMenu.module.css';
 export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
   const { usuario, salir } = useSesion();
   const navigate = useNavigate();
+  // Opcional: en /catalogo el menú va suelto, sin ToastProvider.
+  const avisos = useContext(ContextoToast);
   const [abierto, setAbierto] = useState(false);
+  const navegaRef = useRef(false);
+  const disparadorRef = useRef(null);
   if (!usuario) return null;
 
   const nombre = nombreDe(usuario);
   const enBarra = variante === 'barra';
 
   async function alSalir() {
-    await salir();
+    navegaRef.current = true;
+    try {
+      await salir();
+    } catch {
+      navegaRef.current = false;
+      avisos?.mostrar(FRASES.RED);
+      disparadorRef.current?.focus();
+      return;
+    }
     navigate('/');
   }
 
@@ -48,9 +67,16 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
     if (evento.key === 'Tab') setAbierto(false);
   }
 
+  function alCerrarDevolverFoco(evento) {
+    if (!navegaRef.current) return;
+    evento.preventDefault();
+    navegaRef.current = false;
+  }
+
   return (
     <DropdownMenu.Root open={abierto} onOpenChange={setAbierto}>
       <DropdownMenu.Trigger
+        ref={disparadorRef}
         className={
           enBarra
             ? [clases.disparador ?? styles.barraSuelta, styles.disparadorBarra].join(' ')
@@ -81,6 +107,7 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
           side={enBarra ? 'top' : 'bottom'}
           align="end"
           onKeyDown={alTeclearEnMenu}
+          onCloseAutoFocus={alCerrarDevolverFoco}
         >
           <DropdownMenu.Label className={styles.rotulo}>
             <span className={styles.rotuloNombre}>{nombre}</span>
@@ -88,7 +115,14 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
           </DropdownMenu.Label>
           <DropdownMenu.Separator className={styles.separador} />
           {enlacesDeCuenta(usuario.rol).map(({ texto, ruta }) => (
-            <DropdownMenu.Item key={ruta} asChild className={styles.opcion}>
+            <DropdownMenu.Item
+              key={ruta}
+              asChild
+              className={styles.opcion}
+              onSelect={() => {
+                navegaRef.current = true;
+              }}
+            >
               <Link to={ruta}>{texto}</Link>
             </DropdownMenu.Item>
           ))}
