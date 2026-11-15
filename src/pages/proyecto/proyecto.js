@@ -64,81 +64,122 @@ export function textoUbicacion(colectivo) {
 
 const pasoLaFecha = (fecha, hoy) => Boolean(fecha) && new Date(fecha) < hoy;
 
+/** Por qué un perfil no recibe postulaciones (`disponibilidadDelPerfil`). Cada pantalla lo dice con sus palabras. */
+export const Bloqueo = Object.freeze({
+  FINALIZADO: 'finalizado',
+  CANCELADO: 'cancelado',
+  PAUSADO: 'pausado',
+  /** El colectivo cerró la búsqueda (`busquedaAbierta: false`). */
+  BUSQUEDA_CERRADA: 'busqueda-cerrada',
+  /** La búsqueda sigue abierta pero el backend dice que no acepta (`aceptaPostulaciones: false`) o pasó la fecha. */
+  BUSQUEDA_VENCIDA: 'busqueda-vencida',
+  /** Cupo 0: el perfil no tiene lugares. */
+  SIN_LUGARES: 'sin-lugares',
+  CUPO_COMPLETO: 'cupo-completo',
+});
+
+/** `true` si el perfil tiene tope de lugares (`cupo` numérico). `null` o ausente es «sin límite». */
+export const tieneCupo = (perfil) => perfil?.cupo !== null && perfil?.cupo !== undefined;
+
+/**
+ * La regla única de si un perfil recibe postulaciones (la usan la página de proyecto, N-203, y la confirmación,
+ * N-204). La búsqueda es del proyecto (decisión 37: hasta que el backend la pase al perfil, todos los perfiles usan
+ * la del proyecto) y manda `aceptaPostulaciones` del backend, que ya mira el estado, la convocatoria y la fecha de
+ * cierre (sin el dato, no se ofrece postularse); igual se mira `busquedaHasta` contra `hoy`, por si el dato quedó
+ * viejo en la caché. El cupo lo cuentan las
+ * colaboraciones ACEPTADAS del perfil; un cupo 0 es un perfil sin lugares.
+ *
+ * @returns {{ bloqueo: string | null, ocupados: number }} `bloqueo`: un valor de `Bloqueo`, o `null` si acepta.
+ */
+export function disponibilidadDelPerfil(proyecto, perfil, hoy = new Date()) {
+  const { estado, busquedaAbierta, busquedaHasta, aceptaPostulaciones } = proyecto ?? {};
+  const ocupados = equipoDelPerfil(proyecto, perfil?.id).ocupantes.length;
+  const con = (bloqueo) => ({ bloqueo, ocupados });
+
+  if (estado === EstadoProyecto.FINALIZADO) return con(Bloqueo.FINALIZADO);
+  if (estado === EstadoProyecto.CANCELADO) return con(Bloqueo.CANCELADO);
+  if (estado === EstadoProyecto.PAUSADO) return con(Bloqueo.PAUSADO);
+  if (!busquedaAbierta) return con(Bloqueo.BUSQUEDA_CERRADA);
+  if (!aceptaPostulaciones || pasoLaFecha(busquedaHasta, hoy)) {
+    return con(Bloqueo.BUSQUEDA_VENCIDA);
+  }
+  if (tieneCupo(perfil)) {
+    if (perfil.cupo <= 0) return con(Bloqueo.SIN_LUGARES);
+    if (ocupados >= perfil.cupo) return con(Bloqueo.CUPO_COMPLETO);
+  }
+  return con(null);
+}
+
+const CERRADA = { acepta: false, estado: 'Búsqueda cerrada', tono: Tono.NEUTRO };
+
 /**
  * Si el perfil recibe postulaciones y, si no, por qué (N-203: «con búsqueda cerrada o cupo lleno no hay botón: hay
- * un estado en palabras y el motivo»). La búsqueda es del proyecto (decisión 37: hasta que el backend la pase al
- * perfil, todos los perfiles usan la del proyecto) y manda `aceptaPostulaciones` del backend, que ya mira el estado,
- * la convocatoria y la fecha de cierre. El cupo lo cuentan las colaboraciones ACEPTADAS del perfil.
+ * un estado en palabras y el motivo»). La regla es la de `disponibilidadDelPerfil`; acá van las palabras.
  *
  * @returns {{ acepta: boolean, estado: string, tono: string, motivo: string | null }}
  *   `estado` va en un StatusPill; `motivo` es la frase que explica por qué no hay botón (o la fecha de cierre).
  */
 export function estadoDelPerfil(proyecto, perfil, hoy = new Date()) {
-  const { estado, busquedaAbierta, busquedaHasta, aceptaPostulaciones } = proyecto;
+  const { bloqueo } = disponibilidadDelPerfil(proyecto, perfil, hoy);
+  const cierre = fechaLarga(proyecto?.busquedaHasta);
 
-  if (estado === EstadoProyecto.FINALIZADO) {
-    return {
-      acepta: false,
-      estado: 'Proyecto finalizado',
-      tono: Tono.INFORMATIVO,
-      motivo: 'El proyecto finalizó, así que ya no recibe postulaciones.',
-    };
+  switch (bloqueo) {
+    case Bloqueo.FINALIZADO:
+      return {
+        acepta: false,
+        estado: 'Proyecto finalizado',
+        tono: Tono.INFORMATIVO,
+        motivo: 'El proyecto finalizó, así que ya no recibe postulaciones.',
+      };
+    case Bloqueo.CANCELADO:
+      return {
+        acepta: false,
+        estado: 'Proyecto cancelado',
+        tono: Tono.NEGATIVO,
+        motivo: 'El colectivo canceló el proyecto, así que no recibe postulaciones.',
+      };
+    case Bloqueo.PAUSADO:
+      return {
+        acepta: false,
+        estado: 'Proyecto pausado',
+        tono: Tono.ATENCION,
+        motivo: 'El colectivo pausó el proyecto. Mientras siga pausado, no recibe postulaciones.',
+      };
+    case Bloqueo.BUSQUEDA_CERRADA:
+      return {
+        ...CERRADA,
+        motivo: 'El colectivo cerró la búsqueda, así que este perfil no recibe postulaciones.',
+      };
+    case Bloqueo.BUSQUEDA_VENCIDA:
+      return {
+        ...CERRADA,
+        motivo: cierre
+          ? `La búsqueda cerró el ${cierre}, así que este perfil no recibe postulaciones.`
+          : 'La búsqueda está cerrada, así que este perfil no recibe postulaciones.',
+      };
+    case Bloqueo.SIN_LUGARES:
+      return {
+        acepta: false,
+        estado: 'Sin lugares',
+        tono: Tono.NEUTRO,
+        motivo: 'Este perfil no tiene lugares, así que no recibe postulaciones.',
+      };
+    case Bloqueo.CUPO_COMPLETO:
+      return {
+        acepta: false,
+        estado: 'Cupo completo',
+        tono: Tono.NEUTRO,
+        motivo:
+          perfil.cupo === 1
+            ? 'El único lugar de este perfil está ocupado. Mientras no se libere, no recibe postulaciones.'
+            : `Los ${cantidadDe(perfil.cupo, 'lugar')} de este perfil están ocupados. Mientras no se libere uno, no recibe postulaciones.`,
+      };
+    default:
+      return {
+        acepta: true,
+        estado: 'Búsqueda abierta',
+        tono: Tono.POSITIVO,
+        motivo: cierre ? `Recibe postulaciones hasta el ${cierre}.` : null,
+      };
   }
-  if (estado === EstadoProyecto.CANCELADO) {
-    return {
-      acepta: false,
-      estado: 'Proyecto cancelado',
-      tono: Tono.NEGATIVO,
-      motivo: 'El colectivo canceló el proyecto, así que no recibe postulaciones.',
-    };
-  }
-  if (estado === EstadoProyecto.PAUSADO) {
-    return {
-      acepta: false,
-      estado: 'Proyecto pausado',
-      tono: Tono.ATENCION,
-      motivo: 'El colectivo pausó el proyecto. Mientras siga pausado, no recibe postulaciones.',
-    };
-  }
-  if (!busquedaAbierta) {
-    return {
-      acepta: false,
-      estado: 'Búsqueda cerrada',
-      tono: Tono.NEUTRO,
-      motivo: 'El colectivo cerró la búsqueda, así que este perfil no recibe postulaciones.',
-    };
-  }
-  if (!aceptaPostulaciones || pasoLaFecha(busquedaHasta, hoy)) {
-    const cierre = fechaLarga(busquedaHasta);
-    return {
-      acepta: false,
-      estado: 'Búsqueda cerrada',
-      tono: Tono.NEUTRO,
-      motivo: cierre
-        ? `La búsqueda cerró el ${cierre}, así que este perfil no recibe postulaciones.`
-        : 'La búsqueda está cerrada, así que este perfil no recibe postulaciones.',
-    };
-  }
-
-  const ocupados = equipoDelPerfil(proyecto, perfil.id).ocupantes.length;
-  const tieneCupo = perfil.cupo !== null && perfil.cupo !== undefined;
-  if (tieneCupo && ocupados >= perfil.cupo) {
-    return {
-      acepta: false,
-      estado: 'Cupo completo',
-      tono: Tono.NEUTRO,
-      motivo:
-        perfil.cupo === 1
-          ? 'El único lugar de este perfil está ocupado. Mientras no se libere, no recibe postulaciones.'
-          : `Los ${cantidadDe(perfil.cupo, 'lugar')} de este perfil están ocupados. Mientras no se libere uno, no recibe postulaciones.`,
-    };
-  }
-
-  const cierre = fechaLarga(busquedaHasta);
-  return {
-    acepta: true,
-    estado: 'Búsqueda abierta',
-    tono: Tono.POSITIVO,
-    motivo: cierre ? `Recibe postulaciones hasta el ${cierre}.` : null,
-  };
 }
