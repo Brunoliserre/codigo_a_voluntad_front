@@ -8,8 +8,8 @@ import {
 import { db } from './estado.js';
 
 /**
- * De las tablas de los fixtures a lo que responde la API: son los DTO de src/dtos/ del backend (origin/dev)
- * más el contrato final de X-04 (datos embebidos). Lo que depende de la fecha de hoy (`aceptaPostulaciones`) se
+ * De las tablas de los fixtures a lo que responde la API: son los DTO de src/dtos/ del backend en origin/main
+ * (39b0251), con los datos embebidos de X-04. Lo que depende de la fecha de hoy (`aceptaPostulaciones`) se
  * calcula al responder.
  */
 
@@ -32,6 +32,15 @@ export const porcentajeActual = (proyecto) => proyecto.logros.at(-1)?.porcentaje
 
 export const esParticipacion = (colaboracion) =>
   ESTADOS_DE_PARTICIPACION.includes(colaboracion.estado);
+
+/**
+ * Las participaciones por fecha de inicio ascendente (`findParticipaciones` del backend: `sort({ fechaInicio: 1 })`),
+ * que es como salen GET /colaboraciones y las colaboraciones embebidas en el proyecto y en la colaboradora. Las
+ * ACEPTADA y FINALIZADA siempre tienen fecha de inicio; con la misma fecha queda el orden de la tabla. No modifica
+ * la lista.
+ */
+export const porFechaDeInicio = (colaboraciones) =>
+  [...colaboraciones].sort((a, b) => a.fechaInicio.localeCompare(b.fechaInicio));
 
 /** Cuántas personas ocupan hoy el cupo de un perfil (las ACEPTADAS). */
 export const ocupantesDelPerfil = (perfilId) =>
@@ -78,8 +87,8 @@ export const colectivoDTO = (colectivo) => ({
 });
 
 /**
- * Colectivo embebido en el proyecto. X-04: nombre y ubicación (origin/feat/codigo-de-error trae solo
- * `{ id, nombre }`; la ubicación es lo que falta para que Explorar no pida cada colectivo por separado).
+ * Colectivo embebido en el proyecto (X-04, origin/main 39b0251): `{ id, nombre, ubicacion }`, con `ubicacion: null`
+ * si es de alcance nacional, para que Explorar no pida cada colectivo por separado.
  */
 const colectivoResumen = (colectivoId) => {
   const colectivo = db.colectivos.find((c) => c.id === colectivoId);
@@ -122,19 +131,19 @@ export const proyectoDTO = (proyecto) => ({
   logros: proyecto.logros.map(logroDTO),
   // Quiénes participan (ACEPTADA, ocupan el perfil) o participaron (FINALIZADA). De una anónima se muestra
   // la contribución pero no quién la hizo (D7: «Persona anónima» ocupando el lugar)
-  colaboraciones: db.colaboraciones
-    .filter((c) => c.proyectoId === proyecto.id && esParticipacion(c))
-    .map((c) => ({
-      id: c.id,
-      estado: c.estado,
-      perfilId: c.perfilId,
-      anonima: c.anonima,
-      colaboradora: c.anonima
-        ? null
-        : { id: c.colaboradoraId, nombreVisible: nombreVisible(colaboradoraDe(c)) },
-      fechaInicio: c.fechaInicio,
-      fechaFin: c.fechaFin,
-    })),
+  colaboraciones: porFechaDeInicio(
+    db.colaboraciones.filter((c) => c.proyectoId === proyecto.id && esParticipacion(c))
+  ).map((c) => ({
+    id: c.id,
+    estado: c.estado,
+    perfilId: c.perfilId,
+    anonima: c.anonima,
+    colaboradora: c.anonima
+      ? null
+      : { id: c.colaboradoraId, nombreVisible: nombreVisible(colaboradoraDe(c)) },
+    fechaInicio: c.fechaInicio,
+    fechaFin: c.fechaFin,
+  })),
 });
 
 const quienEs = (colaboracion) => {
@@ -179,7 +188,7 @@ export const colaboracionPublicaDTO = (colaboracion) => {
  *  - D6: una postulación con nombre visible muestra el nombre (con enlace al perfil público); una anónima no,
  *    y la tarjeta dice «Postulación anónima N».
  *  - D7 / X-08: una anónima ya aceptada se le revela al colectivo dueño (nombre y contacto); hacia el público
- *    sigue siendo «Persona anónima». X-08 está resuelto en origin/dev (revela al aceptar). Lo que sigue pendiente
+ *    sigue siendo «Persona anónima». X-08 está resuelto en origin/main (39b0251, revela al aceptar). Lo que sigue pendiente
  *    es la identidad de la pendiente no anónima (decisión 27).
  *  - `postulante`: habilidades y presentación para evaluar.
  */
@@ -219,17 +228,19 @@ export const colaboradoraDTO = (colaboradora) => ({
     otroPronombre: p.otroPronombre ?? null,
   })),
   habilidades: habilidadesDeIds(colaboradora.habilidadIds),
-  colaboraciones: db.colaboraciones
-    .filter((c) => c.colaboradoraId === colaboradora.id && esParticipacion(c) && !c.anonima)
-    .map((c) => ({
-      id: c.id,
-      estado: c.estado,
-      proyectoId: c.proyectoId,
-      proyectoTitulo: proyectoDe(c).titulo,
-      perfilDescripcion: perfilDe(c)?.descripcion ?? null,
-      fechaInicio: c.fechaInicio,
-      fechaFin: c.fechaFin,
-    })),
+  colaboraciones: porFechaDeInicio(
+    db.colaboraciones.filter(
+      (c) => c.colaboradoraId === colaboradora.id && esParticipacion(c) && !c.anonima
+    )
+  ).map((c) => ({
+    id: c.id,
+    estado: c.estado,
+    proyectoId: c.proyectoId,
+    proyectoTitulo: proyectoDe(c).titulo,
+    perfilDescripcion: perfilDe(c)?.descripcion ?? null,
+    fechaInicio: c.fechaInicio,
+    fechaFin: c.fechaFin,
+  })),
 });
 
 /** Único lugar donde sale el valor de cada medio de contacto. */
@@ -248,8 +259,8 @@ const estadoEntregaExterna = (intentos) => {
 };
 
 /**
- * Mensaje interno con los datos embebidos de X-04 (origin/feat/codigo-de-error): el colectivo y el proyecto
- * (título) y el perfil, para mostrar la bandeja sin pedir cada uno por separado. Son null si ya no existen.
+ * Mensaje interno con los datos embebidos de X-04 (origin/main 39b0251): el colectivo y el proyecto (título) y el
+ * perfil, para mostrar la bandeja sin pedir cada uno por separado. Son null si ya no existen.
  */
 export const mensajeDTO = (mensaje) => {
   const colectivo = db.colectivos.find((c) => c.id === mensaje.colectivoId);

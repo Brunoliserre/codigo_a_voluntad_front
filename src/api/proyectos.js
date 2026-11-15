@@ -1,0 +1,83 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { claves } from './claves.js';
+import { api } from './cliente.js';
+import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
+
+/**
+ * Proyectos (N-200). Ninguna pantalla pide /proyectos por fuera de estos hooks.
+ *
+ *   useProyectos(filtros)        GET /proyectos           el sobre { resultados, pagina, limite, total, totalPaginas }
+ *   useTotalDeProyectos(filtros) GET /proyectos?limite=1  solo `total` (cifras de la landing, D23)
+ *   useProyecto(id)              GET /proyectos/:id       el proyecto, con perfiles, logros y colaboraciones
+ *
+ * Filtros de useProyectos (todos opcionales; los vacíos no se mandan):
+ *   q                    texto en el título o la descripción (hasta 100 caracteres)
+ *   habilidades          lista de CÓDIGOS de habilidad (no ids): ['desarrollo_web_react']; va como array JSON
+ *   estado               EstadoProyecto (src/lib/enums.js)
+ *   aceptaPostulaciones  true: activos con la convocatoria abierta y en fecha; false: el resto
+ *   provincia            id de Geo de la provincia, como texto ('14'); incluye los colectivos de alcance nacional
+ *   orden                ORDENES.RECIENTES (el defecto del backend) u ORDENES.ANTIGUOS
+ *   pagina, limite       desde 1; limite hasta 50 (el backend usa 10 si no se manda)
+ *
+ * El sobre llega tal cual: «Mostrando 1 a 12 de 57 proyectos» sale de `pagina`, `limite` y `total`, y las cifras
+ * del mismo `total`. Al cambiar de página o de filtro se sigue mostrando el sobre anterior hasta que llega el nuevo
+ * (`isPlaceholderData` es true mientras tanto), así la lista no salta a «Cargando…».
+ *
+ * Los errores son `ErrorDeApi` (src/api/cliente.js): la pantalla muestra `error.frase`.
+ *
+ * @example
+ *   const { data, isPending, isError, error, refetch } = useProyectos({ q, habilidades, pagina, limite: 12 });
+ *   if (isError) return <Aviso>{error.frase}</Aviso>;
+ *   data?.resultados.map(…); data?.total;
+ *
+ * Postular o retirarse cambia el cupo: esos hooks (src/api/postulaciones.js) invalidan los listados y el detalle.
+ */
+
+const FILTROS_DE_PROYECTOS = Object.freeze([
+  'q',
+  'habilidades',
+  'estado',
+  'aceptaPostulaciones',
+  'provincia',
+  ...PAGINACION_Y_ORDEN,
+]);
+
+export const consultaDeProyectos = (filtros) => armarConsulta(filtros, FILTROS_DE_PROYECTOS);
+
+export async function pedirProyectos(consulta, signal) {
+  const { data } = await api.get('/proyectos', { params: consulta, signal });
+  return data;
+}
+
+/** @param {object} [filtros] ver el encabezado. @param {object} [opciones] opciones extra de useQuery. */
+export function useProyectos(filtros = {}, opciones = {}) {
+  const consulta = consultaDeProyectos(filtros);
+  return useQuery({
+    queryKey: claves.proyectos.listado(consulta),
+    queryFn: ({ signal }) => pedirProyectos(consulta, signal),
+    placeholderData: keepPreviousData,
+    ...opciones,
+  });
+}
+
+/** El total con esos filtros (sin `pagina` ni `limite`). `data` es un número. */
+export function useTotalDeProyectos(filtros = {}, opciones = {}) {
+  const consulta = consultaDeProyectos({ ...filtros, pagina: undefined, limite: 1 });
+  return useQuery({
+    queryKey: claves.proyectos.listado(consulta),
+    queryFn: ({ signal }) => pedirProyectos(consulta, signal),
+    select: (sobre) => sobre.total,
+    ...opciones,
+  });
+}
+
+/** Detalle. Sin `id` (todavía no se leyó de la ruta) queda deshabilitado. */
+export function useProyecto(id, opciones = {}) {
+  return useQuery({
+    queryKey: claves.proyectos.detalle(id),
+    queryFn: async ({ signal }) =>
+      (await api.get(`/proyectos/${encodeURIComponent(id)}`, { signal })).data,
+    enabled: Boolean(id),
+    ...opciones,
+  });
+}

@@ -29,6 +29,17 @@ export default {
       render: () => <CupoChip ocupados={3} lugares={3} />,
     },
     {
+      nombre: 'Sin recibir postulaciones',
+      descripcion:
+        'recibePostulaciones={false} (proyecto finalizado, pausado o cancelado, o búsqueda cerrada): solo cuántos lugares hay ocupados, sin «cupo completo».',
+      render: () => (
+        <div style={fila}>
+          <CupoChip ocupados={1} lugares={2} recibePostulaciones={false} />
+          <CupoChip ocupados={3} lugares={3} recibePostulaciones={false} />
+        </div>
+      ),
+    },
+    {
       nombre: 'Un solo lugar',
       descripcion: 'Singular: «lugar ocupado».',
       render: () => (

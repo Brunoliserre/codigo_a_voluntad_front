@@ -28,6 +28,9 @@
  * - `render` se monta como un componente (<Render />): puede usar hooks y estado propio.
  * - La vista de cada entrada ya pone el <main>, el <h1> (titulo) y un <h2> por variante (nombre): el render no
  *   agrega encabezados de nivel 1 ni 2, ni un <main>.
+ * - Una PANTALLA (grupo 'Pantallas') va dentro de <MuestraDePantalla> (MuestraDePantalla.jsx): le da su propio
+ *   router, su propia caché, su sesión y sus handlers de MSW, y baja sus encabezados dos niveles (su <h1> se dibuja
+ *   como <h3>) si la pantalla usa <Encabezado> o useNivelDeTitulo (enMuestra.js). Sin props extra en la pantalla.
  * - Si existe src/mocks/browser.js, /catalogo arranca el worker de MSW antes de mostrarse (ver cargar.js).
  */
 

@@ -7,7 +7,7 @@ import { handlersDeProyectos } from './proyectos.js';
 import { handlersDeSistema } from './sistema.js';
 
 /**
- * Handlers de base: todos los endpoints de src/routes/ del backend (origin/dev), con el contrato final. Los usan
+ * Handlers de base: todos los endpoints de src/routes/ del backend (origin/main 39b0251), con el contrato final. Los usan
  * `server` (Vitest) y `worker` (/catalogo). Una ruta de la API que no esté acá no tiene handler: en Vitest la
  * petición falla (`onUnhandledRequest: 'error'`) y en /catalogo pasa a la red.
  *

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import ProveedorDeConsultas from '../api/ProveedorDeConsultas.jsx';
 import { agrupar, entradas, slug } from './entradas.js';
 import styles from './Catalog.module.css';
 
@@ -54,8 +55,14 @@ function CatalogIndex({ tituloRef }) {
   );
 }
 
+// Cada muestra tiene su propia caché de consultas (src/api): una vista de pantalla con hooks de datos anda sin
+// preparar nada y no comparte datos con otra variante. Las muestras sin hooks no se enteran.
 function Muestra({ render: Render }) {
-  return <Render />;
+  return (
+    <ProveedorDeConsultas>
+      <Render />
+    </ProveedorDeConsultas>
+  );
 }
 
 function CatalogEntry({ tituloRef }) {
@@ -110,12 +117,21 @@ function CatalogEntry({ tituloRef }) {
  * El worker de MSW vive solo mientras se está en /catalogo (ver cargar.js): se arranca al montar y se detiene al
  * desmontar, por ejemplo cuando un enlace de una muestra lleva a una pantalla de la app.
  */
+// La parada se difiere un turno: en StrictMode (desarrollo) el efecto se desmonta y se vuelve a montar enseguida, y
+// detener el worker en ese hueco dejaba salir a la red real (502) los pedidos de las muestras sin handlers propios.
+let paradaPendiente = null;
+
 function useMocksMientrasEsteMontado(mocks) {
   useEffect(() => {
     if (!mocks) return undefined;
+    clearTimeout(paradaPendiente);
+    paradaPendiente = null;
     mocks.arrancar();
     return () => {
-      mocks.detener();
+      paradaPendiente = setTimeout(() => {
+        paradaPendiente = null;
+        mocks.detener();
+      }, 0);
     };
   }, [mocks]);
 }

@@ -36,6 +36,26 @@ h6 {
   letter-spacing: var(--espaciado-letras-titulos);
 }
 
+/* Encabezados de una pantalla dentro de una muestra de /catalogo (Encabezado.jsx): bajan de nivel pero se ven con el
+   tamaño que tienen en la app. Una clase del módulo de la pantalla sigue mandando, porque se carga después. */
+[data-nivel-app='1'] {
+  font-size: var(--titulo-1);
+  font-weight: var(--peso-fuerte);
+  font-variation-settings: 'opsz' var(--optico-titulo-1);
+  letter-spacing: var(--espaciado-letras-titulo-1);
+}
+
+[data-nivel-app='2'] {
+  font-size: var(--titulo-2);
+  font-weight: var(--peso-fuerte);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+}
+
+[data-nivel-app='3'] {
+  font-size: var(--titulo-3);
+  font-weight: var(--peso-medio);
+}
+
 h1 {
   font-size: var(--titulo-1);
   font-variation-settings: 'opsz' var(--optico-titulo-1);

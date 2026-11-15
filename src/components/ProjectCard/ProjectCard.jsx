@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import AvanceProyecto from '../AvanceProyecto/AvanceProyecto.jsx';
 import CupoChip from '../CupoChip/CupoChip.jsx';
 import Icon from '../Icon/Icon.jsx';
+import SkillList from '../SkillList/SkillList.jsx';
 import StatusPill from '../StatusPill/StatusPill.jsx';
 import { EstadoProyecto, rotulo, tono } from '../../lib/enums.js';
 import { habilidadesDelProyecto, ocupadosPorPerfil, textoUbicacion } from './proyecto.js';
@@ -17,7 +18,8 @@ const NIVELES = [2, 3, 4];
  * que compita con el título. Con Tab hay una sola parada por tarjeta.
  *
  * Muestra, en este orden: título, colectivo y ubicación (X-04), descripción, estado del proyecto en palabras
- * (StatusPill con rótulo y tono de lib/enums.js), habilidades buscadas, el cupo de cada perfil con CupoChip si
+ * (StatusPill con rótulo y tono de lib/enums.js), habilidades («Habilidades que busca» si recibe postulaciones;
+ * si no, «Habilidades», para no leerse como abierto), el cupo de cada perfil con CupoChip si
  * el proyecto recibe postulaciones (bajo «Perfiles y cupos»: cada perfil dice el suyo, también el completo y el
  * sin límite, cupo null: «0 lugares ocupados, sin límite»; o en palabras por qué no las recibe) y el
  * avance (AvanceProyecto).
@@ -106,20 +108,11 @@ export default function ProjectCard({
         />
       </p>
 
-      {habilidades.length > 0 ? (
-        <div className={styles.bloque}>
-          <p className={styles.rotulo} id={`${idTitulo}-habilidades`}>
-            Habilidades que busca
-          </p>
-          <ul className={styles.habilidades} aria-labelledby={`${idTitulo}-habilidades`}>
-            {habilidades.map((titulo) => (
-              <li key={titulo} className={styles.habilidad}>
-                {titulo}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      {/* Sin recibir postulaciones el proyecto no busca a nadie: el rótulo no lo promete. */}
+      <SkillList
+        rotulo={proyecto.aceptaPostulaciones ? 'Habilidades que busca' : 'Habilidades'}
+        habilidades={habilidades}
+      />
 
       {proyecto.aceptaPostulaciones && perfiles.length > 0 && !todoCompleto ? (
         <div className={styles.bloque}>
@@ -133,6 +126,7 @@ export default function ProjectCard({
                   perfil={perfil.descripcion}
                   ocupados={ocupados.get(perfil.id) ?? 0}
                   lugares={perfil.cupo ?? null}
+                  recibePostulaciones={proyecto.aceptaPostulaciones}
                 />
               </li>
             ))}

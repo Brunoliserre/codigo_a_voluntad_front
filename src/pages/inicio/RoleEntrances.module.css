@@ -1,0 +1,76 @@
+/* Accesos por rol de la portada: dos carteles con pasos numerados. Solo tokens. */
+
+.carteles {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.cartel {
+  display: grid;
+  gap: var(--esp-3);
+  align-content: start;
+  justify-items: start;
+  padding: var(--esp-6) var(--esp-5);
+  border-radius: var(--radio-grande);
+}
+
+/* El color del cartel acompaña: cada uno lleva su título, y los pasos están numerados con texto. */
+.cartelColaboradora {
+  background: var(--color-exito-fondo);
+}
+
+.cartelColectivo {
+  background: var(--color-advertencia-fondo);
+}
+
+.tituloCartel {
+  margin: 0;
+  font-size: var(--escala-7);
+  font-weight: var(--peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.textoCartel {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.pasos {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-3);
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.pasos li {
+  display: grid;
+  grid-template-columns: var(--paso-num-tamano) 1fr;
+  gap: var(--esp-3);
+  align-items: start;
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: var(--paso-num-tamano);
+  height: var(--paso-num-tamano);
+  border-radius: var(--radio-circulo);
+  background: var(--color-superficie);
+  color: var(--color-accion);
+  font-family: var(--fuente-titulos);
+  font-weight: var(--peso-fuerte);
+}
+
+.cartelColectivo .pasos li::before {
+  color: var(--color-apoyo);
+}
+
+@media (min-width: 48em) {
+  .carteles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

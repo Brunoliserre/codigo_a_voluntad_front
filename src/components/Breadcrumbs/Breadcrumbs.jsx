@@ -8,7 +8,8 @@ import styles from './Breadcrumbs.module.css';
  *
  * Props:
  * - `items`: `[{ texto, href }]`, de la raíz a la página actual. El último es la página donde se está: no es
- *   enlace (su `href` se ignora), lleva `aria-current="page"` y repite el título de la página.
+ *   enlace (su `href` se ignora), lleva `aria-current="page"` y repite el título de la página. En el celular (menos
+ *   de 48em) no se ve, porque el <h1> está justo debajo; sigue para los lectores de pantalla.
  *
  * Si hay menos de dos ítems no muestra nada: una sola miga no ayuda a ubicarse.
  *

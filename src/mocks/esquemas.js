@@ -3,6 +3,7 @@ import {
   EstadoColaboracion,
   EstadoProyecto,
   Modalidad,
+  ORDENES,
   Rol,
   TipoColectivo,
   TipoMedioDeContacto,
@@ -11,22 +12,57 @@ import {
 } from './dominio.js';
 
 /**
- * Validación de los pedidos, con las mismas reglas que src/schemas/ del backend (origin/dev) para que un
- * formulario reciba el mismo 400 que recibiría con la API real. Los mensajes salen en español de la locale
- * de zod (ver validar() en respuestas.js).
+ * Validación de los pedidos, con las mismas reglas que src/schemas/ del backend (origin/main 39b0251) para que
+ * un formulario reciba el mismo 400 que recibiría con la API real. Los mensajes que el backend personaliza
+ * (`textoRequerido`, `idRequerido`, `enumDe`, `numeroEnQuery`... de comunes.schema.js) se copian acá; el resto
+ * sale en español de la locale de zod, como en el backend (ver validar() en respuestas.js).
  */
 
-const enumDe = (constantes) => z.enum(Object.values(constantes));
-const texto = () => z.string().trim().min(1, 'No puede estar vacío');
-const id = () => z.uuid({ error: 'Debe ser un id válido' });
-const listaDeIds = () => z.array(id());
-const fecha = () => z.iso.datetime({ offset: true, error: 'Debe ser una fecha ISO 8601' });
+// Como `enumDe` del backend: un campo ausente es «Es obligatorio» y uno que no es de la lista dice cuáles valen
+const enumDe = (constantes) => {
+  const valores = Object.values(constantes);
+  return z.enum(valores, {
+    error: (issue) =>
+      issue.input === undefined ? 'Es obligatorio' : `Debe ser uno de: ${valores.join(', ')}`,
+  });
+};
+// Como `textoRequerido` del backend
+const texto = () =>
+  z
+    .string({
+      error: (issue) => (issue.input === undefined ? 'Es obligatorio' : 'Debe ser un texto'),
+    })
+    .trim()
+    .min(1, 'No puede estar vacío');
+// Como `idRequerido` del backend
+const id = () =>
+  z.uuid({
+    error: (issue) => {
+      if (issue.input === undefined) return 'Es obligatorio';
+      return issue.code === 'invalid_type' ? 'Debe ser un texto' : 'Debe ser un id válido';
+    },
+  });
+// Como `listaDeIds` del backend: sin ids repetidos
+const listaDeIds = () =>
+  z
+    .array(id(), { error: 'Debe ser una lista' })
+    .refine((ids) => new Set(ids).size === ids.length, 'No puede tener ids repetidos');
+const fecha = () =>
+  z.iso.datetime({
+    offset: true,
+    error: 'Debe ser una fecha ISO 8601, por ejemplo 2026-10-01T12:00:00Z',
+  });
 const algunCampo = (datos) => Object.keys(datos).length > 0;
 const MENSAJE_ALGUN_CAMPO = { message: 'Se debe indicar al menos un campo' };
 
 // --- Query ---
 
-const entero = () => z.coerce.number().int('Debe ser un número entero').min(1, 'Debe ser 1 o más');
+// Como `numeroEnQuery` del backend
+const entero = () =>
+  z.coerce
+    .number({ error: 'Debe ser un número' })
+    .int('Debe ser un número entero')
+    .min(1, 'Debe ser 1 o más');
 
 /** ?pagina=2&limite=10 (por defecto la primera página de 10; el máximo es 50). */
 const paginacion = {
@@ -34,17 +70,37 @@ const paginacion = {
   limite: entero().max(50, 'No puede ser más de 50').default(10),
 };
 
-const busqueda = () => z.string().trim().min(1).max(100, 'Debe tener como máximo 100 caracteres');
+/**
+ * ?orden=recientes|antiguos: por defecto `recientes`, lo último dado de alta primero (`ordenQuery` del backend).
+ * Lo llevan todos los listados paginados.
+ */
+const orden = { orden: enumDe(ORDENES).default(ORDENES.RECIENTES) };
+
+// Como `textoDeBusqueda` del backend
+const busqueda = () =>
+  z
+    .string({ error: 'Debe ser un texto' })
+    .trim()
+    .min(1, 'No puede estar vacío')
+    .max(100, 'Debe tener como máximo 100 caracteres');
+
+// Los ids de Geo (`geoId` del backend): cualquier cadena de dígitos. En ?provincia= una provincia que no existe
+// no es un error: no tiene colectivos propios y quedan los de alcance nacional
+const geoId = (mensaje = 'Debe ser un id de localidad válido') =>
+  z.string({ error: 'Debe ser un texto' }).regex(/^\d+$/, mensaje);
 
 // ?habilidades=["codigo_uno","codigo_dos"]
 const codigosEnQuery = () =>
   z
-    .string()
+    .string({ error: 'Debe ser una lista JSON, por ejemplo ["desarrollo_web_react"]' })
     .transform((valor, ctx) => {
       try {
         return JSON.parse(valor);
       } catch {
-        ctx.addIssue({ code: 'custom', message: 'Debe ser una lista JSON' });
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Debe ser una lista JSON, por ejemplo ["desarrollo_web_react"]',
+        });
         return z.NEVER;
       }
     })
@@ -55,8 +111,12 @@ const verdaderoOFalso = () =>
     .enum(['true', 'false'], { error: 'Debe ser true o false' })
     .transform((valor) => valor === 'true');
 
-/** GET /colectivos: texto en el nombre. Devuelve un array sin paginar (X-02 todavía no lo cambia). */
-export const consultaColectivos = z.strictObject({ q: busqueda().optional() });
+/** GET /colectivos: texto en el nombre, paginado. */
+export const consultaColectivos = z.strictObject({
+  q: busqueda().optional(),
+  ...paginacion,
+  ...orden,
+});
 
 /** GET /proyectos y GET /colectivos/:id/proyectos. */
 export const consultaProyectos = z.strictObject({
@@ -64,7 +124,9 @@ export const consultaProyectos = z.strictObject({
   habilidades: codigosEnQuery().optional(),
   estado: enumDe(EstadoProyecto).optional(),
   aceptaPostulaciones: verdaderoOFalso().optional(),
+  provincia: geoId('Debe ser un id de provincia válido').optional(),
   ...paginacion,
+  ...orden,
 });
 
 /** GET /colaboradoras. */
@@ -72,10 +134,25 @@ export const consultaColaboradoras = z.strictObject({
   q: busqueda().optional(),
   habilidades: codigosEnQuery().optional(),
   ...paginacion,
+  ...orden,
 });
 
-/** GET /colaboradoras/:id/mensajes: ?leido=true|false. Devuelve un array sin paginar (X-02 todavía no lo cambia). */
-export const consultaMensajes = z.strictObject({ leido: verdaderoOFalso().optional() });
+/** GET /proyectos/:id/postulaciones y GET /colaboradoras/:id/postulaciones: solo paginación y orden. */
+export const consultaPostulaciones = z.strictObject({ ...paginacion, ...orden });
+
+/** GET /colaboradoras/:id/mensajes: ?leido=true|false más paginación y orden. */
+export const consultaMensajes = z.strictObject({
+  leido: verdaderoOFalso().optional(),
+  ...paginacion,
+  ...orden,
+});
+
+// --- Parámetros de la URL ---
+
+/** :id de GET /provincias/:id/localidades: el código de 2 dígitos de Geo (`provinciaParamsSchema` del backend). */
+export const paramsDeProvincia = z.object({
+  id: z.string().regex(/^\d{2}$/, 'Debe ser un id de provincia de 2 dígitos'),
+});
 
 // --- Auth ---
 
@@ -115,7 +192,7 @@ export const crearColaboradora = z.strictObject({
 export const crearColectivo = z.strictObject({
   nombre: texto(),
   descripcion: texto(),
-  localidadId: z.string().regex(/^\d+$/, 'Debe ser un id de localidad válido').optional(),
+  localidadId: geoId().optional(),
   tipoColectivo: enumDe(TipoColectivo),
 });
 
@@ -164,11 +241,7 @@ export const actualizarColectivo = z
   .strictObject({
     nombre: texto().optional(),
     descripcion: texto().optional(),
-    localidadId: z
-      .string()
-      .regex(/^\d+$/, 'Debe ser un id de localidad válido')
-      .nullable()
-      .optional(),
+    localidadId: geoId().nullable().optional(),
     tipoColectivo: enumDe(TipoColectivo).optional(),
   })
   .refine(algunCampo, MENSAJE_ALGUN_CAMPO);
@@ -245,7 +318,7 @@ export const actualizarLogro = z
 
 // --- Postulaciones y mensajes ---
 
-/** D5: la postulación anónima es opcional (checkbox), igual que el backend de hoy. */
+/** D5: la postulación anónima es opcional (checkbox), igual que el backend (origin/main 39b0251). */
 export const postularse = z.strictObject({ perfilId: id(), anonima: z.boolean().default(false) });
 
 const cambioDeEstado = (...estados) =>

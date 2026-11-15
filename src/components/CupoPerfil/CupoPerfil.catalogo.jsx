@@ -27,6 +27,17 @@ export default {
       render: () => <CupoPerfil ocupados={3} lugares={3} />,
     },
     {
+      nombre: 'Sin recibir postulaciones',
+      descripcion:
+        'recibePostulaciones={false} (proyecto finalizado, pausado o cancelado, búsqueda cerrada o cupo completo): el texto queda en cuántos lugares hay ocupados, sin «libres» ni «cupo completo». Los segmentos no cambian.',
+      render: () => (
+        <div style={columna}>
+          <CupoPerfil ocupados={1} lugares={2} recibePostulaciones={false} />
+          <CupoPerfil ocupados={1} lugares={1} recibePostulaciones={false} />
+        </div>
+      ),
+    },
+    {
       nombre: 'Un solo lugar',
       descripcion: 'Singular: «lugar ocupado».',
       render: () => (

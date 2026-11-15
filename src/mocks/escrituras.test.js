@@ -17,7 +17,8 @@ describe('postularse (D5, D8)', () => {
     expect(alta.cuerpo.colaboradora).toMatchObject({ id: ID.colaboradora.camila });
 
     const propias = await obtener(`/api/colaboradoras/${ID.colaboradora.camila}/postulaciones`);
-    expect(propias.cuerpo.map((c) => c.id)).toContain(alta.cuerpo.id);
+    // Es la última en llegar: sale primera
+    expect(propias.cuerpo.resultados[0].id).toBe(alta.cuerpo.id);
   });
 
   test('la anónima es opcional y su propio listado la muestra sin nombre', async () => {
@@ -186,7 +187,7 @@ describe('resolver postulaciones (colectivo)', () => {
   test('D6 y D7: la tarjeta muestra el nombre de la visible, oculta a la anónima pendiente y revela a la anónima aceptada', async () => {
     entrarComo('colectivo');
     const { cuerpo } = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones'));
-    const porId = Object.fromEntries(cuerpo.map((c) => [c.id, c]));
+    const porId = Object.fromEntries(cuerpo.resultados.map((c) => [c.id, c]));
 
     expect(porId[ID.colaboracion.valentinaTurnosFrontend].colaboradora).toMatchObject({
       nombreVisible: 'vale.rojas',
@@ -321,7 +322,7 @@ describe('proyectos, perfiles y logros (colectivo dueño)', () => {
     const fin = await pedir('PATCH', proyecto(ID.proyecto.turnos), { estado: 'FINALIZADO' });
     const cambio = await pedir('PATCH', proyecto(ID.proyecto.turnos), { titulo: 'Otro título' });
     const colaboraciones = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones'));
-    const porId = Object.fromEntries(colaboraciones.cuerpo.map((c) => [c.id, c]));
+    const porId = Object.fromEntries(colaboraciones.cuerpo.resultados.map((c) => [c.id, c]));
 
     expect(fin.cuerpo.estado).toBe('FINALIZADO');
     expect(cambio).toMatchObject({ status: 409, cuerpo: { codigo: 'PROYECTO_FINALIZADO' } });
@@ -434,28 +435,50 @@ describe('mensajes', () => {
     entrarComo('colaboradora');
     const { cuerpo } = await obtener(bandeja);
 
-    expect(cuerpo).toHaveLength(4);
-    expect(cuerpo.map((m) => m.id)).toEqual([
+    expect(cuerpo).toMatchObject({ pagina: 1, limite: 10, total: 4, totalPaginas: 1 });
+    expect(cuerpo.resultados.map((m) => m.id)).toEqual([
       ID.mensaje.anaDeHuertaSinLeer,
       ID.mensaje.anaDeComedorSinLeer,
       ID.mensaje.anaDeComedorLeido,
       ID.mensaje.anaDeBibliotecasLeido,
     ]);
-    expect(cuerpo[1]).toMatchObject({
+    expect(cuerpo.resultados[1]).toMatchObject({
       colectivo: { id: ID.colectivo.comedor, nombre: 'Comedor Alegre' },
       proyecto: { id: ID.proyecto.turnos, titulo: 'Sistema de turnos para el comedor' },
       perfil: { id: ID.perfil.turnosFrontend },
       envioExterno: { estado: 'ENVIADA' },
     });
-    expect(cuerpo[0].perfil).toBeNull();
+    expect(cuerpo.resultados[0].perfil).toBeNull();
   });
 
   test('?leido=false trae solo los sin leer', async () => {
     entrarComo('colaboradora');
     const { cuerpo } = await obtener(`${bandeja}?leido=false`);
 
-    expect(cuerpo).toHaveLength(2);
-    expect(cuerpo.every((m) => m.leido === false)).toBe(true);
+    expect(cuerpo.total).toBe(2);
+    expect(cuerpo.resultados.every((m) => m.leido === false)).toBe(true);
+  });
+
+  test('?leido=false&limite=1 da el contador de no leídos en `total` (X-11): el total ya sale filtrado', async () => {
+    entrarComo('colaboradora');
+    const { cuerpo } = await obtener(`${bandeja}?leido=false&limite=1`);
+    const todos = await obtener(`${bandeja}?limite=1`);
+
+    expect(cuerpo).toMatchObject({ pagina: 1, limite: 1, total: 2, totalPaginas: 2 });
+    expect(cuerpo.resultados).toHaveLength(1);
+    expect(todos.cuerpo.total).toBe(4);
+  });
+
+  test('la bandeja pagina: la segunda página trae los siguientes y una página pasada, ninguno', async () => {
+    entrarComo('colaboradora');
+    const primera = await obtener(`${bandeja}?limite=3`);
+    const segunda = await obtener(`${bandeja}?limite=3&pagina=2`);
+    const pasada = await obtener(`${bandeja}?limite=3&pagina=3`);
+
+    expect(primera.cuerpo.resultados).toHaveLength(3);
+    expect(segunda.cuerpo).toMatchObject({ pagina: 2, total: 4, totalPaginas: 2 });
+    expect(segunda.cuerpo.resultados).toHaveLength(1);
+    expect(pasada.cuerpo.resultados).toEqual([]);
   });
 
   test('marcar leído al abrir y volver a marcar como no leído (D29, N-207)', async () => {
@@ -467,7 +490,7 @@ describe('mensajes', () => {
     const noLeido = await pedir('PATCH', url, { leido: false });
 
     expect(leido.cuerpo.leido).toBe(true);
-    expect(sinLeer.cuerpo).toHaveLength(1);
+    expect(sinLeer.cuerpo.resultados).toHaveLength(1);
     expect(noLeido.cuerpo.leido).toBe(false);
   });
 

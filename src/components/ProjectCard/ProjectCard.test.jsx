@@ -78,6 +78,15 @@ describe('ProjectCard', () => {
     expect(nombres.length).toBeGreaterThan(0);
   });
 
+  test('sin recibir postulaciones el rótulo de las habilidades no dice que busca', () => {
+    for (const id of [ID.proyecto.catalogoBibliotecas, ID.proyecto.portalCooperativas]) {
+      const { unmount } = montar(proyecto(id));
+      expect(screen.getByRole('list', { name: 'Habilidades' })).toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Habilidades que busca' })).toBeNull();
+      unmount();
+    }
+  });
+
   test('sin búsqueda no muestra cupos y dice por qué', () => {
     montar(proyecto(ID.proyecto.catalogoBibliotecas));
 
@@ -107,7 +116,7 @@ describe('ProjectCard', () => {
     montar(proyecto(ID.proyecto.catalogoBibliotecas));
 
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.getByText('Todavía no hay logros cargados.')).toBeInTheDocument();
+    expect(screen.getByText('todavía sin logros cargados.', { exact: false })).toBeInTheDocument();
   });
 
   test('con Tab hay una sola parada y Enter abre el proyecto', async () => {

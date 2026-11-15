@@ -43,6 +43,20 @@ describe('CupoPerfil', () => {
     expect(segmentos(container)).toEqual([true]);
   });
 
+  test('sin recibir postulaciones no dice cuántos libres quedan ni «cupo completo»', () => {
+    const { container, rerender } = render(
+      <CupoPerfil ocupados={1} lugares={2} recibePostulaciones={false} />
+    );
+    expect(container).toHaveTextContent('1 de 2 lugares ocupados');
+    expect(container).not.toHaveTextContent(/libre|cupo completo|·/);
+    expect(segmentos(container)).toEqual([true, false]);
+
+    rerender(<CupoPerfil ocupados={1} lugares={1} recibePostulaciones={false} />);
+    expect(container).toHaveTextContent('1 de 1 lugar ocupado');
+    expect(container).not.toHaveTextContent(/libre|cupo completo|·/);
+    expect(segmentos(container)).toEqual([true]);
+  });
+
   test('cupo grande: un segmento por lugar y el texto sigue siendo exacto', () => {
     const { container } = render(<CupoPerfil ocupados={7} lugares={12} />);
 

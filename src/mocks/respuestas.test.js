@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { CodigoDeError } from '../lib/errores.js';
+import { ERRORES } from './dominio.js';
 import { ID } from './fixtures/index.js';
 import { obtener, pedir } from './pedir.js';
 import { entrarComo } from './sesion.js';
@@ -26,23 +28,23 @@ describe('URL base y sobre paginado', () => {
     expect(cuerpo.resultados).toHaveLength(8);
   });
 
-  test.each(['/api/colaboradoras', `/api/colectivos/${ID.colectivo.comedor}/proyectos`])(
-    '%s también viene en el sobre paginado',
-    async (ruta) => {
-      const { status, cuerpo } = await obtener(ruta);
+  test.each([
+    '/api/colaboradoras',
+    '/api/colectivos',
+    `/api/colectivos/${ID.colectivo.comedor}/proyectos`,
+  ])('%s también viene en el sobre paginado', async (ruta) => {
+    const { status, cuerpo } = await obtener(ruta);
 
-      expect(status).toBe(200);
-      expect(cuerpo).toMatchObject({ pagina: 1, limite: 10 });
-      expect(Array.isArray(cuerpo.resultados)).toBe(true);
-      expect(cuerpo.total).toBeGreaterThan(0);
-    }
-  );
+    expect(status).toBe(200);
+    expect(cuerpo).toMatchObject({ pagina: 1, limite: 10 });
+    expect(Array.isArray(cuerpo.resultados)).toBe(true);
+    expect(cuerpo.total).toBeGreaterThan(0);
+  });
 
-  // Como origin/dev y las fichas: estos listados son un array, no el sobre (X-02 todavía no los cambia)
+  // Como origin/main (39b0251): X-02 no paginó estos listados, que siguen siendo un array
   test.each([
     ['/api/habilidades', 10],
     ['/api/colaboraciones', 8],
-    ['/api/colectivos', 8],
   ])('%s responde un array sin paginar', async (ruta, cantidad) => {
     const { status, cuerpo } = await obtener(ruta);
 
@@ -63,20 +65,24 @@ describe('URL base y sobre paginado', () => {
     expect(cuerpo.map((h) => h.id)).toContain(alta.cuerpo.id);
   });
 
-  test('las postulaciones y la bandeja también son arrays', async () => {
+  test('las postulaciones y la bandeja también vienen en el sobre paginado, con lo más nuevo primero', async () => {
     entrarComo('colectivo');
     const recibidas = await obtener(`/api/proyectos/${ID.proyecto.turnos}/postulaciones`);
     entrarComo('colaboradora');
     const propias = await obtener(`/api/colaboradoras/${ID.colaboradora.ana}/postulaciones`);
     const bandeja = await obtener(`/api/colaboradoras/${ID.colaboradora.ana}/mensajes`);
 
-    expect(recibidas.cuerpo).toHaveLength(7);
-    expect(propias.cuerpo.map((c) => c.id)).toEqual([
-      ID.colaboracion.anaTurnosFrontend,
-      ID.colaboracion.anaPortalFrontend,
+    expect(recibidas.cuerpo).toMatchObject({ pagina: 1, limite: 10, total: 7, totalPaginas: 1 });
+    expect(recibidas.cuerpo.resultados).toHaveLength(7);
+    expect(propias.cuerpo).toMatchObject({ pagina: 1, limite: 10, total: 3, totalPaginas: 1 });
+    // El orden de alta es el de la tabla: la última postulación en llegar sale primera
+    expect(propias.cuerpo.resultados.map((c) => c.id)).toEqual([
       ID.colaboracion.anaMapaDatos,
+      ID.colaboracion.anaPortalFrontend,
+      ID.colaboracion.anaTurnosFrontend,
     ]);
-    expect(bandeja.cuerpo).toHaveLength(4);
+    expect(bandeja.cuerpo).toMatchObject({ pagina: 1, limite: 10, total: 4, totalPaginas: 1 });
+    expect(bandeja.cuerpo.resultados).toHaveLength(4);
   });
 
   test('pagina y limite recortan el resultado y calculan totalPaginas', async () => {
@@ -144,11 +150,30 @@ describe('filtros de los listados', () => {
   test('q busca en el título y la descripción sin importar mayúsculas ni tildes', async () => {
     const { cuerpo } = await obtener('/api/proyectos?q=CATALOGO');
 
-    // «Catálogo» está en el título de uno y en la descripción del otro
+    // «Catálogo» está en el título de uno y en la descripción del otro. Sale el más nuevo primero
     expect(cuerpo.resultados.map((p) => p.id)).toEqual([
-      ID.proyecto.catalogoBibliotecas,
       ID.proyecto.portalCooperativas,
+      ID.proyecto.catalogoBibliotecas,
     ]);
+  });
+
+  test('q busca en cada campo por separado: un texto que cruza el título y la descripción no coincide', async () => {
+    const proyecto = (await obtener(`/api/proyectos/${ID.proyecto.turnos}`)).cuerpo;
+    const cruzado = `${proyecto.titulo.slice(-6)} ${proyecto.descripcion.slice(0, 6)}`;
+    const { cuerpo } = await obtener(`/api/proyectos?q=${encodeURIComponent(cruzado)}`);
+
+    expect(cuerpo.total).toBe(0);
+  });
+
+  test('q solo iguala las tildes de las vocales y la ñ, como el backend: «cafe» no encuentra «café» con ç', async () => {
+    entrarComo('admin');
+    await pedir('POST', '/api/colaboradoras', { nickname: 'Muñoz Ñandú' });
+    await pedir('POST', '/api/colaboradoras', { nickname: 'Façade' });
+    const conEne = await obtener('/api/colaboradoras?q=munoz%20nandu');
+    const conCedilla = await obtener('/api/colaboradoras?q=facade');
+
+    expect(conEne.cuerpo.total).toBe(1);
+    expect(conCedilla.cuerpo.total).toBe(0);
   });
 
   test('los proyectos de un colectivo aceptan los mismos filtros', async () => {
@@ -171,7 +196,181 @@ describe('filtros de los listados', () => {
   });
 });
 
+describe('?provincia= en los proyectos (X-05): los de la provincia y los de alcance nacional', () => {
+  const ids = (respuesta) => respuesta.cuerpo.resultados.map((p) => p.id).sort();
+
+  test('GET /proyectos?provincia=14 trae el de Córdoba y el de alcance nacional, no los de otras provincias', async () => {
+    const { status, cuerpo } = await obtener('/api/proyectos?provincia=14');
+
+    expect(status).toBe(200);
+    expect(cuerpo.total).toBe(2);
+    expect(ids({ cuerpo })).toEqual(
+      [ID.proyecto.mapaHuertas, ID.proyecto.catalogoBibliotecas].sort()
+    );
+  });
+
+  test('una provincia que no existe no es un error: devuelve solo los de alcance nacional', async () => {
+    const inexistente = await obtener('/api/proyectos?provincia=99');
+    // El valor es cualquier cadena de dígitos, no hace falta que tenga 2
+    const larga = await obtener('/api/proyectos?provincia=123456');
+
+    expect(inexistente.status).toBe(200);
+    expect(ids(inexistente)).toEqual([ID.proyecto.catalogoBibliotecas]);
+    expect(ids(larga)).toEqual([ID.proyecto.catalogoBibliotecas]);
+  });
+
+  test('un valor que no son dígitos responde 400 con su mensaje', async () => {
+    const { status, cuerpo } = await obtener('/api/proyectos?provincia=cordoba');
+
+    expect(status).toBe(400);
+    expect(cuerpo.errores).toEqual([
+      { campo: 'provincia', mensaje: 'Debe ser un id de provincia válido' },
+    ]);
+  });
+
+  test('se combina con los otros filtros y con la paginación', async () => {
+    const { cuerpo } = await obtener('/api/proyectos?provincia=14&estado=ACTIVO&limite=1');
+
+    expect(cuerpo).toMatchObject({ pagina: 1, limite: 1, total: 2, totalPaginas: 2 });
+    expect(cuerpo.resultados).toHaveLength(1);
+  });
+
+  test('GET /colectivos/:id/proyectos también lo acepta, y incluye los de alcance nacional si el colectivo lo es', async () => {
+    const delComedor = await obtener(
+      `/api/colectivos/${ID.colectivo.comedor}/proyectos?provincia=14`
+    );
+    const delComedorEnSuProvincia = await obtener(
+      `/api/colectivos/${ID.colectivo.comedor}/proyectos?provincia=02`
+    );
+    const nacional = await obtener(
+      `/api/colectivos/${ID.colectivo.bibliotecas}/proyectos?provincia=14`
+    );
+
+    expect(delComedor.cuerpo.total).toBe(0);
+    expect(ids(delComedorEnSuProvincia)).toEqual([ID.proyecto.turnos]);
+    expect(ids(nacional)).toEqual([ID.proyecto.catalogoBibliotecas]);
+  });
+
+  test('el id de la URL y la query se validan antes de buscar el colectivo: un orden inválido sobre un colectivo inexistente es 400', async () => {
+    const invalido = await obtener(`/api/colectivos/${ID.inexistente}/proyectos?orden=x`);
+    const inexistente = await obtener(`/api/colectivos/${ID.inexistente}/proyectos`);
+
+    expect(invalido.status).toBe(400);
+    expect(inexistente.status).toBe(404);
+  });
+});
+
+describe('colectivos paginados (X-02)', () => {
+  test('GET /colectivos trae el sobre con q, pagina, limite y orden', async () => {
+    const { cuerpo } = await obtener('/api/colectivos?limite=3&pagina=3');
+    const buscado = await obtener('/api/colectivos?q=BIBLIOTECAS');
+
+    expect(cuerpo).toMatchObject({ pagina: 3, limite: 3, total: 8, totalPaginas: 3 });
+    expect(cuerpo.resultados).toHaveLength(2);
+    expect(buscado.cuerpo.resultados.map((c) => c.id)).toEqual([ID.colectivo.bibliotecas]);
+  });
+});
+
+describe('postulaciones propias y recibidas (X-02): paginación y query estricta', () => {
+  test('aceptan pagina, limite y orden, y pagina el total', async () => {
+    entrarComo('colectivo');
+    const { cuerpo } = await obtener(
+      `/api/proyectos/${ID.proyecto.turnos}/postulaciones?limite=3&pagina=3&orden=antiguos`
+    );
+
+    expect(cuerpo).toMatchObject({ pagina: 3, limite: 3, total: 7, totalPaginas: 3 });
+    expect(cuerpo.resultados.map((c) => c.id)).toEqual([ID.colaboracion.sinContactoTurnosDiseno]);
+  });
+
+  test('no filtran por estado ni por perfil: un parámetro desconocido responde 400', async () => {
+    entrarComo('colectivo');
+    const porEstado = await obtener(
+      `/api/proyectos/${ID.proyecto.turnos}/postulaciones?estado=PENDIENTE`
+    );
+    entrarComo('colaboradora');
+    const propias = await obtener(
+      `/api/colaboradoras/${ID.colaboradora.ana}/postulaciones?estado=PENDIENTE`
+    );
+
+    expect(porEstado.status).toBe(400);
+    expect(propias.status).toBe(400);
+  });
+
+  test('un limite de más de 50 responde 400 con el mensaje del backend', async () => {
+    entrarComo('colaboradora');
+    const { cuerpo } = await obtener(
+      `/api/colaboradoras/${ID.colaboradora.ana}/postulaciones?limite=51`
+    );
+
+    expect(cuerpo.errores).toEqual([{ campo: 'limite', mensaje: 'No puede ser más de 50' }]);
+  });
+});
+
+describe('mensajes de validación del backend (comunes.schema.js)', () => {
+  const errores = (respuesta) => respuesta.cuerpo.errores;
+
+  test('un campo ausente es «Es obligatorio» y uno de otro tipo, «Debe ser un texto»', async () => {
+    entrarComo('admin');
+    const ausente = await pedir('POST', '/api/habilidades', { descripcion: 'x' });
+    const otroTipo = await pedir('POST', '/api/habilidades', { titulo: 5, descripcion: 'x' });
+    const vacio = await pedir('POST', '/api/habilidades', { titulo: ' ', descripcion: 'x' });
+
+    expect(errores(ausente)).toEqual([{ campo: 'titulo', mensaje: 'Es obligatorio' }]);
+    expect(errores(otroTipo)).toEqual([{ campo: 'titulo', mensaje: 'Debe ser un texto' }]);
+    expect(errores(vacio)).toEqual([{ campo: 'titulo', mensaje: 'No puede estar vacío' }]);
+    expect(ausente.cuerpo.message).toBe("Error en el campo 'titulo': Es obligatorio");
+  });
+
+  test('un enum dice cuáles valen; un número de la query que no es número, «Debe ser un número»', async () => {
+    const estado = await obtener('/api/proyectos?estado=ARCHIVADO');
+    const pagina = await obtener('/api/proyectos?pagina=abc');
+
+    expect(errores(estado)).toEqual([
+      { campo: 'estado', mensaje: 'Debe ser uno de: FINALIZADO, ACTIVO, PAUSADO, CANCELADO' },
+    ]);
+    expect(errores(pagina)).toEqual([{ campo: 'pagina', mensaje: 'Debe ser un número' }]);
+  });
+
+  test('un código de habilidad se arma solo con minúsculas y guiones bajos, sin quitar tildes ni símbolos (crearHabilidad)', async () => {
+    entrarComo('admin');
+    const alta = await pedir('POST', '/api/habilidades', {
+      titulo: 'Diseño (UX)',
+      descripcion: 'Diseño de experiencia',
+    });
+    const conEspacios = await pedir('POST', '/api/habilidades', {
+      titulo: 'Desarrollo  Web Vue',
+      descripcion: 'Vue',
+    });
+
+    expect(alta.cuerpo.codigo).toBe('diseño_(ux)');
+    expect(conEspacios.cuerpo.codigo).toBe('desarrollo_web_vue');
+  });
+
+  test('GET /provincias/:id/localidades: un id mal formado trae errores[] y un id que no existe, su 404', async () => {
+    const malFormado = await obtener('/api/provincias/1/localidades');
+    const inexistente = await obtener('/api/provincias/99/localidades');
+
+    expect(malFormado.status).toBe(400);
+    expect(malFormado.cuerpo.errores).toEqual([
+      { campo: 'id', mensaje: 'Debe ser un id de provincia de 2 dígitos' },
+    ]);
+    expect(malFormado.cuerpo.message).toBe(
+      "Error en el campo 'id': Debe ser un id de provincia de 2 dígitos"
+    );
+    expect(inexistente).toMatchObject({
+      status: 404,
+      cuerpo: { codigo: 'NO_ENCONTRADO', message: 'No existe la provincia 99' },
+    });
+  });
+});
+
 describe('errores con codigo', () => {
+  test('los códigos de los mocks son los mismos que los del front (src/lib/errores.js): 32, PROYECTO_MODIFICADO incluido', () => {
+    expect(Object.keys(ERRORES).sort()).toEqual(Object.keys(CodigoDeError).sort());
+    expect(Object.keys(ERRORES)).toHaveLength(32);
+    expect(ERRORES.PROYECTO_MODIFICADO.status).toBe(409);
+  });
+
   test('un recurso que no existe responde 404 con codigo NO_ENCONTRADO', async () => {
     const { status, cuerpo } = await obtener(`/api/proyectos/${ID.inexistente}`);
 

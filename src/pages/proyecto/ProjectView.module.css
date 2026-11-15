@@ -1,0 +1,217 @@
+/* Página de proyecto (N-203; maqueta: proyecto.html y bocetos/pagina-proyecto/a.html). Solo tokens.
+   Celular primero: una columna. Desde 64em la cabecera pasa a dos columnas (datos y la ficha del proyecto en
+   marcha). Las secciones las muestra o esconde la pantalla (decisión 23); acá solo se les da aire. */
+
+/* Una sola columna que se achica hasta el ancho disponible: sin minmax(0, 1fr), la fila de pestañas (SectionNav,
+   que no se parte y se desliza en horizontal) estiraba la columna a su ancho mínimo y la cabecera, las pestañas y
+   las secciones se salían de la pantalla a 320 px. */
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-5);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Una recarga que falló con los datos a la vista: el aviso va arriba del contenido, con el mismo aire. */
+.avisoDeRecarga {
+  margin-block-end: var(--esp-5);
+}
+
+.cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-3);
+  align-content: start;
+  min-width: 0;
+}
+
+/* El mismo tamaño que el título de las otras pantallas (Explorar, Mis postulaciones, Mensajes): titulo-1 es solo de
+   la portada, y a 360 px empujaba las pestañas y el primer «Postularme» fuera de la primera pantalla. */
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+
+.colectivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+}
+
+.ubicacion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  color: var(--color-texto-suave);
+}
+
+.estado {
+  margin: 0;
+}
+
+.descripcion {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.ficha {
+  display: grid;
+  gap: var(--esp-3);
+  align-content: start;
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+/* En el celular (pantalla en modo una sección por vez): el estado del proyecto y, al lado, solo la barra de avance,
+   sin tarjeta. Si no entran en una fila, el avance baja. */
+.estadoYAvance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+
+.fichaCompacta {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tituloFicha {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sinEnlace {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.seccion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-4);
+  min-width: 0;
+  scroll-margin-top: var(--indice-alto);
+}
+
+/* Un escalón debajo del título de la página (si no, «Perfiles» mide lo mismo que el <h1> de las otras pantallas). */
+.tituloSeccion {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.intro,
+.nota {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.nota {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.perfiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  gap: var(--esp-5);
+}
+
+/* Un perfil dentro de Equipo: su título y, debajo, OccupantList. */
+.grupo {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tituloGrupo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+/* En el celular (una sección por vez) los bloques van más juntos, para que las pestañas y el primer «Postularme»
+   entren en la primera pantalla (lineamientos 8.2). */
+.plegada,
+.plegada .cabecera {
+  gap: var(--esp-3);
+}
+
+.plegada .principal {
+  gap: var(--esp-2);
+}
+
+/* El colectivo y su ubicación corren como un texto seguido: no ocupan una fila cada uno. */
+.plegada .colectivo {
+  display: block;
+}
+
+.plegada .colectivo strong {
+  margin-inline-end: var(--esp-3);
+}
+
+.plegada .ubicacion {
+  display: inline;
+}
+
+.plegada .seccion {
+  gap: var(--esp-3);
+}
+
+/* Las pestañas traen 16 px de margen abajo (SectionNav) que acá se suman al gap de .plegada: alcanza con el gap. */
+.plegada > nav {
+  margin-bottom: 0;
+}
+
+@media (min-width: 64em) {
+  .cabecera {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

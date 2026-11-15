@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw';
 import { z } from 'zod';
-import { ERRORES } from './dominio.js';
+import { ERRORES, ORDENES } from './dominio.js';
 import { db } from './estado.js';
 
 /**
@@ -20,8 +20,8 @@ const ahora = () => new Date().toISOString();
 
 /**
  * Cuerpo de error del backend: `{ status, codigo, message, timestamp }`.
- * `codigo` es el código estable de X-03 (origin/feat/codigo-de-error, todavía sin mergear en origin/dev):
- * hoy el backend de `dev` responde sin `codigo`.
+ * `codigo` es el código estable de X-03 (src/errors/codigos.js, en origin/main 39b0251 del backend): todos los
+ * errores lo traen.
  */
 export function respuestaDeError(codigo, message, extra = {}) {
   const { status, message: mensajePorDefecto } = ERRORES[codigo];
@@ -154,10 +154,12 @@ export function exigirHabilidades(ids) {
 }
 
 /**
- * Sobre paginado de los listados que hoy paginan en origin/dev: proyectos, colaboradoras y los proyectos de un
- * colectivo. `{ resultados, pagina, limite, total, totalPaginas }`; `totalPaginas` es 0 si no hay resultados.
- * El resto de los listados (habilidades, colectivos, colaboraciones, postulaciones y mensajes) responde un array
- * sin paginar, como origin/dev y como dicen las fichas, hasta que se mergee X-02 (origin/feat/contrato-paginado).
+ * Sobre paginado de los listados que paginan en origin/main (39b0251): proyectos, los proyectos de un colectivo,
+ * colectivos, colaboradoras, las postulaciones de un proyecto y de una colaboradora, y los mensajes de una
+ * colaboradora. `{ resultados, pagina, limite, total, totalPaginas }`; `totalPaginas` es 0 si no hay resultados.
+ * Siguen siendo un array sin paginar GET /habilidades, /colaboraciones, /proyectos/:id/perfiles y /logros, y las
+ * provincias y sus localidades (ver ES_LISTA_SIMPLE en escenarios.js). Se pagina la lista ya filtrada y ordenada
+ * (`ordenar`): `total` es el de la lista filtrada, no el de la tabla.
  */
 export function paginar(lista, { pagina, limite }) {
   const desde = (pagina - 1) * limite;
@@ -170,12 +172,58 @@ export function paginar(lista, { pagina, limite }) {
   };
 }
 
+/**
+ * Ordena como `?orden=` del backend (sentidoDe de src/repositories/paginacion.js): `recientes` (el defecto) es lo
+ * último dado de alta primero y `antiguos`, el orden de alta, que es el de las tablas de los fixtures (`push`
+ * agrega al final; los ids son UUID al azar y no sirven para ordenar). No modifica la lista.
+ */
+export function ordenar(lista, orden = ORDENES.RECIENTES) {
+  return orden === ORDENES.ANTIGUOS ? [...lista] : [...lista].reverse();
+}
+
+/**
+ * Lo mismo para los mensajes, que el backend ordena por fecha y desempata por el orden de alta: `recientes` es la
+ * fecha más nueva primero. No modifica la lista.
+ */
+export function ordenarPorFecha(lista, orden = ORDENES.RECIENTES) {
+  const deAlta = lista
+    .map((fila, posicion) => ({ fila, posicion }))
+    .sort((a, b) => a.fila.fecha.localeCompare(b.fila.fecha) || a.posicion - b.posicion)
+    .map(({ fila }) => fila);
+  return orden === ORDENES.ANTIGUOS ? deAlta : deAlta.reverse();
+}
+
 /** El sobre paginado de un listado vacío. */
 export const paginaVacia = (pagina = 1, limite = 10) => paginar([], { pagina, limite });
 
-/** Normaliza un texto para buscar sin importar mayúsculas ni tildes (lo que hace el repository del backend). */
+// Las letras con tilde de `VARIANTES` de src/repositories/texto.js del backend: solo vocales y ñ. Cualquier otro
+// signo (una «ç», por ejemplo) no se iguala con su letra base, ni allá ni acá
+const LETRA_BASE = {
+  á: 'a',
+  à: 'a',
+  ä: 'a',
+  â: 'a',
+  é: 'e',
+  è: 'e',
+  ë: 'e',
+  ê: 'e',
+  í: 'i',
+  ì: 'i',
+  ï: 'i',
+  î: 'i',
+  ó: 'o',
+  ò: 'o',
+  ö: 'o',
+  ô: 'o',
+  ú: 'u',
+  ù: 'u',
+  ü: 'u',
+  û: 'u',
+  ñ: 'n',
+};
+
+/** Normaliza un texto para buscar sin importar mayúsculas ni las tildes de las vocales y la ñ (`contieneTexto` del backend). */
 export const normalizar = (texto) =>
   String(texto ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/[áàäâéèëêíìïîóòöôúùüûñ]/g, (letra) => LETRA_BASE[letra]);

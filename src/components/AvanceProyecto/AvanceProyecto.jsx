@@ -15,7 +15,7 @@ function numero(valor) {
  *
  * Props (dos formas de pasar el dato; si vienen las dos, manda `total`/`cumplidos`):
  * - `cumplidos` y `total` (números): logros cumplidos y logros totales. Muestra «N de M logros cumplidos · P %».
- *   Con `total` en 0 no hay nada que medir: se dice «Todavía no hay logros cargados.» y no se dibuja la barra.
+ *   Con `total` en 0 no hay nada que medir: se dice «Avance: todavía sin logros cargados.» y no se dibuja la barra.
  * - `porcentaje` (número de 0 a 100): cuando solo se conoce el porcentaje. Muestra «Avance: 40 %».
  * - `rotulo` (string, por defecto «Avance»): el rótulo visible de la barra.
  * - `grande` (boolean): la versión de la sección «Avance y logros» (barra más gruesa y texto más grande).
@@ -44,7 +44,7 @@ export default function AvanceProyecto({
     return (
       <div {...resto} className={clases}>
         <p className={styles.texto}>
-          <span>{rotulo}</span>: <b>Todavía no hay logros cargados.</b>
+          <span>{rotulo}</span>: <b>todavía sin logros cargados.</b>
         </p>
       </div>
     );

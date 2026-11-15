@@ -1,7 +1,8 @@
 import { createRef } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+import { FRASES } from '../../lib/errores.js';
 import ErrorPage from './ErrorPage.jsx';
 
 function montar(props) {
@@ -51,6 +52,21 @@ describe('ErrorPage', () => {
   });
 
   test('ningún tipo muestra códigos de estado crudos', () => {
+    for (const tipo of [
+      'no-existe',
+      'sin-permiso',
+      'sesion-vencida',
+      'red',
+      'servidor',
+      'inesperado',
+    ]) {
+      const { container, unmount } = montar({ tipo, onReintentar: () => {} });
+      expect(container.textContent).not.toMatch(/\b(401|403|404|500|503)\b/);
+      unmount();
+    }
+  });
+
+  test('sin reintento, ningún tipo muestra códigos de estado crudos', () => {
     for (const tipo of ['no-existe', 'sin-permiso', 'sesion-vencida']) {
       const { container, unmount } = montar({ tipo });
       expect(container.textContent).not.toMatch(/\b(401|403|404)\b/);
@@ -121,5 +137,156 @@ describe('ErrorPage', () => {
 
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument();
+  });
+
+  test('recurso cambia el texto del 403 para un recurso concreto', () => {
+    montar({ tipo: 'sin-permiso', recurso: 'este proyecto' });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'No tenés permiso para ver este proyecto' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Tu cuenta no tiene acceso a este proyecto\./)).toBeInTheDocument();
+  });
+
+  test('recurso también vale para el 404 y titulo sigue mandando sobre él', () => {
+    const { unmount } = montar({ tipo: 'no-existe', recurso: 'este proyecto' });
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'No encontramos este proyecto' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/que este proyecto ya no exista/)).toBeInTheDocument();
+    unmount();
+
+    montar({ tipo: 'no-existe', recurso: 'este proyecto', titulo: 'Otro título' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Otro título' })).toBeInTheDocument();
+  });
+
+  test('error de red: dice qué pasó y, con onReintentar, «Reintentar» es un botón y la acción principal', () => {
+    const onReintentar = vi.fn();
+    montar({ tipo: 'red', onReintentar, rutaInicio: '/mis-proyectos' });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'No pudimos cargar esta página' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(FRASES.RED)).toBeInTheDocument();
+    const boton = screen.getByRole('button', { name: 'Reintentar' });
+    expect(boton).toHaveAttribute('data-variante', 'principal');
+    expect(boton).toHaveAttribute('type', 'button');
+    const inicio = screen.getByRole('link', { name: 'Ir al inicio' });
+    expect(inicio).toHaveAttribute('href', '/mis-proyectos');
+    expect(inicio).toHaveAttribute('data-variante', 'contorno');
+
+    fireEvent.click(boton);
+    expect(onReintentar).toHaveBeenCalledTimes(1);
+  });
+
+  test('error de red sin onReintentar: solo «Ir al inicio», como principal', () => {
+    montar({ tipo: 'red' });
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute(
+      'data-variante',
+      'principal'
+    );
+  });
+
+  test('reintentando: el botón dice «Reintentando…», queda aria-busy y no responde', () => {
+    const onReintentar = vi.fn();
+    montar({ tipo: 'red', onReintentar, reintentando: true });
+
+    const boton = screen.getByRole('button', { name: 'Reintentando…' });
+    expect(boton).toHaveAttribute('aria-busy', 'true');
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(boton);
+    expect(onReintentar).not.toHaveBeenCalled();
+  });
+
+  test('error del servidor: la frase inesperada y el recurso en el título', () => {
+    montar({
+      tipo: 'servidor',
+      recurso: 'tus postulaciones',
+      textoReintentar: 'Volver a cargar',
+      onReintentar: () => {},
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'No pudimos cargar tus postulaciones' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(FRASES.INESPERADO)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Volver a cargar' })).toBeInTheDocument();
+  });
+
+  test('error inesperado: inicio y Explorar', () => {
+    montar({ tipo: 'inesperado' });
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Algo salió mal' })).toBeInTheDocument();
+    const [inicio, explorar] = screen.getAllByRole('link');
+    expect(inicio).toHaveAccessibleName('Ir al inicio');
+    expect(explorar).toHaveAccessibleName('Explorar proyectos');
+  });
+
+  test('acciones mezcla enlaces y botones; principal: true marca la principal', () => {
+    const alTocar = vi.fn();
+    montar({
+      acciones: [
+        { texto: 'Volver a cargar', onClick: alTocar },
+        { texto: 'Ir a Mis proyectos', href: '/mis-proyectos', principal: true },
+        { texto: 'Ir al inicio', href: '/' },
+      ],
+    });
+
+    const boton = screen.getByRole('button', { name: 'Volver a cargar' });
+    expect(boton).toHaveAttribute('data-variante', 'contorno');
+    expect(screen.getByRole('link', { name: 'Ir a Mis proyectos' })).toHaveAttribute(
+      'data-variante',
+      'principal'
+    );
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute(
+      'data-variante',
+      'contorno'
+    );
+    fireEvent.click(boton);
+    expect(alTocar).toHaveBeenCalledTimes(1);
+  });
+
+  test('una acción botón puede estar cargando con su propio texto', () => {
+    const alTocar = vi.fn();
+    montar({
+      acciones: [
+        {
+          texto: 'Volver a cargar',
+          onClick: alTocar,
+          cargando: true,
+          textoCargando: 'Volviendo a cargar…',
+        },
+      ],
+    });
+
+    const boton = screen.getByRole('button', { name: 'Volviendo a cargar…' });
+    expect(boton).toHaveAttribute('aria-busy', 'true');
+    fireEvent.click(boton);
+    expect(alTocar).not.toHaveBeenCalled();
+  });
+
+  test('onReintentar se suma al principio de acciones y pasa a ser la principal', () => {
+    montar({ onReintentar: () => {}, acciones: [{ texto: 'Ir al inicio', href: '/' }] });
+
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toHaveAttribute(
+      'data-variante',
+      'principal'
+    );
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute(
+      'data-variante',
+      'contorno'
+    );
+  });
+
+  test('sinEncabezado: no agrega encabezado, el título va en un párrafo y recibe el foco', () => {
+    montar({ tipo: 'sin-permiso', recurso: 'este proyecto', sinEncabezado: true, nivelTitulo: 2 });
+
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    const titulo = screen.getByText('No tenés permiso para ver este proyecto');
+    expect(titulo.tagName).toBe('P');
+    expect(titulo).toHaveFocus();
+    expect(titulo).toHaveAttribute('tabindex', '-1');
   });
 });

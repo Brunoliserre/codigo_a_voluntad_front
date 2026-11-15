@@ -1,15 +1,14 @@
 import { db } from '../estado.js';
 import { fallar, get, idDe, json } from '../respuestas.js';
-import { colaboracionPublicaDTO, esParticipacion } from '../serializadores.js';
+import { colaboracionPublicaDTO, esParticipacion, porFechaDeInicio } from '../serializadores.js';
 
 /**
  * Colaboraciones públicas: solo las participaciones (ACEPTADA y FINALIZADA). Las anónimas figuran con
- * `colaboradora: null`. No incluyen motivoBaja ni bajaPor. Responde un array sin paginar, como origin/dev (X-02
- * todavía no lo cambia para este listado).
+ * `colaboradora: null`. No incluyen motivoBaja ni bajaPor. Responde un array sin paginar, por fecha de inicio
+ * ascendente, como origin/main (39b0251): X-02 no paginó este listado.
  */
 
-// En el orden de alta (el de la tabla), no por id: los ids nuevos son UUID al azar
-const participaciones = () => db.colaboraciones.filter(esParticipacion);
+const participaciones = () => porFechaDeInicio(db.colaboraciones.filter(esParticipacion));
 
 export const handlersDeColaboraciones = [
   get('/colaboraciones', () => json(participaciones().map(colaboracionPublicaDTO))),
