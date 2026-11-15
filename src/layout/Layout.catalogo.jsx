@@ -21,7 +21,7 @@ export default {
       nombre: 'Sin sesión',
       descripcion: 'Cabecera de una línea con menú: Explorar proyectos, Ingresar y Crear cuenta.',
       render: () => (
-        <SesionProvider>
+        <SesionProvider usuario={null}>
           <Layout muestra rutaActual="/proyectos">
             <Contenido />
           </Layout>
