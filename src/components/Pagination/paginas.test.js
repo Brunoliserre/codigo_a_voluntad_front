@@ -1,5 +1,15 @@
 import { describe, expect, test } from 'vitest';
-import { MAX_CASILLAS, SALTO, calcularCasillas, enlaceAPagina, limitarPagina } from './paginas.js';
+import {
+  MAX_CASILLAS,
+  SALTO,
+  calcularCasillas,
+  conPagina,
+  enlaceAPagina,
+  leerPagina,
+  limitarPagina,
+  paginaCorregida,
+  tramoDe,
+} from './paginas.js';
 
 describe('calcularCasillas', () => {
   test('1 página: una sola casilla', () => {
@@ -123,6 +133,92 @@ describe('enlaceAPagina', () => {
   test('conserva los valores repetidos y los caracteres especiales', () => {
     expect(enlaceAPagina('/proyectos', 'perfil=back&perfil=front&q=a%20b', 2)).toBe(
       '/proyectos?perfil=back&perfil=front&q=a+b&pagina=2'
+    );
+  });
+});
+
+describe('leerPagina', () => {
+  const de = (query) => leerPagina(new URLSearchParams(query));
+
+  test('lee ?pagina= como entero desde 1', () => {
+    expect(de('pagina=3')).toBe(3);
+    expect(de('q=huerta&pagina=12')).toBe(12);
+  });
+
+  test('sin parámetro, vacío o con algo que no es un número: la 1', () => {
+    expect(de('')).toBe(1);
+    expect(de('pagina=')).toBe(1);
+    expect(de('pagina=abc')).toBe(1);
+    expect(leerPagina(undefined)).toBe(1);
+  });
+
+  test('cero y negativos suben a la 1; un decimal se trunca; no tiene tope', () => {
+    expect(de('pagina=0')).toBe(1);
+    expect(de('pagina=-4')).toBe(1);
+    expect(de('pagina=2.7')).toBe(2);
+    expect(de('pagina=9999')).toBe(9999);
+  });
+
+  test('si hay dos ?pagina=, vale la primera', () => {
+    expect(de('pagina=4&pagina=8')).toBe(4);
+  });
+});
+
+describe('tramoDe', () => {
+  const sobre = (pagina, cantidad, total, limite = 12) => ({
+    pagina,
+    limite,
+    total,
+    totalPaginas: Math.ceil(total / limite),
+    resultados: Array.from({ length: cantidad }, (_, i) => i),
+  });
+
+  test('primera, intermedia y última página', () => {
+    expect(tramoDe(sobre(1, 12, 57))).toEqual({ desde: 1, hasta: 12, total: 57 });
+    expect(tramoDe(sobre(3, 12, 57))).toEqual({ desde: 25, hasta: 36, total: 57 });
+    expect(tramoDe(sobre(5, 9, 57))).toEqual({ desde: 49, hasta: 57, total: 57 });
+  });
+
+  test('sin sobre, sin resultados o más allá de la última: null', () => {
+    expect(tramoDe(undefined)).toBeNull();
+    expect(tramoDe(null)).toBeNull();
+    expect(tramoDe(sobre(1, 0, 0))).toBeNull();
+    expect(tramoDe(sobre(5, 0, 0))).toBeNull();
+    expect(tramoDe(sobre(9, 0, 57))).toBeNull();
+  });
+});
+
+describe('paginaCorregida', () => {
+  test('una página que existe no se corrige', () => {
+    expect(paginaCorregida({ pagina: 1, totalPaginas: 3 }, 1)).toBeNull();
+    expect(paginaCorregida({ pagina: 3, totalPaginas: 3 }, 3)).toBeNull();
+  });
+
+  test('más allá de la última: la última', () => {
+    expect(paginaCorregida({ pagina: 9, totalPaginas: 3 }, 9)).toBe(3);
+  });
+
+  test('con 0 resultados y ?pagina>1: la 1; con ?pagina=1 no hay nada que corregir', () => {
+    expect(paginaCorregida({ pagina: 5, totalPaginas: 0 }, 5)).toBe(1);
+    expect(paginaCorregida({ pagina: 1, totalPaginas: 0 }, 1)).toBeNull();
+  });
+
+  test('un sobre de otra página (el anterior, como placeholderData) no se mira', () => {
+    expect(paginaCorregida({ pagina: 2, totalPaginas: 3 }, 9)).toBeNull();
+    expect(paginaCorregida(undefined, 9)).toBeNull();
+  });
+});
+
+describe('conPagina', () => {
+  test('escribe la página y conserva el resto de la query', () => {
+    const antes = new URLSearchParams('q=huerta&habilidades=a&habilidades=b&pagina=9');
+    expect(conPagina(antes, 3).toString()).toBe('q=huerta&habilidades=a&habilidades=b&pagina=3');
+    expect(antes.get('pagina')).toBe('9');
+  });
+
+  test('la página 1 borra el parámetro', () => {
+    expect(conPagina(new URLSearchParams('orden=antiguos&pagina=5'), 1).toString()).toBe(
+      'orden=antiguos'
     );
   });
 });
