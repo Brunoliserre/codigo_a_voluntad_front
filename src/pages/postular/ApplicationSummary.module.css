@@ -1,0 +1,51 @@
+/* Resumen del perfil (maqueta: .postularme-resumen y .ficha). Solo tokens. */
+
+.papel {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--escala-5);
+}
+
+/* Rótulo y valor: apilados en el celular, en dos columnas desde 30em. */
+.ficha {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+}
+
+.fila {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.fila dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-fuerte);
+}
+
+.fila dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cupo {
+  max-width: var(--ancho-medidor);
+}
+
+@media (min-width: 30em) {
+  .fila {
+    grid-template-columns: var(--postularme-rotulo-ancho) minmax(0, 1fr);
+    gap: var(--esp-3);
+  }
+}
