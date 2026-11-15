@@ -1,0 +1,55 @@
+import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
+import { inicioDe } from '../../layout/destinos.js';
+import useSesion from '../../sesion/useSesion.js';
+import TituloDePestana from './TituloDePestana.jsx';
+
+/**
+ * Sin permiso (403, N-208). No tiene ruta: reemplaza a la pantalla sin cambiar la URL (mapa del sitio). Lo usa
+ * RutaPrivada cuando el rol no puede ver la ruta (X-09, Tomás) y cualquier pantalla cuyo pedido responde 403 (el
+ * bloque de un contacto restringido NO va acá: falla solo ese bloque, decisión 53).
+ *
+ * Dice qué pasó y ofrece dos caminos de vuelta: el inicio del rol de la sesión (D28) e ingresar con otra cuenta.
+ *
+ * Sobre ErrorPage (`tipo="sin-permiso"`): pone el <h1>, le da el foco al montarse y el título de la pestaña. Tiene
+ * que ir dentro del <main> de la página y de un Router. No pide nada a la API.
+ *
+ * Props (todas opcionales)
+ * - `titulo`, `descripcion`  para una pantalla concreta.
+ * - `acciones`               `[{ texto, href }]`: reemplaza los dos enlaces. Un camino de vuelta siempre tiene
+ *                            que quedar.
+ * - `rutaInicio`             por defecto, el inicio del rol de la sesión. `rutaIngreso`: por defecto /ingresar.
+ * - `tituloPestana`          por defecto, «Sin permiso». `null`: no toca la pestaña. Si la pantalla ya pone la
+ *                            suya con useTituloDocumento, pasá `null`: el de la pantalla, que está más arriba en
+ *                            el árbol, se aplicaría después y taparía este.
+ * - `nivelTitulo`, `enfocar` los de ErrorPage; solo /catalogo los cambia.
+ *
+ * @example
+ *   if (error?.status === 403) return <SinPermiso />;
+ */
+export default function SinPermiso({
+  titulo,
+  descripcion,
+  acciones,
+  rutaInicio,
+  rutaIngreso,
+  tituloPestana = 'Sin permiso',
+  nivelTitulo,
+  enfocar,
+}) {
+  const { usuario } = useSesion();
+  return (
+    <>
+      <TituloDePestana titulo={tituloPestana} />
+      <ErrorPage
+        tipo="sin-permiso"
+        titulo={titulo}
+        descripcion={descripcion}
+        acciones={acciones}
+        rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
+        rutaIngreso={rutaIngreso}
+        nivelTitulo={nivelTitulo}
+        enfocar={enfocar}
+      />
+    </>
+  );
+}
