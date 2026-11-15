@@ -393,4 +393,69 @@ describe('Bandeja', () => {
     expect(await screen.findByText('No tenés mensajes sin leer')).toBeInTheDocument();
     expect(mensajeDeAna(ID.mensaje.anaDeComedorSinLeer).leido).toBe(true);
   });
+
+  test('?pagina=9 con 2 páginas: mientras corrige nunca se ve una lista vacía con paginación', async () => {
+    const usuario = entrarComo('colaboradora');
+    const base = mensajeDTO(db.mensajes[0]);
+    const doce = Array.from({ length: 12 }, (_, i) => ({
+      ...base,
+      id: `mensaje-${i + 1}`,
+      leido: true,
+    }));
+    // La página corregida tarda: mientras tanto la caché muestra el sobre de la 9 como placeholder
+    let soltar;
+    const espera = new Promise((resolver) => (soltar = resolver));
+    server.use(
+      http.get(RUTA_LISTA, async ({ request }) => {
+        const consulta = new URL(request.url).searchParams;
+        const pagina = Number(consulta.get('pagina') ?? 1);
+        const limite = Number(consulta.get('limite') ?? 10);
+        const lista = consulta.get('leido') === 'false' ? [] : doce;
+        if (pagina === 2 && lista.length > 0) await espera;
+        return HttpResponse.json(paginar(lista, { pagina, limite }));
+      })
+    );
+    let listaVaciaConPaginacion = false;
+    let seVioElVacio = false;
+    const observador = new MutationObserver(() => {
+      if (document.body.textContent.includes('Todavía no recibiste mensajes')) seVioElVacio = true;
+      const paginador = document.querySelector('nav[aria-label="Paginación"]');
+      const filas = document.querySelectorAll('ul[aria-label="Mensajes recibidos"] li');
+      if (paginador && filas.length === 0) listaVaciaConPaginacion = true;
+    });
+    observador.observe(document.body, { childList: true, subtree: true });
+    try {
+      const router = montarConRouter({ usuario, ruta: '/mensajes?pagina=9' });
+      await waitFor(() => expect(router.state.location.search).toBe('?pagina=2'));
+      expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Mensajes recibidos' })).not.toBeInTheDocument();
+      // El esqueleto ocupa la lista (su región está ocupada)
+      expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+
+      soltar();
+      expect(await screen.findByText('Mostrando 11 a 12 de 12 mensajes')).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('list', { name: 'Mensajes recibidos' })).getAllByRole('listitem')
+      ).toHaveLength(2);
+      expect(listaVaciaConPaginacion).toBe(false);
+      expect(seVioElVacio).toBe(false);
+    } finally {
+      observador.disconnect();
+    }
+  });
+
+  test('un sobre de la página pedida con total > 0 y resultados [] muestra el vacío, no se queda cargando', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(
+      http.get(RUTA_LISTA, () =>
+        HttpResponse.json({ resultados: [], pagina: 1, limite: 10, total: 3, totalPaginas: 1 })
+      )
+    );
+    montar({ usuario });
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no recibiste mensajes' })
+    ).toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+  });
 });

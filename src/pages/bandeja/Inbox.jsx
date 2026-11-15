@@ -57,13 +57,14 @@ export default function Inbox() {
   const colaboradoraId = usuario?.colaboradoraId ?? null;
   const busqueda = useSearchParams();
   const { pathname, search } = useLocation();
-  // Ingresar vuelve a esta misma página de la bandeja, con su ?pagina=
+  // Ingresar vuelve a esta misma página de la bandeja, con su ?pagina= (sin sesión y la 404). La 403 de
+  // ErrorDePantalla ya arma la misma ruta sola.
   const rutaIngreso = `/ingresar?volver=${encodeURIComponent(pathname + search)}`;
   const tituloRef = useRef(null);
   const nivelHijo = useNivelDeTitulo(2);
 
   const lista = useMensajes({ pagina: leerPagina(busqueda[0]), limite: MENSAJES_POR_PAGINA });
-  const { fueraDeRango } = usePaginaEnRango(lista.data, busqueda);
+  const { corrigiendo } = usePaginaEnRango(lista, busqueda);
   const noLeidos = useMensajesNoLeidos();
   const marcar = useMarcarLeido();
   const [falloAlMarcar, setFalloAlMarcar] = useState(null);
@@ -106,7 +107,6 @@ export default function Inbox() {
         enfocar={false}
         tituloPestana={null}
         rutaInicio={inicio}
-        rutaIngreso={rutaIngreso}
         onReintentar={reintentar}
         reintentando={lista.isFetching}
         sinPermiso={{
@@ -163,15 +163,15 @@ export default function Inbox() {
 
     if (!lista.data) return errorDeCarga(lista.error);
 
+    // Más allá de la última página se muestra la última, nunca una lista vacía (lineamientos 4): mientras
+    // usePaginaEnRango corrige la URL y mientras se ve el placeholder de otra página, se sigue cargando
+    if (corrigiendo) return <Cargando />;
+
     const { resultados, total, totalPaginas } = lista.data;
     const tramo = tramoDe(lista.data);
 
-    // Más allá de la última página se muestra la última, nunca una lista vacía (lineamientos 4): mientras
-    // usePaginaEnRango corrige la URL, y mientras la página corregida llega con la de antes como placeholder (con
-    // resultados de sobra pero ninguno en esa página: sin tramo), se sigue cargando
-    if (fueraDeRango || (total > 0 && !tramo)) return <Cargando />;
-
-    if (total === 0) {
+    // Sin mensajes, o con un sobre de esta página que no trae ninguno: el vacío, no una lista vacía con paginador
+    if (total === 0 || resultados.length === 0) {
       return (
         <EmptyState
           titulo="Todavía no recibiste mensajes"
