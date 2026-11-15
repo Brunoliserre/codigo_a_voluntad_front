@@ -33,6 +33,9 @@ function montar() {
   return user;
 }
 
+// El texto del aviso está dos veces: oculto en la región viva (para lectores) y visible en el aviso (aria-hidden).
+const visible = (texto) => screen.getByText(texto, { selector: 'p[aria-hidden="true"]' });
+
 const avanzar = (ms) => act(() => vi.advanceTimersByTime(ms));
 
 describe('Toast', () => {
@@ -71,7 +74,7 @@ describe('Toast', () => {
 
     await user.click(screen.getByRole('button', { name: 'Postularme a Frontend' }));
     await avanzar(5999);
-    expect(screen.getByText('Postulación enviada')).toBeInTheDocument();
+    expect(visible('Postulación enviada')).toBeInTheDocument();
     await avanzar(1);
 
     expect(screen.queryByText('Postulación enviada')).not.toBeInTheDocument();
@@ -83,13 +86,13 @@ describe('Toast', () => {
 
     await user.click(screen.getByRole('button', { name: 'Postularme a Frontend' }));
     await avanzar(2000);
-    await user.hover(screen.getByText('Postulación enviada'));
+    await user.hover(visible('Postulación enviada'));
     await avanzar(20000);
-    expect(screen.getByText('Postulación enviada')).toBeInTheDocument();
+    expect(visible('Postulación enviada')).toBeInTheDocument();
 
-    await user.unhover(screen.getByText('Postulación enviada'));
+    await user.unhover(visible('Postulación enviada'));
     await avanzar(3900);
-    expect(screen.getByText('Postulación enviada')).toBeInTheDocument();
+    expect(visible('Postulación enviada')).toBeInTheDocument();
     await avanzar(200);
     expect(screen.queryByText('Postulación enviada')).not.toBeInTheDocument();
   });
@@ -104,11 +107,94 @@ describe('Toast', () => {
     expect(screen.getByRole('button', { name: 'Cerrar aviso' })).toHaveFocus();
 
     await avanzar(20000);
-    expect(screen.getByText('Postulación enviada')).toBeInTheDocument();
+    expect(visible('Postulación enviada')).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByText('Postulación enviada')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar desde la pantalla' })).toHaveFocus();
+  });
+
+  test('Esc con el foco fuera del aviso lo cierra y el foco no se mueve', async () => {
+    const user = montar();
+    const boton = screen.getByRole('button', { name: 'Postularme a Frontend' });
+
+    await user.click(boton);
+    expect(boton).toHaveFocus();
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByText('Postulación enviada')).not.toBeInTheDocument();
+    expect(boton).toHaveFocus();
+  });
+
+  test.each([
+    ['un diálogo abierto', '<div role="dialog" data-state="open"></div>'],
+    ['un menú abierto', '<div role="menu"></div>'],
+    ['un diálogo de alerta abierto', '<div role="alertdialog"></div>'],
+  ])('Esc con %s no cierra el aviso', async (_nombre, html) => {
+    const user = montar();
+    await user.click(screen.getByRole('button', { name: 'Postularme a Frontend' }));
+    const superpuesto = document.createElement('div');
+    superpuesto.innerHTML = html;
+    document.body.append(superpuesto);
+
+    await user.keyboard('{Escape}');
+    expect(visible('Postulación enviada')).toBeInTheDocument();
+
+    superpuesto.remove();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText('Postulación enviada')).not.toBeInTheDocument();
+  });
+
+  test('un diálogo con data-state distinto de open no frena el Esc', async () => {
+    const user = montar();
+    await user.click(screen.getByRole('button', { name: 'Postularme a Frontend' }));
+    const cerrado = document.createElement('div');
+    cerrado.innerHTML = '<div role="dialog" data-state="closed"></div>';
+    document.body.append(cerrado);
+
+    await user.keyboard('{Escape}');
+    cerrado.remove();
+
+    expect(screen.queryByText('Postulación enviada')).not.toBeInTheDocument();
+  });
+
+  test('Esc que otro ya atendió (defaultPrevented) no cierra el aviso', async () => {
+    const user = montar();
+    await user.click(screen.getByRole('button', { name: 'Postularme a Frontend' }));
+    const atender = (evento) => evento.preventDefault();
+    document.body.addEventListener('keydown', atender);
+
+    await user.keyboard('{Escape}');
+    document.body.removeEventListener('keydown', atender);
+
+    expect(visible('Postulación enviada')).toBeInTheDocument();
+  });
+
+  test('sin aviso, Esc no hace nada y al desmontar se limpia el listener', async () => {
+    const quitar = vi.spyOn(document, 'removeEventListener');
+    const user = montar();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    await user.click(screen.getByRole('button', { name: 'Postularme a Frontend' }));
+    await user.keyboard('{Escape}');
+    expect(quitar).toHaveBeenCalledWith('keydown', expect.any(Function));
+    quitar.mockRestore();
+  });
+
+  test('la región viva lleva solo el texto, sin botones, y el texto visible no se lee dos veces', async () => {
+    const user = montar();
+
+    await user.click(screen.getByRole('button', { name: 'Postularme a Frontend' }));
+
+    const region = screen.getByRole('status');
+    expect(region).toHaveTextContent('Postulación enviada');
+    expect(within(region).queryAllByRole('button', { hidden: true })).toHaveLength(0);
+    expect(region.querySelector('button')).toBeNull();
+    const cerrar = screen.getByRole('button', { name: 'Cerrar aviso' });
+    expect(region).not.toContainElement(cerrar);
+    const visible = screen.getAllByText('Postulación enviada').find((el) => !region.contains(el));
+    expect(visible).toHaveAttribute('aria-hidden', 'true');
   });
 
   test('el botón «Cerrar aviso» lo cierra', async () => {

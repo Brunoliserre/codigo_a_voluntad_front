@@ -2,6 +2,10 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { DURACION_AVISO_MS } from './contexto.js';
 import styles from './Toast.module.css';
 
+// Mientras alguno de estos esté abierto, Esc es de ellos: el aviso no se cierra por debajo.
+const SELECTOR_SUPERPUESTO =
+  '[role="dialog"][data-state="open"], [role="menu"], [role="alertdialog"]';
+
 function enfocarMain() {
   const main = document.querySelector('main');
   if (!main) return;
@@ -16,15 +20,27 @@ function enfocarMain() {
  * - Solo confirma algo que ya pasó («Retiraste tu postulación»). Sin «Deshacer» (U2): el backend no deshace.
  * - No toma el foco al aparecer. Se va solo a los `duracion` ms; el tiempo se pausa mientras el puntero está encima o
  *   el foco está adentro, y sigue con lo que le quedaba al salir.
- * - Se cierra con el botón «Cerrar aviso» o con Esc cuando el foco está adentro. Si se cierra con el foco adentro,
- *   el foco vuelve a donde estaba antes de entrar al aviso (o al <main> si eso ya no existe).
+ * - Se cierra con el botón «Cerrar aviso» o con Esc en cualquier lugar de la página mientras el aviso está a la
+ *   vista (listener en `document`, que vive lo que vive el aviso). Esc no lo cierra si hay un diálogo o un menú
+ *   abierto (ellos se quedan con Esc) ni si otro ya atendió la tecla (`defaultPrevented`). Si se cierra con el foco
+ *   adentro, el foco vuelve a donde estaba antes de entrar al aviso (o al <main> si eso ya no existe).
+ * - El texto se anuncia por la región viva del proveedor, que lleva solo el texto: acá el botón queda afuera de esa
+ *   región. Con `anunciado` el texto visible va con aria-hidden para que no se lea dos veces; sin él (el aviso
+ *   quieto de /catalogo, que no tiene región viva) el texto se lee normal.
  *
  * @param {object} props
  * @param {string} props.texto Qué pasó, en pasado y en palabras: «Postulación enviada».
  * @param {number | null} [props.duracion] Milisegundos en pantalla. `null`: no se cierra solo (solo para /catalogo).
  * @param {() => void} [props.onCerrar] Se llama al vencer el tiempo o al cerrarlo a mano.
+ * @param {boolean} [props.anunciado] Otro elemento (la región viva del proveedor) ya anuncia el texto: se oculta a
+ *   los lectores la copia visible.
  */
-export default function Toast({ texto, duracion = DURACION_AVISO_MS, onCerrar }) {
+export default function Toast({
+  texto,
+  duracion = DURACION_AVISO_MS,
+  onCerrar,
+  anunciado = false,
+}) {
   const raizRef = useRef(null);
   const origenFocoRef = useRef(null);
   const restanteRef = useRef(duracion);
@@ -43,6 +59,17 @@ export default function Toast({ texto, duracion = DURACION_AVISO_MS, onCerrar })
   }
 
   const alVencer = useEffectEvent(cerrar);
+
+  const alEscape = useEffectEvent((evento) => {
+    if (evento.key !== 'Escape' || evento.defaultPrevented) return;
+    if (document.querySelector(SELECTOR_SUPERPUESTO)) return;
+    cerrar();
+  });
+
+  useEffect(() => {
+    document.addEventListener('keydown', alEscape);
+    return () => document.removeEventListener('keydown', alEscape);
+  }, []);
 
   useEffect(() => {
     if (duracion == null || pausado) return undefined;
@@ -65,12 +92,6 @@ export default function Toast({ texto, duracion = DURACION_AVISO_MS, onCerrar })
     setFoco(false);
   }
 
-  function alTeclear(evento) {
-    if (evento.key !== 'Escape') return;
-    evento.stopPropagation();
-    cerrar();
-  }
-
   return (
     <div
       ref={raizRef}
@@ -79,9 +100,10 @@ export default function Toast({ texto, duracion = DURACION_AVISO_MS, onCerrar })
       onBlur={alSalirFoco}
       onPointerEnter={() => setPuntero(true)}
       onPointerLeave={() => setPuntero(false)}
-      onKeyDown={alTeclear}
     >
-      <p className={styles.texto}>{texto}</p>
+      <p className={styles.texto} aria-hidden={anunciado ? 'true' : undefined}>
+        {texto}
+      </p>
       <button type="button" className={styles.cerrar} aria-label="Cerrar aviso" onClick={cerrar}>
         {/* Ícono provisorio hasta que exista Icon (D21). */}
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

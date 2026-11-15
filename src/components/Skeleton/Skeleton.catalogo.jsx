@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Button from '../Button/Button.jsx';
 import Skeleton from './Skeleton.jsx';
 import estilos from './Skeleton.catalogo.module.css';
 
@@ -23,12 +24,12 @@ function DemoCarga() {
   return (
     <div className={estilos.demo}>
       <div className={estilos.acciones}>
-        <button type="button" className={estilos.boton} onClick={() => cargar(100)}>
+        <Button variante="principal" onClick={() => cargar(100)}>
           Cargar con una respuesta rápida (100 ms)
-        </button>
-        <button type="button" className={estilos.boton} onClick={() => cargar(2500)}>
+        </Button>
+        <Button variante="principal" onClick={() => cargar(2500)}>
           Cargar con una respuesta lenta (2,5 s)
-        </button>
+        </Button>
       </div>
       <Skeleton cargando={cargando} etiqueta="Cargando proyectos…" forma="lista" cantidad={3}>
         <p className={estilos.contenido}>Acá va la lista de proyectos ya cargada.</p>

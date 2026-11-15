@@ -60,7 +60,7 @@ describe('useRetraso', () => {
 describe('Skeleton', () => {
   test('la región queda ocupada desde el primer momento, pero el esqueleto espera 300 ms', () => {
     const { container } = render(<Skeleton etiqueta="Cargando proyectos…" />);
-    const region = container.firstChild;
+    const region = container.querySelector('[aria-busy]');
 
     expect(region).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByText('Cargando proyectos…')).not.toBeInTheDocument();
@@ -89,7 +89,7 @@ describe('Skeleton', () => {
     );
     avanzar(1000);
 
-    expect(container.firstChild).toHaveAttribute('aria-busy', 'false');
+    expect(container.querySelector('[aria-busy]')).toHaveAttribute('aria-busy', 'false');
     expect(screen.getByText('Tres proyectos')).toBeInTheDocument();
     expect(screen.queryByText('Cargando proyectos…')).not.toBeInTheDocument();
   });
@@ -162,6 +162,23 @@ describe('Skeleton', () => {
     avanzar(300);
 
     expect(screen.getByRole('status')).toHaveClass('visually-hidden');
+  });
+
+  test('el status no está adentro de la región ocupada (aria-busy)', () => {
+    const { container } = render(<Skeleton etiqueta="Cargando proyectos…" />);
+    avanzar(300);
+
+    const ocupada = container.querySelector('[aria-busy="true"]');
+    const estado = screen.getByRole('status');
+    expect(estado).toHaveTextContent('Cargando proyectos…');
+    expect(ocupada).not.toContainElement(estado);
+  });
+
+  test('el status tampoco queda adentro de la región ocupada con detalle visible', () => {
+    const { container } = render(<Skeleton etiqueta="Cargando…" detalle="Puede tardar un poco." />);
+    avanzar(300);
+
+    expect(container.querySelector('[aria-busy]')).not.toContainElement(screen.getByRole('status'));
   });
 
   test('el retraso se puede cambiar', () => {
