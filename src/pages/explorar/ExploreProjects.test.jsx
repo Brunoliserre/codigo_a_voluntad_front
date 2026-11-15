@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -10,21 +10,25 @@ import { paginar } from '../../mocks/respuestas.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
 import { server } from '../../mocks/server.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
-import ExploreProjects from './ExploreProjects.jsx';
+import ExploreProjects, { ESPERA_BUSQUEDA_MS } from './ExploreProjects.jsx';
 import entrada from './ExploreProjects.catalogo.jsx';
 
 beforeAll(() => {
   window.scrollTo = vi.fn();
 });
 
-/** La pantalla en /proyectos con un router de memoria: `router.state.location` es la URL. */
+/**
+ * La pantalla en /proyectos con un router de memoria: `router.state.location` es la URL. Con una lista de URL, el
+ * historial empieza en la última.
+ */
 function montar(url = '/proyectos') {
+  const entradas = Array.isArray(url) ? url : [url];
   const router = createMemoryRouter(
     [
       { path: '/proyectos', element: <ExploreProjects /> },
       { path: '/proyectos/:id', element: <p>Página del proyecto</p> },
     ],
-    { initialEntries: [url] }
+    { initialEntries: entradas, initialIndex: entradas.length - 1 }
   );
   renderConQuery(<RouterProvider router={router} />);
   return router;
@@ -188,6 +192,20 @@ describe('Explorar proyectos: vacíos', () => {
     expect(parametros(router).has('q')).toBe(false);
     expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Buscar proyectos' })).toHaveValue('');
+    // El botón del vacío desapareció: el foco quedó en el título de la lista, no en el <body>
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toHaveFocus();
+  });
+
+  test('con 0 resultados y ?pagina=5 muestra el vacío y borra la página de la URL con replace', async () => {
+    server.use(escenarios.vacio('/api/proyectos'));
+    const router = montar('/proyectos?orden=antiguos&pagina=5');
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no hay proyectos publicados' })
+    ).toBeInTheDocument();
+    await waitFor(() => expect(parametros(router).has('pagina')).toBe(false));
+    expect(parametros(router).get('orden')).toBe('antiguos');
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(screen.getByRole('status')).toHaveTextContent('');
   });
 
   test('sin proyectos publicados lo dice y, sin sesión, invita a sumar un colectivo', async () => {
@@ -200,6 +218,73 @@ describe('Explorar proyectos: vacíos', () => {
       'href',
       '/registro/colectivo'
     );
+  });
+});
+
+describe('Explorar proyectos: foco, búsqueda y habilidades desconocidas', () => {
+  test('«Limpiar filtros» del contador deja el foco en el título de la lista', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?estado=PAUSADO');
+    await screen.findByText('Mostrando 1 a 1 de 1 proyecto');
+
+    const delContador = screen
+      .getAllByRole('button', { name: 'Limpiar filtros' })
+      .find((boton) => !boton.hasAttribute('data-solo-escritorio'));
+    await user.click(delContador);
+    expect(parametros(router).has('estado')).toBe(false);
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+    expect(delContador).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toHaveFocus();
+  });
+
+  test('una búsqueda pendiente no pisa un «atrás»', async () => {
+    const user = userEvent.setup();
+    const router = montar(['/proyectos?q=huertas', '/proyectos?q=turnos']);
+    const campo = screen.getByRole('searchbox', { name: 'Buscar proyectos' });
+    expect(campo).toHaveValue('turnos');
+
+    await user.type(campo, ' y más');
+    await act(() => router.navigate(-1));
+    expect(parametros(router).get('q')).toBe('huertas');
+    expect(campo).toHaveValue('huertas');
+
+    // Pasado el tiempo de espera, la búsqueda que había quedado pendiente no se aplica
+    await act(() => new Promise((listo) => setTimeout(listo, ESPERA_BUSQUEDA_MS + 200)));
+    expect(parametros(router).get('q')).toBe('huertas');
+    expect(campo).toHaveValue('huertas');
+  });
+
+  test('un código de habilidad que no está en el catálogo no cuenta como filtro ni viaja a la API', async () => {
+    const pedidos = conMuchosProyectos(3);
+    montar('/proyectos?habilidades=no_existe');
+    expect(await screen.findByText('Mostrando 1 a 3 de 3 proyectos')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Habilidades' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Limpiar/ })).not.toBeInTheDocument();
+    expect(pedidos.length).toBeGreaterThan(0);
+    for (const pedido of pedidos) expect(pedido.has('habilidades')).toBe(false);
+  });
+
+  test('con habilidades en la URL, la lista espera al catálogo y manda solo los códigos conocidos', async () => {
+    const pedidos = conMuchosProyectos(3);
+    server.use(escenarios.cargando('/api/habilidades', { ms: 150 }));
+    montar('/proyectos?habilidades=no_existe&habilidades=diseno_ux_ui');
+    expect(await screen.findByText('Mostrando 1 a 3 de 3 proyectos')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Habilidades: Diseño UX/UI' })).toBeInTheDocument();
+    expect(pedidos.map((pedido) => pedido.get('habilidades'))).toEqual(['["diseno_ux_ui"]']);
+  });
+
+  test('si el catálogo de habilidades falla, las de la URL no se mandan ni cuentan como filtro', async () => {
+    const pedidos = conMuchosProyectos(3);
+    server.use(escenarios.errorDeRed('/api/habilidades'));
+    montar('/proyectos?habilidades=diseno_ux_ui');
+    expect(await screen.findByText('Mostrando 1 a 3 de 3 proyectos')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('status', {
+        name: 'No pudimos cargar todas las opciones de los filtros',
+      })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Limpiar/ })).not.toBeInTheDocument();
+    for (const pedido of pedidos) expect(pedido.has('habilidades')).toBe(false);
   });
 });
 
@@ -242,6 +327,33 @@ describe('Explorar proyectos: errores', () => {
       })
     ).toBeInTheDocument();
     expect(document.title).toBe('Sin permiso · Código a Voluntad');
+  });
+
+  test('un 401 muestra «Tu sesión venció» y el ingreso vuelve a la misma URL, con su página', async () => {
+    conMuchosProyectos(30);
+    server.use(escenarios.sinSesion('/api/proyectos'));
+    montar('/proyectos?estado=ACTIVO&pagina=2');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tu sesión venció' })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Ingresar de nuevo' })).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/proyectos?estado=ACTIVO&pagina=2')}`
+    );
+    expect(document.title).toBe('Sesión vencida · Código a Voluntad');
+  });
+
+  test('un 500 va en el aviso de la lista, no reemplaza la pantalla', async () => {
+    server.use(escenarios.errorDelServidor('/api/proyectos'));
+    montar();
+    expect(
+      await screen.findByRole('alert', { name: 'No pudimos cargar los proyectos' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Explorar proyectos' })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Explorar proyectos · Código a Voluntad');
   });
 
   test('si fallan las opciones de los filtros, la lista sigue y se puede reintentar', async () => {

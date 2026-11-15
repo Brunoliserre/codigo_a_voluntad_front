@@ -1,3 +1,4 @@
+import { leerPagina } from '../../components/Pagination/paginas.js';
 import { EstadoProyecto, ORDENES } from '../../lib/enums.js';
 
 /**
@@ -9,12 +10,16 @@ import { EstadoProyecto, ORDENES } from '../../lib/enums.js';
  *             &aceptaPostulaciones=true&provincia=14&orden=antiguos&pagina=2
  *
  * - `q`: el texto tal como se escribió (hasta 100 caracteres, el máximo del backend); el hook lo recorta al pedir.
- * - `habilidades`: un parámetro por código (no ids), en el orden de las opciones.
+ * - `habilidades`: un parámetro por código (no ids), en el orden de las opciones. Un código que no está en el
+ *   catálogo de habilidades (un enlace viejo, un error de tipeo) no cuenta como filtro ni viaja a la API: ver
+ *   depurarFiltros.
  * - `estado`: un valor de EstadoProyecto. Uno desconocido se ignora (el backend respondería 400).
  * - `aceptaPostulaciones`: solo `true` (la casilla «Solo los que reciben postulaciones»). Otro valor se ignora.
  * - `provincia`: id de Geo de dos cifras ('14'). Otro formato se ignora.
  * - `orden`: solo se escribe si no es el del backend (`recientes`).
- * - `pagina`: desde 1. Lo que no es un entero mayor que 0 cuenta como la 1. Cambiar un filtro la borra (página 1).
+ * - `pagina`: desde 1, con la regla común de leerPagina (src/components/Pagination/paginas.js): lo que no es un
+ *   número cuenta como la 1 y un decimal se trunca. Cambiar un filtro la borra (página 1). Una página más allá de
+ *   la última la corrige usePaginaEnRango.
  */
 
 export const LIMITE = 12;
@@ -34,11 +39,6 @@ const ORDENES_VALIDOS = Object.values(ORDENES);
 const ESTADOS_VALIDOS = Object.values(EstadoProyecto);
 const ID_DE_PROVINCIA = /^\d{2}$/;
 
-const entero = (texto) => {
-  const numero = Number(texto);
-  return Number.isInteger(numero) && numero >= 1 ? numero : 1;
-};
-
 /** Lee los filtros de la URL. Lo inválido se descarta, nunca llega al backend. */
 export function leerFiltros(parametros) {
   const estado = parametros.get(P.ESTADO);
@@ -52,11 +52,36 @@ export function leerFiltros(parametros) {
     aceptaPostulaciones: parametros.get(P.ACEPTA) === 'true',
     provincia: provincia && ID_DE_PROVINCIA.test(provincia) ? provincia : null,
     orden: ORDENES_VALIDOS.includes(orden) ? orden : ORDENES.RECIENTES,
-    pagina: entero(parametros.get(P.PAGINA)),
+    pagina: leerPagina(parametros),
   };
 }
 
-/** Si hay algún filtro o búsqueda (el orden no cuenta: no deja nada afuera). */
+/**
+ * Los filtros que de verdad filtran: las habilidades quedan solo con los códigos del catálogo (`codigosConocidos`,
+ * los `codigo` de useHabilidades). Sin catálogo (todavía no llegó o falló) no queda ninguna: un código que no se
+ * puede comprobar no se manda ni cuenta como filtro, porque el chip no lo mostraría y «Limpiar filtros» aparecería
+ * sin nada a la vista que limpiar. Mientras el catálogo carga, la pantalla espera antes de pedir la lista (ver
+ * esperaElCatalogo) para no descartar un código bueno.
+ *
+ * @param {ReturnType<typeof leerFiltros>} filtros
+ * @param {string[] | undefined} codigosConocidos
+ */
+export function depurarFiltros(filtros, codigosConocidos) {
+  const conocidos = new Set(codigosConocidos ?? []);
+  return { ...filtros, habilidades: filtros.habilidades.filter((codigo) => conocidos.has(codigo)) };
+}
+
+/**
+ * Si la lista tiene que esperar al catálogo de habilidades antes de pedirse: la URL trae habilidades y el catálogo
+ * todavía no llegó. Si falló, no se espera (las habilidades se descartan y el aviso ofrece reintentar).
+ *
+ * @param {ReturnType<typeof leerFiltros>} filtros Los leídos de la URL, sin depurar.
+ * @param {{ isPending: boolean }} habilidades La consulta de useHabilidades.
+ */
+export const esperaElCatalogo = (filtros, habilidades) =>
+  filtros.habilidades.length > 0 && habilidades.isPending;
+
+/** Si hay algún filtro o búsqueda (el orden no cuenta: no deja nada afuera). Va con los filtros ya depurados. */
 export const hayFiltros = (filtros) =>
   filtros.q.trim() !== '' ||
   filtros.habilidades.length > 0 ||
@@ -65,13 +90,11 @@ export const hayFiltros = (filtros) =>
   Boolean(filtros.provincia);
 
 /**
- * Los filtros tal como los espera useProyectos (src/api/proyectos.js). `codigosConocidos`, si ya llegaron las
- * habilidades, deja afuera los códigos que no existen (un enlace viejo): no filtrarían nada visible en el chip.
+ * Los filtros tal como los espera useProyectos (src/api/proyectos.js), depurados contra el catálogo de habilidades
+ * (depurarFiltros): un código desconocido nunca llega a la API.
  */
 export function filtrosParaLaApi(filtros, codigosConocidos) {
-  const habilidades = codigosConocidos
-    ? filtros.habilidades.filter((codigo) => codigosConocidos.includes(codigo))
-    : filtros.habilidades;
+  const { habilidades } = depurarFiltros(filtros, codigosConocidos);
   return {
     q: filtros.q,
     habilidades,
@@ -111,10 +134,3 @@ export const sinFiltros = (parametros) =>
     [P.ACEPTA]: null,
     [P.PROVINCIA]: null,
   });
-
-/** «Mostrando 1 a 12 de 57 proyectos»: los números del tramo a partir del sobre paginado. */
-export function tramoDe(sobre) {
-  if (!sobre || sobre.total === 0) return null;
-  const desde = (sobre.pagina - 1) * sobre.limite + 1;
-  return { desde, hasta: desde + sobre.resultados.length - 1, total: sobre.total };
-}
