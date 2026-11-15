@@ -445,6 +445,31 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button', { name: 'Habilidades: Diseño UX/UI' })).toHaveFocus();
   });
 
+  test('con ayuda, el panel la dice y la conecta como descripción (hoja y desplegable)', async () => {
+    const user = userEvent.setup();
+    const AYUDA = 'Incluye a los colectivos de alcance nacional.';
+    for (const modo of ['hoja', 'desplegable']) {
+      const { unmount } = render(<Pantalla modo={modo} ayuda={AYUDA} />);
+      await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+      const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+      expect(within(panel).getByText(AYUDA)).toBeVisible();
+      expect(panel).toHaveAccessibleDescription(AYUDA);
+      await user.keyboard('{Escape}');
+      unmount();
+    }
+  });
+
+  test('sin ayuda, el panel no dibuja descripción', async () => {
+    const user = userEvent.setup();
+    for (const modo of ['hoja', 'desplegable']) {
+      const { unmount } = render(<Pantalla modo={modo} />);
+      await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+      expect(screen.getByRole('dialog', { name: 'Habilidades' })).not.toHaveAccessibleDescription();
+      await user.keyboard('{Escape}');
+      unmount();
+    }
+  });
+
   test('cada variante del catálogo se monta con su chip', () => {
     for (const variante of entrada.variantes) {
       const Render = variante.render;
@@ -484,5 +509,23 @@ describe('FilterBar', () => {
 
     expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Habilidades' })).toHaveFocus();
+  });
+
+  test('con limpiarEnCelular en false, el botón de la barra se marca para ocultarse en el celular', () => {
+    render(
+      <FilterBar hayFiltrosActivos onLimpiarFiltros={() => {}} limpiarEnCelular={false}>
+        <FilterChip etiqueta="Habilidades" opciones={HABILIDADES} modo="desplegable" />
+      </FilterBar>
+    );
+    expect(screen.getByRole('button', { name: 'Limpiar filtros', hidden: true })).toHaveAttribute(
+      'data-solo-escritorio'
+    );
+  });
+
+  test('por defecto, «Limpiar filtros» se ve en todos los anchos', () => {
+    render(<Barra />);
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).not.toHaveAttribute(
+      'data-solo-escritorio'
+    );
   });
 });
