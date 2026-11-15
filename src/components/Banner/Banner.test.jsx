@@ -41,6 +41,14 @@ describe('Banner', () => {
     expect(onReintentar).not.toHaveBeenCalled();
   });
 
+  test('«Reintentar» es un Button de contorno chico', () => {
+    render(<Banner titulo="Sin conexión" onReintentar={() => {}} />);
+
+    const boton = screen.getByRole('button', { name: 'Reintentar' });
+    expect(boton).toHaveAttribute('data-variante', 'contorno');
+    expect(boton).toHaveAttribute('data-tamano', 'chico');
+  });
+
   test('sin onReintentar no hay botón', () => {
     render(<Banner titulo="No pudimos cargar el proyecto" />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

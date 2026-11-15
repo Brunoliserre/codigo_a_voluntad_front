@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import Button from '../Button/Button.jsx';
 import styles from './Banner.module.css';
 
 // Íconos provisorios hasta que exista Icon (D21): acompañan al título, que ya dice el estado en palabras.
@@ -38,7 +39,7 @@ const ROLES = { alerta: 'alert', estado: 'status', ninguno: undefined };
  * @param {import('react').ReactNode} [props.children] Qué hacer: «Revisá tu conexión y probá de nuevo».
  * @param {() => void} [props.onReintentar] Si está, aparece el botón de reintentar.
  * @param {string} [props.textoReintentar] Texto de ese botón. Por defecto, «Reintentar».
- * @param {boolean} [props.reintentando] Mientras se reintenta: el botón dice `textoReintentando` y no responde.
+ * @param {boolean} [props.reintentando] Mientras se reintenta: el botón (Button con `cargando`) dice `textoReintentando` y no responde.
  * @param {string} [props.textoReintentando] Por defecto, «Reintentando…».
  * @param {import('react').ReactNode} [props.acciones] Otras salidas, en general enlaces: «Revisar en Mi actividad».
  * @param {'alerta' | 'estado' | 'ninguno'} [props.anuncio] Ver arriba.
@@ -83,17 +84,15 @@ export default function Banner({
       {hayBotones && (
         <div className={styles.botones}>
           {onReintentar && (
-            <button
-              type="button"
-              className={styles.boton}
-              aria-disabled={reintentando || undefined}
-              aria-busy={reintentando || undefined}
-              onClick={() => {
-                if (!reintentando) onReintentar();
-              }}
+            <Button
+              variante="contorno"
+              tamano="chico"
+              cargando={reintentando}
+              textoCargando={textoReintentando}
+              onClick={onReintentar}
             >
-              {reintentando ? textoReintentando : textoReintentar}
-            </button>
+              {textoReintentar}
+            </Button>
           )}
           {acciones}
         </div>

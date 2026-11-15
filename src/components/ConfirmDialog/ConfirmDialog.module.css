@@ -70,72 +70,14 @@
   stroke-linecap: round;
 }
 
-/* La opción segura queda a la derecha en escritorio y abajo al partirse en el celular (wrap-reverse). */
+/* Los botones se alinean a la derecha y la opción segura (primera en el DOM) queda a la izquierda en escritorio; al
+   partirse en el celular, wrap-reverse la pasa abajo. */
 .botones {
   display: flex;
   flex-wrap: wrap-reverse;
   justify-content: flex-end;
   gap: var(--esp-2);
   margin-top: var(--esp-4);
-}
-
-/* Botones: los de .btn de la maqueta. Se reemplazan por Button (N-103) cuando exista. */
-.boton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--esp-2);
-  min-height: var(--toque-objetivo);
-  min-width: var(--toque-minimo);
-  padding: var(--esp-2) var(--esp-5);
-  border: 0;
-  border-radius: var(--radio-pildora);
-  font: inherit;
-  font-weight: var(--peso-fuerte);
-  line-height: var(--interlineado-compacto);
-  cursor: pointer;
-  background: var(--color-superficie-alt);
-  color: var(--color-texto);
-  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
-}
-
-.boton:hover {
-  background: var(--color-superficie-fuerte);
-}
-
-.principal {
-  background: var(--color-accion);
-  color: var(--color-accion-texto);
-}
-
-.principal:hover {
-  background: var(--color-accion-hover);
-}
-
-.peligro,
-.peligro:hover {
-  background: var(--color-peligro-fondo);
-  color: var(--color-peligro-texto);
-}
-
-.boton[aria-disabled='true'] {
-  cursor: not-allowed;
-}
-
-/* Enviando: el texto cambia («Retirando…») y un indicador gira al lado; con «reducir movimiento» no gira. */
-.boton[aria-busy='true'] {
-  cursor: progress;
-}
-
-.boton[aria-busy='true']::before {
-  content: '';
-  flex: none;
-  width: var(--spinner-tamano);
-  height: var(--spinner-tamano);
-  border-radius: var(--radio-circulo);
-  border: var(--spinner-trazo) solid currentColor;
-  border-right-color: transparent;
-  animation: girar var(--motion-duracion-giro) linear infinite;
 }
 
 /* Movimiento (A2: blando): escala leve + fundido al entrar, fundido al salir. Radix espera el fin de la animación
@@ -175,21 +117,9 @@
   }
 }
 
-@keyframes girar {
-  to {
-    rotate: 1turn;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .velo[data-state],
-  .dialogo[data-state],
-  .boton {
-    animation: none;
-    transition: none;
-  }
-
-  .boton[aria-busy='true']::before {
+  .dialogo[data-state] {
     animation: none;
   }
 }

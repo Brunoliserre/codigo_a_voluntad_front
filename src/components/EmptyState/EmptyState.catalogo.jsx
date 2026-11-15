@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
+import Button from '../Button/Button.jsx';
 import EmptyState from './EmptyState.jsx';
-import estilos from './EmptyState.catalogo.module.css';
 
 export default {
   titulo: 'EmptyState',
   grupo: 'Componentes',
   descripcion:
-    'Qué significa que no haya nada y qué se puede hacer. Las acciones entran por children: acá son enlaces con aspecto de botón hasta que exista Button.',
+    'Qué significa que no haya nada y qué se puede hacer. Las acciones entran por children: acá son Button con as={Link}: el principal primero y el de contorno después.',
   variantes: [
     {
       nombre: 'Con una acción',
@@ -16,9 +16,9 @@ export default {
           titulo="Todavía no te postulaste a ningún proyecto"
           descripcion="Cuando te postules, vas a ver acá cómo va cada postulación."
         >
-          <Link className={estilos.boton} to="/proyectos">
+          <Button as={Link} variante="principal" to="/proyectos">
             Explorar proyectos
-          </Link>
+          </Button>
         </EmptyState>
       ),
     },
@@ -30,12 +30,12 @@ export default {
           titulo="No encontramos proyectos con esos filtros"
           descripcion="Probá con otra búsqueda, sacá algún perfil o buscá por una palabra más general."
         >
-          <Link className={estilos.boton} to="/proyectos">
+          <Button as={Link} variante="principal" to="/proyectos">
             Limpiar filtros
-          </Link>
-          <Link className={`${estilos.boton} ${estilos.contorno}`} to="/">
+          </Button>
+          <Button as={Link} variante="contorno" to="/">
             Volver al inicio
-          </Link>
+          </Button>
         </EmptyState>
       ),
     },
@@ -62,9 +62,9 @@ export default {
           titulo="Este proyecto todavía no tiene perfiles"
           descripcion="El colectivo todavía no cargó qué perfiles busca, así que por ahora no hay dónde postularse."
         >
-          <Link className={estilos.boton} to="/proyectos">
+          <Button as={Link} variante="principal" to="/proyectos">
             Explorar otros proyectos
-          </Link>
+          </Button>
         </EmptyState>
       ),
     },
@@ -76,9 +76,9 @@ export default {
           titulo="Todavía no hay ninguna postulación recibida para el proyecto de registro de raciones y donaciones del comedor"
           descripcion="Cuando alguien se postule a uno de los perfiles que buscan, la postulación va a aparecer en esta lista con sus habilidades y la fecha en la que llegó, para que puedas revisarla con calma."
         >
-          <Link className={estilos.boton} to="/proyectos">
+          <Button as={Link} variante="principal" to="/proyectos">
             Explorar otros proyectos de la comunidad que buscan colaboradores
-          </Link>
+          </Button>
         </EmptyState>
       ),
     },

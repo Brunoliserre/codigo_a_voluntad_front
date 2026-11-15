@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import Button from '../Button/Button.jsx';
 import styles from './ErrorPage.module.css';
 
 // Textos de cada tipo. Dicen qué pasó y cómo seguir, sin códigos ni jerga (lineamientos 5.2).
@@ -91,13 +92,14 @@ export default function ErrorPage({
       {enlaces.length > 0 && (
         <div className={styles.acciones}>
           {enlaces.map(({ texto, href }, i) => (
-            <Link
+            <Button
               key={`${href}-${texto}`}
+              as={Link}
               to={href}
-              className={i === 0 ? `${styles.accion} ${styles.principal}` : styles.accion}
+              variante={i === 0 ? 'principal' : 'contorno'}
             >
               {texto}
-            </Link>
+            </Button>
           ))}
         </div>
       )}

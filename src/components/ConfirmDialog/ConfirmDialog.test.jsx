@@ -49,6 +49,36 @@ describe('ConfirmDialog', () => {
     expect(within(dialogo).getByRole('button', { name: 'Mantener postulación' })).toHaveFocus();
   });
 
+  test('los botones son Button: la opción segura es secundaria y confirmar es peligro-lleno o principal', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Retirar />);
+    await user.click(screen.getByRole('button', { name: 'Retirar postulación' }));
+    let dialogo = screen.getByRole('dialog');
+    expect(within(dialogo).getByRole('button', { name: 'Mantener postulación' })).toHaveAttribute(
+      'data-variante',
+      'secundario'
+    );
+    expect(within(dialogo).getByRole('button', { name: 'Retirar postulación' })).toHaveAttribute(
+      'data-variante',
+      'peligro-lleno'
+    );
+    unmount();
+
+    render(
+      <ConfirmDialog
+        abierto
+        titulo="¿Finalizar el proyecto?"
+        textoConfirmar="Sí, finalizar"
+        onConfirmar={() => {}}
+      />
+    );
+    dialogo = screen.getByRole('dialog');
+    expect(within(dialogo).getByRole('button', { name: 'Sí, finalizar' })).toHaveAttribute(
+      'data-variante',
+      'principal'
+    );
+  });
+
   test('Esc cierra y el foco vuelve al botón que lo abrió', async () => {
     const user = userEvent.setup();
     render(<Retirar />);

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Link } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
 import EmptyState from './EmptyState.jsx';
+import entrada from './EmptyState.catalogo.jsx';
 
 describe('EmptyState', () => {
   test('muestra el título, la descripción y la acción dentro de una región con nombre', () => {
@@ -47,5 +48,20 @@ describe('EmptyState', () => {
 
     rerender(<EmptyState titulo="A" nivel={9} />);
     expect(screen.getByRole('heading', { level: 6 })).toBeInTheDocument();
+  });
+
+  test('toda variante del catálogo se monta y sus enlaces son Button: el primero principal y los demás de contorno', () => {
+    for (const variante of entrada.variantes) {
+      const Render = variante.render;
+      const { unmount } = render(
+        <MemoryRouter>
+          <Render />
+        </MemoryRouter>
+      );
+      screen.queryAllByRole('link').forEach((enlace, i) => {
+        expect(enlace).toHaveAttribute('data-variante', i === 0 ? 'principal' : 'contorno');
+      });
+      unmount();
+    }
   });
 });

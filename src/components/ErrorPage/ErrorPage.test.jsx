@@ -87,6 +87,14 @@ describe('ErrorPage', () => {
     expect(enlaces[0]).toHaveAttribute('href', '/proyectos/7');
   });
 
+  test('los enlaces son Button: el primero principal y los demás de contorno', () => {
+    montar({ tipo: 'sin-permiso' });
+
+    const [primero, segundo] = screen.getAllByRole('link');
+    expect(primero).toHaveAttribute('data-variante', 'principal');
+    expect(segundo).toHaveAttribute('data-variante', 'contorno');
+  });
+
   test('al montarse el foco va al h1, que es alcanzable por código pero no por Tab', () => {
     montar({ tipo: 'sesion-vencida' });
 

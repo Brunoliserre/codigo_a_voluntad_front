@@ -9,14 +9,15 @@ import styles from './EmptyState.module.css';
  * - `titulo` (obligatorio): lo que pasa, en una frase. Ej.: «Todavía no te postulaste a ningún proyecto».
  * - `descripcion`: qué significa o cómo seguir. Opcional.
  * - `nivel`: nivel del encabezado, de 2 a 6. Por defecto 2: elegí el que sigue al encabezado de la sección.
- * - `children`: la acción posible (un Button o un enlace). Opcional; si hay varias, van una al lado de la otra.
+ * - `children`: la acción posible (un Button, con `as={Link}` si navega). Opcional; si hay varias, van una al lado de la otra: la primera
+ *   `principal` y las demás `contorno`.
  *   El botón dice qué pasa («Explorar proyectos»), no «Aceptar».
  *
  * Es una `<section>` nombrada por su título, así los lectores de pantalla la encuentran como región.
  *
  * @example
  * <EmptyState titulo="Todavía no te postulaste a ningún proyecto" descripcion="Cuando te postules, vas a ver acá cómo va cada una.">
- *   <Link to="/proyectos">Explorar proyectos</Link>
+ *   <Button as={Link} variante="principal" to="/proyectos">Explorar proyectos</Button>
  * </EmptyState>
  */
 export default function EmptyState({ titulo, descripcion, nivel = 2, children }) {
