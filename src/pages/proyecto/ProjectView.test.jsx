@@ -75,7 +75,15 @@ describe('página de proyecto: camino feliz', () => {
     expect(
       within(lleno).getByText(/El único lugar de este perfil está ocupado/)
     ).toBeInTheDocument();
-    expect(within(lleno).getByText('1 de 1 lugar ocupado')).toBeInTheDocument();
+    // El cupo no repite «cupo completo»: ya lo dicen la píldora y el motivo
+    expect(within(lleno).getByText('1 de 1 lugar ocupado').closest('p')).toHaveTextContent(
+      /^1 de 1 lugar ocupado$/
+    );
+    // El perfil que sí recibe postulaciones dice cuántos lugares quedan
+    const conLugar = postularme.closest('li');
+    expect(within(conLugar).getByText('1 de 2 lugares ocupados').closest('p')).toHaveTextContent(
+      '1 de 2 lugares ocupados · 1 libre'
+    );
 
     // Las habilidades de cada perfil van en listas con nombre (SkillList), las opcionales aparte
     expect(
@@ -96,8 +104,15 @@ describe('página de proyecto: camino feliz', () => {
     const router = montar(ID.proyecto.turnos);
     await titulo('Sistema de turnos para el comedor');
 
-    // Una sección por vez: la de entrada es Perfiles
-    expect(screen.getByRole('heading', { level: 2, name: 'Perfiles' })).toBeInTheDocument();
+    // Una sección por vez: la de entrada es Perfiles. Su título repite la pestaña: queda solo para lectores de
+    // pantalla, igual que el de «El proyecto en marcha», que en el celular es solo la barra de avance.
+    expect(screen.getByRole('heading', { level: 2, name: 'Perfiles' })).toHaveClass(
+      'visually-hidden'
+    );
+    expect(screen.getByRole('heading', { level: 2, name: 'El proyecto en marcha' })).toHaveClass(
+      'visually-hidden'
+    );
+    expect(screen.getByText('De qué se trata y enlaces')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: 'Equipo' })).not.toBeInTheDocument();
 
     const secciones = screen.getByRole('navigation', { name: 'Secciones del proyecto' });
@@ -129,9 +144,12 @@ describe('página de proyecto: camino feliz', () => {
     }));
     montar(ID.proyecto.turnos);
     await titulo('Sistema de turnos para el comedor');
-    for (const nombre of ['Perfiles', 'Equipo', 'Avance y logros']) {
-      expect(screen.getByRole('heading', { level: 2, name: nombre })).toBeInTheDocument();
+    for (const nombre of ['Perfiles', 'Equipo', 'Avance y logros', 'El proyecto en marcha']) {
+      expect(screen.getByRole('heading', { level: 2, name: nombre })).not.toHaveClass(
+        'visually-hidden'
+      );
     }
+    expect(screen.queryByText('De qué se trata y enlaces')).not.toBeInTheDocument();
   });
 });
 
@@ -142,6 +160,10 @@ describe('página de proyecto: sin botón cuando no recibe postulaciones', () =>
     expect(screen.queryByRole('link', { name: /Postularme/ })).not.toBeInTheDocument();
     expect(screen.getByText('Búsqueda cerrada')).toBeInTheDocument();
     expect(screen.getByText(/El colectivo cerró la búsqueda/)).toBeInTheDocument();
+    // Un lugar libre no se ofrece como abierto: el cupo no dice «libre»
+    const perfiles = screen.getByRole('region', { name: 'Perfiles' });
+    expect(within(perfiles).getAllByText(/de \d+ lugar(es)? ocupados?/).length).toBeGreaterThan(0);
+    expect(within(perfiles).queryByText(/libres?$/)).not.toBeInTheDocument();
     // Colectivo de alcance nacional (ubicacion null)
     expect(screen.getByText('Alcance nacional')).toBeInTheDocument();
   });

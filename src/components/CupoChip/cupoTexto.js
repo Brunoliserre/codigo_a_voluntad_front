@@ -12,8 +12,11 @@ function entero(valor) {
  * - resto: «1 libre», «2 libres» o «cupo completo»; null si el perfil no tiene lugares.
  * - Sin límite (`lugares` null o ausente: cupo null en el backend): principal «2 lugares ocupados, sin límite»
  *   (singular: «1 lugar ocupado, sin límite»), `sinLimite` true, `lugares` null, nunca lleno y sin resto.
+ * - `recibePostulaciones: false` (proyecto finalizado, cancelado o pausado, búsqueda cerrada o un perfil que no
+ *   recibe postulaciones): sin resto. «N libres» se leería como un lugar abierto y «cupo completo» ya lo dicen el
+ *   estado y el motivo; queda solo «N de M lugares ocupados». `lleno` y `libres` siguen siendo los reales.
  */
-export function textoCupo(ocupadosCrudos, lugaresCrudos) {
+export function textoCupo(ocupadosCrudos, lugaresCrudos, { recibePostulaciones = true } = {}) {
   if (lugaresCrudos === null || lugaresCrudos === undefined) {
     const ocupados = entero(ocupadosCrudos);
     return {
@@ -31,8 +34,9 @@ export function textoCupo(ocupadosCrudos, lugaresCrudos) {
   const libres = lugares - ocupados;
   const lleno = lugares > 0 && libres === 0;
   let resto = null;
-  if (lleno) resto = 'cupo completo';
-  else if (lugares > 0) resto = `${libres} ${libres === 1 ? 'libre' : 'libres'}`;
+  if (recibePostulaciones && lleno) resto = 'cupo completo';
+  else if (recibePostulaciones && lugares > 0)
+    resto = `${libres} ${libres === 1 ? 'libre' : 'libres'}`;
   return {
     lugares,
     ocupados,

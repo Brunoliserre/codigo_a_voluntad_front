@@ -78,6 +78,15 @@ describe('ProjectCard', () => {
     expect(nombres.length).toBeGreaterThan(0);
   });
 
+  test('sin recibir postulaciones el rótulo de las habilidades no dice que busca', () => {
+    for (const id of [ID.proyecto.catalogoBibliotecas, ID.proyecto.portalCooperativas]) {
+      const { unmount } = montar(proyecto(id));
+      expect(screen.getByRole('list', { name: 'Habilidades' })).toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Habilidades que busca' })).toBeNull();
+      unmount();
+    }
+  });
+
   test('sin búsqueda no muestra cupos y dice por qué', () => {
     montar(proyecto(ID.proyecto.catalogoBibliotecas));
 

@@ -41,7 +41,9 @@ export default function ProfileCard({ proyecto, perfil, puedePostularse }) {
       <p className={styles.estado}>
         <StatusPill texto={estado.estado} tono={estado.tono} />
       </p>
-      <CupoPerfil ocupados={ocupados} lugares={perfil.cupo} />
+      {/* Si el perfil no recibe postulaciones, el cupo no dice «libres» (se leería como abierto) ni «cupo completo»
+          (ya lo dicen la píldora y el motivo). */}
+      <CupoPerfil ocupados={ocupados} lugares={perfil.cupo} recibePostulaciones={estado.acepta} />
       <div className={styles.accion}>
         {estado.acepta && puedePostularse ? (
           <Button
