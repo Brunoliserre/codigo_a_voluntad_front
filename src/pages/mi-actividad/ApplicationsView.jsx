@@ -1,5 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Encabezado from '../../catalogo/Encabezado.jsx';
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog.jsx';
@@ -20,8 +22,8 @@ const SUSTANTIVO = ['postulación', 'postulaciones'];
 
 /**
  * Mis postulaciones (N-205) como vista pura: recibe el dato ya pedido y dibuja cada estado. La página
- * (MyApplicationsPage) la conecta con usePostulacionesPropias, la URL y el retiro; /catalogo la dibuja con datos
- * de muestra y sin red.
+ * (MyApplicationsPage) la conecta con usePostulacionesPropias, la URL y el retiro; /catalogo dibuja la página entera
+ * en una muestra (MyApplicationsPage.catalogo.jsx).
  *
  * Estados: con datos, vacío (camino a Explorar), cargando (Skeleton), error de red o del servidor (Banner con
  * «Reintentar», con la lista a la vista si ya había una), sin sesión (401), sin permiso (403) y no existe (404): los
@@ -35,6 +37,10 @@ const SUSTANTIVO = ['postulación', 'postulaciones'];
  * a `onRetirar(postulacion)`, que devuelve una promesa: si se rechaza, el diálogo queda abierto y muestra la frase
  * del error. Si sale bien, el foco va al título de la postulación, que sigue en la lista con su estado nuevo.
  *
+ * Encabezados: el <h1> de la pantalla, el <h2> de la lista y el <h3> de cada tarjeta se escriben con el nivel que
+ * tienen en la app. Dentro de <MuestraDePantalla> de /catalogo bajan solos (src/catalogo/enMuestra.js) y ErrorPage no
+ * mueve el foco al montarse.
+ *
  * Props
  * - `sobre`      el sobre paginado `{ resultados, pagina, limite, total, totalPaginas }`, o undefined si no hay dato.
  * - `cargando`   primera carga: muestra el Skeleton debajo del título.
@@ -43,9 +49,7 @@ const SUSTANTIVO = ['postulación', 'postulaciones'];
  * - `onReintentar`, `reintentando` el botón del Banner.
  * - `orden`, `onOrdenChange(orden)` el desplegable de orden.
  * - `onRetirar(postulacion)` retira una PENDIENTE; devuelve una promesa.
- * - `nivel`      nivel del <h1> (1). La vista del catálogo usa uno mayor: ahí ya hay un <h1> y un <h2> por variante.
  * - `rutaIngreso` adónde lleva «Ingresar de nuevo» en la pantalla de sesión vencida.
- * - `enfocarError` si ErrorPage lleva el foco a su título al montarse (sí por defecto; el catálogo lo apaga).
  */
 export default function ApplicationsView({
   sobre,
@@ -57,10 +61,11 @@ export default function ApplicationsView({
   orden = ORDENES.RECIENTES,
   onOrdenChange,
   onRetirar,
-  nivel = 1,
   rutaIngreso,
-  enfocarError = true,
 }) {
+  const enMuestra = useEnMuestra();
+  const nivelPantalla = useNivelDeTitulo(1);
+  const nivelLista = useNivelDeTitulo(2);
   const idTituloLista = useId();
   const [abierto, setAbierto] = useState(false);
   const [objetivo, setObjetivo] = useState(null);
@@ -76,15 +81,12 @@ export default function ApplicationsView({
         titulo={pantalla.titulo}
         descripcion={pantalla.descripcion}
         rutaIngreso={rutaIngreso}
-        nivelTitulo={nivel}
-        enfocar={enfocarError}
+        nivelTitulo={nivelPantalla}
+        enfocar={!enMuestra}
       />
     );
   }
 
-  const Titulo = `h${Math.min(6, nivel)}`;
-  const nivelLista = Math.min(6, nivel + 1);
-  const TituloLista = `h${nivelLista}`;
   const hayDatos = Boolean(sobre);
   const variasPaginas = hayDatos && sobre.totalPaginas > 1;
 
@@ -114,7 +116,9 @@ export default function ApplicationsView({
 
   return (
     <div className={styles.pantalla}>
-      <Titulo className={styles.titulo}>Mis postulaciones</Titulo>
+      <Encabezado nivel={1} className={styles.titulo}>
+        Mis postulaciones
+      </Encabezado>
       <p className={styles.bajada}>
         Acá ves cómo va cada postulación. Podés retirar una mientras esté pendiente.
       </p>
@@ -153,11 +157,11 @@ export default function ApplicationsView({
         >
           <div className={styles.cabeceraLista}>
             <div className={styles.conteo}>
-              <TituloLista id={idTituloLista} tabIndex={-1} className={styles.tituloLista}>
+              <Encabezado nivel={2} id={idTituloLista} tabIndex={-1} className={styles.tituloLista}>
                 {variasPaginas
                   ? textoTramo(tramoDe(sobre), ...SUSTANTIVO)
                   : cantidadDe(sobre.total, ...SUSTANTIVO)}
-              </TituloLista>
+              </Encabezado>
               <p className={styles.resumen}>
                 {variasPaginas && 'En esta página: '}
                 {resumenDeEstados(sobre.resultados)}
@@ -179,7 +183,6 @@ export default function ApplicationsView({
               <li key={postulacion.id}>
                 <ApplicationItem
                   postulacion={postulacion}
-                  nivel={nivelLista + 1}
                   onRetirar={abrirRetiro}
                   registrarTitulo={registrarTitulo}
                 />

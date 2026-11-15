@@ -2,12 +2,13 @@ import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ErrorDeApi } from '../../api/cliente.js';
 import { errorSinSesion } from '../../api/consulta.js';
+import { useEnMuestra } from '../../catalogo/enMuestra.js';
 import { usePostulacionesPropias, useRetirarPostulacion } from '../../api/postulaciones.js';
 import useToast from '../../components/Toast/useToast.js';
 import { ORDENES } from '../../lib/enums.js';
 import { CodigoDeError, FRASES } from '../../lib/errores.js';
-import useTituloDocumento from '../../layout/useTituloDocumento.js';
 import useSesion from '../../sesion/useSesion.js';
+import TituloDePestana from '../errores/TituloDePestana.jsx';
 import ApplicationsView from './ApplicationsView.jsx';
 import { pantallaDeError } from './pantallasDeError.js';
 import { leerOrden, leerPagina } from './postulaciones.js';
@@ -68,8 +69,9 @@ export default function MyApplicationsPage() {
   else if (!cargandoSesion && !usuario?.colaboradoraId) error = errorSinPermiso();
   const pantalla = pantallaDeError(error);
 
-  // El título de la pestaña dice lo mismo que el <h1> de cada estado.
-  useTituloDocumento(pantalla?.titulo ?? 'Mis postulaciones');
+  // El título de la pestaña dice lo mismo que el <h1> de cada estado. En una muestra de /catalogo no se toca.
+  const enMuestra = useEnMuestra();
+  const tituloDePestana = enMuestra ? null : (pantalla?.titulo ?? 'Mis postulaciones');
 
   function cambiarOrden(siguiente) {
     setParametros((anteriores) => {
@@ -90,17 +92,20 @@ export default function MyApplicationsPage() {
   }
 
   return (
-    <ApplicationsView
-      sobre={pantalla || fueraDeRango ? undefined : consulta.data}
-      cargando={cargandoSesion || fueraDeRango || (!error && consulta.isPending)}
-      actualizando={consulta.isPlaceholderData}
-      error={error}
-      onReintentar={() => consulta.refetch()}
-      reintentando={consulta.isFetching}
-      orden={orden}
-      onOrdenChange={cambiarOrden}
-      onRetirar={retirarPostulacion}
-      rutaIngreso={`/ingresar?volver=${encodeURIComponent(pathname + search)}`}
-    />
+    <>
+      <TituloDePestana titulo={tituloDePestana} />
+      <ApplicationsView
+        sobre={pantalla || fueraDeRango ? undefined : consulta.data}
+        cargando={cargandoSesion || fueraDeRango || (!error && consulta.isPending)}
+        actualizando={consulta.isPlaceholderData}
+        error={error}
+        onReintentar={() => consulta.refetch()}
+        reintentando={consulta.isFetching}
+        orden={orden}
+        onOrdenChange={cambiarOrden}
+        onRetirar={retirarPostulacion}
+        rutaIngreso={`/ingresar?volver=${encodeURIComponent(pathname + search)}`}
+      />
+    </>
   );
 }
