@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import { inicioDe } from '../../layout/destinos.js';
 import destinoSeguro from '../../sesion/destinoSeguro.js';
@@ -22,24 +23,24 @@ const SIN_ORIGEN = `${MOTIVO} Ingresá de nuevo para seguir.`;
  *   botón lleva a `/ingresar` y el texto no promete volver a ningún lado (sin redirección abierta).
  * - «Ir al inicio» lleva al inicio del rol de la sesión (D28) o, sin sesión, a la portada.
  * - Sobre ErrorPage (`tipo="sesion-vencida"`): pone el <h1> «Tu sesión venció» y le da el foco al montarse. La
- *   pestaña dice «Sesión vencida» (el nombre del mapa del sitio).
+ *   pestaña dice «Sesión vencida» (el nombre del mapa del sitio). En una muestra de /catalogo baja el título a
+ *   <h3>, no mueve el foco ni toca la pestaña (src/catalogo/enMuestra.js).
  *
  * Props (todas opcionales)
- * - `volver`         la ruta de origen, si no viene en la URL (la usa ErrorDePantalla para un 401 y /catalogo).
+ * - `volver`         la ruta de origen, si no viene en la URL (la usa ErrorDePantalla para un 401).
  *                    Por defecto, el `?volver=` de la URL. También se valida.
  * - `rutaInicio`     por defecto, el inicio del rol.
  * - `tituloPestana`  por defecto «Sesión vencida». `null`: no toca la pestaña.
- * - `nivelTitulo`, `enfocar` los de ErrorPage; solo /catalogo los cambia.
  */
 export default function SesionVencida({
   volver: volverPedido,
   rutaInicio,
   tituloPestana = 'Sesión vencida',
-  nivelTitulo,
-  enfocar,
 }) {
   const [parametros] = useSearchParams();
   const { usuario } = useSesion();
+  const enMuestra = useEnMuestra();
+  const nivelTitulo = useNivelDeTitulo(1);
   const volver = destinoSeguro(volverPedido ?? parametros.get('volver'));
   return (
     <>
@@ -50,7 +51,7 @@ export default function SesionVencida({
         rutaIngreso={volver ? `/ingresar?volver=${encodeURIComponent(volver)}` : '/ingresar'}
         rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
         nivelTitulo={nivelTitulo}
-        enfocar={enfocar}
+        enfocar={!enMuestra}
       />
     </>
   );

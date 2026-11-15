@@ -20,7 +20,7 @@ import SinPermiso from './SinPermiso.jsx';
  * - `error`, `onReintentar`, `reintentando`  los de ErrorDeRed. `onReintentar` y `reintentando` solo los usa ese.
  * - `noExiste`   `{ titulo, descripcion, acciones }` para la 404 de un recurso concreto («No encontramos este
  *                proyecto»). Sin él, la 404 genérica.
- * - el resto     (`rutaInicio`, `tituloPestana`, `nivelTitulo`, `enfocar`) pasa a la página que se dibuje.
+ * - el resto     (`rutaInicio`, `tituloPestana`) pasa a la página que se dibuje.
  *
  * @example
  *   const proyecto = useProyecto(id);

@@ -1,9 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import Banner from '../../components/Banner/Banner.jsx';
-import Button from '../../components/Button/Button.jsx';
-// Mismo aspecto que ErrorPage (ver el comentario de la variante «pagina»).
-import estilos from '../../components/ErrorPage/ErrorPage.module.css';
+import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import { inicioDe } from '../../layout/destinos.js';
 import { FRASES } from '../../lib/errores.js';
 import useSesion from '../../sesion/useSesion.js';
@@ -17,13 +14,14 @@ import TituloDePestana from './TituloDePestana.jsx';
  *
  * Dos variantes (`variante`):
  * - `'pagina'` (por defecto): la pantalla entera. <h1> + qué pasó + «Reintentar» e «Ir al inicio». Va dentro del
- *   <main> y de un Router; le da el foco al <h1> al montarse (ErrorPage hace lo mismo) y pone el título de la
- *   pestaña. Se dibuja con el aspecto de ErrorPage (importa sus clases) y no con el componente porque ErrorPage
- *   solo ofrece enlaces y «Reintentar» es un botón: pendiente de resolver en el catálogo (ErrorPage con una
- *   acción `onClick`).
+ *   <main> y de un Router; le da el foco al <h1> al montarse y pone el título de la pestaña. Es un ErrorPage
+ *   (`tipo="red"`) con el título y la frase de acá: la lógica de «No sabemos si se guardó» queda en este archivo.
  * - `'banner'`: un aviso dentro de la pantalla, que sigue a la vista (Banner, role="alert": montalo recién cuando
  *   falla, no antes). Es el estado «Error de red» de la tabla de estados de los lineamientos; en un formulario,
  *   lo escrito no se pierde porque la pantalla no se desmonta.
+ *
+ * En una muestra de /catalogo la página baja el título a <h3>, no mueve el foco ni toca la pestaña
+ * (src/catalogo/enMuestra.js).
  *
  * Cuando el pedido era un envío y se cortó la conexión (`FRASES.CORTE_AL_ENVIAR`), el título dice «No sabemos si
  * se guardó»: nunca se afirma que se guardó ni que no (lineamientos 4).
@@ -38,7 +36,6 @@ import TituloDePestana from './TituloDePestana.jsx';
  *                    cargar esta sección»).
  * - `rutaInicio`     por defecto, el inicio del rol de la sesión.
  * - `tituloPestana`  solo en la página; por defecto, el título. `null`: no toca la pestaña.
- * - `nivelTitulo`, `enfocar` solo en la página; los de ErrorPage. /catalogo los cambia.
  * - `anuncio`        solo en el banner; el de Banner.
  *
  * @example
@@ -54,17 +51,12 @@ export default function ErrorDeRed({
   titulo,
   rutaInicio,
   tituloPestana,
-  nivelTitulo = 1,
-  enfocar = true,
   anuncio,
 }) {
   const { usuario } = useSesion();
-  const tituloRef = useRef(null);
+  const enMuestra = useEnMuestra();
+  const nivelTitulo = useNivelDeTitulo(1);
   const enPagina = variante !== 'banner';
-
-  useEffect(() => {
-    if (enPagina && enfocar) tituloRef.current?.focus();
-  }, [enPagina, enfocar]);
 
   const frase = error ? (error.frase ?? FRASES.INESPERADO) : FRASES.RED;
   const cortado = frase === FRASES.CORTE_AL_ENVIAR;
@@ -85,33 +77,20 @@ export default function ErrorDeRed({
     );
   }
 
-  const Encabezado = `h${Math.min(6, Math.max(1, nivelTitulo))}`;
   return (
-    <div className={estilos.pagina}>
+    <>
       <TituloDePestana titulo={tituloPestana === undefined ? textoTitulo : tituloPestana} />
-      <Encabezado ref={tituloRef} tabIndex={-1} className={estilos.titulo}>
-        {textoTitulo}
-      </Encabezado>
-      <p className={estilos.descripcion}>{frase}</p>
-      <div className={estilos.acciones}>
-        {onReintentar && (
-          <Button
-            variante="principal"
-            cargando={reintentando}
-            textoCargando="Reintentando…"
-            onClick={onReintentar}
-          >
-            {textoReintentar}
-          </Button>
-        )}
-        <Button
-          as={Link}
-          to={rutaInicio ?? inicioDe(usuario?.rol)}
-          variante={onReintentar ? 'contorno' : 'principal'}
-        >
-          Ir al inicio
-        </Button>
-      </div>
-    </div>
+      <ErrorPage
+        tipo="red"
+        titulo={textoTitulo}
+        descripcion={frase}
+        onReintentar={onReintentar}
+        reintentando={reintentando}
+        textoReintentar={textoReintentar}
+        rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
+        nivelTitulo={nivelTitulo}
+        enfocar={!enMuestra}
+      />
+    </>
   );
 }
