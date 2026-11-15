@@ -1,0 +1,39 @@
+/* Bloque de la portada. Solo tokens. */
+
+.seccion {
+  padding-block: var(--esp-6);
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-5);
+}
+
+.titulos {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+.bajada {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+/* El enlace de salida mide al menos 44 px de alto aunque sea de una línea (lineamientos 6.1). */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  font-weight: var(--peso-fuerte);
+}
