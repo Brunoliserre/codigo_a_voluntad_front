@@ -45,6 +45,14 @@
   min-width: 0;
 }
 
+/* La fila de chips se desliza de costado en el celular (overflow-x: auto), pero no es un bloque contenedor: los
+   textos solo para lectores de los chips con valor («Provincia:», position: absolute) se ubicaban respecto de la
+   página, quedaban fuera del recorte de la fila y la página scrolleaba de costado a 320 px. Con position: relative
+   la fila los contiene y los recorta. */
+.filaDeChips {
+  position: relative;
+}
+
 .casilla {
   margin: 0;
 }
@@ -75,8 +83,7 @@
   font-size: var(--titulo-3);
 }
 
-.contador,
-.nota {
+.contador {
   margin: 0;
   color: var(--color-texto-suave);
   font-size: var(--texto-chico);

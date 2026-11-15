@@ -1,24 +1,86 @@
+import { claves } from '../../api/claves.js';
+import { consultaDeProyectos } from '../../api/proyectos.js';
+import MuestraDePantalla from '../../catalogo/MuestraDePantalla.jsx';
+import {
+  errorDeMuestra,
+  ponerCargando,
+  ponerDatos,
+  ponerError,
+} from '../../catalogo/estadosDeConsulta.js';
 import { Rol } from '../../lib/enums.js';
+import { enCantidad } from '../../mocks/escenarios.js';
+import { db } from '../../mocks/estado.js';
 import { usuarios } from '../../mocks/fixtures/index.js';
+import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
+import { ordenar, paginar } from '../../mocks/respuestas.js';
+import { habilidadDTO, provinciaDTO, proyectoDTO } from '../../mocks/serializadores.js';
 import ExploreProjects from './ExploreProjects.jsx';
-import { errores, muchosProyectos, precargar } from './estadosDeExplorar.js';
-import VistaAislada from './VistaAislada.jsx';
+import { LIMITE, filtrosParaLaApi, leerFiltros } from './filtrosDeExplorar.js';
 
 /*
- * Vista de estados de Explorar (N-202, N-108). Cada variante es la pantalla real con su propia URL y su propia caché
- * precargada, sin red (estadosDeExplorar.js explica por qué no se usa worker.use). Los encabezados empiezan en <h3>
- * porque la vista ya tiene su <h1> y un <h2> por variante (`muestra`).
+ * Vista de estados de Explorar (N-202, N-108). Cada variante es la pantalla real dentro de <MuestraDePantalla>, con
+ * su propia URL y su propia caché precargada SIN RED: en /catalogo todas las variantes se dibujan a la vez y piden lo
+ * mismo (GET /api/proyectos), así que un handler por variante se pisaría con los de las demás. Si en una variante se
+ * cambia un filtro, esa consulta nueva no está precargada y la responde MSW con los fixtures.
+ *
+ * Los datos salen de los fixtures pasados por los mismos serializadores y filtros que usan los handlers de MSW, y la
+ * clave es la misma cuenta que hace la pantalla: tienen la forma exacta del contrato.
  */
+
+const habilidades = () => db.habilidades.map(habilidadDTO);
+const filtrosDe = (ruta) => leerFiltros(new URL(ruta, 'http://catalogo').searchParams);
+
+/** La clave exacta que pide la pantalla para esa URL. */
+function claveDeLaLista(ruta) {
+  const codigos = habilidades().map((h) => h.codigo);
+  return claves.proyectos.listado(consultaDeProyectos(filtrosParaLaApi(filtrosDe(ruta), codigos)));
+}
+
+/** Los proyectos de los fixtures que responderían a esa URL, filtrados y ordenados como el handler de MSW. */
+function proyectosDe(ruta) {
+  const filtros = filtrosDe(ruta);
+  const consulta = {
+    q: filtros.q.trim() || undefined,
+    habilidades: filtros.habilidades.length > 0 ? filtros.habilidades : undefined,
+    estado: filtros.estado ?? undefined,
+    aceptaPostulaciones: filtros.aceptaPostulaciones || undefined,
+    provincia: filtros.provincia ?? undefined,
+  };
+  return ordenar(filtrarProyectos(db.proyectos, consulta), filtros.orden).map(proyectoDTO);
+}
+
+/**
+ * La función `preparar` de una variante. Opciones:
+ * - `lista`: los proyectos de la respuesta (por defecto, los de los fixtures que corresponden a la URL).
+ * - `paginas`: otras URL de la misma lista que también se precargan (la que la pantalla pide al corregir la página).
+ * - `listaCargando` o `listaConError`: en lugar de la lista.
+ * - `opcionesConError`: las habilidades fallan (los chips de habilidades no se dibujan).
+ */
+function precargar(ruta, { lista, paginas = [], listaCargando, listaConError, opcionesConError }) {
+  return (client) => {
+    if (opcionesConError) ponerError(client, claves.catalogos.habilidades(), errorDeMuestra.red());
+    else ponerDatos(client, claves.catalogos.habilidades(), habilidades());
+    ponerDatos(client, claves.catalogos.provincias(), db.provincias.map(provinciaDTO));
+
+    if (listaCargando) return ponerCargando(client, claveDeLaLista(ruta));
+    if (listaConError) return ponerError(client, claveDeLaLista(ruta), listaConError);
+    const proyectos = lista ?? proyectosDe(ruta);
+    for (const otra of [ruta, ...paginas]) {
+      const sobre = paginar(proyectos, { pagina: filtrosDe(otra).pagina, limite: LIMITE });
+      ponerDatos(client, claveDeLaLista(otra), sobre);
+    }
+  };
+}
 
 function Estado({ url, usuario, ...opciones }) {
   return (
-    <VistaAislada url={url} usuario={usuario} preparar={precargar(url, opciones)}>
-      <ExploreProjects muestra />
-    </VistaAislada>
+    <MuestraDePantalla ruta={url} usuario={usuario} preparar={precargar(url, opciones)}>
+      <ExploreProjects />
+    </MuestraDePantalla>
   );
 }
 
-const TREINTA = muchosProyectos(30);
+const TREINTA = enCantidad(db.proyectos.map(proyectoDTO), 30);
 const colaboradora = usuarios.find((usuario) => usuario.rol === Rol.COLABORADORA);
 
 export default {
@@ -81,17 +143,17 @@ export default {
     {
       nombre: 'Error de red',
       descripcion: 'Banner con la frase de la red y «Reintentar» (pide a MSW). Los filtros siguen.',
-      render: () => <Estado url="/proyectos?estado=ACTIVO" listaConError={errores.red()} />,
+      render: () => <Estado url="/proyectos?estado=ACTIVO" listaConError={errorDeMuestra.red()} />,
     },
     {
       nombre: 'Sin permiso (403)',
       descripcion: 'ErrorPage de sin permiso en lugar de la pantalla.',
-      render: () => <Estado url="/proyectos" listaConError={errores.sinPermiso()} />,
+      render: () => <Estado url="/proyectos" listaConError={errorDeMuestra.sinPermiso()} />,
     },
     {
       nombre: 'No existe (404)',
       descripcion: 'ErrorPage de no existe, con Explorar e Inicio.',
-      render: () => <Estado url="/proyectos" listaConError={errores.noEncontrado()} />,
+      render: () => <Estado url="/proyectos" listaConError={errorDeMuestra.noEncontrado()} />,
     },
     {
       nombre: 'Opciones de filtros sin cargar',

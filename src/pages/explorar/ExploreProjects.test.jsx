@@ -98,13 +98,18 @@ describe('Explorar proyectos: camino feliz', () => {
     expect(await screen.findByText('Mostrando 1 a 1 de 1 proyecto')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Estado: Pausado' })).toBeInTheDocument();
 
-    // Hay dos «Limpiar filtros»: el de la fila de chips y el del contador (en el celular). Cualquiera sirve.
-    await user.click(screen.getAllByRole('button', { name: 'Limpiar filtros' })[0]);
+    // Dos «Limpiar filtros» en el HTML, uno por ancho (decisión 10): el de la fila de chips solo desde 48em
+    // (data-solo-escritorio, limpiarEnCelular={false}) y el del contador solo en el celular. jsdom no aplica el CSS.
+    const limpiar = screen.getAllByRole('button', { name: 'Limpiar filtros' });
+    expect(limpiar).toHaveLength(2);
+    expect(limpiar.filter((boton) => boton.hasAttribute('data-solo-escritorio'))).toHaveLength(1);
+    await user.click(limpiar[0]);
     expect(parametros(router).has('estado')).toBe(false);
     expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
   });
 
   test('recargar con filtros en la URL los conserva: chips, casilla, orden y provincia', async () => {
+    const user = userEvent.setup();
     const pedidos = conMuchosProyectos(3);
     montar(
       '/proyectos?habilidades=diseno_ux_ui&aceptaPostulaciones=true&provincia=14&orden=antiguos&q=mapa'
@@ -118,9 +123,15 @@ describe('Explorar proyectos: camino feliz', () => {
       screen.getByRole('checkbox', { name: 'Solo los que reciben postulaciones' })
     ).toBeChecked();
     expect(screen.getByRole('combobox', { name: 'Ordenar por' })).toHaveValue('antiguos');
-    expect(
-      screen.getByText('Incluye los proyectos de colectivos que trabajan en todo el país.')
-    ).toBeInTheDocument();
+
+    // La aclaración de la provincia va como ayuda dentro del panel del chip (la descripción de la hoja)
+    await user.click(screen.getByRole('button', { name: 'Provincia: Córdoba' }));
+    const hoja = await screen.findByRole('dialog', {
+      name: 'Provincia donde trabaja el colectivo',
+    });
+    expect(hoja).toHaveAccessibleDescription(
+      'Incluye los proyectos de colectivos que trabajan en todo el país.'
+    );
 
     // Lo que viaja al backend: la forma de src/api/consulta.js
     const ultimo = pedidos.at(-1);
@@ -300,9 +311,19 @@ describe('vista de estados en /catalogo', () => {
     // «Más allá de la última página» corrigió su propia URL, no la del catálogo
     expect(catalogo.state.location.pathname).toBe('/catalogo/explore-projects');
     expect(catalogo.state.location.search).toBe('');
-    // Cada muestra empieza en <h3>: la vista ya tiene su <h1> y un <h2> por variante
+    // Convención común (enMuestra.js): cada muestra baja dos niveles, así que empieza en <h3>
     expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0);
     expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
+    const conDatos = screen.getByRole('region', { name: 'Con datos' });
+    expect(
+      within(conDatos).getByRole('heading', { level: 3, name: 'Explorar proyectos' })
+    ).toBeInTheDocument();
+    expect(
+      within(conDatos).getByRole('heading', { level: 4, name: 'Proyectos' })
+    ).toBeInTheDocument();
+    // Las tarjetas quedan en <h4> (ProjectCard acepta del 2 al 4)
+    const tarjeta = within(conDatos).getAllByRole('article')[0];
+    expect(within(tarjeta).getByRole('heading', { level: 4 })).toBeInTheDocument();
     expect(pedidos).toEqual([]);
     server.events.removeListener('request:start', anotar);
   });

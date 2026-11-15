@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useHabilidades, useProvincias } from '../../api/catalogos.js';
 import { useProyectos } from '../../api/proyectos.js';
+import Encabezado from '../../catalogo/Encabezado.jsx';
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Checkbox from '../../components/Checkbox/Checkbox.jsx';
@@ -49,12 +51,15 @@ const opcionesDeOrden = opciones(ORDENES);
  *   la URL con `replace` (lineamientos 4).
  * - Los datos salen solo de los hooks de src/api (N-200): useProyectos, useHabilidades y useProvincias.
  * - El <h1> está en todos los estados salvo 403 y 404, donde la pantalla es una ErrorPage (que trae el suyo).
- *
- * Props
- * - `muestra` solo para /catalogo (la vista ya tiene su <h1> y sus <h2>): los encabezados empiezan en <h3>, no se
- *   toca el título de la pestaña y la ErrorPage no se lleva el foco.
+ * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
+ *   useNivelDeTitulo bajan dos niveles en la muestra) y useEnMuestra evita el título de la pestaña y el foco.
  */
-export default function ExploreProjects({ muestra = false }) {
+export default function ExploreProjects() {
+  const enMuestra = useEnMuestra();
+  const nivelDePagina = useNivelDeTitulo(1);
+  const nivelDeVacio = useNivelDeTitulo(3);
+  // ProjectCard acepta del 2 al 4: en la app es 3; en la muestra, el 5 que tocaría queda en 4
+  const nivelDeTarjeta = Math.min(useNivelDeTitulo(3), 4);
   const [parametros, setParametros] = useSearchParams();
   // useId: en /catalogo hay varias pantallas en la misma página
   const idTituloLista = `explorar-${useId()}-proyectos`;
@@ -75,9 +80,6 @@ export default function ExploreProjects({ muestra = false }) {
       : errorDePagina === 404
         ? 'No encontramos esta página'
         : TITULO;
-  const nivel = muestra ? 3 : 1;
-  const Titulo = `h${nivel}`;
-  const Subtitulo = `h${nivel + 1}`;
 
   // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial.
   const fueraDeRango =
@@ -133,7 +135,7 @@ export default function ExploreProjects({ muestra = false }) {
   const conFiltros = hayFiltros(filtros);
   const textoLimpiar = filtros.q.trim() ? 'Limpiar búsqueda y filtros' : 'Limpiar filtros';
 
-  const pestana = muestra ? null : <TituloDePestana titulo={tituloPestana} />;
+  const pestana = enMuestra ? null : <TituloDePestana titulo={tituloPestana} />;
 
   if (errorDePagina) {
     return (
@@ -141,8 +143,8 @@ export default function ExploreProjects({ muestra = false }) {
         {pestana}
         <ErrorPage
           tipo={errorDePagina === 403 ? 'sin-permiso' : 'no-existe'}
-          nivelTitulo={nivel}
-          enfocar={!muestra}
+          nivelTitulo={nivelDePagina}
+          enfocar={!enMuestra}
         />
       </>
     );
@@ -163,7 +165,9 @@ export default function ExploreProjects({ muestra = false }) {
     <div className={styles.pantalla}>
       {pestana}
       <div className={styles.cabeza}>
-        <Titulo className={styles.titulo}>{TITULO}</Titulo>
+        <Encabezado nivel={1} className={styles.titulo}>
+          {TITULO}
+        </Encabezado>
         <p className={styles.bajada}>
           Proyectos de colectivos que necesitan una mano con su software. No hace falta una cuenta
           para mirarlos.
@@ -191,9 +195,11 @@ export default function ExploreProjects({ muestra = false }) {
 
         <div className={styles.chips}>
           <FilterBar
+            className={styles.filaDeChips}
             hayFiltrosActivos={conFiltros}
             onLimpiarFiltros={limpiarFiltros}
             textoLimpiar={textoLimpiar}
+            limpiarEnCelular={false}
           >
             {opcionesDeHabilidades && (
               <FilterChip
@@ -220,6 +226,7 @@ export default function ExploreProjects({ muestra = false }) {
                 opciones={opcionesDeProvincia}
                 valores={filtros.provincia ? [filtros.provincia] : []}
                 onAplicar={(valores) => cambiar({ [P.PROVINCIA]: valores[0] ?? null })}
+                ayuda="Incluye los proyectos de colectivos que trabajan en todo el país."
               />
             )}
             <Checkbox
@@ -257,17 +264,12 @@ export default function ExploreProjects({ muestra = false }) {
       >
         <div className={styles.resultadosCabeza}>
           <div className={styles.resultadosTitulo}>
-            <Subtitulo id={idTituloLista} tabIndex={-1} className={styles.subtitulo}>
+            <Encabezado nivel={2} id={idTituloLista} tabIndex={-1} className={styles.subtitulo}>
               Proyectos
-            </Subtitulo>
+            </Encabezado>
             <p role="status" className={styles.contador}>
               {tramo && !cargando ? textoTramo(tramo, 'proyecto') : ''}
             </p>
-            {filtros.provincia && tramo && !cargando && (
-              <p className={styles.nota}>
-                Incluye los proyectos de colectivos que trabajan en todo el país.
-              </p>
-            )}
             {conFiltros && (
               <Button
                 variante="sutil"
@@ -306,7 +308,7 @@ export default function ExploreProjects({ muestra = false }) {
             {sobre && sobre.total === 0 ? (
               conFiltros ? (
                 <EmptyState
-                  nivel={nivel + 2}
+                  nivel={nivelDeVacio}
                   titulo="No hay proyectos con esta búsqueda y estos filtros"
                   descripcion="Probá con otras palabras o quitá algún filtro para ver más proyectos."
                 >
@@ -316,7 +318,7 @@ export default function ExploreProjects({ muestra = false }) {
                 </EmptyState>
               ) : (
                 <EmptyState
-                  nivel={nivel + 2}
+                  nivel={nivelDeVacio}
                   titulo="Todavía no hay proyectos publicados"
                   descripcion="Los proyectos aparecen acá cuando un colectivo los publica."
                 >
@@ -332,7 +334,7 @@ export default function ExploreProjects({ muestra = false }) {
                 <ul className={styles.lista}>
                   {sobre?.resultados.map((proyecto) => (
                     <li key={proyecto.id}>
-                      <ProjectCard proyecto={proyecto} nivelTitulo={Math.min(nivel + 2, 4)} />
+                      <ProjectCard proyecto={proyecto} nivelTitulo={nivelDeTarjeta} />
                     </li>
                   ))}
                 </ul>
@@ -350,7 +352,7 @@ export default function ExploreProjects({ muestra = false }) {
   );
 }
 
-/** Pone el título de la pestaña. Es un componente aparte para no ponerlo en /catalogo (`muestra`). */
+/** Pone el título de la pestaña. Es un componente aparte para no ponerlo en /catalogo (useEnMuestra). */
 function TituloDePestana({ titulo }) {
   useTituloDocumento(titulo);
   return null;
