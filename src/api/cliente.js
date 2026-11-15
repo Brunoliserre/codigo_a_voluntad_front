@@ -3,6 +3,7 @@ import { FRASES, fraseDeError } from '../lib/errores.js';
 
 /**
  * Cliente HTTP de la API (axios, pauta de la cátedra). Todas las pantallas piden por acá, nunca con fetch suelto.
+ * Es la base de X-10 (cliente de API y manejo global de errores), que es de Bruno: él lo completa.
  *
  * - Base `/api`: en desarrollo Vite lo reenvía al backend (vite.config.js) y en producción Express sirve el front
  *   y la API desde el mismo origen. Así la cookie httpOnly con el JWT viaja sola y no hace falta guardar ni

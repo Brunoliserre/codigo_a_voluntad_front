@@ -33,6 +33,7 @@ Todos bajo `/api`. La sesión viaja en la cookie httpOnly `token`, que dura una 
 - `cuentaGithub` y `cuentaGitlab` son texto libre opcional (`src/schemas/colaboradora.schema.js`, `textoOpcional`): el backend no valida que sea un usuario. El registro pide solo el usuario y el perfil público arma el enlace (`github.com/‹cuenta›`, `gitlab.com/‹cuenta›`). Decidido (decisión 30): si alguien pega la dirección entera, el front la recorta al usuario antes de enviar. Propuesta, no decidida, el detalle de la regla: se queda con lo que sigue a `github.com/` o `gitlab.com/` hasta la primera `/`, `?` o `#`.
 - La persona que colabora se identifica con un alias, o con nombre y apellido. (`FRASES_POR_CODIGO.SIN_IDENTIFICACION` también dice «alias».) Para marcar los avisos externos hace falta aceptar los mensajes internos y cargar un medio de contacto; el medio preferido tiene que ser uno cargado. El backend rechaza cada caso con 400.
 - **Huecos.** B6 (bloque 0 de Tomás, sin X asignado): dos registros simultáneos con el mismo email dan 500 y dejan un perfil huérfano. X-03: sin código estable, el front decide por el status; acá alcanza, porque cada status tiene una sola causa. No hay cambio de email ni de contraseña en ningún endpoint.
+- **Pendiente de verificar en la tanda 0 del paso 2:** el backend (origin/dev 55db682, 15/11) mergeó X-03: los errores traen `codigo`. Donde esta ficha dice «X-03 abierto» o «sin código», se revisa contra el contrato real en esa tanda.
 
 ## 4. Recorrido con desvíos
 
