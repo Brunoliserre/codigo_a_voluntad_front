@@ -62,7 +62,8 @@ export function textoUbicacion(colectivo) {
   return partes.length > 0 ? partes.join(', ') : null;
 }
 
-const pasoLaFecha = (fecha, hoy) => Boolean(fecha) && new Date(fecha) < hoy;
+/** `true` si `fecha` (ISO) ya pasó respecto de `hoy`. Sin fecha, `false`. */
+export const pasoLaFecha = (fecha, hoy) => Boolean(fecha) && new Date(fecha) < hoy;
 
 /** Por qué un perfil no recibe postulaciones (`disponibilidadDelPerfil`). Cada pantalla lo dice con sus palabras. */
 export const Bloqueo = Object.freeze({
@@ -153,9 +154,12 @@ export function estadoDelPerfil(proyecto, perfil, hoy = new Date()) {
     case Bloqueo.BUSQUEDA_VENCIDA:
       return {
         ...CERRADA,
-        motivo: cierre
-          ? `La búsqueda cerró el ${cierre}, así que este perfil no recibe postulaciones.`
-          : 'La búsqueda está cerrada, así que este perfil no recibe postulaciones.',
+        // La fecha solo se dice si ya pasó: con `aceptaPostulaciones: false` y una fecha futura, «cerró el ‹fecha›»
+        // sería falso
+        motivo:
+          cierre && pasoLaFecha(proyecto.busquedaHasta, hoy)
+            ? `La búsqueda cerró el ${cierre}, así que este perfil no recibe postulaciones.`
+            : 'La búsqueda está cerrada, así que este perfil no recibe postulaciones.',
       };
     case Bloqueo.SIN_LUGARES:
       return {

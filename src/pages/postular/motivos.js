@@ -19,7 +19,7 @@
 
 import { CodigoDeError } from '../../lib/errores.js';
 import { fechaLarga } from '../../lib/formato.js';
-import { Bloqueo, disponibilidadDelPerfil } from '../proyecto/proyecto.js';
+import { Bloqueo, disponibilidadDelPerfil, pasoLaFecha } from '../proyecto/proyecto.js';
 
 const EXPLORAR = Object.freeze({ texto: 'Explorar proyectos', href: '/proyectos' });
 const MIS_POSTULACIONES = Object.freeze({
@@ -48,6 +48,11 @@ const CUPO_COMPLETO = Object.freeze({
   titulo: 'Este perfil tiene el cupo completo',
   texto:
     'Todos los lugares de este perfil están ocupados, así que por ahora no podés postularte. Mirá los otros perfiles del proyecto.',
+});
+
+const BUSQUEDA_CERRADA = Object.freeze({
+  titulo: 'La búsqueda de este proyecto está cerrada',
+  texto: `El colectivo cerró la convocatoria, así que no recibe postulaciones por ahora. ${TEXTO_OTROS_PROYECTOS}`,
 });
 
 /**
@@ -85,17 +90,15 @@ export function motivoDeBloqueo(proyecto, perfil, hoy = new Date()) {
         acciones: otrosProyectos,
       };
     case Bloqueo.BUSQUEDA_CERRADA:
-      return {
-        titulo: 'La búsqueda de este proyecto está cerrada',
-        texto: `El colectivo cerró la convocatoria, así que no recibe postulaciones por ahora. ${TEXTO_OTROS_PROYECTOS}`,
-        acciones: otrosProyectos,
-      };
+      return { ...BUSQUEDA_CERRADA, acciones: otrosProyectos };
     case Bloqueo.BUSQUEDA_VENCIDA:
-      // Convocatoria abierta, pero con una fecha de cierre que ya pasó
+      // Convocatoria abierta, pero con una fecha de cierre que ya pasó. Si el backend dice que no acepta y la fecha
+      // todavía no llegó (o no hay fecha), «cerró el ‹fecha›» sería falso: se dice como una búsqueda cerrada.
+      if (!pasoLaFecha(proyecto.busquedaHasta, hoy)) {
+        return { ...BUSQUEDA_CERRADA, acciones: otrosProyectos };
+      }
       return {
-        titulo: proyecto.busquedaHasta
-          ? `La convocatoria cerró el ${fechaLarga(proyecto.busquedaHasta)}`
-          : 'La búsqueda de este proyecto está cerrada',
+        titulo: `La convocatoria cerró el ${fechaLarga(proyecto.busquedaHasta)}`,
         texto: `Pasó la fecha de cierre, así que no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
         acciones: otrosProyectos,
       };

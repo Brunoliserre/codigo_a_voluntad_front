@@ -80,6 +80,47 @@ describe('disponibilidadDelPerfil: una sola regla para las dos pantallas', () =>
   });
 });
 
+describe('el backend da la búsqueda por cerrada con una fecha de cierre futura', () => {
+  const futura = proyecto({
+    aceptaPostulaciones: false,
+    busquedaHasta: '2026-12-20T12:00:00.000Z',
+  });
+  const vencida = proyecto({
+    aceptaPostulaciones: false,
+    busquedaHasta: '2026-11-01T12:00:00.000Z',
+  });
+
+  test('con fecha futura no dice «cerró el ‹fecha›»: se dice como una búsqueda cerrada', () => {
+    expect(disponibilidadDelPerfil(futura, perfil(), HOY).bloqueo).toBe(Bloqueo.BUSQUEDA_VENCIDA);
+
+    const motivo = motivoDeBloqueo(futura, perfil(), HOY);
+    expect(motivo.titulo).toBe('La búsqueda de este proyecto está cerrada');
+    expect(motivo.texto).not.toMatch(/cerró el|Pasó la fecha/);
+
+    const estado = estadoDelPerfil(futura, perfil(), HOY);
+    expect(estado.acepta).toBe(false);
+    expect(estado.motivo).toBe(
+      'La búsqueda está cerrada, así que este perfil no recibe postulaciones.'
+    );
+  });
+
+  test('con la fecha ya pasada sí la dice', () => {
+    expect(motivoDeBloqueo(vencida, perfil(), HOY).titulo).toMatch(
+      /^La convocatoria cerró el \d{1,2} de noviembre de 2026$/
+    );
+    expect(estadoDelPerfil(vencida, perfil(), HOY).motivo).toMatch(
+      /^La búsqueda cerró el \d{1,2} de noviembre de 2026/
+    );
+  });
+
+  test('sin fecha tampoco inventa una', () => {
+    const sinFecha = proyecto({ aceptaPostulaciones: false });
+    expect(motivoDeBloqueo(sinFecha, perfil(), HOY).titulo).toBe(
+      'La búsqueda de este proyecto está cerrada'
+    );
+  });
+});
+
 describe('rutas de la postulación', () => {
   test('codifican los ids: uno raro de la URL no arma otra ruta', () => {
     expect(rutaDelProyecto('../habilidades')).toBe('/proyectos/..%2Fhabilidades');
