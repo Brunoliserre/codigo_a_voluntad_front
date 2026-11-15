@@ -1,0 +1,77 @@
+/* Tarjeta de una postulación propia (maqueta: .postulacion). Solo tokens. El estado se lee en el StatusPill: el
+   fondo de la aceptada y el contorno de las cerradas acompañan, no son la única señal. */
+
+.tarjeta {
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
+  overflow-wrap: anywhere;
+}
+
+.aceptada {
+  background: var(--color-exito-fondo);
+}
+
+.cerrada {
+  background: transparent;
+  color: var(--color-texto-suave);
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-1) var(--esp-3);
+}
+
+.fecha {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+/* Recibe el foco por código después de retirar: el contorno lo pone :focus-visible de la base. */
+.titulo:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* El título es el enlace al proyecto: 44 px de alto para tocarlo. */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+  max-width: none;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--texto-chico);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin-top: var(--esp-1);
+}
