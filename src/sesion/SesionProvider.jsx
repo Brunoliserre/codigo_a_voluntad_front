@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/cliente.js';
 import { SesionContext, VALOR_SIN_SESION } from './SesionContext.js';
@@ -18,6 +19,10 @@ import { SesionContext, VALOR_SIN_SESION } from './SesionContext.js';
  * POST /auth/login (datos que no coinciden) y el de GET /auth/yo al cargar (no hay sesión) llegan sin sesión, así
  * que no cuentan. Se engancha con un interceptor propio sobre el cliente de API (src/api/cliente.js, X-10): no
  * hace falta tocar ese archivo, y el interceptor se quita al desmontar.
+ *
+ * Caché de consultas: al cerrar la sesión, sea con `salir()` o porque venció, se vacía la caché de TanStack Query
+ * (X-10), para que la próxima persona que use el mismo navegador no vea datos de la anterior. Por eso el modo real
+ * tiene que ir dentro de <ProveedorDeConsultas> (App.jsx ya lo hace).
  *
  * @param {object} props
  * @param {object | null} [props.usuario] Modo de muestra: el usuario con sesión o null.
@@ -46,6 +51,7 @@ function SesionDeMuestra({ usuario, entrar, salir, children }) {
 const SIN_SESION = { usuario: null, cargando: false, vencida: false };
 
 function SesionReal({ children }) {
+  const queryClient = useQueryClient();
   const [estado, setEstado] = useState({ ...SIN_SESION, cargando: true });
   // El interceptor lee el usuario de acá: así no se vuelve a registrar cada vez que cambia la sesión
   const usuarioRef = useRef(null);
@@ -58,12 +64,13 @@ function SesionReal({ children }) {
     const interceptor = api.interceptors.response.use(undefined, (error) => {
       if (error?.status === 401 && usuarioRef.current) {
         usuarioRef.current = null;
+        queryClient.clear();
         setEstado({ ...SIN_SESION, vencida: true });
       }
       return Promise.reject(error);
     });
     return () => api.interceptors.response.eject(interceptor);
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     let vigente = true;
@@ -88,8 +95,9 @@ function SesionReal({ children }) {
   // cuenta avisa con un Toast.
   const salir = useCallback(async () => {
     await api.post('/auth/logout');
+    queryClient.clear();
     setEstado(SIN_SESION);
-  }, []);
+  }, [queryClient]);
 
   const valor = useMemo(() => ({ ...estado, entrar, salir }), [estado, entrar, salir]);
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;

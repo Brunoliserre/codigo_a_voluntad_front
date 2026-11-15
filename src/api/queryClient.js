@@ -13,10 +13,9 @@ import { QueryClient } from '@tanstack/react-query';
  *   propio los hooks de mutación invalidan lo que corresponde, así que los contadores no esperan a que venza.
  * - Sin recargar al volver a la pestaña: evita parpadeos en formularios largos; los datos se refrescan al montar.
  *
- * TODO(X-09/X-10, Tomás y Bruno): el manejo global del 401 (llevar a /sesion-vencida?volver=…) y de los errores
- * va acá, con `queryCache: new QueryCache({ onError })` y `mutationCache: new MutationCache({ onError })` en
- * `crearQueryClient`, o en el interceptor de src/api/cliente.js. Al salir de la sesión hay que vaciar la caché
- * (`queryClient.clear()`) para que la próxima persona no vea datos de la anterior. Estos hooks no lo hacen.
+ * El 401 (llevar a /sesion-vencida?volver=…) y el vaciado de la caché al cerrar la sesión (`queryClient.clear()`,
+ * para que la próxima persona no vea datos de la anterior) los hace SesionProvider (src/sesion/SesionProvider.jsx):
+ * estos hooks no. Los errores de cada pantalla los dibuja ErrorDePantalla (src/pages/errores/).
  */
 
 export const STALE_TIME = 30_000;
