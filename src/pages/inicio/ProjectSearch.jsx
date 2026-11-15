@@ -9,8 +9,8 @@ import styles from './ProjectSearch.module.css';
  * con rol de búsqueda; el envío lo resuelve el enrutador, sin recargar la página.
  *
  * El texto se busca en el título y en la descripción del proyecto (filtro `q` de GET /proyectos): la ayuda lo dice,
- * así nadie espera que encuentre un colectivo o una provincia. El campo de provincia vuelve cuando exista el filtro
- * del backend (D11, X-05).
+ * así nadie espera que encuentre un colectivo o una provincia. El filtro por provincia (`?provincia=` de GET
+ * /proyectos, X-05) ya existe, pero se elige en Explorar con su chip: la portada no tiene campo de provincia.
  *
  * Props
  * - `conAyuda`  agrega «No hace falta cuenta para mirar.» a la ayuda. Solo tiene sentido sin sesión.

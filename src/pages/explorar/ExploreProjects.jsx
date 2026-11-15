@@ -3,32 +3,36 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useHabilidades, useProvincias } from '../../api/catalogos.js';
 import { useProyectos } from '../../api/proyectos.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
-import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
+import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Checkbox from '../../components/Checkbox/Checkbox.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
-import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import Field from '../../components/Field/Field.jsx';
 import FilterBar from '../../components/FilterChip/FilterBar.jsx';
 import FilterChip from '../../components/FilterChip/FilterChip.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
+import { tramoDe } from '../../components/Pagination/paginas.js';
+import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
-import useTituloDocumento from '../../layout/useTituloDocumento.js';
 import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
 import { textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
+import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
+import TituloDePestana from '../errores/TituloDePestana.jsx';
+import { tipoDeError } from '../errores/tipoDeError.js';
 import {
   MAX_BUSQUEDA,
   P,
   conCambios,
+  depurarFiltros,
+  esperaElCatalogo,
   filtrosParaLaApi,
   hayFiltros,
   leerFiltros,
   sinFiltros,
-  tramoDe,
 } from './filtrosDeExplorar.js';
 import styles from './ExploreProjects.module.css';
 
@@ -48,51 +52,47 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Los filtros se aplican solos, sin «Aplicar» (decisión 7). La búsqueda, al dejar de escribir o con Enter. Cada
  *   chip agrega una entrada al historial («atrás» deshace el filtro); escribir la reemplaza.
  * - Cambiar un filtro o el orden vuelve a la página 1. Una página más allá de la última muestra la última y corrige
- *   la URL con `replace` (lineamientos 4).
+ *   la URL con `replace` (lineamientos 4): leerPagina, tramoDe y usePaginaEnRango, comunes a las pantallas paginadas.
+ * - Las habilidades de la URL se depuran contra el catálogo (depurarFiltros): un código desconocido no cuenta como
+ *   filtro ni se manda. Si la URL trae habilidades, la lista espera a que llegue el catálogo.
+ * - «Limpiar filtros» (el del contador y el del vacío) desaparece al usarlo: el foco pasa al <h2> «Proyectos».
  * - Los datos salen solo de los hooks de src/api (N-200): useProyectos, useHabilidades y useProvincias.
- * - El <h1> está en todos los estados salvo 403 y 404, donde la pantalla es una ErrorPage (que trae el suyo).
+ * - Los errores van con ErrorDePantalla: 401, 403 y 404 reemplazan la pantalla (la página de error trae su <h1> y
+ *   su título de pestaña); la red caída o un 5xx van en un aviso dentro de la lista y el resto sigue a la vista.
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
- *   useNivelDeTitulo bajan dos niveles en la muestra) y useEnMuestra evita el título de la pestaña y el foco.
+ *   useNivelDeTitulo bajan dos niveles en la muestra); TituloDePestana y las páginas de error ya no tocan la
+ *   pestaña ni el foco ahí.
  */
 export default function ExploreProjects() {
-  const enMuestra = useEnMuestra();
-  const nivelDePagina = useNivelDeTitulo(1);
   const nivelDeVacio = useNivelDeTitulo(3);
   // ProjectCard acepta del 2 al 4: en la app es 3; en la muestra, el 5 que tocaría queda en 4
   const nivelDeTarjeta = Math.min(useNivelDeTitulo(3), 4);
-  const [parametros, setParametros] = useSearchParams();
+  const busqueda = useSearchParams();
+  const [parametros, setParametros] = busqueda;
   // useId: en /catalogo hay varias pantallas en la misma página
   const idTituloLista = `explorar-${useId()}-proyectos`;
-  const filtros = leerFiltros(parametros);
+  const tituloLista = useRef(null);
+  const filtrosDeLaUrl = leerFiltros(parametros);
   const { usuario } = useSesion();
 
   const habilidades = useHabilidades();
   const provincias = useProvincias();
   const codigosConocidos = habilidades.data?.map((h) => h.codigo);
-  const proyectos = useProyectos(filtrosParaLaApi(filtros, codigosConocidos));
+  // Lo que filtra de verdad: sin los códigos de habilidad que no están en el catálogo
+  const filtros = depurarFiltros(filtrosDeLaUrl, codigosConocidos);
+  // Sin `enabled: true` explícito: en /catalogo la caché de la muestra lo deja en false para no salir a la red
+  const proyectos = useProyectos(
+    filtrosParaLaApi(filtrosDeLaUrl, codigosConocidos),
+    esperaElCatalogo(filtrosDeLaUrl, habilidades) ? { enabled: false } : {}
+  );
 
   const sobre = proyectos.data;
   const error = proyectos.error;
-  const errorDePagina = error?.status === 403 || error?.status === 404 ? error.status : null;
-  const tituloPestana =
-    errorDePagina === 403
-      ? 'Sin permiso'
-      : errorDePagina === 404
-        ? 'No encontramos esta página'
-        : TITULO;
+  // 401, 403 y 404 reemplazan la pantalla; el resto (red, 5xx) va en un aviso dentro de la lista
+  const reemplazaLaPantalla = proyectos.isError && tipoDeError(error) !== 'red';
 
   // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial.
-  const fueraDeRango =
-    Boolean(sobre) &&
-    !proyectos.isPlaceholderData &&
-    filtros.pagina > Math.max(sobre.totalPaginas, 1);
-  useEffect(() => {
-    if (!fueraDeRango) return;
-    const ultima = sobre.totalPaginas;
-    setParametros((actuales) => conCambios(actuales, { [P.PAGINA]: ultima > 1 ? ultima : null }), {
-      replace: true,
-    });
-  }, [fueraDeRango, sobre, setParametros]);
+  const { fueraDeRango } = usePaginaEnRango(sobre, busqueda);
 
   // ---------- Búsqueda: el texto del campo sigue a la URL (atrás, «Limpiar filtros») ----------
   const [texto, setTexto] = useState(filtros.q);
@@ -103,6 +103,9 @@ export default function ExploreProjects() {
   }
   const espera = useRef(null);
   useEffect(() => () => clearTimeout(espera.current), []);
+  // Si `q` cambió por navegación («atrás», un enlace), la búsqueda pendiente ya no corresponde: si se aplicara,
+  // reemplazaría la entrada a la que se volvió.
+  useEffect(() => clearTimeout(espera.current), [filtros.q]);
 
   function aplicarBusqueda(valor) {
     clearTimeout(espera.current);
@@ -132,23 +135,17 @@ export default function ExploreProjects() {
     clearTimeout(espera.current);
     setParametros((actuales) => sinFiltros(actuales));
   }
+  // El botón que se usó desaparece (ya no hay filtros): el foco va al título de la lista, que no se desmonta.
+  // El «Limpiar filtros» de la fila de chips no lo usa: FilterBar le da el foco al primer chip.
+  function limpiarYVolverALaLista() {
+    limpiarFiltros();
+    tituloLista.current?.focus();
+  }
   const conFiltros = hayFiltros(filtros);
   const textoLimpiar = filtros.q.trim() ? 'Limpiar búsqueda y filtros' : 'Limpiar filtros';
 
-  const pestana = enMuestra ? null : <TituloDePestana titulo={tituloPestana} />;
-
-  if (errorDePagina) {
-    return (
-      <>
-        {pestana}
-        <ErrorPage
-          tipo={errorDePagina === 403 ? 'sin-permiso' : 'no-existe'}
-          nivelTitulo={nivelDePagina}
-          enfocar={!enMuestra}
-        />
-      </>
-    );
-  }
+  // La página de error pone su <h1> y su título de pestaña: acá no se pone el de Explorar, que lo taparía
+  if (reemplazaLaPantalla) return <ErrorDePantalla error={error} />;
 
   const opcionesDeHabilidades = habilidades.data?.map((h) => ({
     valor: h.codigo,
@@ -163,7 +160,7 @@ export default function ExploreProjects() {
 
   return (
     <div className={styles.pantalla}>
-      {pestana}
+      <TituloDePestana titulo={TITULO} />
       <div className={styles.cabeza}>
         <Encabezado nivel={1} className={styles.titulo}>
           {TITULO}
@@ -264,7 +261,13 @@ export default function ExploreProjects() {
       >
         <div className={styles.resultadosCabeza}>
           <div className={styles.resultadosTitulo}>
-            <Encabezado nivel={2} id={idTituloLista} tabIndex={-1} className={styles.subtitulo}>
+            <Encabezado
+              nivel={2}
+              id={idTituloLista}
+              ref={tituloLista}
+              tabIndex={-1}
+              className={styles.subtitulo}
+            >
               Proyectos
             </Encabezado>
             <p role="status" className={styles.contador}>
@@ -275,7 +278,7 @@ export default function ExploreProjects() {
                 variante="sutil"
                 tamano="chico"
                 className={styles.limpiarCelular}
-                onClick={limpiarFiltros}
+                onClick={limpiarYVolverALaLista}
               >
                 {textoLimpiar}
               </Button>
@@ -296,13 +299,12 @@ export default function ExploreProjects() {
         </div>
 
         {proyectos.isError ? (
-          <Banner
-            titulo="No pudimos cargar los proyectos"
+          <ErrorDePantalla
+            error={error}
             onReintentar={() => proyectos.refetch()}
             reintentando={proyectos.isFetching}
-          >
-            <p>{error.frase}</p>
-          </Banner>
+            red={{ variante: 'banner', recurso: 'los proyectos' }}
+          />
         ) : (
           <Skeleton cargando={cargando} etiqueta="Cargando proyectos…" forma="lista" cantidad={4}>
             {sobre && sobre.total === 0 ? (
@@ -312,7 +314,7 @@ export default function ExploreProjects() {
                   titulo="No hay proyectos con esta búsqueda y estos filtros"
                   descripcion="Probá con otras palabras o quitá algún filtro para ver más proyectos."
                 >
-                  <Button variante="principal" onClick={limpiarFiltros}>
+                  <Button variante="principal" onClick={limpiarYVolverALaLista}>
                     {textoLimpiar}
                   </Button>
                 </EmptyState>
@@ -350,10 +352,4 @@ export default function ExploreProjects() {
       </section>
     </div>
   );
-}
-
-/** Pone el título de la pestaña. Es un componente aparte para no ponerlo en /catalogo (useEnMuestra). */
-function TituloDePestana({ titulo }) {
-  useTituloDocumento(titulo);
-  return null;
 }
