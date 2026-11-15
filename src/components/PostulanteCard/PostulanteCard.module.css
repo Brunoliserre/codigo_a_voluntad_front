@@ -92,6 +92,7 @@
 
 .contactoTitulo {
   margin: 0;
+  font-size: var(--texto-base);
   font-weight: var(--peso-fuerte);
 }
 

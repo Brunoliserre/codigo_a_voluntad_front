@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { createRef } from 'react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
@@ -33,14 +34,14 @@ describe('PostulanteCard', () => {
 
   test('no anónima sin nombre en el DTO (backend de hoy): «Postulación N», sin decir «anónima»', () => {
     const p = { ...postulacion(K.valentinaTurnosFrontend), colaboradora: null };
-    montar({ postulacion: p, numeroAnonima: 3 });
+    montar({ postulacion: p, numero: 3 });
 
     expect(screen.getByRole('heading', { level: 4, name: 'Postulación 3' })).toBeInTheDocument();
     expect(screen.queryByText(/anónima/i)).not.toBeInTheDocument();
   });
 
   test('anónima pendiente: «Postulación anónima N», sin nombre ni enlace (D5, D6)', () => {
-    montar({ postulacion: postulacion(K.camilaTurnosFrontend), numeroAnonima: 2 });
+    montar({ postulacion: postulacion(K.camilaTurnosFrontend), numero: 2 });
 
     expect(
       screen.getByRole('heading', { level: 4, name: 'Postulación anónima 2' })
@@ -58,7 +59,7 @@ describe('PostulanteCard', () => {
     expect(p.anonima).toBe(true);
     expect(p.estado).toBe('PENDIENTE');
     const onAceptar = vi.fn();
-    montar({ postulacion: p, numeroAnonima: 3, onAceptar, onRechazar: () => {} });
+    montar({ postulacion: p, numero: 3, onAceptar, onRechazar: () => {} });
 
     const tarjeta = screen.getByRole('article', { name: 'Postulación anónima 3' });
     expect(tarjeta).not.toHaveTextContent('Nombre Filtrado');
@@ -68,9 +69,12 @@ describe('PostulanteCard', () => {
       within(tarjeta).getByRole('list', { name: 'Habilidades de Postulación anónima 3' })
     ).toBeInTheDocument();
 
-    const aceptar = screen.getByRole('button', { name: 'Aceptar postulación anónima 3' });
+    const perfil = p.perfil.descripcion;
+    const aceptar = screen.getByRole('button', {
+      name: `Aceptar la postulación anónima 3 a ${perfil}`,
+    });
     expect(
-      screen.getByRole('button', { name: 'Rechazar postulación anónima 3' })
+      screen.getByRole('button', { name: `Rechazar la postulación anónima 3 a ${perfil}` })
     ).toBeInTheDocument();
     await user.tab();
     expect(aceptar).toHaveFocus();
@@ -108,33 +112,33 @@ describe('PostulanteCard', () => {
     const onRechazar = vi.fn();
     const p = postulacion(K.valentinaTurnosFrontend);
     const nombre = p.colaboradora.nombreVisible;
+    const perfil = p.perfil.descripcion;
     montar({ postulacion: p, onAceptar, onRechazar });
 
-    await user.click(screen.getByRole('button', { name: `Aceptar a ${nombre}` }));
+    await user.click(
+      screen.getByRole('button', { name: `Aceptar la postulación de ${nombre} a ${perfil}` })
+    );
     expect(onAceptar).toHaveBeenCalledWith(p);
 
-    await user.click(screen.getByRole('button', { name: `Rechazar a ${nombre}` }));
+    await user.click(
+      screen.getByRole('button', { name: `Rechazar la postulación de ${nombre} a ${perfil}` })
+    );
     expect(onRechazar).toHaveBeenCalledWith(p);
     // La tarjeta no cambia de estado por su cuenta
     expect(screen.getByText('Pendiente')).toBeInTheDocument();
   });
 
-  test('en una anónima, los botones nombran la postulación', () => {
-    montar({
-      postulacion: postulacion(K.camilaTurnosFrontend),
-      numeroAnonima: 1,
-      onAceptar: () => {},
-      onRechazar: () => {},
-    });
+  test('en una anónima, los botones nombran la postulación y el perfil', () => {
+    const p = postulacion(K.camilaTurnosFrontend);
+    const perfil = p.perfil.descripcion;
+    montar({ postulacion: p, numero: 1, onAceptar: () => {}, onRechazar: () => {} });
 
-    expect(screen.getByRole('button', { name: 'Aceptar postulación anónima 1' })).toHaveAttribute(
-      'data-variante',
-      'principal'
-    );
-    expect(screen.getByRole('button', { name: 'Rechazar postulación anónima 1' })).toHaveAttribute(
-      'data-variante',
-      'contorno'
-    );
+    expect(
+      screen.getByRole('button', { name: `Aceptar la postulación anónima 1 a ${perfil}` })
+    ).toHaveAttribute('data-variante', 'principal');
+    expect(
+      screen.getByRole('button', { name: `Rechazar la postulación anónima 1 a ${perfil}` })
+    ).toHaveAttribute('data-variante', 'contorno');
   });
 
   test('con teclado: Tab llega a Aceptar y a Rechazar, Enter y Espacio los activan', async () => {
@@ -146,12 +150,12 @@ describe('PostulanteCard', () => {
 
     await user.tab(); // enlace al perfil
     await user.tab();
-    expect(screen.getByRole('button', { name: /^Aceptar a/ })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Aceptar la postulación de/ })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onAceptar).toHaveBeenCalledTimes(1);
 
     await user.tab();
-    expect(screen.getByRole('button', { name: /^Rechazar a/ })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Rechazar la postulación de/ })).toHaveFocus();
     await user.keyboard(' ');
     expect(onRechazar).toHaveBeenCalledTimes(1);
   });
@@ -165,7 +169,7 @@ describe('PostulanteCard', () => {
       motivoSinAceptar: 'El perfil tiene el cupo completo.',
     });
 
-    const boton = screen.getByRole('button', { name: /^Aceptar a/ });
+    const boton = screen.getByRole('button', { name: /^Aceptar la postulación de/ });
     expect(boton).toHaveAttribute('aria-disabled', 'true');
     expect(boton).toHaveAccessibleDescription('El perfil tiene el cupo completo.');
     await user.click(boton);
@@ -183,11 +187,11 @@ describe('PostulanteCard', () => {
       accionEnCurso: 'aceptar',
     });
 
-    const rechazar = screen.getByRole('button', { name: /^Rechazar a/ });
+    const rechazar = screen.getByRole('button', { name: /^Rechazar la postulación de/ });
     expect(rechazar).toHaveAttribute('aria-disabled', 'true');
     await user.click(rechazar);
     expect(onRechazar).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /^Aceptando a/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Aceptando la postulación de/ })).toHaveAttribute(
       'aria-busy',
       'true'
     );
@@ -204,7 +208,7 @@ describe('PostulanteCard', () => {
       accionEnCurso: 'rechazar',
     });
 
-    const aceptar = screen.getByRole('button', { name: /^Aceptar a/ });
+    const aceptar = screen.getByRole('button', { name: /^Aceptar la postulación de/ });
     expect(aceptar).toHaveAttribute('aria-disabled', 'true');
     await user.click(aceptar);
     expect(onAceptar).not.toHaveBeenCalled();
@@ -216,8 +220,10 @@ describe('PostulanteCard', () => {
       onAceptar: () => {},
       onRechazar: () => {},
     });
-    expect(screen.getByRole('button', { name: /^Aceptar a/ })).not.toHaveAttribute('aria-disabled');
-    expect(screen.getByRole('button', { name: /^Rechazar a/ })).not.toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Aceptar la postulación de/ })).not.toHaveAttribute(
+      'aria-disabled'
+    );
+    expect(screen.getByRole('button', { name: /^Rechazar la postulación de/ })).not.toHaveAttribute(
       'aria-disabled'
     );
   });
@@ -233,16 +239,16 @@ describe('PostulanteCard', () => {
     );
 
     const nota = () => screen.getAllByRole('status').find((el) => el.tagName === 'P');
-    await user.click(screen.getByRole('button', { name: /^Aceptar a/ }));
+    await user.click(screen.getByRole('button', { name: /^Aceptar la postulación de/ }));
     expect(nota()).toHaveTextContent(/directo, sin diálogo.*toast/);
-    await user.click(screen.getByRole('button', { name: /^Rechazar a/ }));
+    await user.click(screen.getByRole('button', { name: /^Rechazar la postulación de/ }));
     expect(nota()).toHaveTextContent(/confirmar con ConfirmDialog/);
   });
 
   test('el contacto se ve solo con la postulación aceptada (D6)', () => {
     const contacto = contactoDe(ID.colaboradora.valentina);
     montar({ postulacion: postulacion(K.valentinaTurnosFrontend), contacto });
-    expect(screen.queryByText('Contacto')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Contacto de/)).not.toBeInTheDocument();
   });
 
   test('aceptada: muestra el contacto con su medio preferido', () => {
@@ -251,11 +257,16 @@ describe('PostulanteCard', () => {
       contacto: contactoDe(ID.colaboradora.ana),
     });
 
-    expect(screen.getByText('Contacto')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ana@mail.com' })).toHaveAttribute(
-      'href',
-      'mailto:ana@mail.com'
+    const nombre = postulacion(K.anaTurnosFrontend).colaboradora.nombreVisible;
+    expect(screen.getByRole('region', { name: `Contacto de ${nombre}` })).toContainElement(
+      screen.getByRole('heading', { level: 5, name: `Contacto de ${nombre}` })
     );
+    const email = screen.getByRole('link', {
+      name: `Escribir a ${nombre} por email: ana@mail.com`,
+    });
+    // A la vista, el enlace sigue diciendo solo la dirección.
+    expect(email).toHaveTextContent(/^ana@mail\.com$/);
+    expect(email).toHaveAttribute('href', 'mailto:ana@mail.com');
     expect(screen.getByText(/Email: .*· Prefiere este medio/)).toBeInTheDocument();
     expect(screen.queryByText(/el que prefiere/)).not.toBeInTheDocument();
     expect(screen.getByText(/En el equipo desde el/)).toBeInTheDocument();
@@ -287,7 +298,7 @@ describe('PostulanteCard', () => {
     expect(medio).toHaveTextContent(
       /WhatsApp: Abrir WhatsApp \+54 9 261 555-0104 · Prefiere este medio/
     );
-    expect(screen.getByRole('link', { name: 'vale.rojas@mail.com' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /por email: vale\.rojas@mail\.com$/ })).toHaveAttribute(
       'href',
       'mailto:vale.rojas@mail.com'
     );
@@ -335,6 +346,196 @@ describe('PostulanteCard', () => {
       contacto: contactoDe(ID.colaboradora.sinContacto),
     });
     expect(screen.getByText('No cargó medios de contacto.')).toBeInTheDocument();
+  });
+
+  test('los botones se ven cortos y el resto del nombre accesible queda para lectores (D-D)', () => {
+    montar({
+      postulacion: postulacion(K.valentinaTurnosFrontend),
+      onAceptar: () => {},
+      onRechazar: () => {},
+    });
+
+    for (const verbo of ['Aceptar', 'Rechazar']) {
+      const boton = screen.getByRole('button', { name: new RegExp(`^${verbo} la postulación de`) });
+      // El texto visible es el verbo solo, y el nombre accesible empieza por él (orden por voz).
+      expect(within(boton).getByText(verbo)).not.toHaveClass('visually-hidden');
+      expect(within(boton).queryByText(new RegExp(`^${verbo} la postulación`))).toBeNull();
+    }
+  });
+
+  test('no anónima sin nombre (backend de hoy): «la postulación N a ‹perfil›»', () => {
+    const p = { ...postulacion(K.valentinaTurnosFrontend), colaboradora: null };
+    montar({ postulacion: p, numero: 2, onAceptar: () => {}, onRechazar: () => {} });
+
+    const perfil = p.perfil.descripcion;
+    expect(
+      screen.getByRole('button', { name: `Aceptar la postulación 2 a ${perfil}` })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: `Rechazar la postulación 2 a ${perfil}` })
+    ).toBeInTheDocument();
+  });
+
+  test('sin perfil en el DTO, el nombre accesible no deja un «a» colgado', () => {
+    const p = { ...postulacion(K.camilaTurnosFrontend), perfil: null };
+    montar({ postulacion: p, numero: 2, onAceptar: () => {} });
+    expect(
+      screen.getByRole('button', { name: 'Aceptar la postulación anónima 2' })
+    ).toBeInTheDocument();
+  });
+
+  test('`numero` manda; `numeroAnonima` se acepta por compatibilidad', () => {
+    const p = postulacion(K.camilaTurnosFrontend);
+    const { rerender } = montar({ postulacion: p, numeroAnonima: 4 });
+    expect(screen.getByRole('heading', { name: 'Postulación anónima 4' })).toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <PostulanteCard postulacion={p} numero={1} numeroAnonima={4} />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('heading', { name: 'Postulación anónima 1' })).toBeInTheDocument();
+  });
+
+  test('mientras se acepta, el botón ocupado nombra la postulación y el perfil', () => {
+    const p = postulacion(K.valentinaTurnosFrontend);
+    montar({ postulacion: p, onAceptar: () => {}, accionEnCurso: 'aceptar' });
+    const nombre = `Aceptando la postulación de ${p.colaboradora.nombreVisible} a ${p.perfil.descripcion}…`;
+    expect(screen.getByRole('button', { name: nombre })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent(nombre);
+  });
+
+  test('el título tiene tabIndex -1, queda fuera del Tab y la pantalla le pasa el foco con tituloRef', async () => {
+    const user = userEvent.setup();
+    const tituloRef = createRef();
+    montar({
+      postulacion: postulacion(K.camilaTurnosFrontend),
+      numero: 1,
+      tituloRef,
+      onAceptar: () => {},
+    });
+
+    const titulo = screen.getByRole('heading', { level: 4, name: 'Postulación anónima 1' });
+    expect(tituloRef.current).toBe(titulo);
+    expect(titulo).toHaveAttribute('tabindex', '-1');
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: /^Aceptar/ })).toHaveFocus();
+
+    act(() => tituloRef.current.focus());
+    expect(titulo).toHaveFocus();
+  });
+
+  test('tituloRef también acepta una función (un ref por tarjeta en un Map)', () => {
+    const titulos = new Map();
+    const p = postulacion(K.valentinaTurnosFrontend);
+    montar({ postulacion: p, tituloRef: (el) => titulos.set(p.id, el) });
+    expect(titulos.get(p.id)).toBe(screen.getByRole('heading', { level: 4 }));
+  });
+
+  test('el botón inactivo por la otra acción lleva una nota que dice por qué', async () => {
+    const user = userEvent.setup();
+    const onRechazar = vi.fn();
+    const props = {
+      postulacion: postulacion(K.valentinaTurnosFrontend),
+      onAceptar: () => {},
+      onRechazar,
+    };
+    const { rerender } = montar({ ...props, accionEnCurso: 'aceptar' });
+
+    const rechazar = screen.getByRole('button', { name: /^Rechazar la postulación de/ });
+    expect(rechazar).toHaveAccessibleDescription(
+      'Mientras se acepta esta postulación no se puede rechazar.'
+    );
+    await user.click(rechazar);
+    expect(onRechazar).not.toHaveBeenCalled();
+
+    rerender(
+      <MemoryRouter>
+        <PostulanteCard
+          {...props}
+          accionEnCurso="rechazar"
+          motivoSinAceptar="El perfil tiene el cupo completo."
+        />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('button', { name: /^Aceptar la postulación de/ })
+    ).toHaveAccessibleDescription(
+      'El perfil tiene el cupo completo. Mientras se rechaza esta postulación no se puede aceptar.'
+    );
+    expect(
+      screen.queryByText('Mientras se acepta esta postulación no se puede rechazar.')
+    ).not.toBeInTheDocument();
+  });
+
+  test('sin acción en curso no hay nota de espera', () => {
+    montar({
+      postulacion: postulacion(K.valentinaTurnosFrontend),
+      onAceptar: () => {},
+      onRechazar: () => {},
+    });
+    expect(screen.queryByText(/no se puede (aceptar|rechazar)/)).not.toBeInTheDocument();
+  });
+
+  test('el contacto pone primero el medio preferido', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: {
+        medioPreferido: 'SMS',
+        mediosDeContacto: [
+          { tipo: 'EMAIL', valor: 'ana@mail.com' },
+          { tipo: 'WHATSAPP', valor: '+54 9 11 5555-0101' },
+          { tipo: 'SMS', valor: '+54 9 11 5555-0102' },
+        ],
+      },
+    });
+
+    const medios = within(screen.getByRole('region', { name: /^Contacto de/ })).getAllByRole(
+      'listitem'
+    );
+    expect(medios.map((li) => li.textContent.split(':')[0])).toEqual([
+      'Mensaje de texto (SMS)',
+      'Email',
+      'WhatsApp',
+    ]);
+    expect(medios[0]).toHaveTextContent(/Prefiere este medio/);
+  });
+
+  test('mailto: un email con parámetros no los inyecta', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: {
+        medioPreferido: 'EMAIL',
+        mediosDeContacto: [
+          { tipo: 'EMAIL', valor: 'x@y.com?body=hola' },
+          { tipo: 'EMAIL', valor: 'x@y.com?bcc=otro@z.com' },
+          { tipo: 'EMAIL', valor: 'sin arroba' },
+        ],
+      },
+    });
+
+    const enlaces = screen.getAllByRole('link', { name: /por email/ });
+    expect(enlaces).toHaveLength(1);
+    expect(enlaces[0]).toHaveAttribute('href', 'mailto:x@y.com%3Fbody%3Dhola');
+    // Con dos «@» o sin «@» no hay enlace: el valor se ve como texto.
+    expect(screen.getByText(/x@y\.com\?bcc=otro@z\.com/).closest('a')).toBeNull();
+    expect(screen.getByText(/sin arroba/).closest('a')).toBeNull();
+  });
+
+  test('las bajas llevan los rótulos del colectivo (rotuloDeColaboracion, D-A)', () => {
+    const base = postulacion(K.anaTurnosFrontend);
+    const casos = [
+      [{ estado: 'CANCELADA', bajaPor: 'COLABORADORA' }, 'Retirada'],
+      [{ estado: 'FINALIZADA', bajaPor: 'COLECTIVO' }, 'Dada de baja'],
+      [{ estado: 'CANCELADA', bajaPor: 'CIERRE_DEL_PROYECTO' }, 'Cerrada al finalizar el proyecto'],
+    ];
+    for (const [cambio, texto] of casos) {
+      const { unmount } = montar({ postulacion: { ...base, ...cambio } });
+      expect(screen.getByText(texto)).toBeInTheDocument();
+      expect(screen.queryByText(/^(Cancelada|Finalizada)$/)).not.toBeInTheDocument();
+      unmount();
+    }
   });
 
   test('toda variante del catálogo se monta', () => {

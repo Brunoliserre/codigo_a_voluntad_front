@@ -1,3 +1,10 @@
+import {
+  EstadoColaboracion,
+  EstadoProyecto,
+  rotulo,
+  rotuloDeColaboracion,
+  tonoDeColaboracion,
+} from '../../lib/enums.js';
 import StatusPill from './StatusPill.jsx';
 
 const fila = {
@@ -27,9 +34,9 @@ export default {
       render: () => (
         <div style={fila}>
           <StatusPill tono="neutro" texto="Búsqueda cerrada" />
-          <StatusPill tono="positivo" texto="Aceptada" />
-          <StatusPill tono="atencion" texto="Pendiente" />
-          <StatusPill tono="negativo" texto="Rechazada" />
+          <StatusPill tono="positivo" texto={rotulo(EstadoColaboracion, 'ACEPTADA')} />
+          <StatusPill tono="atencion" texto={rotulo(EstadoColaboracion, 'PENDIENTE')} />
+          <StatusPill tono="negativo" texto={rotulo(EstadoColaboracion, 'RECHAZADA')} />
           <StatusPill tono="informativo" texto="2 sin leer" />
         </div>
       ),
@@ -40,7 +47,11 @@ export default {
       render: () => (
         <div style={fila}>
           <StatusPill tono="positivo" icono={tilde} texto="Cumplido el 12 de septiembre de 2026" />
-          <StatusPill tono="positivo" icono={tilde} texto="Aceptada" />
+          <StatusPill
+            tono="positivo"
+            icono={tilde}
+            texto={rotulo(EstadoColaboracion, 'ACEPTADA')}
+          />
         </div>
       ),
     },
@@ -49,8 +60,31 @@ export default {
       descripcion: 'Sin tono, o con un tono que no existe, cae en neutro.',
       render: () => (
         <div style={fila}>
-          <StatusPill texto="Retirada" />
-          <StatusPill tono="inventado" texto="Finalizado" />
+          <StatusPill texto={rotuloDeColaboracion('CANCELADA')} />
+          <StatusPill tono="inventado" texto={rotulo(EstadoProyecto, 'FINALIZADO')} />
+        </div>
+      ),
+    },
+    {
+      nombre: 'Colaboraciones vistas por el colectivo',
+      descripcion:
+        'Rótulos y tonos de rotuloDeColaboracion y tonoDeColaboracion (lib/enums.js, decisión D-A). Ninguna pantalla los escribe a mano.',
+      render: () => (
+        <div style={fila}>
+          {[
+            ['PENDIENTE'],
+            ['ACEPTADA'],
+            ['RECHAZADA'],
+            ['CANCELADA', 'COLABORADORA'],
+            ['FINALIZADA', 'COLECTIVO'],
+            ['CANCELADA', 'CIERRE_DEL_PROYECTO'],
+          ].map(([estado, bajaPor]) => (
+            <StatusPill
+              key={`${estado}-${bajaPor}`}
+              tono={tonoDeColaboracion(estado, bajaPor)}
+              texto={rotuloDeColaboracion(estado, bajaPor)}
+            />
+          ))}
         </div>
       ),
     },
