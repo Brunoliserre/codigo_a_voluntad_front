@@ -31,6 +31,7 @@ const cerradaConElProyecto = {
   bajaPor: 'CIERRE_DEL_PROYECTO',
 };
 const dadaDeBaja = { ...aceptada, estado: 'FINALIZADA', bajaPor: 'COLECTIVO' };
+const finalizoConElProyecto = { ...aceptada, estado: 'FINALIZADA', bajaPor: 'CIERRE_DEL_PROYECTO' };
 
 const largo = {
   ...pendienteConNombre,
@@ -152,12 +153,13 @@ export default {
     {
       nombre: 'Bajas vistas por el colectivo',
       descripcion:
-        'rotuloDeColaboracion (decisión 38): «Retirada» (cancelada por la persona), «Dada de baja» (finalizada) «Cerrada al finalizar el proyecto» (cancelada por el cierre del proyecto) y «Finalizó con el proyecto» (finalizada por el cierre).',
+        'rotuloDeColaboracion (decisión 38): «Retirada» (cancelada por la persona), «Dada de baja» (finalizada), «Cerrada al finalizar el proyecto» (cancelada por el cierre del proyecto) y «Finalizó con el proyecto» (finalizada por el cierre).',
       render: () => (
         <div className={styles.columna}>
           <PostulanteCard postulacion={retirada} />
           <PostulanteCard postulacion={dadaDeBaja} />
           <PostulanteCard postulacion={cerradaConElProyecto} />
+          <PostulanteCard postulacion={finalizoConElProyecto} />
         </div>
       ),
     },

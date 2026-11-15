@@ -533,6 +533,7 @@ describe('PostulanteCard', () => {
       [{ estado: 'CANCELADA', bajaPor: 'COLABORADORA' }, 'Retirada'],
       [{ estado: 'FINALIZADA', bajaPor: 'COLECTIVO' }, 'Dada de baja'],
       [{ estado: 'CANCELADA', bajaPor: 'CIERRE_DEL_PROYECTO' }, 'Cerrada al finalizar el proyecto'],
+      [{ estado: 'FINALIZADA', bajaPor: 'CIERRE_DEL_PROYECTO' }, 'Finalizó con el proyecto'],
     ];
     for (const [cambio, texto] of casos) {
       const { unmount } = montar({ postulacion: { ...base, ...cambio } });

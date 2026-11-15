@@ -88,7 +88,7 @@ Rótulos de StatusPill para el colectivo (decisión 38): salen de `rotuloDeColab
 ## Dudas de diseño
 
 - Decidido el 14/11/2026: D6 se mantiene y se le pide a Tomás el nombre de la pendiente no anónima (dependencia nueva: identidad de la pendiente no anónima). Mientras tanto, la no anónima se rotula «Postulación N» (sección 3).
-- Decidido el 14/11/2026: N numera por perfil todas las pendientes sin nombre, anónimas o no, en orden de llegada; las que tienen nombre no llevan número.
+- Decidido el 14/11/2026: N numera por perfil todas las postulaciones sin nombre, anónimas o no (se fija al cargar y no se renumera), en orden de llegada; las que tienen nombre no llevan número.
 - Decidido el 14/11/2026: «Aceptar» es directo con toast y «Rechazar» confirma con ConfirmDialog (decisión 12 de la maqueta).
 - Decidido el 14/11/2026 (decisión 38): rótulos de estado para el colectivo con `rotuloDeColaboracion`.
 - Decidido el 14/11/2026 (decisión 39): con el filtro «Pendientes», lo resuelto en esta visita queda en «Recién resueltas».

@@ -78,6 +78,7 @@ export default {
             ['CANCELADA', 'COLABORADORA'],
             ['FINALIZADA', 'COLECTIVO'],
             ['CANCELADA', 'CIERRE_DEL_PROYECTO'],
+            ['FINALIZADA', 'CIERRE_DEL_PROYECTO'],
           ].map(([estado, bajaPor]) => (
             <StatusPill
               key={`${estado}-${bajaPor}`}

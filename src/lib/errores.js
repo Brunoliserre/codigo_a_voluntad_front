@@ -66,10 +66,11 @@ export const FRASES = Object.freeze({
   SIN_PERMISO: 'Tu cuenta no tiene permiso para ver esto ni para hacer este cambio.',
   NO_ENCONTRADO:
     'No encontramos lo que buscabas. Puede que ya no exista o que el enlace esté incompleto. Revisá el enlace o volvé al inicio.',
-  // 409 sin código: el proyecto cambió por otro pedido (`ProyectoModificadoError` del backend, que no trae
-  // `codigo`; ver las fichas de logros, perfiles y Mis proyectos). Las fichas la citan por este nombre
+  // Cualquier 409 sin `codigo` (`ProyectoModificadoError` del backend y el fallback de fraseDeEstado). No promete
+  // que la pantalla ya recargó: unas fichas recargan solas y otras ofrecen «Volver a cargar». Las fichas la citan
+  // por este nombre
   CONFLICTO_SIN_CODIGO:
-    'Alguien cambió esto mientras lo tenías abierto. Ya te mostramos lo último.',
+    'Alguien cambió esto mientras lo tenías abierto. Revisá cómo quedó antes de seguir.',
   // Lineamientos 4: no se afirma que se guardó ni que no, y se dice cómo comprobarlo
   CORTE_AL_ENVIAR:
     'Se cortó la conexión mientras enviábamos tus datos y no sabemos si se guardó. Actualizá la página y revisá si el cambio ya está antes de volver a intentar.',

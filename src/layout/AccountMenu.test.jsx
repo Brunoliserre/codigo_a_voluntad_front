@@ -13,7 +13,7 @@ import entrada from './AccountMenu.catalogo.jsx';
 const colaboradora = { ...usuarios.find((u) => u.rol === Rol.COLABORADORA), nombre: 'anadev' };
 const colectivo = { ...usuarios.find((u) => u.rol === Rol.COLECTIVO), nombre: 'Comedor Alegre' };
 
-function montar({ usuario, salir, variante } = {}) {
+function montar({ usuario, salir, variante, ruta = '/mi-actividad/postulaciones' } = {}) {
   const router = createMemoryRouter(
     [
       {
@@ -26,7 +26,7 @@ function montar({ usuario, salir, variante } = {}) {
         ),
       },
     ],
-    { initialEntries: ['/mi-actividad/postulaciones'] }
+    { initialEntries: [ruta] }
   );
   render(
     <SesionProvider usuario={usuario} salir={salir}>
@@ -96,6 +96,21 @@ describe('AccountMenu', () => {
     await user.keyboard('{Enter}');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/perfil'));
+  });
+
+  test('elegir «Mi perfil» estando en /perfil deja el foco en el disparador', async () => {
+    const user = userEvent.setup();
+    const router = montar({ usuario: colaboradora, ruta: '/perfil' });
+
+    const disparador = screen.getByRole('button', { name: 'Cuenta de anadev' });
+    disparador.focus();
+    await user.keyboard('{Enter}');
+    const perfil = await screen.findByRole('menuitem', { name: 'Mi perfil' });
+    await waitFor(() => expect(perfil).toHaveFocus());
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(disparador).toHaveFocus());
+    expect(router.state.location.pathname).toBe('/perfil');
   });
 
   test('el colectivo ve «Mi organización»', async () => {
