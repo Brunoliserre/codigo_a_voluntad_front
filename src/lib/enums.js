@@ -8,6 +8,7 @@
 //   rotulo(EstadoColaboracion, postulacion.estado);   // 'Pendiente'
 //   opciones(TipoColectivo);                          // [{ valor: 'FUNDACION', rotulo: 'Fundación' }, …]
 //   tono(EstadoColaboracion, postulacion.estado);     // 'atencion', para <StatusPill tono=…>
+//   rotuloDeColaboracion(estado, bajaPor);            // para el colectivo: 'Retirada', 'Dada de baja', …
 //
 // Nombres (D30): el dominio va en español como en el backend. `Estado` del backend, que es el estado de
 // un proyecto, acá se llama `EstadoProyecto` para no confundirlo con el de una colaboración.
@@ -257,3 +258,32 @@ export const tono = (enumeracion, valor) => {
   const { tonos } = definicionDe(enumeracion);
   return Object.hasOwn(tonos, valor) ? tonos[valor] : Tono.NEUTRO;
 };
+
+// Rótulo de una colaboración tal como la ve el colectivo dueño del proyecto (decisión D-A de Nico, 14/11).
+// Para el colectivo, una CANCELADA sin cierre es una postulación que la persona retiró («Retirada») y una
+// FINALIZADA es alguien que salió del equipo («Dada de baja»). Si la cancelación vino del cierre del proyecto
+// (`bajaPor` CIERRE_DEL_PROYECTO), se dice eso. El resto de los estados lleva el rótulo de EstadoColaboracion.
+// Ninguna pantalla del colectivo arma estos textos a mano: PostulanteCard usa esta función.
+//
+//   rotuloDeColaboracion('CANCELADA', 'CIERRE_DEL_PROYECTO');   // 'Cerrada al finalizar el proyecto'
+//   tonoDeColaboracion('CANCELADA', 'CIERRE_DEL_PROYECTO');     // 'informativo'
+const ROTULOS_PARA_EL_COLECTIVO = Object.freeze({
+  CANCELADA: 'Retirada',
+  FINALIZADA: 'Dada de baja',
+});
+
+export const ROTULO_CERRADA_CON_EL_PROYECTO = 'Cerrada al finalizar el proyecto';
+
+const cerradaConElProyecto = (estado, bajaPor) =>
+  estado === EstadoColaboracion.CANCELADA && bajaPor === OrigenBaja.CIERRE_DEL_PROYECTO;
+
+export const rotuloDeColaboracion = (estado, bajaPor) => {
+  if (cerradaConElProyecto(estado, bajaPor)) return ROTULO_CERRADA_CON_EL_PROYECTO;
+  if (Object.hasOwn(ROTULOS_PARA_EL_COLECTIVO, estado)) return ROTULOS_PARA_EL_COLECTIVO[estado];
+  return rotulo(EstadoColaboracion, estado);
+};
+
+// Tono del rótulo anterior. El cierre del proyecto no es un rechazo ni una retirada: informa, como una
+// finalizada. El resto, el tono de EstadoColaboracion (una retirada sigue en neutro).
+export const tonoDeColaboracion = (estado, bajaPor) =>
+  cerradaConElProyecto(estado, bajaPor) ? Tono.INFORMATIVO : tono(EstadoColaboracion, estado);

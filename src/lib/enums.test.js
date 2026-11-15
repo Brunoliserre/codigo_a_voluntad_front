@@ -16,7 +16,9 @@ import {
   UnidadCompromiso,
   opciones,
   rotulo,
+  rotuloDeColaboracion,
   tono,
+  tonoDeColaboracion,
 } from './enums.js';
 
 // Valores esperados: copiados de ddsw-martes-2c2026-backend-group-7, rama origin/dev (1b0ddeb). Si el
@@ -165,6 +167,35 @@ describe('rotulo', () => {
   });
 });
 
+describe('rotuloDeColaboracion (rótulos para el colectivo, D-A)', () => {
+  test('CANCELADA sin cierre es «Retirada» y FINALIZADA es «Dada de baja»', () => {
+    expect(rotuloDeColaboracion('CANCELADA')).toBe('Retirada');
+    expect(rotuloDeColaboracion('CANCELADA', null)).toBe('Retirada');
+    expect(rotuloDeColaboracion('CANCELADA', 'COLABORADORA')).toBe('Retirada');
+    expect(rotuloDeColaboracion('CANCELADA', 'COLECTIVO')).toBe('Retirada');
+    expect(rotuloDeColaboracion('FINALIZADA', 'COLABORADORA')).toBe('Dada de baja');
+    expect(rotuloDeColaboracion('FINALIZADA', 'CIERRE_DEL_PROYECTO')).toBe('Dada de baja');
+  });
+
+  test('CANCELADA por el cierre del proyecto es «Cerrada al finalizar el proyecto»', () => {
+    expect(rotuloDeColaboracion('CANCELADA', 'CIERRE_DEL_PROYECTO')).toBe(
+      'Cerrada al finalizar el proyecto'
+    );
+  });
+
+  test('el resto de los estados lleva el rótulo de EstadoColaboracion', () => {
+    for (const estado of ['PENDIENTE', 'ACEPTADA', 'RECHAZADA']) {
+      expect(rotuloDeColaboracion(estado)).toBe(rotulo(EstadoColaboracion, estado));
+    }
+  });
+
+  test('un estado desconocido o ausente no se muestra crudo', () => {
+    expect(rotuloDeColaboracion('ARCHIVADA')).toBe(ROTULO_DESCONOCIDO);
+    expect(rotuloDeColaboracion(undefined)).toBe(ROTULO_DESCONOCIDO);
+    expect(rotuloDeColaboracion('constructor')).toBe(ROTULO_DESCONOCIDO);
+  });
+});
+
 describe('opciones', () => {
   test('tiene la forma que espera un Select y un orden de lectura', () => {
     expect(opciones(EstadoProyecto)).toEqual([
@@ -194,6 +225,15 @@ describe('tono', () => {
     expect(tono(EstadoProyecto, 'ARCHIVADO')).toBe(Tono.NEUTRO);
     expect(tono(EstadoProyecto, undefined)).toBe(Tono.NEUTRO);
     expect(tono(EstadoProyecto, 'constructor')).toBe(Tono.NEUTRO);
+  });
+
+  test('tonoDeColaboracion: el cierre del proyecto informa; el resto, como EstadoColaboracion', () => {
+    expect(tonoDeColaboracion('CANCELADA', 'CIERRE_DEL_PROYECTO')).toBe(Tono.INFORMATIVO);
+    expect(tonoDeColaboracion('CANCELADA', 'COLABORADORA')).toBe(Tono.NEUTRO);
+    expect(tonoDeColaboracion('CANCELADA', null)).toBe(Tono.NEUTRO);
+    expect(tonoDeColaboracion('FINALIZADA', 'COLECTIVO')).toBe(Tono.INFORMATIVO);
+    expect(tonoDeColaboracion('PENDIENTE')).toBe(Tono.ATENCION);
+    expect(tonoDeColaboracion('ARCHIVADA')).toBe(Tono.NEUTRO);
   });
 
   test('los tonos son los cinco del StatusPill', () => {

@@ -19,6 +19,19 @@ const aceptada = postulacion(K.anaTurnosFrontend);
 const aceptadaAnonima = postulacion(K.luciaTurnosBackend);
 const rechazada = postulacion(K.tomasTurnosDiseno);
 
+// Backend de hoy (origin/dev): oculta la identidad de toda pendiente, también de la no anónima (decisión 27).
+// MSW sigue el contrato con la dependencia «identidad de la pendiente no anónima» y sí manda el nombre; esta
+// variante muestra lo que llega hoy.
+const pendienteSinNombre = { ...pendienteConNombre, colaboradora: null };
+// Bajas tal como las rotula el colectivo (rotuloDeColaboracion, decisión D-A).
+const retirada = { ...pendienteConNombre, estado: 'CANCELADA', bajaPor: 'COLABORADORA' };
+const cerradaConElProyecto = {
+  ...aceptada,
+  estado: 'CANCELADA',
+  bajaPor: 'CIERRE_DEL_PROYECTO',
+};
+const dadaDeBaja = { ...aceptada, estado: 'FINALIZADA', bajaPor: 'COLECTIVO' };
+
 const largo = {
   ...pendienteConNombre,
   colaboradora: {
@@ -67,7 +80,7 @@ export default {
   titulo: 'PostulanteCard',
   grupo: 'Componentes',
   descripcion:
-    'Postulación vista por el colectivo dueño: nombre con enlace al perfil público o «Postulación anónima N» (D5, D6), estado en palabras y contacto solo al aceptar. Las acciones llaman a callbacks: en la app «Aceptar» llama a la API directo, sin diálogo, y avisa con un toast; solo «Rechazar» se confirma con ConfirmDialog.',
+    'Postulación vista por el colectivo dueño: nombre con enlace al perfil público, «Postulación anónima N» o «Postulación N» (D5, D6, decisión 27), estado en palabras (rotuloDeColaboracion) y contacto solo al aceptar. Las acciones llaman a callbacks: en la app «Aceptar» llama a la API directo, sin diálogo, y avisa con un toast; solo «Rechazar» se confirma con ConfirmDialog. Los botones se ven cortos y su nombre accesible dice a quién y a qué perfil. El título tiene tabIndex -1 y se alcanza con `tituloRef` para pasarle el foco.',
   variantes: [
     {
       nombre: 'Pendiente con nombre',
@@ -75,8 +88,20 @@ export default {
     },
     {
       nombre: 'Pendiente anónima',
-      descripcion: 'Sin nombre ni enlace. El número lo calcula la pantalla por orden de llegada.',
-      render: () => <ConAcciones postulacion={pendienteAnonima} numeroAnonima={1} />,
+      descripcion:
+        'Sin nombre ni enlace. El número (`numero`) lo calcula la pantalla por perfil y por orden de llegada.',
+      render: () => <ConAcciones postulacion={pendienteAnonima} numero={1} />,
+    },
+    {
+      nombre: 'Pendiente no anónima sin nombre (backend de hoy)',
+      descripcion:
+        'Lo que llega hoy de origin/dev: `anonima: false` y `colaboradora: null`. Dice «Postulación N», sin «anónima», y su N sigue la misma serie del perfil que las anónimas.',
+      render: () => (
+        <div className={styles.columna}>
+          <ConAcciones postulacion={pendienteAnonima} numero={1} />
+          <ConAcciones postulacion={pendienteSinNombre} numero={2} />
+        </div>
+      ),
     },
     {
       nombre: 'Pendiente con el cupo completo',
@@ -91,7 +116,8 @@ export default {
     },
     {
       nombre: 'Aceptando',
-      descripcion: 'Mientras la API responde, el botón queda ocupado y dice qué pasa.',
+      descripcion:
+        'Mientras la API responde, el botón queda ocupado y dice qué pasa; «Rechazar» queda inactivo con una nota que dice por qué.',
       render: () => <ConAcciones postulacion={pendienteConNombre} accionEnCurso="aceptar" />,
     },
     {
@@ -120,6 +146,18 @@ export default {
       render: () => (
         <div className={styles.columna}>
           <PostulanteCard postulacion={rechazada} />
+        </div>
+      ),
+    },
+    {
+      nombre: 'Bajas vistas por el colectivo',
+      descripcion:
+        'rotuloDeColaboracion (decisión D-A): «Retirada» (cancelada por la persona), «Dada de baja» (finalizada) y «Cerrada al finalizar el proyecto» (cancelada por el cierre del proyecto).',
+      render: () => (
+        <div className={styles.columna}>
+          <PostulanteCard postulacion={retirada} />
+          <PostulanteCard postulacion={dadaDeBaja} />
+          <PostulanteCard postulacion={cerradaConElProyecto} />
         </div>
       ),
     },
