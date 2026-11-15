@@ -278,7 +278,9 @@ describe('PostulanteCard', () => {
       contacto: contactoDe(ID.colaboradora.ana),
     });
 
-    const enlace = screen.getByRole('link', { name: /^Abrir WhatsApp para escribirle a .+/ });
+    const enlace = screen.getByRole('link', {
+      name: /^Abrir WhatsApp para escribirle a .+ \(abre otra app o sitio\)$/,
+    });
     expect(enlace).toHaveAttribute('href', 'https://wa.me/5491155550101');
     expect(enlace).toHaveTextContent(/^Abrir WhatsApp$/);
     expect(enlace).not.toHaveTextContent('+54');

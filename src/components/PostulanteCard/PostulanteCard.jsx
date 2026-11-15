@@ -130,9 +130,9 @@ const deQuien = ({ nombre, anonima, numero, perfil }) => {
  *                 postulante { habilidades, presentacion }.
  * - `numero`      el N de «Postulación anónima N» y de «Postulación N». Lo calcula la pantalla: la numeración es
  *                 propia de cada perfil (1, 2, 3 dentro de Back-end; 1, 2 dentro de Diseño), por orden de llegada
- *                 (decisión 17), se fija al cargar y no se renumera, y cuenta todas las postulaciones sin nombre de ese perfil, anónimas y no anónimas
- *                 sin `colaboradora` (backend de hoy), en una sola serie: así ningún par de tarjetas del mismo
- *                 perfil se llama igual. Las que tienen nombre no llevan número ni se cuentan.
+ *                 (decisión 17), se fija al cargar y no se renumera, y cuenta todas las postulaciones sin
+ *                 nombre de ese perfil, anónimas y no anónimas sin `colaboradora` (backend de hoy), en una
+ *                 sola serie: así ningún par de tarjetas del mismo perfil se llama igual. Las que tienen nombre no llevan número ni se cuentan.
  * - `numeroAnonima` nombre viejo de `numero`; se acepta por compatibilidad (si llegan los dos, manda `numero`).
  * - `contacto`    el DTO de GET /api/colaboradoras/:id/contacto ({ medioPreferido, mediosDeContacto }). Solo se
  *                 muestra con la postulación aceptada.
