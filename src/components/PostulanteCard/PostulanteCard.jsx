@@ -9,9 +9,25 @@ import styles from './PostulanteCard.module.css';
 
 const NIVELES = [3, 4, 5];
 
+// Cómo se ofrece cada medio (decisión 33, 14/11). EMAIL: la dirección es el enlace. WhatsApp y SMS: un enlace que
+// dice qué hace («Abrir WhatsApp», «Mandar un SMS») y el número al lado como texto común, para poder copiarlo si
+// el enlace no abre la app. Devuelve { href, texto } o null si no hay enlace posible (el valor se ve como texto).
 const enlaceDeContacto = (medio) => {
-  if (medio.tipo === TipoMedioDeContacto.EMAIL) return `mailto:${medio.valor}`;
-  if (medio.tipo === TipoMedioDeContacto.SMS) return `sms:${medio.valor.replace(/[^\d+]/g, '')}`;
+  const valor = medio.valor ?? '';
+  if (medio.tipo === TipoMedioDeContacto.EMAIL) {
+    return { href: `mailto:${valor}`, texto: valor, numeroAparte: false };
+  }
+  if (medio.tipo === TipoMedioDeContacto.WHATSAPP) {
+    // wa.me pide solo dígitos: sin «+», espacios ni guiones.
+    const digitos = valor.replace(/\D/g, '');
+    return digitos
+      ? { href: `https://wa.me/${digitos}`, texto: 'Abrir WhatsApp', numeroAparte: true }
+      : null;
+  }
+  if (medio.tipo === TipoMedioDeContacto.SMS) {
+    const numero = valor.replace(/[^\d+]/g, '');
+    return numero ? { href: `sms:${numero}`, texto: 'Mandar un SMS', numeroAparte: true } : null;
+  }
   return null;
 };
 
@@ -23,7 +39,8 @@ const enlaceDeContacto = (medio) => {
  * - No anónima: el nombre es un enlace al perfil público (/colaboradoras/:id), ya en la postulación pendiente.
  *   (Hoy el backend oculta la identidad de toda pendiente; mostrarla en las no anónimas es la dependencia nueva
  *   «identidad de la pendiente no anónima». Mientras llegue `colaboradora` null no hay nombre que mostrar y la
- *   tarjeta dice «Postulación N», con el número de `numeroAnonima`, sin la palabra «anónima».)
+ *   tarjeta dice «Postulación N», con el número de `numeroAnonima`, sin la palabra «anónima». Ese rótulo es decisión
+ *   de Nico del 14/11 (decisión 27), no una propuesta.)
  * - Anónima pendiente: «Postulación anónima N», sin nombre ni enlace, aunque el DTO trajera `colaboradora`: la
  *   tarjeta no lo muestra, así un cambio del backend para las no anónimas no filtra el nombre de una anónima.
  *   N es la numeración propia de cada perfil (decisión 8, ver nombreAnonima.js); las que tienen nombre no llevan.
@@ -49,7 +66,8 @@ const enlaceDeContacto = (medio) => {
  * - `onAceptar(postulacion)`, `onRechazar(postulacion)` callbacks de las acciones. Sin callback no hay botón.
  * - `motivoSinAceptar` texto que explica por qué no se puede aceptar (cupo completo, decisión 20). Con él,
  *                 «Aceptar» queda con aria-disabled, sigue alcanzable con Tab y la nota se lee junto al botón.
- * - `accionEnCurso` 'aceptar' | 'rechazar' | null: muestra el botón ocupado mientras la API responde.
+ * - `accionEnCurso` 'aceptar' | 'rechazar' | null: muestra el botón ocupado mientras la API responde y deja el
+ *                 otro con aria-disabled (sigue con foco, no llama a su callback): no se acepta y rechaza a la vez.
  * - `nivelTitulo` 3 | 4 (por defecto) | 5.
  * - `className` y el resto de las props van al <article>.
  */
@@ -148,13 +166,19 @@ export default function PostulanteCard({
           {contacto.mediosDeContacto?.length ? (
             <ul className={styles.medios}>
               {contacto.mediosDeContacto.map((medio) => {
-                const href = enlaceDeContacto(medio);
+                const enlace = enlaceDeContacto(medio);
                 const preferido = medio.tipo === contacto.medioPreferido;
                 return (
                   <li key={`${medio.tipo}-${medio.valor}`}>
                     {rotulo(TipoMedioDeContacto, medio.tipo)}:{' '}
-                    {href ? <a href={href}>{medio.valor}</a> : medio.valor}
-                    {preferido ? ' (el que prefiere)' : null}
+                    {enlace ? <a href={enlace.href}>{enlace.texto}</a> : medio.valor}
+                    {enlace?.numeroAparte ? (
+                      <>
+                        {' '}
+                        <span>{medio.valor}</span>
+                      </>
+                    ) : null}
+                    {preferido ? ' · Prefiere este medio' : null}
                   </li>
                 );
               })}
@@ -171,7 +195,7 @@ export default function PostulanteCard({
             <Button
               variante="principal"
               tamano="chico"
-              aria-disabled={motivoSinAceptar ? 'true' : undefined}
+              aria-disabled={motivoSinAceptar || accionEnCurso === 'rechazar' ? 'true' : undefined}
               aria-describedby={motivoSinAceptar ? idMotivo : undefined}
               cargando={accionEnCurso === 'aceptar'}
               textoCargando={textoAceptando}
@@ -184,6 +208,7 @@ export default function PostulanteCard({
             <Button
               variante="contorno"
               tamano="chico"
+              aria-disabled={accionEnCurso === 'aceptar' ? 'true' : undefined}
               cargando={accionEnCurso === 'rechazar'}
               textoCargando={textoRechazando}
               onClick={() => onRechazar(postulacion)}

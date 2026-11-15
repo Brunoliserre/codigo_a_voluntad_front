@@ -37,7 +37,8 @@ const largo = {
   },
 };
 
-// En la app, la pantalla abre ConfirmDialog y llama a la API. Acá solo se cuenta qué pidió la tarjeta.
+// En la app, «Aceptar» llama a la API directo, sin diálogo, y avisa con un toast; solo «Rechazar» se confirma con
+// ConfirmDialog (decisiones 12 y 35). Acá solo se cuenta qué pidió la tarjeta.
 function ConAcciones(props) {
   const [ultima, setUltima] = useState('');
   return (
@@ -46,12 +47,12 @@ function ConAcciones(props) {
         {...props}
         onAceptar={() =>
           setUltima(
-            'La tarjeta pidió aceptar. En la app, la pantalla pide confirmar y llama a la API.'
+            'La tarjeta pidió aceptar. En la app, «Aceptar» llama a la API directo, sin diálogo, y avisa con un toast.'
           )
         }
         onRechazar={() =>
           setUltima(
-            'La tarjeta pidió rechazar. En la app, la pantalla pide confirmar y llama a la API.'
+            'La tarjeta pidió rechazar. En la app, la pantalla pide confirmar con ConfirmDialog antes de llamar a la API.'
           )
         }
       />
@@ -66,7 +67,7 @@ export default {
   titulo: 'PostulanteCard',
   grupo: 'Componentes',
   descripcion:
-    'Postulación vista por el colectivo dueño: nombre con enlace al perfil público o «Postulación anónima N» (D5, D6), estado en palabras y contacto solo al aceptar. Las acciones llaman a callbacks: la pantalla confirma con ConfirmDialog.',
+    'Postulación vista por el colectivo dueño: nombre con enlace al perfil público o «Postulación anónima N» (D5, D6), estado en palabras y contacto solo al aceptar. Las acciones llaman a callbacks: en la app «Aceptar» llama a la API directo, sin diálogo, y avisa con un toast; solo «Rechazar» se confirma con ConfirmDialog.',
   variantes: [
     {
       nombre: 'Pendiente con nombre',

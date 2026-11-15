@@ -172,6 +172,73 @@ describe('PostulanteCard', () => {
     expect(onAceptar).not.toHaveBeenCalled();
   });
 
+  test('mientras se acepta, Rechazar queda con aria-disabled y no llama a onRechazar', async () => {
+    const user = userEvent.setup();
+    const onAceptar = vi.fn();
+    const onRechazar = vi.fn();
+    montar({
+      postulacion: postulacion(K.valentinaTurnosFrontend),
+      onAceptar,
+      onRechazar,
+      accionEnCurso: 'aceptar',
+    });
+
+    const rechazar = screen.getByRole('button', { name: /^Rechazar a/ });
+    expect(rechazar).toHaveAttribute('aria-disabled', 'true');
+    await user.click(rechazar);
+    expect(onRechazar).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /^Aceptando a/ })).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
+  });
+
+  test('mientras se rechaza, Aceptar queda con aria-disabled y no llama a onAceptar', async () => {
+    const user = userEvent.setup();
+    const onAceptar = vi.fn();
+    const onRechazar = vi.fn();
+    montar({
+      postulacion: postulacion(K.valentinaTurnosFrontend),
+      onAceptar,
+      onRechazar,
+      accionEnCurso: 'rechazar',
+    });
+
+    const aceptar = screen.getByRole('button', { name: /^Aceptar a/ });
+    expect(aceptar).toHaveAttribute('aria-disabled', 'true');
+    await user.click(aceptar);
+    expect(onAceptar).not.toHaveBeenCalled();
+  });
+
+  test('sin acción en curso, ninguno de los dos botones queda inactivo', () => {
+    montar({
+      postulacion: postulacion(K.valentinaTurnosFrontend),
+      onAceptar: () => {},
+      onRechazar: () => {},
+    });
+    expect(screen.getByRole('button', { name: /^Aceptar a/ })).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('button', { name: /^Rechazar a/ })).not.toHaveAttribute(
+      'aria-disabled'
+    );
+  });
+
+  test('la nota del catálogo: Aceptar llama a la API directo y solo Rechazar se confirma', async () => {
+    const user = userEvent.setup();
+    const variante = catalogo.variantes.find((v) => v.nombre === 'Pendiente con nombre');
+    const Muestra = variante.render;
+    render(
+      <MemoryRouter>
+        <Muestra />
+      </MemoryRouter>
+    );
+
+    const nota = () => screen.getAllByRole('status').find((el) => el.tagName === 'P');
+    await user.click(screen.getByRole('button', { name: /^Aceptar a/ }));
+    expect(nota()).toHaveTextContent(/directo, sin diálogo.*toast/);
+    await user.click(screen.getByRole('button', { name: /^Rechazar a/ }));
+    expect(nota()).toHaveTextContent(/confirmar con ConfirmDialog/);
+  });
+
   test('el contacto se ve solo con la postulación aceptada (D6)', () => {
     const contacto = contactoDe(ID.colaboradora.valentina);
     montar({ postulacion: postulacion(K.valentinaTurnosFrontend), contacto });
@@ -189,8 +256,68 @@ describe('PostulanteCard', () => {
       'href',
       'mailto:ana@mail.com'
     );
-    expect(screen.getByText(/Email: .*\(el que prefiere\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Email: .*· Prefiere este medio/)).toBeInTheDocument();
+    expect(screen.queryByText(/el que prefiere/)).not.toBeInTheDocument();
     expect(screen.getByText(/En el equipo desde el/)).toBeInTheDocument();
+  });
+
+  test('WhatsApp: enlace a wa.me solo con dígitos, texto «Abrir WhatsApp» y el número al lado como texto', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: contactoDe(ID.colaboradora.ana),
+    });
+
+    const enlace = screen.getByRole('link', { name: 'Abrir WhatsApp' });
+    expect(enlace).toHaveAttribute('href', 'https://wa.me/5491155550101');
+    expect(enlace).not.toHaveTextContent('+54');
+    const numero = screen.getByText('+54 9 11 5555-0101');
+    expect(numero.closest('a')).toBeNull();
+    expect(numero.closest('li')).toContainElement(enlace);
+    // Solo el medio preferido (Email) lleva el rótulo
+    expect(screen.getAllByText(/Prefiere este medio/)).toHaveLength(1);
+  });
+
+  test('WhatsApp preferido: el rótulo «Prefiere este medio» queda junto a ese medio', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: contactoDe(ID.colaboradora.valentina),
+    });
+
+    const medio = screen.getByRole('link', { name: 'Abrir WhatsApp' }).closest('li');
+    expect(medio).toHaveTextContent(
+      /WhatsApp: Abrir WhatsApp \+54 9 261 555-0104 · Prefiere este medio/
+    );
+    expect(screen.getByRole('link', { name: 'vale.rojas@mail.com' })).toHaveAttribute(
+      'href',
+      'mailto:vale.rojas@mail.com'
+    );
+  });
+
+  test('SMS: enlace sms: con el número normalizado, texto «Mandar un SMS» y el número al lado', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: contactoDe(ID.colaboradora.tomas),
+    });
+
+    const enlace = screen.getByRole('link', { name: 'Mandar un SMS' });
+    expect(enlace).toHaveAttribute('href', 'sms:+5493515550103');
+    const numero = screen.getByText('+54 9 351 555-0103');
+    expect(numero.closest('a')).toBeNull();
+    expect(numero.closest('li')).toContainElement(enlace);
+  });
+
+  test('un medio sin número usable se muestra como texto, sin enlace roto', () => {
+    montar({
+      postulacion: postulacion(K.anaTurnosFrontend),
+      contacto: {
+        medioPreferido: 'WHATSAPP',
+        mediosDeContacto: [{ tipo: 'WHATSAPP', valor: 'sin número' }],
+      },
+    });
+
+    // El único enlace es el del nombre al perfil: el medio sin número no tiene enlace.
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByText(/sin número/)).toBeInTheDocument();
   });
 
   test('anónima aceptada: el dueño ve el nombre y una nota de cómo se ve en público (D7)', () => {
