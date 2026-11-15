@@ -46,12 +46,24 @@ const enlaceDeContacto = (medio, quien) => {
     // wa.me pide solo dígitos: sin «+», espacios ni guiones.
     const digitos = valor.replace(/\D/g, '');
     return digitos
-      ? { href: `https://wa.me/${digitos}`, texto: 'Abrir WhatsApp', numeroAparte: true }
+      ? {
+          href: `https://wa.me/${digitos}`,
+          texto: 'Abrir WhatsApp',
+          nombre: `Abrir WhatsApp para escribirle a ${quien}`,
+          numeroAparte: true,
+        }
       : null;
   }
   if (medio.tipo === TipoMedioDeContacto.SMS) {
     const numero = valor.replace(/[^\d+]/g, '');
-    return numero ? { href: `sms:${numero}`, texto: 'Mandar un SMS', numeroAparte: true } : null;
+    return numero
+      ? {
+          href: `sms:${numero}`,
+          texto: 'Mandar un SMS',
+          nombre: `Mandar un SMS a ${quien}`,
+          numeroAparte: true,
+        }
+      : null;
   }
   return null;
 };
@@ -62,7 +74,7 @@ const preferidoPrimero = (medios, preferido) => [
   ...medios.filter((medio) => medio.tipo !== preferido),
 ];
 
-// Lo que sigue al verbo en el nombre accesible de los botones (decisión D-D, 14/11):
+// Lo que sigue al verbo en el nombre accesible de los botones (decisión 41, 14/11):
 // «la postulación de Ana Pérez a Back-end», «la postulación anónima 2 a Diseño», «la postulación 3 a Back-end».
 // Va en el aria-label del botón (empieza con el texto visible, así la orden por voz «Aceptar» lo encuentra) y,
 // oculto a la vista, en el aviso del botón ocupado.
@@ -75,7 +87,7 @@ const deQuien = ({ nombre, anonima, numero, perfil }) => {
 
 /**
  * Tarjeta de una postulación, vista por el colectivo dueño del proyecto (Postulaciones recibidas, N-005).
- * Patrón Card + acciones (lineamientos, sección 3). Postulaciones recibidas la usa tal cual (decisión D-D, 14/11).
+ * Patrón Card + acciones (lineamientos, sección 3). Postulaciones recibidas la usa tal cual (decisión 41, 14/11).
  *
  * Quién se postuló (D5, D6, D7). La persona elige al postularse si es anónima (casilla, D5):
  * - No anónima: el nombre es un enlace al perfil público (/colaboradoras/:id), ya en la postulación pendiente.
@@ -92,7 +104,7 @@ const deQuien = ({ nombre, anonima, numero, perfil }) => {
  *   («Escribir a ‹nombre› por email: ‹valor›»). La `<dl>` de la ficha de contacto restringido es para Equipo y
  *   Mi perfil; acá va este bloque.
  *
- * Estado: la píldora sale de `rotuloDeColaboracion(estado, bajaPor)` de lib/enums.js (decisión D-A): «Retirada»,
+ * Estado: la píldora sale de `rotuloDeColaboracion(estado, bajaPor)` de lib/enums.js (decisión 38): «Retirada»,
  * «Dada de baja», «Cerrada al finalizar el proyecto», y el resto como en EstadoColaboracion.
  *
  * Acciones: solo con la postulación PENDIENTE y si la pantalla pasa los callbacks. La tarjeta no decide nada ni
@@ -101,12 +113,12 @@ const deQuien = ({ nombre, anonima, numero, perfil }) => {
  * «Rechazar» confirma antes con ConfirmDialog. «Aceptar» va con la variante principal (verde, decisión 24) y
  * «Rechazar» con contorno. Se ven cortos («Aceptar», «Rechazar», «Aceptando…»), pero su nombre accesible
  * (aria-label, que empieza con el texto visible) y el aviso del botón ocupado dicen a quién y a qué perfil
- * (decisión D-D): «Aceptar la postulación de Ana Pérez a Back-end», «Rechazar la postulación
+ * (decisión 41): «Aceptar la postulación de Ana Pérez a Back-end», «Rechazar la postulación
  * anónima 2 a Diseño UX/UI», «Aceptar la postulación 3 a Back-end», «Aceptando la postulación de Ana Pérez a
  * Back-end…».
  *
  * Foco: el título de la tarjeta tiene tabIndex -1, para que la pantalla le pase el foco después de aceptar o
- * rechazar (por ejemplo, a la tarjeta en «Recién resueltas», decisión D-B). La pantalla lo alcanza con `tituloRef`:
+ * rechazar (por ejemplo, a la tarjeta en «Recién resueltas», decisión 39). La pantalla lo alcanza con `tituloRef`:
  *   const titulos = useRef(new Map());
  *   <PostulanteCard tituloRef={(el) => titulos.current.set(p.id, el)} … />
  *   titulos.current.get(p.id)?.focus();

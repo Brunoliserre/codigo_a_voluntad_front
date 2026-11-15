@@ -92,9 +92,9 @@ describe('fraseDeEstado', () => {
     expect(fraseDeEstado(409)).toBe(FRASES.CONFLICTO_SIN_CODIGO);
   });
 
-  test('un 409 sin código (proyecto cambiado por otro pedido) pide volver a cargar, no dice que algo salió mal', () => {
+  test('un 409 sin código (proyecto cambiado por otro pedido) avisa que ya se muestra lo último, no dice que algo salió mal', () => {
     expect(FRASES.CONFLICTO_SIN_CODIGO).toBe(
-      'Alguien cambió esto mientras lo tenías abierto. Volvé a cargar para ver lo último.'
+      'Alguien cambió esto mientras lo tenías abierto. Ya te mostramos lo último.'
     );
     expect(FRASES.CONFLICTO_SIN_CODIGO).not.toBe(FRASES.INESPERADO);
   });

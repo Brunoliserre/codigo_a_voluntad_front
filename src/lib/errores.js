@@ -69,7 +69,7 @@ export const FRASES = Object.freeze({
   // 409 sin código: el proyecto cambió por otro pedido (`ProyectoModificadoError` del backend, que no trae
   // `codigo`; ver las fichas de logros, perfiles y Mis proyectos). Las fichas la citan por este nombre
   CONFLICTO_SIN_CODIGO:
-    'Alguien cambió esto mientras lo tenías abierto. Volvé a cargar para ver lo último.',
+    'Alguien cambió esto mientras lo tenías abierto. Ya te mostramos lo último.',
   // Lineamientos 4: no se afirma que se guardó ni que no, y se dice cómo comprobarlo
   CORTE_AL_ENVIAR:
     'Se cortó la conexión mientras enviábamos tus datos y no sabemos si se guardó. Actualizá la página y revisá si el cambio ya está antes de volver a intentar.',

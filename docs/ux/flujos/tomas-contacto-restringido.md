@@ -63,7 +63,7 @@ Los errores de la API y de la red usan las frases de `src/lib/errores.js`, citad
 
 - `<section aria-labelledby>` con su `<h4>` «Contacto de ‹nombre›». Los medios, una `<dl>`: `<dt>` el tipo y `<dd>` el valor.
 - «Prefiere este medio» va en texto junto al medio, no como un ícono ni un color solo.
-- El enlace de email tiene nombre completo: «Escribir a ‹nombre› por email: ‹valor›». Los de WhatsApp y SMS también (propuesta, no decidida): «Abrir WhatsApp para escribirle a ‹nombre›» y «Mandarle un SMS a ‹nombre›»; el de WhatsApp avisa que abre otra app o sitio.
+- El enlace de email tiene nombre completo: «Escribir a ‹nombre› por email: ‹valor›». Los de WhatsApp y SMS también (decisión 33; PostulanteCard ya los usa): «Abrir WhatsApp para escribirle a ‹nombre›» y «Mandar un SMS a ‹nombre›»; el de WhatsApp avisa que abre otra app o sitio.
 - El número queda como texto aparte del enlace, para que se pueda seleccionar sin activar el enlace.
 - Cargando, error y sin permiso se anuncian en una región `aria-live="polite"` del bloque; el foco no se mueve. Si el 403 llega después de una acción de la persona (por ejemplo, al volver a cargar), el foco va al título del bloque.
 - Los valores no se cortan con elipsis: se parten en varias líneas (`overflow-wrap`) para que se lean enteros a 320 px.

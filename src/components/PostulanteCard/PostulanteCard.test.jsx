@@ -278,8 +278,9 @@ describe('PostulanteCard', () => {
       contacto: contactoDe(ID.colaboradora.ana),
     });
 
-    const enlace = screen.getByRole('link', { name: 'Abrir WhatsApp' });
+    const enlace = screen.getByRole('link', { name: /^Abrir WhatsApp para escribirle a .+/ });
     expect(enlace).toHaveAttribute('href', 'https://wa.me/5491155550101');
+    expect(enlace).toHaveTextContent(/^Abrir WhatsApp$/);
     expect(enlace).not.toHaveTextContent('+54');
     const numero = screen.getByText('+54 9 11 5555-0101');
     expect(numero.closest('a')).toBeNull();
@@ -294,7 +295,9 @@ describe('PostulanteCard', () => {
       contacto: contactoDe(ID.colaboradora.valentina),
     });
 
-    const medio = screen.getByRole('link', { name: 'Abrir WhatsApp' }).closest('li');
+    const medio = screen
+      .getByRole('link', { name: /^Abrir WhatsApp para escribirle a .+/ })
+      .closest('li');
     expect(medio).toHaveTextContent(
       /WhatsApp: Abrir WhatsApp \+54 9 261 555-0104 · Prefiere este medio/
     );
@@ -310,8 +313,9 @@ describe('PostulanteCard', () => {
       contacto: contactoDe(ID.colaboradora.tomas),
     });
 
-    const enlace = screen.getByRole('link', { name: 'Mandar un SMS' });
+    const enlace = screen.getByRole('link', { name: /^Mandar un SMS a .+/ });
     expect(enlace).toHaveAttribute('href', 'sms:+5493515550103');
+    expect(enlace).toHaveTextContent(/^Mandar un SMS$/);
     const numero = screen.getByText('+54 9 351 555-0103');
     expect(numero.closest('a')).toBeNull();
     expect(numero.closest('li')).toContainElement(enlace);
@@ -348,7 +352,7 @@ describe('PostulanteCard', () => {
     expect(screen.getByText('No cargó medios de contacto.')).toBeInTheDocument();
   });
 
-  test('los botones se ven cortos y el resto del nombre accesible queda para lectores (D-D)', () => {
+  test('los botones se ven cortos y el resto del nombre accesible queda para lectores (decisión 41)', () => {
     montar({
       postulacion: postulacion(K.valentinaTurnosFrontend),
       onAceptar: () => {},
@@ -523,7 +527,7 @@ describe('PostulanteCard', () => {
     expect(screen.getByText(/sin arroba/).closest('a')).toBeNull();
   });
 
-  test('las bajas llevan los rótulos del colectivo (rotuloDeColaboracion, D-A)', () => {
+  test('las bajas llevan los rótulos del colectivo (rotuloDeColaboracion, decisión 38)', () => {
     const base = postulacion(K.anaTurnosFrontend);
     const casos = [
       [{ estado: 'CANCELADA', bajaPor: 'COLABORADORA' }, 'Retirada'],

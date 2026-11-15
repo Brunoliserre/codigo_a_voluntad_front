@@ -23,7 +23,7 @@ const rechazada = postulacion(K.tomasTurnosDiseno);
 // MSW sigue el contrato con la dependencia «identidad de la pendiente no anónima» y sí manda el nombre; esta
 // variante muestra lo que llega hoy.
 const pendienteSinNombre = { ...pendienteConNombre, colaboradora: null };
-// Bajas tal como las rotula el colectivo (rotuloDeColaboracion, decisión D-A).
+// Bajas tal como las rotula el colectivo (rotuloDeColaboracion, decisión 38).
 const retirada = { ...pendienteConNombre, estado: 'CANCELADA', bajaPor: 'COLABORADORA' };
 const cerradaConElProyecto = {
   ...aceptada,
@@ -152,7 +152,7 @@ export default {
     {
       nombre: 'Bajas vistas por el colectivo',
       descripcion:
-        'rotuloDeColaboracion (decisión D-A): «Retirada» (cancelada por la persona), «Dada de baja» (finalizada) y «Cerrada al finalizar el proyecto» (cancelada por el cierre del proyecto).',
+        'rotuloDeColaboracion (decisión 38): «Retirada» (cancelada por la persona), «Dada de baja» (finalizada) y «Cerrada al finalizar el proyecto» (cancelada por el cierre del proyecto).',
       render: () => (
         <div className={styles.columna}>
           <PostulanteCard postulacion={retirada} />

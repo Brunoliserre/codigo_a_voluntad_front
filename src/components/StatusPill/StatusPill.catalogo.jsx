@@ -68,7 +68,7 @@ export default {
     {
       nombre: 'Colaboraciones vistas por el colectivo',
       descripcion:
-        'Rótulos y tonos de rotuloDeColaboracion y tonoDeColaboracion (lib/enums.js, decisión D-A). Ninguna pantalla los escribe a mano.',
+        'Rótulos y tonos de rotuloDeColaboracion y tonoDeColaboracion (lib/enums.js, decisión 38). Ninguna pantalla los escribe a mano.',
       render: () => (
         <div style={fila}>
           {[

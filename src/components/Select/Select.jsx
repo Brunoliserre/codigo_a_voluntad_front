@@ -9,7 +9,7 @@ import styles from './Select.module.css';
  * Esc) y el selector del celular salen gratis y accesibles.
  *
  * Las opciones llegan por la prop `opciones` o como `children` (<option> y <optgroup> comunes):
- *   <Select etiqueta="Provincia" opciones={opciones(TipoColectivo)} />
+ *   <Select etiqueta="Tipo de colectivo" opciones={opciones(TipoColectivo)} />
  *   <Select etiqueta="Provincia" opciones={[{ valor: 'SF', rotulo: 'Santa Fe' }]} />
  *   <Select etiqueta="Medio preferido"><option value="EMAIL">Email</option></Select>
  *

@@ -18,8 +18,8 @@ const NIVELES = [2, 3, 4];
  *
  * Muestra, en este orden: título, colectivo y ubicación (X-04), descripción, estado del proyecto en palabras
  * (StatusPill con rótulo y tono de lib/enums.js), habilidades buscadas, el cupo de cada perfil con CupoChip si
- * el proyecto recibe postulaciones (bajo «Perfiles y cupos»: cada perfil dice el suyo, también el completo y el sin
- * límite, cupo null: «0 lugares ocupados, sin límite», decisión 37; o en palabras por qué no las recibe) y el
+ * el proyecto recibe postulaciones (bajo «Perfiles y cupos»: cada perfil dice el suyo, decisión 37, también el completo y el
+ * sin límite, cupo null: «0 lugares ocupados, sin límite»; o en palabras por qué no las recibe) y el
  * avance (AvanceProyecto).
  * El enlace del título mide al menos --toque-minimo de alto (44 px, lineamientos 6.1) aunque el título sea de una
  * línea; su ::after igual cubre toda la tarjeta.

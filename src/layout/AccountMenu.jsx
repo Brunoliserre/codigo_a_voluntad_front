@@ -1,6 +1,6 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useContext, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ContextoToast } from '../components/Toast/contexto.js';
 import { FRASES } from '../lib/errores.js';
 import useSesion from '../sesion/useSesion.js';
@@ -44,6 +44,7 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
   const avisos = useContext(ContextoToast);
   const [abierto, setAbierto] = useState(false);
   const navegaRef = useRef(false);
+  const { pathname } = useLocation();
   const disparadorRef = useRef(null);
   if (!usuario) return null;
 
@@ -120,7 +121,8 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
               asChild
               className={styles.opcion}
               onSelect={() => {
-                navegaRef.current = true;
+                // Si ya está en esa página no hay navegación: que Radix devuelva el foco al disparador.
+                navegaRef.current = ruta !== pathname;
               }}
             >
               <Link to={ruta}>{texto}</Link>

@@ -167,14 +167,16 @@ describe('rotulo', () => {
   });
 });
 
-describe('rotuloDeColaboracion (rótulos para el colectivo, D-A)', () => {
+describe('rotuloDeColaboracion (rótulos para el colectivo, decisión 38)', () => {
   test('CANCELADA sin cierre es «Retirada» y FINALIZADA es «Dada de baja»', () => {
     expect(rotuloDeColaboracion('CANCELADA')).toBe('Retirada');
     expect(rotuloDeColaboracion('CANCELADA', null)).toBe('Retirada');
     expect(rotuloDeColaboracion('CANCELADA', 'COLABORADORA')).toBe('Retirada');
     expect(rotuloDeColaboracion('CANCELADA', 'COLECTIVO')).toBe('Retirada');
     expect(rotuloDeColaboracion('FINALIZADA', 'COLABORADORA')).toBe('Dada de baja');
-    expect(rotuloDeColaboracion('FINALIZADA', 'CIERRE_DEL_PROYECTO')).toBe('Dada de baja');
+    expect(rotuloDeColaboracion('FINALIZADA', 'CIERRE_DEL_PROYECTO')).toBe(
+      'Finalizó con el proyecto'
+    );
   });
 
   test('CANCELADA por el cierre del proyecto es «Cerrada al finalizar el proyecto»', () => {
@@ -229,6 +231,7 @@ describe('tono', () => {
 
   test('tonoDeColaboracion: el cierre del proyecto informa; el resto, como EstadoColaboracion', () => {
     expect(tonoDeColaboracion('CANCELADA', 'CIERRE_DEL_PROYECTO')).toBe(Tono.INFORMATIVO);
+    expect(tonoDeColaboracion('FINALIZADA', 'CIERRE_DEL_PROYECTO')).toBe(Tono.INFORMATIVO);
     expect(tonoDeColaboracion('CANCELADA', 'COLABORADORA')).toBe(Tono.NEUTRO);
     expect(tonoDeColaboracion('CANCELADA', null)).toBe(Tono.NEUTRO);
     expect(tonoDeColaboracion('FINALIZADA', 'COLECTIVO')).toBe(Tono.INFORMATIVO);
