@@ -457,6 +457,14 @@ describe('ErrorDePantalla: las props que cada pantalla resolvía a mano', () => 
     );
   });
 
+  test('403: por defecto «Ingresar con otra cuenta» vuelve a la ruta actual, con query y hash', () => {
+    dibujar({ error: errorCon(403) }, { ruta: '/mensajes?pagina=3#lista' });
+    expect(screen.getByRole('link', { name: 'Ingresar con otra cuenta' })).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/mensajes?pagina=3#lista')}`
+    );
+  });
+
   test('403: `rutaIngreso` arma «Ingresar con otra cuenta»', () => {
     dibujar({ error: errorCon(403), rutaIngreso: '/ingresar?volver=%2Fmensajes' });
     expect(screen.getByRole('link', { name: 'Ingresar con otra cuenta' })).toHaveAttribute(

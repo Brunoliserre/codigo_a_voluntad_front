@@ -57,7 +57,8 @@ export default function Inbox() {
   const colaboradoraId = usuario?.colaboradoraId ?? null;
   const busqueda = useSearchParams();
   const { pathname, search } = useLocation();
-  // Ingresar vuelve a esta misma página de la bandeja, con su ?pagina=
+  // Ingresar vuelve a esta misma página de la bandeja, con su ?pagina= (sin sesión y la 404). La 403 de
+  // ErrorDePantalla ya arma la misma ruta sola.
   const rutaIngreso = `/ingresar?volver=${encodeURIComponent(pathname + search)}`;
   const tituloRef = useRef(null);
   const nivelHijo = useNivelDeTitulo(2);
@@ -106,7 +107,6 @@ export default function Inbox() {
         enfocar={false}
         tituloPestana={null}
         rutaInicio={inicio}
-        rutaIngreso={rutaIngreso}
         onReintentar={reintentar}
         reintentando={lista.isFetching}
         sinPermiso={{

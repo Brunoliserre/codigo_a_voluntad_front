@@ -289,6 +289,21 @@ describe('Mis postulaciones: estados', () => {
     expect(document.title).toBe('No tenés permiso para ver tus postulaciones · Código a Voluntad');
   });
 
+  test('sin permiso (403) en otra página: «Ingresar con otra cuenta» conserva ?volver= con la query', async () => {
+    server.use(escenarios.sinPermiso(API_POSTULACIONES));
+    montar(`${RUTA}?pagina=2&orden=antiguos`);
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'No tenés permiso para ver tus postulaciones',
+      })
+    ).toBeInTheDocument();
+    expect(principal().getByRole('link', { name: 'Ingresar con otra cuenta' })).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/mi-actividad/postulaciones?pagina=2&orden=antiguos')}`
+    );
+  });
+
   test('no existe (404): dice qué pasó y ofrece Explorar', async () => {
     server.use(escenarios.noEncontrado(API_POSTULACIONES));
     montar();

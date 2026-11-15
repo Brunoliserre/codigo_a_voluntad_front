@@ -13,7 +13,7 @@ import { tipoDeError } from './tipoDeError.js';
  * | `error.status`                    | Se dibuja                                                                |
  * | --------------------------------- | ------------------------------------------------------------------------ |
  * | 401                               | SesionVencida, con la ruta actual (path, query y hash) como origen       |
- * | 403                               | SinPermiso                                                               |
+ * | 403                               | SinPermiso, con «Ingresar con otra cuenta» de vuelta a la ruta actual    |
  * | 404                               | NoExiste                                                                 |
  * | 400 con `tratar400ComoNoExiste`   | NoExiste (un id con forma inválida en el enlace)                         |
  * | otro, o ninguno                   | ErrorDeRed (red caída, 5xx, un 400 sin la opción, un error que no es de  |
@@ -43,7 +43,8 @@ import { tipoDeError } from './tipoDeError.js';
  * - `tituloPestana`           por defecto, el de cada página. `null`: no toca la pestaña (la pantalla pone la suya).
  * - `volver`                  solo 401: la ruta de origen. Por defecto, la actual con su query (`?pagina=`, filtros)
  *                             y su hash: «Ingresar de nuevo» lleva a `/ingresar?volver=<ruta>`.
- * - `rutaIngreso`             solo 403: el «Ingresar con otra cuenta». Por defecto /ingresar.
+ * - `rutaIngreso`             solo 403: el «Ingresar con otra cuenta». Por defecto, `/ingresar?volver=<ruta>` con
+ *                             la ruta actual (path, query y hash, codificada), como el `volver` del 401.
  *
  * Por caso (se suman encima de las comunes y ganan sobre ellas)
  * - `noExiste`        `{ titulo, descripcion, acciones, rutaExplorar, … }` para la 404 de un recurso concreto.
@@ -88,18 +89,19 @@ export default function ErrorDePantalla({
   ...comunes
 }) {
   const { pathname, search, hash } = useLocation();
+  const actual = `${pathname}${search}${hash}`;
   switch (tipoDeError(error, { tratar400ComoNoExiste })) {
     case 'sesion-vencida':
       // `recurso` no cambia nada acá: el título de la sesión vencida es siempre el mismo
+      return <SesionVencida volver={volver ?? actual} {...comunes} {...sesionVencida} />;
+    case 'sin-permiso':
       return (
-        <SesionVencida
-          volver={volver ?? `${pathname}${search}${hash}`}
+        <SinPermiso
+          rutaIngreso={rutaIngreso ?? `/ingresar?volver=${encodeURIComponent(actual)}`}
           {...comunes}
-          {...sesionVencida}
+          {...sinPermiso}
         />
       );
-    case 'sin-permiso':
-      return <SinPermiso rutaIngreso={rutaIngreso} {...comunes} {...sinPermiso} />;
     case 'no-existe':
       return <NoExiste {...comunes} {...noExiste} />;
     default:
