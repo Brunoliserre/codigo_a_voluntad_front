@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
+import Encabezado from '../../catalogo/Encabezado.jsx';
 import Button from '../../components/Button/Button.jsx';
 import StatusPill from '../../components/StatusPill/StatusPill.jsx';
 import { EstadoColaboracion, EstadoProyecto, rotulo, tono } from '../../lib/enums.js';
@@ -23,19 +24,17 @@ const CLASE_POR_ESTADO = {
  * - RECHAZADA: sigue explorando.
  * - El resto no tiene acción: la nota dice lo que pasó.
  *
- * El título (`<h3>` por defecto) lleva `tabIndex={-1}`: es adonde va el foco después de retirar la postulación, que
+ * El título (un <h3>; dentro de una muestra de /catalogo baja solo, ver src/catalogo/enMuestra.js) lleva `tabIndex={-1}`: es adonde va el foco después de retirar la postulación, que
  * sigue en la lista con su estado nuevo.
  *
  * Props
  * - `postulacion`   la colaboración de la API (colaboracion.dto.js): `{ id, estado, fechaPostulacion, anonima,
  *                   bajaPor, motivoBaja, proyecto: { id, titulo, estado }, perfil: { descripcion, compromiso } }`.
- * - `nivel`         nivel del encabezado del título (3 por defecto; las pantallas con un <h2> de lista usan 3).
  * - `onRetirar`     `(postulacion, evento) => void`: la persona tocó «Retirar postulación».
  * - `registrarTitulo` `(id, elemento) => void`: la vista guarda el título para devolverle el foco.
  */
-export default function ApplicationItem({ postulacion, nivel = 3, onRetirar, registrarTitulo }) {
+export default function ApplicationItem({ postulacion, onRetirar, registrarTitulo }) {
   const { id, estado, proyecto, perfil, anonima, fechaPostulacion } = postulacion;
-  const Titulo = `h${Math.min(6, Math.max(2, nivel))}`;
   // Un id propio de cada tarjeta: la misma postulación puede estar en dos muestras de /catalogo a la vez
   const idTitulo = useId();
   const compromiso = textoCompromiso(perfil.compromiso);
@@ -57,7 +56,8 @@ export default function ApplicationItem({ postulacion, nivel = 3, onRetirar, reg
         </p>
       </div>
 
-      <Titulo
+      <Encabezado
+        nivel={3}
         id={idTitulo}
         ref={(elemento) => registrarTitulo?.(id, elemento)}
         tabIndex={-1}
@@ -66,7 +66,7 @@ export default function ApplicationItem({ postulacion, nivel = 3, onRetirar, reg
         <Link to={`/proyectos/${proyecto.id}`} className={styles.enlace}>
           {proyecto.titulo}
         </Link>
-      </Titulo>
+      </Encabezado>
 
       <p className={styles.meta}>
         <span>Perfil: {perfil.descripcion}</span>
