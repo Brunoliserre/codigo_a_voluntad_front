@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import Catalog from './Catalog.jsx';
 
 /**
@@ -7,29 +8,64 @@ import Catalog from './Catalog.jsx';
  * con `setupWorker(...handlers)`), se arranca antes de mostrar el catálogo. Las peticiones sin handler pasan
  * de largo a la red (`onUnhandledRequest: 'bypass'`). El glob no falla si el archivo todavía no existe.
  * En los tests no se arranca: ahí manda src/mocks/server.js (ver src/test/setup.js).
- * Una vez arrancado, el worker sigue activo en la pestaña hasta recargar, también fuera de /catalogo.
+ *
+ * El worker vive solo mientras se está en /catalogo (D4: la app corre contra la API real). Catalog lo detiene al
+ * desmontarse (por ejemplo, al tocar en una muestra el título de un ProjectCard, que lleva a /proyectos/:id) y lo
+ * vuelve a arrancar al entrar de nuevo. Así, fuera del catálogo no quedan datos ni sesión simulados. Se eligió
+ * parar el worker y no aislar los enlaces de cada muestra: es un solo lugar y las muestras siguen siendo las
+ * mismas piezas que usa la app.
  */
 const mocksDelNavegador = import.meta.glob('../mocks/browser.js');
 
-let arranque;
+/**
+ * Arranque y parada del worker, en orden: cada pedido espera al anterior, así montar, desmontar y volver a montar
+ * (StrictMode, o entrar y salir rápido) termina con el worker en el estado del último pedido.
+ *
+ * @param {(() => Promise<{ worker: { start: Function, stop: Function } }>) | undefined} cargar
+ */
+export function crearControlDeMocks(cargar) {
+  let cola = Promise.resolve();
+  let activo = false;
 
-function arrancarMocks() {
-  const cargar = Object.values(mocksDelNavegador)[0];
-  if (!cargar || import.meta.env.MODE === 'test') return Promise.resolve();
-  // Si el navegador no puede registrar el service worker (algunos navegadores embebidos o de prueba no
-  // lo permiten), el catálogo se muestra igual: los componentes no dependen de los mocks. Solo se avisa.
-  arranque ??= cargar()
-    .then(({ worker }) => worker.start({ onUnhandledRequest: 'bypass', quiet: true }))
-    .catch((error) => {
+  function encolar(paso) {
+    cola = cola.then(paso).catch((error) => {
       console.warn(
-        '[catálogo] No se pudo arrancar MSW; las vistas con datos simulados no van a andar.',
+        '[catálogo] No se pudo arrancar o detener MSW; las vistas con datos simulados pueden no andar.',
         error
       );
     });
-  return arranque;
+    return cola;
+  }
+
+  return {
+    // Si el navegador no puede registrar el service worker (algunos navegadores embebidos o de prueba no lo
+    // permiten), el catálogo se muestra igual: los componentes no dependen de los mocks. Solo se avisa.
+    arrancar: () =>
+      encolar(async () => {
+        if (!cargar || activo) return;
+        const { worker } = await cargar();
+        await worker.start({ onUnhandledRequest: 'bypass', quiet: true });
+        activo = true;
+      }),
+    detener: () =>
+      encolar(async () => {
+        if (!cargar || !activo) return;
+        const { worker } = await cargar();
+        worker.stop();
+        activo = false;
+      }),
+  };
+}
+
+export const mocks = crearControlDeMocks(
+  import.meta.env.MODE === 'test' ? undefined : Object.values(mocksDelNavegador)[0]
+);
+
+function CatalogoConMocks() {
+  return createElement(Catalog, { mocks });
 }
 
 export async function cargarCatalogo() {
-  await arrancarMocks();
-  return { Component: Catalog };
+  await mocks.arrancar();
+  return { Component: CatalogoConMocks };
 }

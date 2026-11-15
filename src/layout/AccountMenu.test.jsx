@@ -2,6 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
+import ToastProvider from '../components/Toast/ToastProvider.jsx';
+import { FRASES } from '../lib/errores.js';
 import { Rol } from '../lib/enums.js';
 import { usuarios } from '../mocks/fixtures/usuarios.js';
 import SesionProvider from '../sesion/SesionProvider.jsx';
@@ -118,6 +120,37 @@ describe('AccountMenu', () => {
 
     expect(salir).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  });
+
+  test('si «Salir» falla, avisa sin navegar y el foco vuelve al disparador', async () => {
+    const user = userEvent.setup();
+    const salir = vi.fn().mockRejectedValue(new Error('sin red'));
+    const router = createMemoryRouter(
+      [
+        {
+          path: '*',
+          element: (
+            <ToastProvider>
+              <AccountMenu />
+            </ToastProvider>
+          ),
+        },
+      ],
+      { initialEntries: ['/mis-proyectos'] }
+    );
+    render(
+      <SesionProvider usuario={colectivo} salir={salir}>
+        <RouterProvider router={router} />
+      </SesionProvider>
+    );
+    const disparador = screen.getByRole('button', { name: 'Cuenta de Comedor Alegre' });
+
+    await user.click(disparador);
+    await user.click(await screen.findByRole('menuitem', { name: 'Salir' }));
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(FRASES.RED));
+    expect(router.state.location.pathname).toBe('/mis-proyectos');
+    await waitFor(() => expect(disparador).toHaveFocus());
   });
 
   test('en la barra se llama «Cuenta» y dice de quién es', () => {

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
 import { Rol } from '../lib/enums.js';
+import destinoSeguro from './destinoSeguro.js';
 import RutaPrivada from './RutaPrivada.jsx';
 import SesionProvider from './SesionProvider.jsx';
 import useSesion from './useSesion.js';
@@ -51,5 +52,31 @@ describe('sesión (punto de enganche de X-09)', () => {
     );
     render(<RouterProvider router={router} />);
     expect(screen.getByRole('heading', { name: 'Mi perfil' })).toBeInTheDocument();
+  });
+
+  test.each([
+    '/proyectos/7',
+    '/mis-proyectos/3/postulaciones?estado=PENDIENTE#lista',
+    '/',
+    '/busqueda/%2F%2Fno-es-otro-sitio',
+  ])('destinoSeguro acepta la ruta interna %s', (ruta) => {
+    expect(destinoSeguro(ruta)).toBe(ruta);
+  });
+
+  test.each([
+    null,
+    undefined,
+    '',
+    'proyectos/7',
+    '//sitio-malo.example',
+    '//sitio-malo.example/proyectos',
+    '/\\sitio-malo.example',
+    '/\t/sitio-malo.example',
+    '/\n/sitio-malo.example',
+    'https://sitio-malo.example',
+    'javascript:alert(1)',
+    ' /proyectos',
+  ])('destinoSeguro ignora %j (no es una ruta interna)', (volver) => {
+    expect(destinoSeguro(volver)).toBeNull();
   });
 });

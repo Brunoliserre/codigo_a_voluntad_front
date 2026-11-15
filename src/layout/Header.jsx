@@ -47,7 +47,8 @@ function Destino({ destino, ruta, sinLeer, alElegir }) {
  *
  * - **Sin sesión** (decisión 7, mapa del sitio regla 1): una línea con la marca y un botón «Menú» que abre
  *   Explorar proyectos, Ingresar y Crear cuenta. Desde 48em el menú queda siempre a la vista y el botón no está.
- *   El menú se cierra con Esc (el foco vuelve al botón), al elegir un destino o al cambiar de página.
+ *   El menú se cierra con Esc (el foco vuelve al botón), al elegir un destino o al cambiar de página. Si el
+ *   destino elegido es la página actual, el foco vuelve al botón.
  * - **Con sesión** (decisión 22): desde 48em, los destinos del rol y el AccountMenu (la cuenta se ve siempre,
  *   también en la portada y en las páginas de error). En el celular queda solo la marca: los destinos y la cuenta
  *   están en la barra inferior (MobileNav).
@@ -74,6 +75,13 @@ export default function Header({ sinLeer, rutaActual }) {
     evento.stopPropagation();
     setAbiertoEn(null);
     botonRef.current?.focus();
+  }
+
+  // Al elegir un destino el menú se cierra. Si es la página donde ya se está, no hay navegación y el Layout no
+  // mueve el foco: el enlace elegido deja de verse y el foco quedaría en el <body>. Vuelve al botón «Menú».
+  function alElegir(destino) {
+    setAbiertoEn(null);
+    if (destino === ruta) botonRef.current?.focus();
   }
 
   return (
@@ -123,7 +131,7 @@ export default function Header({ sinLeer, rutaActual }) {
                     key={destino.clave}
                     destino={destino}
                     ruta={ruta}
-                    alElegir={() => setAbiertoEn(null)}
+                    alElegir={() => alElegir(destino.ruta)}
                   />
                 ))}
                 <li>
@@ -131,7 +139,7 @@ export default function Header({ sinLeer, rutaActual }) {
                     to="/ingresar"
                     className={styles.enlace}
                     aria-current={ariaCurrent({ ruta: '/ingresar' }, ruta)}
-                    onClick={() => setAbiertoEn(null)}
+                    onClick={() => alElegir('/ingresar')}
                   >
                     Ingresar
                   </Link>
@@ -143,7 +151,7 @@ export default function Header({ sinLeer, rutaActual }) {
                     variante="principal"
                     tamano="chico"
                     aria-current={ariaCurrent({ ruta: '/registro', seccion: '/registro' }, ruta)}
-                    onClick={() => setAbiertoEn(null)}
+                    onClick={() => alElegir('/registro')}
                   >
                     Crear cuenta
                   </Button>

@@ -28,6 +28,7 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import SearchCollaboratorsPage from './pages/SearchCollaboratorsPage.jsx';
 import SendMessagePage from './pages/SendMessagePage.jsx';
 import SessionExpiredPage from './pages/SessionExpiredPage.jsx';
+import UnexpectedErrorPage from './pages/UnexpectedErrorPage.jsx';
 import RutaPrivada from './sesion/RutaPrivada.jsx';
 
 /*
@@ -43,10 +44,14 @@ import RutaPrivada from './sesion/RutaPrivada.jsx';
  * Lo calcula inicioDe(rol) en src/layout/destinos.js.
  *
  * El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la URL.
+ *
+ * Si una página falla al dibujarse (o falla la carga de /catalogo), el `errorElement` muestra UnexpectedErrorPage
+ * en español: dentro del marco para las rutas del Layout, y en un <main> solo para /catalogo.
  */
 export const rutas = [
   {
     element: <Layout />,
+    errorElement: <UnexpectedErrorPage />,
     children: [
       // ---------- Públicas (también se ven con sesión) ----------
       { index: true, element: <HomePage /> },
@@ -132,6 +137,9 @@ export const rutas = [
         {
           path: '/catalogo/*',
           lazy: () => import('./catalogo/cargar.js').then((m) => m.cargarCatalogo()),
+          // Al abrir /catalogo directo, React Router avisa si no hay qué dibujar mientras carga: no se dibuja nada.
+          HydrateFallback: () => null,
+          errorElement: <UnexpectedErrorPage sinMarco />,
         },
       ]
     : []),

@@ -40,7 +40,7 @@ export default {
     {
       nombre: 'Activo con búsqueda abierta',
       descripcion:
-        'Cupo por perfil con CupoChip: uno con lugar, uno completo y uno sin límite de lugares.',
+        'Bajo «Perfiles y cupos», cada perfil dice el suyo con CupoChip: uno con lugar, uno completo y uno sin límite de lugares.',
       render: () => (
         <div className={styles.columna}>
           <ProjectCard proyecto={conBusqueda} />
@@ -93,6 +93,19 @@ export default {
       render: () => (
         <div className={styles.columna}>
           <ProjectCard proyecto={largo} />
+        </div>
+      ),
+    },
+    {
+      nombre: 'En Mis proyectos',
+      descripcion:
+        'Con `enlace`, el título lleva a la gestión del proyecto (/mis-proyectos/:id/postulaciones) en lugar de la página pública.',
+      render: () => (
+        <div className={styles.columna}>
+          <ProjectCard
+            proyecto={conBusqueda}
+            enlace={`/mis-proyectos/${conBusqueda.id}/postulaciones`}
+          />
         </div>
       ),
     },
