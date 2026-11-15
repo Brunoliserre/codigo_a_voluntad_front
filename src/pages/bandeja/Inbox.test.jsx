@@ -1,0 +1,261 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, test } from 'vitest';
+import { FRASES } from '../../lib/errores.js';
+import { entrarComo, escenarios, fixtures, ID } from '../../mocks';
+import { db } from '../../mocks/estado.js';
+import { paginar } from '../../mocks/respuestas.js';
+import { mensajeDTO } from '../../mocks/serializadores.js';
+import { server } from '../../mocks/server.js';
+import { renderConQuery } from '../../test/conQuery.jsx';
+import Inbox from './Inbox.jsx';
+
+const RUTA_LISTA = '/api/colaboradoras/:id/mensajes';
+const RUTA_MENSAJE = '/api/colaboradoras/:id/mensajes/:mensajeId';
+
+function montar({ usuario, ruta = '/mensajes' } = {}) {
+  return renderConQuery(
+    <MemoryRouter initialEntries={[ruta]}>
+      <Inbox />
+    </MemoryRouter>,
+    { usuario }
+  );
+}
+
+const tituloDeProyecto = (id) => fixtures.proyectos.find((p) => p.id === id).titulo;
+
+// El botón de un mensaje sin leer del proyecto: su nombre dice el colectivo, el proyecto y «Sin leer»
+const filaSinLeerDe = (idProyecto) =>
+  screen.getByRole('button', {
+    name: (nombre) => nombre.includes(tituloDeProyecto(idProyecto)) && nombre.includes('Sin leer'),
+  });
+
+const mensajeDeAna = (id) => db.mensajes.find((m) => m.id === id);
+
+describe('Bandeja', () => {
+  test('camino feliz: la lista dice qué está sin leer con texto y, al abrir uno, se marca leído y baja el contador', async () => {
+    const usuario = entrarComo('colaboradora');
+    montar({ usuario });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mensajes' })).toBeInTheDocument();
+    expect(document.title).toBe('Mensajes · Código a Voluntad');
+
+    const lista = await screen.findByRole('list', { name: 'Mensajes recibidos' });
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(4);
+    expect(screen.getByText('Mostrando 1 a 4 de 4 mensajes')).toBeInTheDocument();
+    expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+    // Sin leer se distingue por el texto, no solo por el color: «Sin leer» en los dos que lo están
+    expect(within(lista).getAllByText('Sin leer')).toHaveLength(2);
+    // El backend de hoy no acepta volver a no leído (N-207): la pantalla no lo ofrece
+    expect(screen.queryByRole('button', { name: /Marcar como no leído/ })).not.toBeInTheDocument();
+
+    const fila = filaSinLeerDe(ID.proyecto.turnos);
+    expect(fila).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(fila);
+    expect(fila).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByText(/nos encantaría que nos ayudes con la interfaz de reservas/)
+    ).toBeVisible();
+
+    // La lista y el contador se vuelven a pedir juntos: ninguno queda con el dato viejo (U6)
+    expect(await screen.findByText('1 mensaje sin leer')).toBeInTheDocument();
+    expect(within(lista).getAllByText('Sin leer')).toHaveLength(1);
+    expect(mensajeDeAna(ID.mensaje.anaDeComedorSinLeer).leido).toBe(true);
+
+    // Abrir uno que ya está leído no hace otro pedido: el contador sigue igual
+    await userEvent.click(fila);
+    await userEvent.click(fila);
+    expect(screen.getByText('1 mensaje sin leer')).toBeInTheDocument();
+  });
+
+  test('sin mensajes: dice qué significa y ofrece explorar proyectos', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.vacio(RUTA_LISTA));
+    montar({ usuario });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no recibiste mensajes' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explorar proyectos' })).toHaveAttribute(
+      'href',
+      '/proyectos'
+    );
+    expect(screen.queryByRole('list', { name: 'Mensajes recibidos' })).not.toBeInTheDocument();
+  });
+
+  test('cargando: la región está ocupada y no hay lista todavía', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.cargando(RUTA_LISTA));
+    const { container } = montar({ usuario });
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Mensajes' })).toBeInTheDocument();
+    await waitFor(() => expect(container.querySelector('[aria-busy="true"]')).not.toBeNull());
+    expect(screen.queryByRole('list', { name: 'Mensajes recibidos' })).not.toBeInTheDocument();
+  });
+
+  test('error de red: Banner con la frase y «Reintentar» trae la lista cuando vuelve la conexión', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.errorDeRed(RUTA_LISTA));
+    montar({ usuario });
+
+    const aviso = await screen.findByRole('alert');
+    expect(within(aviso).getByText('No pudimos cargar tus mensajes')).toBeInTheDocument();
+    expect(within(aviso).getByText(FRASES.RED)).toBeInTheDocument();
+    // Un título de la página sigue a la vista y no hay códigos ni números de estado
+    expect(screen.getByRole('heading', { level: 1, name: 'Mensajes' })).toBeInTheDocument();
+
+    // server.resetHandlers() también reinicia la sesión simulada: se vuelve a entrar
+    server.resetHandlers();
+    entrarComo('colaboradora');
+    await userEvent.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByRole('list', { name: 'Mensajes recibidos' })).toBeInTheDocument();
+    expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos cargar tus mensajes')).not.toBeInTheDocument();
+  });
+
+  test('403: dice que no tiene permiso y ofrece volver o ingresar con otra cuenta', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.sinPermiso(RUTA_LISTA));
+    montar({ usuario });
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'No tenés permiso para ver esta bandeja',
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute(
+      'href',
+      '/mi-actividad/postulaciones'
+    );
+    expect(screen.getByRole('link', { name: 'Ingresar con otra cuenta' })).toBeInTheDocument();
+    // Un solo <h1> en la pantalla
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  test('404: dice que no encontró la bandeja y ofrece un camino de vuelta', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.noEncontrado(RUTA_LISTA));
+    montar({ usuario });
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'No encontramos tu bandeja' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toBeInTheDocument();
+  });
+
+  test('un 401 que llega a la pantalla lleva a ingresar de nuevo', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.sinSesion(RUTA_LISTA));
+    montar({ usuario });
+
+    expect(await screen.findByRole('heading', { name: 'Tu sesión venció' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ingresar de nuevo' })).toHaveAttribute(
+      'href',
+      '/ingresar?volver=%2Fmensajes'
+    );
+  });
+
+  test('sin sesión no pide nada y dice que hay que ingresar', () => {
+    montar();
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Ingresá para ver tus mensajes' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ingresar' })).toHaveAttribute(
+      'href',
+      '/ingresar?volver=%2Fmensajes'
+    );
+  });
+
+  test('un colectivo no tiene bandeja: se lo dice y lo lleva a su inicio', () => {
+    const usuario = entrarComo('colectivo');
+    montar({ usuario });
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Tu cuenta no tiene bandeja de mensajes' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute(
+      'href',
+      '/mis-proyectos'
+    );
+  });
+
+  test('si falla marcar como leído, el mensaje sigue sin leer, se avisa y se puede volver a intentar', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.errorDeRed(RUTA_MENSAJE, { metodo: 'patch' }));
+    montar({ usuario });
+
+    await screen.findByRole('list', { name: 'Mensajes recibidos' });
+    await userEvent.click(filaSinLeerDe(ID.proyecto.turnos));
+
+    const aviso = await screen.findByRole('alert');
+    expect(within(aviso).getByText('No pudimos marcar el mensaje como leído')).toBeInTheDocument();
+    // No afirma que se guardó ni que no
+    expect(within(aviso).getByText(FRASES.CORTE_AL_ENVIAR)).toBeInTheDocument();
+    expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+    expect(mensajeDeAna(ID.mensaje.anaDeComedorSinLeer).leido).toBe(false);
+
+    server.resetHandlers();
+    entrarComo('colaboradora');
+    await userEvent.click(
+      within(aviso).getByRole('button', { name: 'Volver a marcar como leído' })
+    );
+
+    expect(await screen.findByText('1 mensaje sin leer')).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos marcar el mensaje como leído')).not.toBeInTheDocument();
+    expect(mensajeDeAna(ID.mensaje.anaDeComedorSinLeer).leido).toBe(true);
+  });
+
+  test('un 409 al marcar muestra su frase y no el código', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(
+      escenarios.conCodigo(RUTA_MENSAJE, 'ESTADO_COLABORACION_INVALIDO', { metodo: 'patch' })
+    );
+    montar({ usuario });
+
+    await screen.findByRole('list', { name: 'Mensajes recibidos' });
+    await userEvent.click(filaSinLeerDe(ID.proyecto.turnos));
+
+    const aviso = await screen.findByRole('alert');
+    expect(within(aviso).getByText(/La postulación ya cambió de estado/)).toBeInTheDocument();
+    expect(within(aviso).queryByText(/ESTADO_COLABORACION_INVALIDO/)).not.toBeInTheDocument();
+  });
+
+  test('más allá de la última página muestra la última, nunca una lista vacía', async () => {
+    const usuario = entrarComo('colaboradora');
+    montar({ usuario, ruta: '/mensajes?pagina=9' });
+
+    expect(await screen.findByRole('list', { name: 'Mensajes recibidos' })).toBeInTheDocument();
+    expect(screen.getByText('Mostrando 1 a 4 de 4 mensajes')).toBeInTheDocument();
+  });
+
+  test('con más de una página dice qué tramo se ve y ofrece el paginador', async () => {
+    const usuario = entrarComo('colaboradora');
+    const base = mensajeDTO(db.mensajes[0]);
+    const doce = Array.from({ length: 12 }, (_, i) => ({
+      ...base,
+      id: `mensaje-${i + 1}`,
+      leido: true,
+    }));
+    server.use(
+      http.get(RUTA_LISTA, ({ request }) => {
+        const consulta = new URL(request.url).searchParams;
+        const pagina = Number(consulta.get('pagina') ?? 1);
+        const limite = Number(consulta.get('limite') ?? 10);
+        const lista = consulta.get('leido') === 'false' ? [] : doce;
+        return HttpResponse.json(paginar(lista, { pagina, limite }));
+      })
+    );
+    montar({ usuario, ruta: '/mensajes?pagina=2' });
+
+    const lista = await screen.findByRole('list', { name: 'Mensajes recibidos' });
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText('Mostrando 11 a 12 de 12 mensajes')).toBeInTheDocument();
+    expect(await screen.findByText('No tenés mensajes sin leer')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Paginación' })).toBeInTheDocument();
+  });
+});
