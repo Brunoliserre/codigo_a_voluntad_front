@@ -16,6 +16,8 @@ Componentes: Field, Select, Button, Banner, Toast, Skeleton y ErrorPage. Layout:
 
 ## 3. Endpoints
 
+Todos bajo `/api`, como en los mocks (`src/mocks/escenarios.js`).
+
 | Método y ruta                     | Manda                                                                                                        | Devuelve                                                                                                                                                                            |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /auth/yo`                    | —                                                                                                            | El `colectivoId` y el email de la cuenta (solo se muestra)                                                                                                                          |
@@ -37,25 +39,27 @@ Componentes: Field, Select, Button, Banner, Toast, Skeleton y ErrorPage. Layout:
 - Al cambiar de provincia, la localidad se vacía y se piden las nuevas.
 - «Sin elegir» en provincia manda `localidadId: null`: el colectivo pasa a alcance nacional. La ayuda lo dice antes de guardar.
 - Cambios sin guardar al salir: el navegador pregunta, como en Mi perfil.
-- Con un 401 a mitad, rige D9 (borrador en `sessionStorage`).
-- Una cuenta para colaborar que entra a `/organizacion` ve «Sin permiso» con un enlace a «Mi perfil».
+- Con un 401 a mitad, rige D9 (borrador en `sessionStorage` y `/sesion-vencida`).
+- Una cuenta para colaborar que entra a `/organizacion` no llega a la pantalla: RutaPrivada muestra ErrorPage `tipo="sin-permiso"`, con «Ir al inicio» de su rol.
 
 ## 5. Estados
 
-| Estado               | Texto                                                                                                                                                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Con datos            | `<h1>` «Mi organización». Bajada: «Estos datos son públicos: los puede ver cualquier persona.» Ayuda de Ubicación: «Si no elegís una localidad, el colectivo figura con alcance nacional.»                                    |
-| Vacío                | No aplica: el colectivo siempre tiene nombre, tipo y descripción. Sin ubicación, el bloque dice «Alcance nacional»                                                                                                            |
-| Cargando             | Skeleton del formulario con `aria-busy`. Localidades: «Cargando localidades…»                                                                                                                                                 |
-| Validación           | «Escribí el nombre del colectivo.» · «Elegí qué tipo de organización son.» · «Contá en pocas palabras qué hace el colectivo.» · «Elegí la localidad, o dejá la provincia sin elegir si el colectivo trabaja en todo el país.» |
-| Error de red (carga) | Banner: «No pudimos cargar los datos del colectivo. Revisá la conexión y probá de nuevo.» Botón «Reintentar»                                                                                                                  |
-| Sin datos de Geo     | Junto a Ubicación: «No pudimos cargar las localidades. El resto de los datos se puede guardar igual; la ubicación queda como estaba.»                                                                                         |
-| Corte al guardar     | Banner: «No sabemos si se guardaron los cambios. Se cortó la conexión. Tus cambios siguen acá: volvé a cargar los datos para ver qué quedó o guardalos de nuevo.» Botones «Guardar cambios» y «Volver a cargar los datos»     |
-| Sin permiso (403)    | ErrorPage: «Esta pantalla es de las cuentas de colectivo. Tu cuenta es para colaborar.» Enlace «Ir a Mi perfil»                                                                                                               |
-| No existe (404)      | ErrorPage de 404 (N-208). No debería pasar: el id sale de la sesión                                                                                                                                                           |
-| Éxito                | Toast: «Guardaste los cambios de ‹nombre del colectivo›.»                                                                                                                                                                     |
-| Deshabilitado        | Localidad, hasta elegir provincia: «Primero elegí la provincia». Sin cambios: «Guardar cambios» con `aria-disabled` y la nota «Todavía no cambiaste nada.»                                                                    |
-| 409                  | No aplica: este PATCH no responde 409                                                                                                                                                                                         |
+Los errores de la API y de la red usan las frases de `src/lib/errores.js`, citadas por su clave. Lo que la ficha agrega y no está en ese módulo va marcado como **propuesta**.
+
+| Estado               | Texto                                                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Con datos            | `<h1>` «Mi organización». Bajada: «Estos datos son públicos: los puede ver cualquier persona.» Ayuda de Ubicación: «Si no elegís una localidad, el colectivo figura con alcance nacional.»                                                 |
+| Vacío                | No aplica: el colectivo siempre tiene nombre, tipo y descripción. Sin ubicación, el bloque dice «Alcance nacional»                                                                                                                         |
+| Cargando             | Skeleton del formulario con `aria-busy`. Localidades: «Cargando localidades…»                                                                                                                                                              |
+| Validación           | «Escribí el nombre del colectivo.» · «Elegí qué tipo de organización son.» · «Contá en pocas palabras qué hace el colectivo.» · «Elegí la localidad, o dejá la provincia sin elegir si el colectivo trabaja en todo el país.»              |
+| Error de red (carga) | Banner con el título «No pudimos cargar los datos del colectivo» (propuesta) y `FRASES.RED`. Botón «Reintentar»                                                                                                                            |
+| Sin datos de Geo     | Junto a Ubicación, propuesta: «No pudimos cargar las localidades. El resto de los datos se puede guardar igual; la ubicación queda como estaba.» Con código, la de `FRASES_POR_CODIGO.SNAPSHOT_NO_DISPONIBLE` reemplaza la primera oración |
+| Corte al guardar     | Banner: `FRASES.CORTE_AL_ENVIAR`, más «Tus cambios siguen acá.» (propuesta). Botones «Guardar cambios» y «Volver a cargar los datos»                                                                                                       |
+| Sin permiso (403)    | Rol equivocado: lo resuelve RutaPrivada (ErrorPage `tipo="sin-permiso"`, texto genérico, «Ir al inicio» del rol). 403 del `PATCH`: Banner con `FRASES.SIN_PERMISO`                                                                         |
+| No existe (404)      | ErrorPage de 404 (N-208). No debería pasar: el id sale de la sesión                                                                                                                                                                        |
+| Éxito                | Toast: «Guardaste los cambios de ‹nombre del colectivo›.»                                                                                                                                                                                  |
+| Deshabilitado        | Localidad, hasta elegir provincia: «Primero elegí la provincia». Sin cambios: «Guardar cambios» con `aria-disabled` y la nota «Todavía no cambiaste nada.»                                                                                 |
+| 409                  | No aplica: este PATCH no responde 409                                                                                                                                                                                                      |
 
 ## 6. Accesibilidad
 
