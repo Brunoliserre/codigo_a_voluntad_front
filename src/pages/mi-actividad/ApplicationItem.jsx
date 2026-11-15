@@ -19,8 +19,8 @@ const CLASE_POR_ESTADO = {
  * Una postulación de la persona en Mis postulaciones (N-205): el estado en palabras (StatusPill), la fecha, el
  * proyecto como enlace, el perfil, lo que pasó con ella y, según el estado, la acción que corresponde.
  *
- * - PENDIENTE: «Retirar postulación», en variante sutil (abre el diálogo de confirmación que maneja la vista, que
- *   es quien protege la acción: el botón no compite con el estado ni con el resto de la lista).
+ * - PENDIENTE: «Retirar postulación», en variante de peligro (abre el diálogo de confirmación que maneja la vista,
+ *   que es quien protege la acción).
  * - ACEPTADA: lleva a Mis colaboraciones, donde está la baja.
  * - RECHAZADA: sigue explorando.
  * - El resto no tiene acción: la nota dice lo que pasó.
@@ -91,7 +91,7 @@ export default function ApplicationItem({ postulacion, onRetirar, registrarTitul
       {estado === EstadoColaboracion.PENDIENTE && (
         <div className={styles.acciones}>
           <Button
-            variante="sutil"
+            variante="peligro"
             tamano="chico"
             onClick={(evento) => onRetirar?.(postulacion, evento)}
           >

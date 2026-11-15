@@ -83,11 +83,11 @@ describe('Mis postulaciones: con datos', () => {
     ).toBeTruthy();
   });
 
-  test('«Retirar postulación» es un botón sutil: no compite con el estado, el diálogo ya protege', async () => {
+  test('«Retirar postulación» es un botón de peligro', async () => {
     montar();
     await screen.findByRole('heading', { level: 3, name: MAPA });
     const [boton] = principal().getAllByRole('button', { name: /^Retirar postulación/ });
-    expect(boton).toHaveAttribute('data-variante', 'sutil');
+    expect(boton).toHaveAttribute('data-variante', 'peligro');
   });
 
   test('solo una pendiente se puede retirar', async () => {
