@@ -1,6 +1,7 @@
-import { HttpResponse, delay, http } from 'msw';
+import { HttpResponse, delay, getResponse, http } from 'msw';
 import { ERRORES } from './dominio.js';
-import { paginaVacia, respuestaDeError } from './respuestas.js';
+import { handlers as handlersDeBase } from './handlers/index.js';
+import { paginaVacia, paginar, respuestaDeError } from './respuestas.js';
 
 /**
  * Escenarios para un endpoint dado: vacío, cargando, error de red, 401, 403 y 404 (más un 500 y un código de error
@@ -23,6 +24,9 @@ import { paginaVacia, respuestaDeError } from './respuestas.js';
  *
  * @example Una acción de escritura que falla con su código (el listado sigue respondiendo con los fixtures)
  *   server.use(escenarios.conCodigo('/api/proyectos/:id/postulaciones', 'CUPO_COMPLETO', { metodo: 'post' }));
+ *
+ * @example Un listado con muchos resultados, para ver el paginador (57 proyectos: «Mostrando 13 a 24 de 57 proyectos»)
+ *   server.use(escenarios.conCantidad('/api/proyectos', 57));
  *
  * @example Vista de /catalogo (el worker ya está activo; ver browser.js)
  *   import { worker } from '../mocks/browser.js';
@@ -51,6 +55,57 @@ const ES_LISTA_SIMPLE =
 function enteroDeLaQuery(request, nombre, pordefecto) {
   const valor = Number(new URL(request.url).searchParams.get(nombre));
   return Number.isInteger(valor) && valor >= 1 ? valor : pordefecto;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Id de la copia número `n` (desde 1): otro UUID válido que no choca con los de los fixtures (terminan en 0…0N). */
+function idDeCopia(id, n) {
+  if (typeof id !== 'string') return n;
+  if (UUID.test(id)) return `${id.slice(0, 24)}c${String(n).padStart(11, '0')}`;
+  return `${id}-copia-${n}`;
+}
+
+/**
+ * `cantidad` elementos armados con copias de `modelos`, en orden y dando vueltas si hacen falta. Cada copia lleva un
+ * id propio (otro UUID válido si el original lo era) y, si tiene `titulo`, el número de copia al final: «Turnos del
+ * comedor (13)». Sirve también sin MSW, para precargar una caché en /catalogo (src/catalogo/estadosDeConsulta.js).
+ * @template T
+ * @param {T[]} modelos
+ * @param {number} cantidad
+ * @returns {T[]}
+ */
+export function enCantidad(modelos, cantidad) {
+  if (!Number.isInteger(cantidad) || cantidad < 0) {
+    throw new Error(`enCantidad: la cantidad "${cantidad}" no es un entero de 0 en adelante`);
+  }
+  if (cantidad > 0 && modelos.length === 0) {
+    throw new Error('enCantidad: no hay ningún modelo para copiar');
+  }
+  return Array.from({ length: cantidad }, (_, i) => {
+    const modelo = modelos[i % modelos.length];
+    const copia = { ...modelo, id: idDeCopia(modelo.id, i + 1) };
+    if (typeof modelo.titulo === 'string') copia.titulo = `${modelo.titulo} (${i + 1})`;
+    return copia;
+  });
+}
+
+// Las copias salen de lo que respondería el handler de base con la misma query: página 1 con el máximo que acepta
+// la API (50, ver esquemas.js), así se respetan los filtros, el orden y la sesión simulada.
+const LIMITE_MAXIMO = 50;
+
+async function modelosDeBase(request) {
+  const url = new URL(request.url);
+  url.searchParams.set('pagina', '1');
+  url.searchParams.set('limite', String(LIMITE_MAXIMO));
+  const respuesta = await getResponse(
+    handlersDeBase,
+    new Request(url, { method: 'GET', headers: request.headers })
+  );
+  if (!respuesta) {
+    throw new Error(`conCantidad: no hay un handler de base para GET ${url.pathname}`);
+  }
+  return respuesta;
 }
 
 export const escenarios = {
@@ -149,6 +204,42 @@ export const escenarios = {
         { status: estado }
       )
     );
+  },
+
+  /**
+   * 200 con `cantidad` resultados en el sobre paginado, para ver el paginador y el contador de tramo («Mostrando 13
+   * a 24 de 57 proyectos»). Respeta `?pagina=` y `?limite=` del pedido (por defecto 1 y 10). Los elementos son
+   * copias de lo que responde el handler de base con la misma query (ver `enCantidad`), así tienen la forma del
+   * contrato; si con esa query la base no tiene ninguno, responde vacío. Con `crear(i)` se arma cada uno a mano. Si el handler de base responde un error (por ejemplo un 401
+   * sin sesión simulada), ese error pasa tal cual.
+   * @example server.use(escenarios.conCantidad('/api/colaboradoras/:id/mensajes', 14));
+   * @param {string} ruta un endpoint con sobre paginado
+   * @param {number} cantidad cuántos resultados hay en total
+   * @param {OpcionesDeEscenario & { crear?: (indice: number) => object }} [opciones]
+   */
+  conCantidad(ruta, cantidad, opciones = {}) {
+    if (!Number.isInteger(cantidad) || cantidad < 0) {
+      throw new Error(`Escenario: la cantidad "${cantidad}" no es un entero de 0 en adelante`);
+    }
+    if (ES_LISTA_SIMPLE.test(ruta)) {
+      throw new Error(
+        `Escenario: ${ruta} no pagina (es una lista simple); conCantidad es para sobres`
+      );
+    }
+    return armar(ruta, opciones, async ({ request }) => {
+      const pagina = enteroDeLaQuery(request, 'pagina', 1);
+      const limite = enteroDeLaQuery(request, 'limite', 10);
+      let lista;
+      if (opciones.crear) {
+        lista = Array.from({ length: cantidad }, (_, i) => opciones.crear(i));
+      } else {
+        const base = await modelosDeBase(request);
+        if (!base.ok) return base;
+        const { resultados = [] } = await base.json();
+        lista = enCantidad(resultados, resultados.length === 0 ? 0 : cantidad);
+      }
+      return HttpResponse.json(paginar(lista, { pagina, limite }));
+    });
   },
 
   /**
