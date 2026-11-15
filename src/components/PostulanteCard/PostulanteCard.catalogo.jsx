@@ -152,7 +152,7 @@ export default {
     {
       nombre: 'Bajas vistas por el colectivo',
       descripcion:
-        'rotuloDeColaboracion (decisión 38): «Retirada» (cancelada por la persona), «Dada de baja» (finalizada) y «Cerrada al finalizar el proyecto» (cancelada por el cierre del proyecto).',
+        'rotuloDeColaboracion (decisión 38): «Retirada» (cancelada por la persona), «Dada de baja» (finalizada) «Cerrada al finalizar el proyecto» (cancelada por el cierre del proyecto) y «Finalizó con el proyecto» (finalizada por el cierre).',
       render: () => (
         <div className={styles.columna}>
           <PostulanteCard postulacion={retirada} />

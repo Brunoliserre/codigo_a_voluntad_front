@@ -105,7 +105,7 @@ const deQuien = ({ nombre, anonima, numero, perfil }) => {
  *   Mi perfil; acá va este bloque.
  *
  * Estado: la píldora sale de `rotuloDeColaboracion(estado, bajaPor)` de lib/enums.js (decisión 38): «Retirada»,
- * «Dada de baja», «Cerrada al finalizar el proyecto», y el resto como en EstadoColaboracion.
+ * «Dada de baja», «Cerrada al finalizar el proyecto», «Finalizó con el proyecto», y el resto como en EstadoColaboracion.
  *
  * Acciones: solo con la postulación PENDIENTE y si la pantalla pasa los callbacks. La tarjeta no decide nada ni
  * abre diálogos: «Aceptar» llama a `onAceptar` y «Rechazar» a `onRechazar`. Cómo las usa la pantalla (decisión 12
