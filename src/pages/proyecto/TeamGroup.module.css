@@ -1,0 +1,93 @@
+/* Un perfil dentro de la sección Equipo (maqueta: .equipo-grupo y .lugar). Solo tokens.
+   Ocupado, anónima y libre se distinguen por el texto y por la forma del avatar (relleno, ícono o contorno
+   punteado), no solo por el color. */
+
+.grupo {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-base);
+}
+
+.lugares {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lugar {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-3);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.lugarLibre {
+  background: transparent;
+  border: var(--borde-fino) dashed var(--color-borde-control);
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--avatar-tamano);
+  block-size: var(--avatar-tamano);
+  border-radius: var(--radio-circulo);
+}
+
+.persona {
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+}
+
+.anonima {
+  background: var(--color-superficie-fuerte);
+  color: var(--color-texto-suave);
+}
+
+.libre {
+  border: var(--borde-medio) dashed var(--color-borde-control);
+}
+
+.texto {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.nombre {
+  margin: 0;
+  font-weight: var(--peso-fuerte);
+}
+
+.meta,
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* El enlace mide al menos 44 px de alto (lineamientos 6.1). */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--toque-minimo);
+}
