@@ -30,7 +30,7 @@ beforeAll(() => {
 });
 
 // Todas las rutas de docs/ux/mapa-sitio.md, con parámetros de ejemplo, y el <h1> de su página provisoria.
-// Las privadas se prueban con la sesión del rol que las ve (hoy RutaPrivada todavía no protege: X-09).
+// Las privadas se prueban con la sesión del rol que las ve (RutaPrivada deja pasar solo a ese rol).
 const MAPA = [
   ['/', 'Código a Voluntad', null],
   ['/proyectos', 'Explorar proyectos', null],

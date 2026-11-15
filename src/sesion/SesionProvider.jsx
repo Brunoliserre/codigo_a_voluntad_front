@@ -1,36 +1,96 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../api/cliente.js';
 import { SesionContext, VALOR_SIN_SESION } from './SesionContext.js';
 
 /**
- * Provee la sesión a toda la app (va en App.jsx, por fuera del router) y a las muestras de /catalogo.
+ * Provee la sesión a toda la app (va en App.jsx, por fuera del router). La forma del valor está en
+ * SesionContext.js: `{ usuario, cargando, entrar, salir }`.
  *
- * Hoy NO averigua nada: entrega lo que recibe por props y, sin props, no hay sesión. No hay login, cookies,
- * pedidos a la API ni redirecciones (eso es X-09).
+ * Dos modos:
+ * - **Real** (sin la prop `usuario`, como en App.jsx): al montar pide GET /api/auth/yo. Mientras tanto
+ *   `cargando` es `true`. Con 200 hay sesión; con 401 (o sin respuesta) no hay. El token vive en la cookie
+ *   httpOnly: el front nunca lo lee ni lo guarda.
+ * - **De muestra** (con la prop `usuario`, aunque sea `null`): entrega lo que recibe y no pide nada. Lo usan
+ *   /catalogo y los tests que necesitan una sesión fija.
  *
- * TODO(X-09, Tomás): reemplazar el interior por la sesión real, sin cambiar la forma del valor:
- *   1. Al montar, pedir GET /api/auth/yo con el cliente de API (X-10). Mientras tanto, `cargando: true`.
- *      Con 200, `usuario` es la respuesta (y, si hace falta, sumarle `nombre` con el dato del perfil).
- *      Con 401, `usuario: null`.
- *   2. Exponer `salir()`: cerrar la sesión en el backend y dejar `usuario: null` como ÚLTIMO paso, cuando el
- *      backend ya respondió. Si el pedido falla, `salir()` rechaza y no toca `usuario`: el menú de cuenta avisa
- *      con un Toast (FRASES.RED) y la sesión sigue. El layout lleva a la portada cuando `salir()` termina; si
- *      `usuario` pasa a null antes, en una ruta privada RutaPrivada podría mandar a /ingresar?volver=… antes que
- *      a la portada.
- *   3. Sumar al valor lo que necesite Ingresar (por ejemplo `entrar(credenciales)`).
- *   4. Un 401 en un pedido hecho con sesión (`usuario` ≠ null), salvo POST /auth/login y GET /auth/yo, lleva a
- *      /sesion-vencida?volver=<ruta de origen> (D9; ficha tomas-login-registro.md). El 401 de GET /auth/yo es
- *      «no hay sesión» (punto 1) y el de POST /auth/login, «los datos no coinciden» (se queda en Ingresar).
- *   Las props `usuario` y `salir` pueden quedar para /catalogo y los tests.
+ * Sesión vencida (D9): el JWT dura una hora y no se renueva. Un 401 en cualquier pedido hecho CON sesión deja
+ * `usuario: null` y `vencida: true`; RutaPrivada lleva entonces a /sesion-vencida?volver=<origen>. El 401 de
+ * POST /auth/login (datos que no coinciden) y el de GET /auth/yo al cargar (no hay sesión) llegan sin sesión, así
+ * que no cuentan. Se engancha con un interceptor propio sobre el cliente de API (src/api/cliente.js, X-10): no
+ * hace falta tocar ese archivo, y el interceptor se quita al desmontar.
  *
  * @param {object} props
- * @param {object | null} [props.usuario] Usuario con sesión (forma en SesionContext.js) o null.
- * @param {() => (void | Promise<void>)} [props.salir] Qué hacer al tocar «Salir».
+ * @param {object | null} [props.usuario] Modo de muestra: el usuario con sesión o null.
+ * @param {(credenciales: { email: string, password: string }) => Promise<object>} [props.entrar] Modo de muestra.
+ * @param {() => (void | Promise<void>)} [props.salir] Modo de muestra: qué hacer al tocar «Salir».
  * @param {import('react').ReactNode} props.children
  */
-export default function SesionProvider({ usuario = null, salir, children }) {
+export default function SesionProvider(props) {
+  return props.usuario === undefined ? <SesionReal {...props} /> : <SesionDeMuestra {...props} />;
+}
+
+function SesionDeMuestra({ usuario, entrar, salir, children }) {
   const valor = useMemo(
-    () => ({ usuario, cargando: false, salir: salir ?? VALOR_SIN_SESION.salir }),
-    [usuario, salir]
+    () => ({
+      usuario,
+      cargando: false,
+      vencida: false,
+      entrar: entrar ?? VALOR_SIN_SESION.entrar,
+      salir: salir ?? VALOR_SIN_SESION.salir,
+    }),
+    [usuario, entrar, salir]
   );
+  return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
+}
+
+const SIN_SESION = { usuario: null, cargando: false, vencida: false };
+
+function SesionReal({ children }) {
+  const [estado, setEstado] = useState({ ...SIN_SESION, cargando: true });
+  // El interceptor lee el usuario de acá: así no se vuelve a registrar cada vez que cambia la sesión
+  const usuarioRef = useRef(null);
+
+  useEffect(() => {
+    usuarioRef.current = estado.usuario;
+  }, [estado.usuario]);
+
+  useEffect(() => {
+    const interceptor = api.interceptors.response.use(undefined, (error) => {
+      if (error?.status === 401 && usuarioRef.current) {
+        usuarioRef.current = null;
+        setEstado({ ...SIN_SESION, vencida: true });
+      }
+      return Promise.reject(error);
+    });
+    return () => api.interceptors.response.eject(interceptor);
+  }, []);
+
+  useEffect(() => {
+    let vigente = true;
+    api
+      .get('/auth/yo')
+      .then(({ data }) => vigente && setEstado({ ...SIN_SESION, usuario: data }))
+      // 401: no hay sesión. Sin respuesta tampoco se puede saber quién es: se navega como visitante.
+      .catch(() => vigente && setEstado(SIN_SESION));
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  // Rechaza con un ErrorDeApi (401 si los datos no coinciden): Ingresar decide qué mostrar.
+  const entrar = useCallback(async ({ email, password }) => {
+    const { data } = await api.post('/auth/login', { email, password });
+    setEstado({ ...SIN_SESION, usuario: data });
+    return data;
+  }, []);
+
+  // `usuario` pasa a null recién cuando el backend respondió. Si falla, rechaza y la sesión sigue: el menú de
+  // cuenta avisa con un Toast.
+  const salir = useCallback(async () => {
+    await api.post('/auth/logout');
+    setEstado(SIN_SESION);
+  }, []);
+
+  const valor = useMemo(() => ({ ...estado, entrar, salir }), [estado, entrar, salir]);
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
 }

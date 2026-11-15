@@ -13,7 +13,7 @@ export default {
       descripcion:
         'En el celular, «Menú» abre Explorar proyectos, Ingresar y Crear cuenta; Esc lo cierra y el foco vuelve al botón. Desde 48em todo queda a la vista.',
       render: () => (
-        <SesionProvider>
+        <SesionProvider usuario={null}>
           <Header rutaActual="/proyectos" />
         </SesionProvider>
       ),

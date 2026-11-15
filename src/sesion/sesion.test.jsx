@@ -1,7 +1,12 @@
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useEffect } from 'react';
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
+import { api } from '../api/cliente.js';
 import { Rol } from '../lib/enums.js';
+import { CLAVE_DE_PRUEBA, entrarComo, escenarios } from '../mocks';
+import { server } from '../mocks/server.js';
 import destinoSeguro from './destinoSeguro.js';
 import RutaPrivada from './RutaPrivada.jsx';
 import SesionProvider from './SesionProvider.jsx';
@@ -17,13 +22,33 @@ function QuienSoy() {
   );
 }
 
-describe('sesión (punto de enganche de X-09)', () => {
+// Deja la sesión a mano del test: `.current` es el valor de useSesion() en el último render.
+function Espia({ alCambiar }) {
+  const sesion = useSesion();
+  useEffect(() => alCambiar(sesion), [sesion, alCambiar]);
+  return <QuienSoy />;
+}
+
+function montarSesion() {
+  const sesionRef = { current: null };
+  const alCambiar = (sesion) => {
+    sesionRef.current = sesion;
+  };
+  render(
+    <SesionProvider>
+      <Espia alCambiar={alCambiar} />
+    </SesionProvider>
+  );
+  return sesionRef;
+}
+
+describe('SesionProvider de muestra (con la prop usuario)', () => {
   test('fuera de un SesionProvider no hay sesión', () => {
     render(<QuienSoy />);
     expect(screen.getByText('Sin sesión')).toBeInTheDocument();
   });
 
-  test('SesionProvider entrega el usuario que recibe', () => {
+  test('entrega el usuario que recibe y no pide nada a la API', () => {
     render(
       <SesionProvider usuario={{ id: 'u1', email: 'a@b.example', rol: Rol.COLECTIVO }}>
         <QuienSoy />
@@ -31,29 +56,224 @@ describe('sesión (punto de enganche de X-09)', () => {
     );
     expect(screen.getByText('Con sesión: COLECTIVO')).toBeInTheDocument();
   });
+});
 
-  test('RutaPrivada hoy deja pasar: dibuja sus rutas hijas o sus children', () => {
+describe('SesionProvider real (GET /api/auth/yo)', () => {
+  test('mientras pregunta está cargando; sin sesión (401) queda sin usuario', async () => {
+    montarSesion();
+    expect(screen.getByText('Sin sesión (cargando)')).toBeInTheDocument();
+    expect(await screen.findByText('Sin sesión')).toBeInTheDocument();
+  });
+
+  test('con la cookie de sesión, el usuario es el de /auth/yo', async () => {
+    entrarComo('colectivo');
+    montarSesion();
+    expect(await screen.findByText('Con sesión: COLECTIVO')).toBeInTheDocument();
+  });
+
+  test('si la red falla al cargar, se navega sin sesión', async () => {
+    server.use(escenarios.errorDeRed('/api/auth/yo'));
+    montarSesion();
+    expect(await screen.findByText('Sin sesión')).toBeInTheDocument();
+  });
+
+  test('entrar() con los datos correctos deja la sesión iniciada', async () => {
+    const sesion = montarSesion();
+    await screen.findByText('Sin sesión');
+
+    let usuario;
+    await act(async () => {
+      usuario = await sesion.current.entrar({ email: 'ana@mail.com', password: CLAVE_DE_PRUEBA });
+    });
+
+    expect(usuario.rol).toBe(Rol.COLABORADORA);
+    expect(screen.getByText('Con sesión: COLABORADORA')).toBeInTheDocument();
+  });
+
+  test('entrar() con datos que no coinciden rechaza con 401 y no inicia sesión', async () => {
+    const sesion = montarSesion();
+    await screen.findByText('Sin sesión');
+
+    await expect(
+      sesion.current.entrar({ email: 'ana@mail.com', password: 'otraClave123' })
+    ).rejects.toMatchObject({ status: 401 });
+    expect(screen.getByText('Sin sesión')).toBeInTheDocument();
+  });
+
+  test('salir() cierra la sesión recién cuando el backend respondió', async () => {
+    entrarComo('colaboradora');
+    const sesion = montarSesion();
+    await screen.findByText('Con sesión: COLABORADORA');
+
+    await act(() => sesion.current.salir());
+    expect(screen.getByText('Sin sesión')).toBeInTheDocument();
+  });
+
+  test('si salir() falla, rechaza y la sesión sigue', async () => {
+    entrarComo('colaboradora');
+    const sesion = montarSesion();
+    await screen.findByText('Con sesión: COLABORADORA');
+    server.use(escenarios.errorDeRed('/api/auth/logout', { metodo: 'post' }));
+
+    await expect(act(() => sesion.current.salir())).rejects.toMatchObject({ sinRespuesta: true });
+    expect(screen.getByText('Con sesión: COLABORADORA')).toBeInTheDocument();
+  });
+});
+
+describe('RutaPrivada', () => {
+  function DondeEstoy() {
+    const { pathname, search } = useLocation();
+    return <p>Estoy en {`${pathname}${search}`}</p>;
+  }
+
+  function montarRutas(ruta, sesion) {
     const router = createMemoryRouter(
       [
         {
-          element: <RutaPrivada roles={[Rol.COLABORADORA]} />,
-          children: [{ path: 'perfil', element: <h1>Mi perfil</h1> }],
+          element: <RutaPrivada roles={[Rol.COLECTIVO]} />,
+          children: [{ path: 'mis-proyectos/:id', element: <h1>Gestión del proyecto</h1> }],
         },
         {
-          path: 'organizacion',
+          path: 'perfil',
           element: (
-            <RutaPrivada roles={[Rol.COLECTIVO]}>
-              <h1>Mi organización</h1>
+            <RutaPrivada roles={[Rol.COLABORADORA]}>
+              <h1>Mi perfil</h1>
             </RutaPrivada>
           ),
         },
+        { path: 'ingresar', element: <DondeEstoy /> },
       ],
-      { initialEntries: ['/perfil'] }
+      { initialEntries: [ruta] }
     );
-    render(<RouterProvider router={router} />);
-    expect(screen.getByRole('heading', { name: 'Mi perfil' })).toBeInTheDocument();
+    render(
+      sesion === 'real' ? (
+        <SesionProvider>
+          <RouterProvider router={router} />
+        </SesionProvider>
+      ) : (
+        <SesionProvider usuario={sesion}>
+          <RouterProvider router={router} />
+        </SesionProvider>
+      )
+    );
+    return router;
+  }
+
+  test('con el rol correcto dibuja sus rutas hijas o sus children', () => {
+    montarRutas('/mis-proyectos/7', { id: 'u1', email: 'c@b.example', rol: Rol.COLECTIVO });
+    expect(screen.getByRole('heading', { name: 'Gestión del proyecto' })).toBeInTheDocument();
   });
 
+  test('sin sesión lleva a Ingresar con la ruta de origen, sin dejarla en el historial', () => {
+    const router = montarRutas('/mis-proyectos/7?estado=PENDIENTE#lista', null);
+    expect(router.state.location.pathname).toBe('/ingresar');
+    expect(router.state.location.search).toBe(
+      `?volver=${encodeURIComponent('/mis-proyectos/7?estado=PENDIENTE#lista')}`
+    );
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  test('con otro rol muestra «sin permiso» en el lugar, sin cambiar la URL', () => {
+    const router = montarRutas('/perfil', { id: 'u1', email: 'c@b.example', rol: Rol.COLECTIVO });
+    expect(
+      screen.getByRole('heading', { name: 'No tenés permiso para ver esta página' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mi perfil' })).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/perfil');
+    expect(document.title).toBe('Sin permiso · Código a Voluntad');
+  });
+
+  test('mientras carga la sesión no redirige; después decide', async () => {
+    entrarComo('colectivo');
+    const router = montarRutas('/mis-proyectos/7', 'real');
+    expect(router.state.location.pathname).toBe('/mis-proyectos/7');
+    expect(
+      await screen.findByRole('heading', { name: 'Gestión del proyecto' })
+    ).toBeInTheDocument();
+  });
+
+  test('si al cargar no hay sesión, recién ahí va a Ingresar', async () => {
+    const router = montarRutas('/perfil', 'real');
+    expect(router.state.location.pathname).toBe('/perfil');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/ingresar'));
+  });
+});
+
+describe('sesión vencida (401 a mitad de uso)', () => {
+  function DondeEstoy() {
+    const { pathname, search } = useLocation();
+    return <p>Estoy en {`${pathname}${search}`}</p>;
+  }
+
+  // Una página privada que hace un pedido con sesión al tocar el botón
+  function PaginaPrivada() {
+    return (
+      <>
+        <h1>Gestión del proyecto</h1>
+        <button type="button" onClick={() => api.get('/prueba-privada').catch(() => {})}>
+          Pedir algo
+        </button>
+      </>
+    );
+  }
+
+  function montarConSesion() {
+    const router = createMemoryRouter(
+      [
+        {
+          element: <RutaPrivada roles={[Rol.COLECTIVO]} />,
+          children: [{ path: 'mis-proyectos/:id', element: <PaginaPrivada /> }],
+        },
+        { path: 'sesion-vencida', element: <DondeEstoy /> },
+        { path: 'ingresar', element: <DondeEstoy /> },
+      ],
+      { initialEntries: ['/mis-proyectos/7?seccion=equipo'] }
+    );
+    render(
+      <SesionProvider>
+        <RouterProvider router={router} />
+      </SesionProvider>
+    );
+    return router;
+  }
+
+  test('un 401 con sesión lleva a /sesion-vencida con la ruta de origen', async () => {
+    entrarComo('colectivo');
+    server.use(escenarios.sinSesion('/api/prueba-privada'));
+    const router = montarConSesion();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pedir algo' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/sesion-vencida'));
+    expect(router.state.location.search).toBe(
+      `?volver=${encodeURIComponent('/mis-proyectos/7?seccion=equipo')}`
+    );
+  });
+
+  test('un pedido que no da 401 no cierra la sesión', async () => {
+    entrarComo('colectivo');
+    server.use(escenarios.sinPermiso('/api/prueba-privada'));
+    const router = montarConSesion();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pedir algo' }));
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(router.state.location.pathname).toBe('/mis-proyectos/7');
+    expect(screen.getByRole('heading', { name: 'Gestión del proyecto' })).toBeInTheDocument();
+  });
+
+  test('el 401 de un login fallido no cuenta como sesión vencida', async () => {
+    const sesion = montarSesion();
+    await screen.findByText('Sin sesión');
+
+    await expect(
+      sesion.current.entrar({ email: 'ana@mail.com', password: 'otraClave123' })
+    ).rejects.toMatchObject({ status: 401 });
+    expect(sesion.current.vencida).toBe(false);
+  });
+});
+
+describe('destinoSeguro', () => {
   test.each([
     '/proyectos/7',
     '/mis-proyectos/3/postulaciones?estado=PENDIENTE#lista',
