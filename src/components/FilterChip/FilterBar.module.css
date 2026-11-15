@@ -22,6 +22,12 @@
   flex: none;
 }
 
+/* `limpiarEnCelular={false}`: «Limpiar filtros» de la barra no se dibuja en el celular (decisión 10: ahí va debajo
+   del contador de la pantalla). Dos clases para ganarle al display del Button. */
+.fila > .limpiarSoloEscritorio {
+  display: none;
+}
+
 /* Tableta y escritorio: los chips se parten en líneas si no entran. */
 @media (min-width: 48em) {
   .fila {
@@ -33,5 +39,9 @@
 
   .fila > * {
     flex: 0 1 auto;
+  }
+
+  .fila > .limpiarSoloEscritorio {
+    display: inline-flex;
   }
 }
