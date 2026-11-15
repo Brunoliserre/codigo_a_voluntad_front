@@ -144,8 +144,7 @@ function rotuloDelChip(etiqueta, elegidas) {
  * BottomSheet (debajo del título); en el desplegable, un párrafo debajo de la leyenda, conectado con aria-describedby.
  * Es para avisos que van con el filtro («Incluye a los colectivos de alcance nacional»), no para errores.
  *
- * El chip NO toca la URL: la pantalla recibe `onAplicar` y sincroniza ?filtros (N-202). D11: el chip de provincia no
- * se dibuja hasta que exista X-05.
+ * El chip NO toca la URL: la pantalla recibe `onAplicar` y sincroniza ?filtros (N-202).
  *
  * Controlado o no: con `valores` manda la pantalla (lo aplicado, por ejemplo leído de la URL) y tiene que actualizarlo
  * en `onAplicar`; sin `valores` (o con null, como un parámetro de URL ausente), el chip guarda lo aplicado y arranca con
