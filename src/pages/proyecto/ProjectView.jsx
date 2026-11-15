@@ -1,14 +1,14 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useProyecto } from '../../api/proyectos.js';
 import AvanceProyecto from '../../components/AvanceProyecto/AvanceProyecto.jsx';
 import Banner from '../../components/Banner/Banner.jsx';
 import Encabezado from '../../catalogo/Encabezado.jsx';
-import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
+import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Breadcrumbs from '../../components/Breadcrumbs/Breadcrumbs.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Disclosure from '../../components/Disclosure/Disclosure.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
-import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import Icon from '../../components/Icon/Icon.jsx';
 import OccupantList from '../../components/OccupantList/OccupantList.jsx';
 import LogroList from '../../components/LogroList/LogroList.jsx';
@@ -16,10 +16,11 @@ import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import StatusPill from '../../components/StatusPill/StatusPill.jsx';
 import SectionNav from '../../layout/SectionNav.jsx';
 import useSeccionActiva from '../../layout/useSeccionActiva.js';
-import useTituloDocumento from '../../layout/useTituloDocumento.js';
 import { EstadoProyecto, Rol, rotulo, tono } from '../../lib/enums.js';
 import { cantidadDe, textoCupo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
+import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
+import TituloDePestana from '../errores/TituloDePestana.jsx';
 import ProfileCard from './ProfileCard.jsx';
 import {
   IDS_DE_SECCIONES,
@@ -33,15 +34,7 @@ import {
 } from './proyecto.js';
 import styles from './ProjectView.module.css';
 
-const TITULO_NO_EXISTE = 'No encontramos este proyecto';
-const TITULO_ERROR = 'No pudimos cargar el proyecto';
 const TITULO_CARGANDO = 'Cargando el proyecto';
-
-/** El título de la pestaña: un componente aparte para no ponerlo cuando la pantalla es una muestra de /catalogo. */
-function TituloDePestana({ titulo }) {
-  useTituloDocumento(titulo);
-  return null;
-}
 
 function Enlaces({ proyecto }) {
   const codigo = enlaceWeb(proyecto.enlaceCodigoFuente);
@@ -191,7 +184,9 @@ function Perfiles({ proyecto, puedePostularse, sinCuenta, rolSinPostulacion }) {
       </EmptyState>
     );
   }
-  const algunoAcepta = proyecto.aceptaPostulaciones;
+  // Las notas sobre cómo postularse solo tienen sentido si algún perfil recibe postulaciones (con todos los cupos
+  // completos, el proyecto acepta pero ningún perfil)
+  const algunoAcepta = perfiles.some((perfil) => estadoDelPerfil(proyecto, perfil).acepta);
   return (
     <>
       <ul className={styles.perfiles}>
@@ -347,9 +342,29 @@ function Avance({ proyecto }) {
   );
 }
 
+/**
+ * «Ver el perfil para postularte» (Equipo) lleva a `#perfil-‹id›`. En el celular eso cambia de pestaña: la sección
+ * Equipo se oculta y el foco quedaría en un enlace escondido. Cuando el hash pasa a apuntar a un perfil, el foco va
+ * a su tarjeta (que tiene tabIndex -1). Al entrar a la página con ese hash no se mueve: el foco lo maneja el Layout.
+ */
+function useFocoEnPerfil(proyecto) {
+  const { hash } = useLocation();
+  const anterior = useRef(hash);
+  useEffect(() => {
+    if (hash === anterior.current) return;
+    anterior.current = hash;
+    const perfil = (proyecto.perfiles ?? []).find((p) => hash === `#${anclaDePerfil(p.id)}`);
+    if (!perfil) return;
+    const tarjeta = document.getElementById(anclaDePerfil(perfil.id));
+    tarjeta?.focus();
+    tarjeta?.scrollIntoView?.({ block: 'start' });
+  }, [hash, proyecto]);
+}
+
 function Contenido({ proyecto }) {
   const { usuario } = useSesion();
   const { activa, unaPorVez } = useSeccionActiva(IDS_DE_SECCIONES);
+  useFocoEnPerfil(proyecto);
   const sinCuenta = !usuario;
   const esColaboradora = usuario?.rol === Rol.COLABORADORA;
   const puedePostularse = sinCuenta || esColaboradora;
@@ -398,8 +413,6 @@ function Contenido({ proyecto }) {
   );
 }
 
-const esNoExiste = (error) => error?.status === 404 || error?.status === 400;
-
 /**
  * Página de proyecto y avance (N-203, decisión 23): la «ficha de producto» de un proyecto en una sola ruta
  * (/proyectos/:id). Cabecera con el estado, el colectivo y su ubicación, el avance y los enlaces al repositorio y
@@ -408,8 +421,10 @@ const esNoExiste = (error) => error?.status === 404 || error?.status === 400;
  * ve todo con un índice de anclas; en el celular, una sección por vez con el hash en la URL (SectionNav).
  *
  * Datos: solo useProyecto (src/api/proyectos.js, N-200). Estados: cargando (Skeleton, con el <h1> desde el primer
- * dibujo), error de red o del servidor (Banner con «Reintentar»), sin permiso (403), no existe (404; también un id
- * con forma inválida, que el backend responde con 400) y, con datos, los vacíos de cada sección.
+ * dibujo; también mientras se averigua la sesión, que decide los botones y las notas), y sin datos los errores de
+ * ErrorDePantalla: red o servidor (con «Reintentar»), sesión vencida (401), sin permiso (403), no existe (404;
+ * también un id con forma inválida, que el backend responde con 400). Con datos, una recarga que falla va en un
+ * aviso arriba del contenido, que sigue a la vista, y cada sección tiene su vacío.
  *
  * Los encabezados se escriben con el nivel que tienen en la app (el título es el <h1>). Dentro de una muestra de
  * /catalogo (MuestraDePantalla) bajan dos niveles solos, no se pone el título de la pestaña y la página de error no
@@ -420,74 +435,54 @@ const esNoExiste = (error) => error?.status === 404 || error?.status === 400;
  */
 export default function ProjectView({ id }) {
   const consulta = useProyecto(id);
-  const enMuestra = useEnMuestra();
-  const nivel = useNivelDeTitulo(1);
+  const { cargando: cargandoSesion } = useSesion();
   const { data: proyecto, isPending, isError, error, refetch, isFetching } = consulta;
 
-  let titulo;
-  let cuerpo;
-  if (isError && esNoExiste(error)) {
-    titulo = TITULO_NO_EXISTE;
-    cuerpo = (
-      <ErrorPage
-        tipo="no-existe"
-        titulo={TITULO_NO_EXISTE}
-        descripcion="Puede que el colectivo lo haya eliminado o que el enlace esté incompleto."
-        acciones={[{ texto: 'Explorar proyectos', href: '/proyectos' }]}
-        nivelTitulo={nivel}
-        enfocar={!enMuestra}
-      />
-    );
-  } else if (isError && error?.status === 403) {
-    titulo = 'Sin permiso';
-    cuerpo = (
-      <ErrorPage
-        tipo="sin-permiso"
+  // Sin datos, el error reemplaza a la pantalla y pone su propio título de pestaña
+  if (isError && !proyecto) {
+    return (
+      <ErrorDePantalla
+        error={error}
         recurso="este proyecto"
-        nivelTitulo={nivel}
-        enfocar={!enMuestra}
+        tratar400ComoNoExiste
+        onReintentar={() => refetch()}
+        reintentando={isFetching}
+        noExiste={{
+          descripcion: 'Puede que el colectivo lo haya eliminado o que el enlace esté incompleto.',
+        }}
       />
     );
-  } else if (isError) {
-    titulo = TITULO_ERROR;
-    cuerpo = (
-      <div className={styles.pagina}>
-        <Encabezado nivel={1} className="visually-hidden">
-          Página del proyecto
-        </Encabezado>
-        <Banner
-          titulo={TITULO_ERROR}
-          onReintentar={() => refetch()}
-          reintentando={isFetching}
-          acciones={
-            <Button as={Link} to="/proyectos" variante="contorno" tamano="chico">
-              Volver a Explorar proyectos
-            </Button>
-          }
-        >
-          <p>{error?.frase}</p>
-        </Banner>
-      </div>
+  }
+
+  if (isPending || cargandoSesion) {
+    return (
+      <>
+        <TituloDePestana titulo={TITULO_CARGANDO} />
+        <div className={styles.pagina}>
+          <Encabezado nivel={1} className="visually-hidden">
+            {TITULO_CARGANDO}
+          </Encabezado>
+          <Skeleton cargando etiqueta={`${TITULO_CARGANDO}…`} forma="lista" cantidad={3} />
+        </div>
+      </>
     );
-  } else if (isPending) {
-    titulo = TITULO_CARGANDO;
-    cuerpo = (
-      <div className={styles.pagina}>
-        <Encabezado nivel={1} className="visually-hidden">
-          {TITULO_CARGANDO}
-        </Encabezado>
-        <Skeleton cargando etiqueta={`${TITULO_CARGANDO}…`} forma="lista" cantidad={3} />
-      </div>
-    );
-  } else {
-    titulo = proyecto.titulo;
-    cuerpo = <Contenido proyecto={proyecto} />;
   }
 
   return (
     <>
-      {enMuestra ? null : <TituloDePestana titulo={titulo} />}
-      {cuerpo}
+      <TituloDePestana titulo={proyecto.titulo} />
+      {isError ? (
+        <div className={styles.avisoDeRecarga}>
+          <Banner
+            titulo="No pudimos actualizar el proyecto"
+            onReintentar={() => refetch()}
+            reintentando={isFetching}
+          >
+            <p>{error?.frase}</p>
+          </Banner>
+        </div>
+      ) : null}
+      <Contenido proyecto={proyecto} />
     </>
   );
 }

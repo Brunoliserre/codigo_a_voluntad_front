@@ -13,6 +13,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Una recarga que falló con los datos a la vista: el aviso va arriba del contenido, con el mismo aire. */
+.avisoDeRecarga {
+  margin-block-end: var(--esp-5);
+}
+
 .cabecera {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

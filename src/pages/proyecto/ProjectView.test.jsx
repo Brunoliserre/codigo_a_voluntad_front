@@ -283,19 +283,16 @@ describe('página de proyecto: errores', () => {
     expect(screen.getByRole('link', { name: 'Ir al inicio' })).toBeInTheDocument();
   });
 
-  test('con la red caída, avisa con un banner y «Reintentar» vuelve a pedir el proyecto', async () => {
+  test('con la red caída, muestra la página de error de red y «Reintentar» vuelve a pedir el proyecto', async () => {
     const user = userEvent.setup();
     server.use(escenarios.errorDeRed(RUTA_DETALLE));
     montar(ID.proyecto.turnos);
-    const aviso = await screen.findByRole('alert', { name: 'No pudimos cargar el proyecto' });
-    expect(within(aviso).getByText(FRASES.RED)).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Página del proyecto' })
-    ).toBeInTheDocument();
-    expect(document.title).toBe('No pudimos cargar el proyecto · Código a Voluntad');
+    await titulo('No pudimos cargar este proyecto');
+    expect(screen.getByText(FRASES.RED)).toBeInTheDocument();
+    expect(document.title).toBe('No pudimos cargar este proyecto · Código a Voluntad');
 
     server.resetHandlers();
-    await user.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     await waitFor(() =>
       expect(
         screen.getByRole('heading', { level: 1, name: 'Sistema de turnos para el comedor' })
