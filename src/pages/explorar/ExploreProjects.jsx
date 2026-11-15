@@ -184,7 +184,7 @@ export default function ExploreProjects() {
           className={styles.buscador}
           type="search"
           etiqueta="Buscar proyectos"
-          ayuda="Busca en el título y la descripción de cada proyecto."
+          ayuda="Se busca en el título y la descripción de cada proyecto."
           name={P.Q}
           value={texto}
           onChange={alEscribir}
