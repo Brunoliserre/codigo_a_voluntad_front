@@ -1,21 +1,21 @@
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Encabezado from '../../catalogo/Encabezado.jsx';
-import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
-import Banner from '../../components/Banner/Banner.jsx';
+import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Button from '../../components/Button/Button.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
-import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
+import { tramoDe } from '../../components/Pagination/paginas.js';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { ORDENES, opciones } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
 import { cantidadDe, textoTramo } from '../../lib/formato.js';
+import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
+import { tipoDeError } from '../errores/tipoDeError.js';
 import ApplicationItem from './ApplicationItem.jsx';
-import { pantallaDeError } from './pantallasDeError.js';
-import { resumenDeEstados, tramoDe } from './postulaciones.js';
+import { resumenDeEstados } from './postulaciones.js';
 import styles from './ApplicationsView.module.css';
 
 const SUSTANTIVO = ['postulación', 'postulaciones'];
@@ -25,9 +25,10 @@ const SUSTANTIVO = ['postulación', 'postulaciones'];
  * (MyApplicationsPage) la conecta con usePostulacionesPropias, la URL y el retiro; /catalogo dibuja la página entera
  * en una muestra (MyApplicationsPage.catalogo.jsx).
  *
- * Estados: con datos, vacío (camino a Explorar), cargando (Skeleton), error de red o del servidor (Banner con
+ * Estados: con datos, vacío (camino a Explorar), cargando (Skeleton), error de red o del servidor (aviso con
  * «Reintentar», con la lista a la vista si ya había una), sin sesión (401), sin permiso (403) y no existe (404): los
- * tres últimos reemplazan a la pantalla con ErrorPage.
+ * tres últimos reemplazan a la pantalla. Todos los errores van por ErrorDePantalla (src/pages/errores), que pone
+ * el título de la pestaña de los que reemplazan la pantalla y, para el 401, vuelve a la ruta actual con su query.
  *
  * Los contadores («2 pendientes») y el tramo («Mostrando 1 a 10 de 12 postulaciones») salen del `sobre` que se
  * dibuja, nunca de otro pedido (U6). Con varias páginas, el resumen dice «En esta página» porque cuenta solo lo que
@@ -38,8 +39,8 @@ const SUSTANTIVO = ['postulación', 'postulaciones'];
  * del error. Si sale bien, el foco va al título de la postulación, que sigue en la lista con su estado nuevo.
  *
  * Encabezados: el <h1> de la pantalla, el <h2> de la lista y el <h3> de cada tarjeta se escriben con el nivel que
- * tienen en la app. Dentro de <MuestraDePantalla> de /catalogo bajan solos (src/catalogo/enMuestra.js) y ErrorPage no
- * mueve el foco al montarse.
+ * tienen en la app. Dentro de <MuestraDePantalla> de /catalogo bajan solos (src/catalogo/enMuestra.js) y la página de
+ * error no mueve el foco al montarse.
  *
  * Props
  * - `sobre`      el sobre paginado `{ resultados, pagina, limite, total, totalPaginas }`, o undefined si no hay dato.
@@ -49,7 +50,6 @@ const SUSTANTIVO = ['postulación', 'postulaciones'];
  * - `onReintentar`, `reintentando` el botón del Banner.
  * - `orden`, `onOrdenChange(orden)` el desplegable de orden.
  * - `onRetirar(postulacion)` retira una PENDIENTE; devuelve una promesa.
- * - `rutaIngreso` adónde lleva «Ingresar de nuevo» en la pantalla de sesión vencida.
  */
 export default function ApplicationsView({
   sobre,
@@ -61,10 +61,7 @@ export default function ApplicationsView({
   orden = ORDENES.RECIENTES,
   onOrdenChange,
   onRetirar,
-  rutaIngreso,
 }) {
-  const enMuestra = useEnMuestra();
-  const nivelPantalla = useNivelDeTitulo(1);
   const nivelLista = useNivelDeTitulo(2);
   const idTituloLista = useId();
   const [abierto, setAbierto] = useState(false);
@@ -73,22 +70,30 @@ export default function ApplicationsView({
   const titulosRef = useRef(new Map());
   const focoAlCerrarRef = useRef(null);
 
-  const pantalla = pantallaDeError(error);
-  if (pantalla) {
-    return (
-      <ErrorPage
-        tipo={pantalla.tipo}
-        titulo={pantalla.titulo}
-        descripcion={pantalla.descripcion}
-        rutaIngreso={rutaIngreso}
-        nivelTitulo={nivelPantalla}
-        enfocar={!enMuestra}
-      />
-    );
-  }
+  const errorDePantalla = error ? (
+    <ErrorDePantalla
+      error={error}
+      recurso="tus postulaciones"
+      onReintentar={onReintentar}
+      reintentando={reintentando}
+      sinPermiso={{
+        tituloPestana: 'No tenés permiso para ver tus postulaciones',
+        descripcion:
+          'Tu cuenta no tiene acceso a esta página. Si creés que es un error, ingresá con otra cuenta o volvé al inicio.',
+      }}
+      noExiste={{
+        descripcion:
+          'Puede que tu cuenta ya no exista. Podés volver al inicio o explorar proyectos.',
+      }}
+      red={{ variante: 'banner' }}
+    />
+  ) : null;
+  // 401, 403 y 404: la página de error en lugar de la pantalla
+  if (error && tipoDeError(error) !== 'red') return errorDePantalla;
 
   const hayDatos = Boolean(sobre);
   const variasPaginas = hayDatos && sobre.totalPaginas > 1;
+  const tramo = tramoDe(sobre);
 
   function registrarTitulo(id, elemento) {
     if (elemento) titulosRef.current.set(id, elemento);
@@ -123,15 +128,7 @@ export default function ApplicationsView({
         Acá ves cómo va cada postulación. Podés retirar una mientras esté pendiente.
       </p>
 
-      {error && (
-        <Banner
-          titulo="No pudimos cargar tus postulaciones"
-          onReintentar={onReintentar}
-          reintentando={reintentando}
-        >
-          <p>{error.frase ?? FRASES.INESPERADO}</p>
-        </Banner>
-      )}
+      {errorDePantalla}
 
       {cargando && !hayDatos && (
         <Skeleton etiqueta="Cargando tus postulaciones…" forma="lista" cantidad={3} />
@@ -158,8 +155,8 @@ export default function ApplicationsView({
           <div className={styles.cabeceraLista}>
             <div className={styles.conteo}>
               <Encabezado nivel={2} id={idTituloLista} tabIndex={-1} className={styles.tituloLista}>
-                {variasPaginas
-                  ? textoTramo(tramoDe(sobre), ...SUSTANTIVO)
+                {variasPaginas && tramo
+                  ? textoTramo(tramo, ...SUSTANTIVO)
                   : cantidadDe(sobre.total, ...SUSTANTIVO)}
               </Encabezado>
               <p className={styles.resumen}>

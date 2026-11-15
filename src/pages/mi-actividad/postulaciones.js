@@ -1,10 +1,10 @@
-// Lo que la pantalla Mis postulaciones (N-205) calcula a partir de la lista: contadores, notas de cada tarjeta, la
-// página y el orden de la URL. Todo sale del MISMO dato que se dibuja (el sobre paginado de
+// Lo que la pantalla Mis postulaciones (N-205) calcula a partir de la lista: contadores, notas de cada tarjeta y el
+// orden de la URL (la página y el tramo son los comunes de src/components/Pagination/paginas.js). Todo sale del MISMO dato que se dibuja (el sobre paginado de
 // usePostulacionesPropias), nunca de otro pedido (U6). Funciones puras, sin React.
 //
 //   resumenDeEstados(resultados)    // '2 pendientes, 1 aceptada y 1 rechazada'
 //   notasDePostulacion(postulacion) // ['El colectivo todavía no respondió. …']
-//   leerPagina('3') // 3             leerOrden('antiguos') // 'antiguos'
+//   leerOrden('antiguos')           // 'antiguos'
 
 import { EstadoColaboracion, ORDENES, OrigenBaja, rotulo } from '../../lib/enums.js';
 import { numero, plural } from '../../lib/formato.js';
@@ -36,15 +36,6 @@ export function resumenDeEstados(resultados = []) {
       return `${numero(cantidad)} ${plural(cantidad, nombre)}`;
     })
   );
-}
-
-/**
- * Qué tramo se ve: `{ desde, hasta, total }` para «Mostrando 1 a 10 de 12 postulaciones». `desde` y `hasta` salen
- * de la página que devolvió la API y de cuántas postulaciones trae.
- */
-export function tramoDe(sobre) {
-  const desde = (sobre.pagina - 1) * sobre.limite + 1;
-  return { desde, hasta: desde + sobre.resultados.length - 1, total: sobre.total };
 }
 
 /** Frases de la tarjeta según el estado, la anonimia y quién cerró. Cada una dice lo que pasó, no lo que se espera. */
@@ -96,12 +87,6 @@ export function notasDePostulacion({ estado, anonima, bajaPor, motivoBaja }) {
       break;
   }
   return notas;
-}
-
-/** `?pagina=` de la URL: un entero desde 1. Lo que no es un número cuenta como la primera. */
-export function leerPagina(valor) {
-  const pagina = Math.floor(Number(valor));
-  return Number.isFinite(pagina) && pagina >= 1 ? pagina : 1;
 }
 
 /** `?orden=` de la URL: uno de ORDENES (lib/enums.js). Lo que no lo es cuenta como el de la API, `recientes`. */
