@@ -1,27 +1,33 @@
 import { HttpResponse, http } from 'msw';
-import { useEffect, useState } from 'react';
+import MuestraDePantalla from '../../catalogo/MuestraDePantalla.jsx';
 import { sesionColaboradora, sesionColectivo } from '../../layout/muestras.js';
-import { entrarComo, escenarios, ID } from '../../mocks';
+import { escenarios, ID } from '../../mocks';
 import { crearId } from '../../mocks/fixtures/ids.js';
-import SesionProvider from '../../sesion/SesionProvider.jsx';
-import ConfirmApplication from './ConfirmApplication.jsx';
+import ConfirmApplicationPage from './ConfirmApplicationPage.jsx';
+import { rutaDelFormulario } from './motivos.js';
 
 /*
- * Vista de estados de la confirmación de postulación (N-204). Elegí MSW con `worker.use(...)` (y no un QueryClient
- * precargado) porque la pantalla pide por los hooks reales de src/api y así se ven de verdad el esqueleto, el error
- * de red y los 403, 404 y 409, que un caché precargado no puede mostrar sin red.
+ * Vista de estados de la confirmación de postulación (N-204). Cada variante dibuja la pantalla de la ruta
+ * (ConfirmApplicationPage, tal como va en la app) dentro de <MuestraDePantalla> (src/catalogo/MuestraDePantalla.jsx):
+ * su propio router en la URL del formulario, su propia caché, su sesión y sus handlers de MSW, que se dan de alta al
+ * montarse y de baja al desmontarse. Pide por los hooks reales de src/api (MSW y no una caché precargada) para que
+ * se vean de verdad el esqueleto, el error de red y los 403, 404 y 409.
  *
- * Para que ninguna variante dependa de otra ni del orden en que se abren (las variantes de una entrada se ven todas
- * juntas, en la misma página, con el mismo worker):
+ * Los handlers de MSW siguen siendo uno solo para todo el catálogo: dos variantes montadas a la vez con handlers
+ * para la MISMA ruta se pisan (gana la última). Por eso ninguna variante depende de otra ni del orden en que se abren:
  *  - Cada estado de la CARGA usa su propio id de proyecto, que solo existe en esa variante (crearId('proyecto', 90xx)),
  *    así un handler que cuelga o falla no toca a las demás.
  *  - Los estados del ENVÍO usan los proyectos de los fixtures, que no cambian al leerlos. «Ya hay una postulación
  *    en curso» y «Habilidades que no alcanzan» son 409 y 422 reales de los mocks y no guardan nada. El envío que
  *    sale bien y el corte de red se simulan con un handler que mira el `perfilId` del cuerpo y, si no es el suyo,
  *    deja pasar el pedido al handler de base: no escriben en la base de los mocks y se pueden repetir sin que
- *    la próxima variante vea otra cosa.
- *  - La sesión de los mocks se pone al montar cada variante (`entrarComo`), no se hereda de otra entrada.
+ *    la próxima variante vea otra cosa. El filtro por perfil sigue haciendo falta: «Ya hay una postulación en
+ *    curso» y «Corte al enviar» comparten el proyecto de turnos.
+ *  - La sesión de los mocks (`sesionMock`) es global: solo la ponen las variantes que piden datos privados, y todas
+ *    la ponen igual (una persona que colabora).
  */
+
+const PATRON = '/proyectos/:id/postular/:perfilId';
 
 const SIN_LIMITE_NI_CUPO = {
   proyectoId: ID.proyecto.feriaVendimia,
@@ -82,53 +88,18 @@ const cortePorLaRed = postularSoloPerfil(ID.proyecto.turnos, ID.perfil.turnosDis
   HttpResponse.error()
 );
 
-/**
- * Instala los handlers de la variante en el worker de MSW de /catalogo. Antes espera a que el worker esté activo
- * (Catalog lo arranca al montarse y cargar.js lo deja en una cola: el pedido de acá espera al anterior; se importa
- * al momento y no arriba para no hacer un ciclo con Catalog). `worker.use` antepone los handlers a los de base y no
- * borra los de otras variantes.
- */
-async function instalar(handlers) {
-  const { mocks } = await import('../../catalogo/cargar.js');
-  await mocks.arrancar();
-  const { worker } = await import('../../mocks/browser.js');
-  worker.use(...handlers);
-}
-
-/**
- * Prepara la situación de una variante y recién después dibuja la pantalla, para que ningún pedido salga antes de
- * que estén sus handlers.
- *
- * Props
- * - `handlers`   handlers de MSW de la variante.
- * - `sesionMock` clave para `entrarComo` de los mocks ('colaboradora', 'colectivo'), o nada para quedar sin sesión.
- * - `usuario`    la sesión del front (lo que lee useSesion), con la misma persona que `sesionMock`.
- */
-function Escenario({ handlers = [], sesionMock, usuario = null, children }) {
-  const [listo, setListo] = useState(false);
-  const [propios] = useState(handlers);
-
-  useEffect(() => {
-    let vigente = true;
-    if (sesionMock) entrarComo(sesionMock);
-    instalar(propios).then(() => {
-      if (vigente) setListo(true);
-    });
-    return () => {
-      vigente = false;
-    };
-  }, [propios, sesionMock]);
-
-  if (!listo) return null;
-  return <SesionProvider usuario={usuario}>{children}</SesionProvider>;
-}
-
 // Variante común: una persona que colabora (Ana) en un proyecto y un perfil de los fixtures
 function comoAna({ proyectoId, perfilId, handlers }) {
   return () => (
-    <Escenario handlers={handlers} sesionMock="colaboradora" usuario={sesionColaboradora}>
-      <ConfirmApplication proyectoId={proyectoId} perfilId={perfilId} nivelTitulo={3} muestra />
-    </Escenario>
+    <MuestraDePantalla
+      ruta={rutaDelFormulario(proyectoId, perfilId)}
+      patron={PATRON}
+      usuario={sesionColaboradora}
+      sesionMock="colaboradora"
+      handlers={handlers}
+    >
+      <ConfirmApplicationPage />
+    </MuestraDePantalla>
   );
 }
 
@@ -194,18 +165,25 @@ export default {
       nombre: 'Sin sesión',
       descripcion: 'Lleva a ingresar con ?volver=. No pide nada a la API.',
       render: () => (
-        <Escenario usuario={null}>
-          <ConfirmApplication {...SIN_LIMITE_NI_CUPO} nivelTitulo={3} muestra />
-        </Escenario>
+        <MuestraDePantalla
+          ruta={rutaDelFormulario(SIN_LIMITE_NI_CUPO.proyectoId, SIN_LIMITE_NI_CUPO.perfilId)}
+          patron={PATRON}
+        >
+          <ConfirmApplicationPage />
+        </MuestraDePantalla>
       ),
     },
     {
       nombre: 'Cuenta de colectivo',
       descripcion: 'Una cuenta que no es de una persona que colabora no puede postularse.',
       render: () => (
-        <Escenario sesionMock="colectivo" usuario={sesionColectivo}>
-          <ConfirmApplication {...SIN_LIMITE_NI_CUPO} nivelTitulo={3} muestra />
-        </Escenario>
+        <MuestraDePantalla
+          ruta={rutaDelFormulario(SIN_LIMITE_NI_CUPO.proyectoId, SIN_LIMITE_NI_CUPO.perfilId)}
+          patron={PATRON}
+          usuario={sesionColectivo}
+        >
+          <ConfirmApplicationPage />
+        </MuestraDePantalla>
       ),
     },
     {

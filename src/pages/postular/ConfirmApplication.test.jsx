@@ -56,7 +56,12 @@ describe('Confirmación de postulación: camino feliz', () => {
     const resumen = screen.getByRole('region', { name: 'Resumen del perfil' });
     expect(within(resumen).getByText('Tablero de la feria de la vendimia')).toBeInTheDocument();
     expect(within(resumen).getByText(NOMBRE_DEL_PERFIL)).toBeInTheDocument();
-    expect(within(resumen).getByText('Desarrollo web con React, Diseño UX/UI')).toBeInTheDocument();
+    const pide = within(resumen).getByRole('list', { name: 'Habilidades que pide' });
+    expect(
+      within(pide)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual(['Desarrollo web con React', 'Diseño UX/UI']);
     expect(within(resumen).getByText('0 lugares ocupados, sin límite')).toBeInTheDocument();
     expect(within(resumen).getByText('3 horas por semana')).toBeInTheDocument();
     expect(within(resumen).getByText('Con incentivo')).toBeInTheDocument();
