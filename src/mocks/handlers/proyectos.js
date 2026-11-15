@@ -3,7 +3,9 @@ import { db, nuevoId } from '../estado.js';
 import * as esquemas from '../esquemas.js';
 import {
   buscarPorId,
+  buscarReferencia,
   eliminar,
+  exigirHabilidades,
   fallar,
   get,
   idDe,
@@ -31,7 +33,6 @@ import { exigirDuenoDelProyecto, exigirRol } from '../sesion.js';
 /** Proyectos, sus perfiles y logros, y las postulaciones que recibe. */
 
 const ahora = () => new Date().toISOString();
-const ordenadosPorId = (lista) => [...lista].sort((a, b) => a.id.localeCompare(b.id));
 
 /** Filtros de GET /proyectos y GET /colectivos/:id/proyectos: q, habilidades, estado y aceptaPostulaciones. */
 export function filtrarProyectos(
@@ -39,7 +40,8 @@ export function filtrarProyectos(
   { q, habilidades, estado, aceptaPostulaciones: acepta }
 ) {
   const buscado = q ? normalizar(q) : null;
-  return ordenadosPorId(proyectos).filter((proyecto) => {
+  // En el orden de alta (el de la tabla), como el backend, que ordena por _id: los ids nuevos son UUID al azar
+  return proyectos.filter((proyecto) => {
     if (buscado && !normalizar(`${proyecto.titulo} ${proyecto.descripcion}`).includes(buscado)) {
       return false;
     }
@@ -71,17 +73,18 @@ export function darDeBaja(colaboracion, origen, motivo) {
       otra.bajaPor = origen;
       otra.motivoBaja = otra.id === colaboracion.id ? (motivo ?? null) : null;
     } else if (otra.estado === EstadoColaboracion.PENDIENTE) {
+      // Como `desanotar` del backend: cancela con `cancelar(fecha)`, que no toca bajaPor. Solo el cierre del
+      // proyecto le pone CIERRE_DEL_PROYECTO a una cancelada
       otra.estado = EstadoColaboracion.CANCELADA;
       otra.fechaFin = fecha;
-      otra.bajaPor = origen;
     }
   }
 }
 
 /**
  * Finalizar un proyecto cierra lo que seguía en pie con bajaPor CIERRE_DEL_PROYECTO: las aceptadas quedan
- * FINALIZADAS (figuran como participación) y las pendientes CANCELADAS. X-07 / D10: en origin/dev las pendientes
- * todavía quedan abiertas; es la cascada que Tomás tiene que cerrar.
+ * FINALIZADAS (figuran como participación) y las pendientes CANCELADAS. X-07 está resuelto en origin/dev (PR #45,
+ * `cerrarPorFinDelProyecto`): el proyecto se guarda primero y después se cierran las colaboraciones.
  */
 function finalizarProyecto(proyecto) {
   proyecto.estado = EstadoProyecto.FINALIZADO;
@@ -96,19 +99,20 @@ function finalizarProyecto(proyecto) {
   }
 }
 
-const sinHabilidadesInexistentes = (ids) =>
-  ids.filter((id) => db.habilidades.some((h) => h.id === id));
-
-// Los ids de habilidades que no corresponden a ninguna se ignoran, como en el backend
-const perfilNuevo = (datos) => ({
-  id: nuevoId(),
-  descripcion: datos.descripcion,
-  compromiso: datos.compromiso,
-  modalidades: datos.modalidades,
-  cupo: datos.cupo ?? null,
-  habilidadesRequeridasIds: sinHabilidadesInexistentes(datos.habilidadesRequeridasIds),
-  habilidadesOpcionalesIds: sinHabilidadesInexistentes(datos.habilidadesOpcionalesIds),
-});
+// Una habilidad que no existe corta con 400 DATOS_INVALIDOS sin `errores[]` (`construirPerfil` del backend)
+function perfilNuevo(datos) {
+  exigirHabilidades(datos.habilidadesRequeridasIds);
+  exigirHabilidades(datos.habilidadesOpcionalesIds);
+  return {
+    id: nuevoId(),
+    descripcion: datos.descripcion,
+    compromiso: datos.compromiso,
+    modalidades: datos.modalidades,
+    cupo: datos.cupo ?? null,
+    habilidadesRequeridasIds: datos.habilidadesRequeridasIds,
+    habilidadesOpcionalesIds: datos.habilidadesOpcionalesIds,
+  };
+}
 
 const proyectoPublico = (id) => buscarPorId(db.proyectos, idDe(id), 'el proyecto');
 
@@ -173,7 +177,7 @@ export const handlersDeProyectos = [
   get('/proyectos/:id', ({ params }) => json(proyectoDTO(proyectoPublico(params.id)))),
 
   patch('/proyectos/:id', async ({ request, params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const datos = validar(esquemas.actualizarProyecto, await leerJson(request));
     // Volver a finalizarlo, con solo `estado: FINALIZADO`, responde 200 y cierra lo que haya quedado en pie;
     // cualquier otro cambio en un proyecto finalizado responde 409
@@ -197,7 +201,7 @@ export const handlersDeProyectos = [
   ),
 
   post('/proyectos/:id/perfiles', async ({ request, params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const datos = validar(esquemas.crearPerfil, await leerJson(request));
     noFinalizado(proyecto);
     const perfil = perfilNuevo(datos);
@@ -210,27 +214,26 @@ export const handlersDeProyectos = [
   ),
 
   patch('/proyectos/:id/perfiles/:perfilId', async ({ request, params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const perfil = perfilDe(proyecto, params.perfilId);
     const datos = validar(esquemas.actualizarPerfil, await leerJson(request));
     noFinalizado(proyecto);
     if (typeof datos.cupo === 'number' && datos.cupo < ocupantesDelPerfil(perfil.id)) {
       fallar('CUPO_MENOR_QUE_ACEPTADAS');
     }
+    // Se validan todas antes de tocar nada, para que un 400 no deje el perfil a medio modificar
     const { habilidadesRequeridasIds, habilidadesOpcionalesIds, ...resto } = datos;
+    if (habilidadesRequeridasIds) exigirHabilidades(habilidadesRequeridasIds);
+    if (habilidadesOpcionalesIds) exigirHabilidades(habilidadesOpcionalesIds);
     Object.assign(perfil, resto);
-    if (habilidadesRequeridasIds) {
-      perfil.habilidadesRequeridasIds = sinHabilidadesInexistentes(habilidadesRequeridasIds);
-    }
-    if (habilidadesOpcionalesIds) {
-      perfil.habilidadesOpcionalesIds = sinHabilidadesInexistentes(habilidadesOpcionalesIds);
-    }
+    if (habilidadesRequeridasIds) perfil.habilidadesRequeridasIds = habilidadesRequeridasIds;
+    if (habilidadesOpcionalesIds) perfil.habilidadesOpcionalesIds = habilidadesOpcionalesIds;
     return json(perfilDTO(perfil));
   }),
 
   // No se puede quitar un perfil que tenga colaboraciones, sea cual sea su estado
   eliminar('/proyectos/:id/perfiles/:perfilId', ({ params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const perfil = perfilDe(proyecto, params.perfilId);
     if (db.colaboraciones.some((c) => c.perfilId === perfil.id))
       fallar('PERFIL_CON_COLABORACIONES');
@@ -244,7 +247,7 @@ export const handlersDeProyectos = [
   ),
 
   post('/proyectos/:id/logros', async ({ request, params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const datos = validar(esquemas.crearLogro, await leerJson(request));
     const logro = {
       id: nuevoId(),
@@ -261,14 +264,14 @@ export const handlersDeProyectos = [
   ),
 
   patch('/proyectos/:id/logros/:logroId', async ({ request, params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const logro = logroDe(proyecto, params.logroId);
     Object.assign(logro, validar(esquemas.actualizarLogro, await leerJson(request)));
     return json(logroDTO(logro));
   }),
 
   eliminar('/proyectos/:id/logros/:logroId', ({ params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const logro = logroDe(proyecto, params.logroId);
     proyecto.logros = proyecto.logros.filter((l) => l.id !== logro.id);
     return sinContenido();
@@ -277,31 +280,50 @@ export const handlersDeProyectos = [
   // --- Postulaciones ---
 
   // Solo el colectivo dueño. Las evalúa con las habilidades y la presentación de la persona (`postulante`).
-  // X-02: hoy devuelve la lista completa; con el contrato final es un listado paginado
-  get('/proyectos/:id/postulaciones', ({ request, params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
-    const consulta = leerConsulta(request, esquemas.consultaPaginada);
-    const recibidas = colaboracionesDe(proyecto.id).sort((a, b) =>
-      b.fechaPostulacion.localeCompare(a.fechaPostulacion)
-    );
-    return json(paginar(recibidas.map(colaboracionParaElColectivoDTO), consulta));
+  // Un array sin paginar, por orden de llegada (el de alta, lo más viejo primero), como origin/dev y las fichas
+  // (X-02 todavía no lo cambia para este listado)
+  get('/proyectos/:id/postulaciones', ({ params }) => {
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
+    return json(colaboracionesDe(proyecto.id).map(colaboracionParaElColectivoDTO));
   }),
 
   // D5: la anónima es opcional. D8: una sola pantalla de confirmación. La postulación nace PENDIENTE
   post('/proyectos/:id/postulaciones', async ({ request, params }) => {
     const usuario = exigirRol(Rol.COLABORADORA);
-    const proyecto = proyectoPublico(params.id);
+    const proyectoId = idDe(params.id);
     const datos = validar(esquemas.postularse, await leerJson(request));
+    // Las referencias, en el orden de `postular` del backend (colaboracion.service.js): proyecto, colaboradora y
+    // perfil. Si alguna no existe es un 422 REFERENCIA_INEXISTENTE, no un 404
+    const proyecto = buscarReferencia(db.proyectos, proyectoId, 'el proyecto');
+    const colaboradora = buscarReferencia(
+      db.colaboradoras,
+      usuario.colaboradoraId,
+      'la colaboradora'
+    );
     const perfil = proyecto.perfiles.find((p) => p.id === datos.perfilId);
-    if (!perfil)
+    if (!perfil) {
       fallar(
-        'NO_ENCONTRADO',
-        `No existe el perfil ${datos.perfilId} en el proyecto ${proyecto.id}`
+        'REFERENCIA_INEXISTENTE',
+        `No existe el perfil con el id ${datos.perfilId} en el proyecto ${proyecto.id}`
       );
-    const colaboradora = buscarPorId(db.colaboradoras, usuario.colaboradoraId, 'la colaboradora');
+    }
 
+    // Después, en el orden del backend: finalizado, búsqueda cerrada, habilidad incompatible, y recién entonces
+    // rechazada, dada de baja o en curso (una persona rechazada que además no tiene la habilidad recibe
+    // HABILIDAD_INCOMPATIBLE)
     noFinalizado(proyecto);
     if (!aceptaPostulaciones(proyecto)) fallar('BUSQUEDA_CERRADA');
+
+    const tiene = (id) => colaboradora.habilidadIds.includes(id);
+    if (!perfil.habilidadesRequeridasIds.some(tiene)) {
+      const codigos = perfil.habilidadesRequeridasIds
+        .map((id) => db.habilidades.find((h) => h.id === id)?.codigo)
+        .join(', ');
+      fallar(
+        'HABILIDAD_INCOMPATIBLE',
+        `La colaboradora no cuenta con ninguna de las habilidades requeridas: ${codigos}`
+      );
+    }
 
     const suyas = colaboracionesDe(proyecto.id).filter((c) => c.colaboradoraId === colaboradora.id);
     if (suyas.some((c) => c.estado === EstadoColaboracion.RECHAZADA))
@@ -317,16 +339,6 @@ export const handlersDeProyectos = [
     const enCurso = [EstadoColaboracion.PENDIENTE, EstadoColaboracion.ACEPTADA];
     if (suyas.some((c) => c.perfilId === perfil.id && enCurso.includes(c.estado))) {
       fallar('POSTULACION_EN_CURSO');
-    }
-    const tiene = (id) => colaboradora.habilidadIds.includes(id);
-    if (!perfil.habilidadesRequeridasIds.some(tiene)) {
-      const codigos = perfil.habilidadesRequeridasIds
-        .map((id) => db.habilidades.find((h) => h.id === id)?.codigo)
-        .join(', ');
-      fallar(
-        'HABILIDAD_INCOMPATIBLE',
-        `La colaboradora no cuenta con ninguna de las habilidades requeridas: ${codigos}`
-      );
     }
 
     const colaboracion = {
@@ -349,7 +361,7 @@ export const handlersDeProyectos = [
   // ACEPTADA respeta el cupo del perfil. FINALIZADA da de baja a la persona de todo el proyecto, libera el cupo,
   // le quita el acceso al contacto y le impide volver a postularse. Rechazar y dar de baja son permanentes
   patch('/proyectos/:id/postulaciones/:postulacionId', async ({ request, params }) => {
-    const { proyecto } = exigirDuenoDelProyecto(idDe(params.id));
+    const { proyecto } = exigirDuenoDelProyecto(params.id);
     const postulacionId = idDe(params.postulacionId, 'postulacionId');
     const cambio = validar(esquemas.resolverDelColectivo, await leerJson(request));
     const colaboracion = colaboracionesDe(proyecto.id).find((c) => c.id === postulacionId);

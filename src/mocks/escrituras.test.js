@@ -17,7 +17,7 @@ describe('postularse (D5, D8)', () => {
     expect(alta.cuerpo.colaboradora).toMatchObject({ id: ID.colaboradora.camila });
 
     const propias = await obtener(`/api/colaboradoras/${ID.colaboradora.camila}/postulaciones`);
-    expect(propias.cuerpo.resultados.map((c) => c.id)).toContain(alta.cuerpo.id);
+    expect(propias.cuerpo.map((c) => c.id)).toContain(alta.cuerpo.id);
   });
 
   test('la anónima es opcional y su propio listado la muestra sin nombre', async () => {
@@ -34,16 +34,38 @@ describe('postularse (D5, D8)', () => {
   test('un cambio de un test no se filtra al siguiente: la postulación de arriba ya no está', async () => {
     const { cuerpo } = await obtener('/api/colaboraciones');
 
-    expect(cuerpo.total).toBe(8);
+    expect(cuerpo).toHaveLength(8);
   });
 
   test('una postulación repetida responde 409 POSTULACION_EN_CURSO', async () => {
-    entrarComo('colaboradora');
-    const alta = await pedir('POST', proyecto(ID.proyecto.mapaHuertas, '/postulaciones'), {
-      perfilId: ID.perfil.mapaDatos,
+    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.valentina }); // React, pendiente en turnosFrontend
+    const alta = await pedir('POST', proyecto(ID.proyecto.turnos, '/postulaciones'), {
+      perfilId: ID.perfil.turnosFrontend,
     });
 
     expect(alta).toMatchObject({ status: 409, cuerpo: { codigo: 'POSTULACION_EN_CURSO' } });
+  });
+
+  test('un perfil que no es del proyecto, o un proyecto que no existe, responde 422 REFERENCIA_INEXISTENTE (no 404)', async () => {
+    entrarComo('colaboradora');
+    const perfilAjeno = await pedir('POST', proyecto(ID.proyecto.mapaHuertas, '/postulaciones'), {
+      perfilId: ID.perfil.turnosFrontend,
+    });
+    const perfilInexistente = await pedir(
+      'POST',
+      proyecto(ID.proyecto.mapaHuertas, '/postulaciones'),
+      { perfilId: ID.inexistente }
+    );
+    const proyectoInexistente = await pedir('POST', proyecto(ID.inexistente, '/postulaciones'), {
+      perfilId: ID.perfil.turnosFrontend,
+    });
+
+    for (const respuesta of [perfilAjeno, perfilInexistente, proyectoInexistente]) {
+      expect(respuesta).toMatchObject({
+        status: 422,
+        cuerpo: { codigo: 'REFERENCIA_INEXISTENTE' },
+      });
+    }
   });
 
   test('con la convocatoria cerrada o vencida responde 409 BUSQUEDA_CERRADA; con el proyecto finalizado, PROYECTO_FINALIZADO', async () => {
@@ -82,17 +104,30 @@ describe('postularse (D5, D8)', () => {
   });
 
   test('tras un rechazo o una baja no se puede volver a postular: 409 con su codigo', async () => {
-    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.tomas }); // rechazado en el diseño
+    // Tomás (rechazado en el diseño) no tiene la habilidad que pide el perfil: se la damos para llegar a ese control
+    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.tomas });
+    await pedir('PATCH', `/api/colaboradoras/${ID.colaboradora.tomas}`, {
+      habilidadIds: [ID.habilidad.uxUi],
+    });
     const rechazada = await pedir('POST', proyecto(ID.proyecto.turnos, '/postulaciones'), {
       perfilId: ID.perfil.turnosDiseno,
     });
-    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.sinContacto }); // se dio de baja
+    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.sinContacto }); // UX, se dio de baja
     const dadaDeBaja = await pedir('POST', proyecto(ID.proyecto.turnos, '/postulaciones'), {
       perfilId: ID.perfil.turnosDiseno,
     });
 
     expect(rechazada.cuerpo.codigo).toBe('POSTULACION_RECHAZADA');
     expect(dadaDeBaja.cuerpo.codigo).toBe('POSTULACION_DADA_DE_BAJA');
+  });
+
+  test('el orden es el del backend: sin la habilidad, HABILIDAD_INCOMPATIBLE gana a POSTULACION_RECHAZADA', async () => {
+    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.tomas }); // rechazado en el diseño, sin UX
+    const alta = await pedir('POST', proyecto(ID.proyecto.turnos, '/postulaciones'), {
+      perfilId: ID.perfil.turnosDiseno,
+    });
+
+    expect(alta).toMatchObject({ status: 422, cuerpo: { codigo: 'HABILIDAD_INCOMPATIBLE' } });
   });
 
   test('un cuerpo sin perfilId responde 400 con el campo', async () => {
@@ -151,7 +186,7 @@ describe('resolver postulaciones (colectivo)', () => {
   test('D6 y D7: la tarjeta muestra el nombre de la visible, oculta a la anónima pendiente y revela a la anónima aceptada', async () => {
     entrarComo('colectivo');
     const { cuerpo } = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones'));
-    const porId = Object.fromEntries(cuerpo.resultados.map((c) => [c.id, c]));
+    const porId = Object.fromEntries(cuerpo.map((c) => [c.id, c]));
 
     expect(porId[ID.colaboracion.valentinaTurnosFrontend].colaboradora).toMatchObject({
       nombreVisible: 'vale.rojas',
@@ -286,7 +321,7 @@ describe('proyectos, perfiles y logros (colectivo dueño)', () => {
     const fin = await pedir('PATCH', proyecto(ID.proyecto.turnos), { estado: 'FINALIZADO' });
     const cambio = await pedir('PATCH', proyecto(ID.proyecto.turnos), { titulo: 'Otro título' });
     const colaboraciones = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones'));
-    const porId = Object.fromEntries(colaboraciones.cuerpo.resultados.map((c) => [c.id, c]));
+    const porId = Object.fromEntries(colaboraciones.cuerpo.map((c) => [c.id, c]));
 
     expect(fin.cuerpo.estado).toBe('FINALIZADO');
     expect(cambio).toMatchObject({ status: 409, cuerpo: { codigo: 'PROYECTO_FINALIZADO' } });
@@ -399,28 +434,28 @@ describe('mensajes', () => {
     entrarComo('colaboradora');
     const { cuerpo } = await obtener(bandeja);
 
-    expect(cuerpo.total).toBe(4);
-    expect(cuerpo.resultados.map((m) => m.id)).toEqual([
+    expect(cuerpo).toHaveLength(4);
+    expect(cuerpo.map((m) => m.id)).toEqual([
       ID.mensaje.anaDeHuertaSinLeer,
       ID.mensaje.anaDeComedorSinLeer,
       ID.mensaje.anaDeComedorLeido,
       ID.mensaje.anaDeBibliotecasLeido,
     ]);
-    expect(cuerpo.resultados[1]).toMatchObject({
+    expect(cuerpo[1]).toMatchObject({
       colectivo: { id: ID.colectivo.comedor, nombre: 'Comedor Alegre' },
       proyecto: { id: ID.proyecto.turnos, titulo: 'Sistema de turnos para el comedor' },
       perfil: { id: ID.perfil.turnosFrontend },
       envioExterno: { estado: 'ENVIADA' },
     });
-    expect(cuerpo.resultados[0].perfil).toBeNull();
+    expect(cuerpo[0].perfil).toBeNull();
   });
 
   test('?leido=false trae solo los sin leer', async () => {
     entrarComo('colaboradora');
     const { cuerpo } = await obtener(`${bandeja}?leido=false`);
 
-    expect(cuerpo.total).toBe(2);
-    expect(cuerpo.resultados.every((m) => m.leido === false)).toBe(true);
+    expect(cuerpo).toHaveLength(2);
+    expect(cuerpo.every((m) => m.leido === false)).toBe(true);
   });
 
   test('marcar leído al abrir y volver a marcar como no leído (D29, N-207)', async () => {
@@ -432,7 +467,7 @@ describe('mensajes', () => {
     const noLeido = await pedir('PATCH', url, { leido: false });
 
     expect(leido.cuerpo.leido).toBe(true);
-    expect(sinLeer.cuerpo.total).toBe(1);
+    expect(sinLeer.cuerpo).toHaveLength(1);
     expect(noLeido.cuerpo.leido).toBe(false);
   });
 

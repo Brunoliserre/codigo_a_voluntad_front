@@ -1,15 +1,15 @@
-import { EstadoDeEnvio, Rol } from '../dominio.js';
+import { EstadoDeEnvio, EstadoProyecto, Rol } from '../dominio.js';
 import { db, nuevoId } from '../estado.js';
 import * as esquemas from '../esquemas.js';
 import {
   buscarPorId,
+  buscarReferencia,
   fallar,
   get,
   idDe,
   json,
   leerConsulta,
   leerJson,
-  paginar,
   patch,
   post,
   validar,
@@ -21,7 +21,7 @@ import { exigirColaboradora, exigirRol } from '../sesion.js';
 
 export const handlersDeMensajes = [
   // Solo la propia colaboradora, del más nuevo al más viejo. ?leido=true|false filtra.
-  // X-02: hoy devuelve la bandeja completa; con el contrato final es un listado paginado
+  // Un array sin paginar, como origin/dev (X-02 todavía no lo cambia para la bandeja)
   get('/colaboradoras/:id/mensajes', ({ request, params }) => {
     exigirColaboradora(params.id);
     buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
@@ -30,20 +30,27 @@ export const handlersDeMensajes = [
       .filter((m) => m.colaboradoraId === params.id)
       .filter((m) => consulta.leido === undefined || m.leido === consulta.leido)
       .sort((a, b) => b.fecha.localeCompare(a.fecha));
-    return json(paginar(suyos.map(mensajeDTO), consulta));
+    return json(suyos.map(mensajeDTO));
   }),
 
-  // Solo un colectivo, que tiene que ser el dueño del proyecto indicado. El remitente es el usuario con sesión
+  // Solo un colectivo, que tiene que ser el dueño del proyecto indicado. El remitente es el usuario con sesión.
+  // Las validaciones van en el orden del backend (mensaje-interno.service.js): colaboradora (404), proyecto (422),
+  // dueño (403), perfil (422), proyecto finalizado (409), mensajería no aceptada (422) y sin medios de contacto (422)
   post('/colaboradoras/:id/mensajes', async ({ request, params }) => {
     const usuario = exigirRol(Rol.COLECTIVO);
-    const colaboradora = buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
+    const colaboradoraId = idDe(params.id);
     const datos = validar(esquemas.enviarMensaje, await leerJson(request));
-    const proyecto = buscarPorId(db.proyectos, datos.proyectoId, 'el proyecto');
+    const colaboradora = buscarPorId(db.colaboradoras, colaboradoraId, 'la colaboradora');
+    const proyecto = buscarReferencia(db.proyectos, datos.proyectoId, 'el proyecto');
     if (proyecto.colectivoId !== usuario.colectivoId) fallar('SIN_PERMISO');
     if (datos.perfilId && !proyecto.perfiles.some((p) => p.id === datos.perfilId)) {
       fallar('REFERENCIA_INEXISTENTE', 'El perfil indicado no pertenece al proyecto');
     }
+    if (proyecto.estado === EstadoProyecto.FINALIZADO) fallar('PROYECTO_FINALIZADO');
     if (!colaboradora.aceptaMensajesInternos) fallar('MENSAJERIA_NO_ACEPTADA');
+    if (colaboradora.aceptaNotificacionesExternas && colaboradora.mediosDeContacto.length === 0) {
+      fallar('SIN_MEDIOS_DE_CONTACTO');
+    }
 
     const fecha = new Date().toISOString();
     // Si aceptó notificaciones externas, el mensaje también se replica por su medio preferido

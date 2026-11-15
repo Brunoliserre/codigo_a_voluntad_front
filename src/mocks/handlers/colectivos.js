@@ -32,14 +32,14 @@ export function ubicacionPorLocalidadId(localidadId) {
 }
 
 /**
- * Crea el colectivo en las tablas. Con `estricto` (registro), una localidad inexistente es un 422
- * (REFERENCIA_INEXISTENTE); en el alta administrativa y la edición es un 400.
+ * Crea el colectivo en las tablas. Una localidad inexistente es un 400 DATOS_INVALIDOS sin `errores[]`, igual que
+ * en el backend (`resolverUbicacion`) y en el alta, la edición y el registro.
  */
-export function crearColectivoEnLaBase(datos, { estricto = false } = {}) {
+export function crearColectivoEnLaBase(datos) {
   let ubicacion = null;
   if (datos.localidadId !== undefined) {
     ubicacion = ubicacionPorLocalidadId(datos.localidadId);
-    if (!ubicacion) fallarPorLocalidad(estricto);
+    if (!ubicacion) fallarPorLocalidad(datos.localidadId);
   }
   const colectivo = {
     id: nuevoId(),
@@ -52,24 +52,20 @@ export function crearColectivoEnLaBase(datos, { estricto = false } = {}) {
   return colectivo;
 }
 
-function fallarPorLocalidad(estricto) {
-  if (estricto) fallar('REFERENCIA_INEXISTENTE', 'La localidad indicada no existe');
-  fallar('DATOS_INVALIDOS', "Error en el campo 'localidadId': La localidad no existe", {
-    errores: [{ campo: 'localidadId', mensaje: 'La localidad no existe' }],
-  });
+// En el backend sale de un AppError, que no trae `errores[]`
+function fallarPorLocalidad(localidadId) {
+  fallar('DATOS_INVALIDOS', `No existe la localidad ${localidadId}`);
 }
 
-const ordenadosPorId = (lista) => [...lista].sort((a, b) => a.id.localeCompare(b.id));
-
 export const handlersDeColectivos = [
-  // X-02: hoy devuelve la colección completa; con el contrato final es un listado paginado
+  // Un array sin paginar, en el orden de alta, como origin/dev (X-02 todavía no lo cambia para este listado)
   get('/colectivos', ({ request }) => {
     const consulta = leerConsulta(request, esquemas.consultaColectivos);
     const buscado = consulta.q ? normalizar(consulta.q) : null;
     const coinciden = db.colectivos.filter(
       (c) => !buscado || normalizar(c.nombre).includes(buscado)
     );
-    return json(paginar(ordenadosPorId(coinciden).map(colectivoDTO), consulta));
+    return json(coinciden.map(colectivoDTO));
   }),
 
   post('/colectivos', async ({ request }) => {
@@ -91,7 +87,7 @@ export const handlersDeColectivos = [
       colectivo.ubicacion = null; // sin ubicación: el colectivo pasa a ser de alcance nacional
     } else if (localidadId !== undefined) {
       const ubicacion = ubicacionPorLocalidadId(localidadId);
-      if (!ubicacion) fallarPorLocalidad(false);
+      if (!ubicacion) fallarPorLocalidad(localidadId);
       colectivo.ubicacion = ubicacion;
     }
     Object.assign(colectivo, resto);

@@ -55,14 +55,8 @@ const verdaderoOFalso = () =>
     .enum(['true', 'false'], { error: 'Debe ser true o false' })
     .transform((valor) => valor === 'true');
 
-/** Solo paginación: colaboraciones públicas y postulaciones (X-02: hoy el backend no las pagina). */
-export const consultaPaginada = z.strictObject({ ...paginacion });
-
-/** GET /colectivos: texto en el nombre y, desde X-02, paginado. */
-export const consultaColectivos = z.strictObject({ q: busqueda().optional(), ...paginacion });
-
-/** GET /habilidades: hoy devuelve todo; con X-02 pasa a ser paginado. */
-export const consultaHabilidades = z.strictObject({ ...paginacion });
+/** GET /colectivos: texto en el nombre. Devuelve un array sin paginar (X-02 todavía no lo cambia). */
+export const consultaColectivos = z.strictObject({ q: busqueda().optional() });
 
 /** GET /proyectos y GET /colectivos/:id/proyectos. */
 export const consultaProyectos = z.strictObject({
@@ -80,11 +74,8 @@ export const consultaColaboradoras = z.strictObject({
   ...paginacion,
 });
 
-/** GET /colaboradoras/:id/mensajes: ?leido=true|false y, desde X-02, paginado. */
-export const consultaMensajes = z.strictObject({
-  leido: verdaderoOFalso().optional(),
-  ...paginacion,
-});
+/** GET /colaboradoras/:id/mensajes: ?leido=true|false. Devuelve un array sin paginar (X-02 todavía no lo cambia). */
+export const consultaMensajes = z.strictObject({ leido: verdaderoOFalso().optional() });
 
 // --- Auth ---
 

@@ -3,7 +3,7 @@
 // del backend y va a cambiar cuando se mergee X-03; formato.js solo formatea.
 //
 //   fraseDeCodigo(error.codigo)                  // frase del código; uno desconocido o ausente, la inesperada
-//   fraseDeEstado(401)                           // frase del estado HTTP cuando la API no mandó código
+//   fraseDeEstado(401)                           // frase del estado HTTP cuando la API no mandó código (401, 403, 404, 409)
 //   fraseDeError({ codigo, status })             // el código manda; si no, el estado; si no, la inesperada
 //   FRASES.RED, FRASES.CORTE_AL_ENVIAR, …        // las que no vienen de la API
 //
@@ -66,6 +66,10 @@ export const FRASES = Object.freeze({
   SIN_PERMISO: 'Tu cuenta no tiene permiso para ver esto ni para hacer este cambio.',
   NO_ENCONTRADO:
     'No encontramos lo que buscabas. Puede que ya no exista o que el enlace esté incompleto. Revisá el enlace o volvé al inicio.',
+  // 409 sin código: el proyecto cambió por otro pedido (`ProyectoModificadoError` del backend, que no trae
+  // `codigo`; ver las fichas de logros, perfiles y Mis proyectos). Las fichas la citan por este nombre
+  CONFLICTO_SIN_CODIGO:
+    'Alguien cambió esto mientras lo tenías abierto. Volvé a cargar para ver lo último.',
   // Lineamientos 4: no se afirma que se guardó ni que no, y se dice cómo comprobarlo
   CORTE_AL_ENVIAR:
     'Se cortó la conexión mientras enviábamos tus datos y no sabemos si se guardó. Actualizá la página y revisá si el cambio ya está antes de volver a intentar.',
@@ -157,6 +161,8 @@ export const fraseDeEstado = (estado) => {
       return FRASES.SIN_PERMISO;
     case 404:
       return FRASES.NO_ENCONTRADO;
+    case 409:
+      return FRASES.CONFLICTO_SIN_CODIGO;
     default:
       return FRASES.INESPERADO;
   }

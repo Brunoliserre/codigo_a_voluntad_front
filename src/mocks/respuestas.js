@@ -1,6 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { z } from 'zod';
 import { ERRORES } from './dominio.js';
+import { db } from './estado.js';
 
 /**
  * Piezas comunes de los handlers: la base de la URL, las respuestas de error con `codigo` y el paginado.
@@ -131,8 +132,32 @@ export function buscarPorId(tabla, id, nombre) {
 }
 
 /**
- * Sobre paginado único de todos los listados (X-02, todavía no existe en todo el backend de origin/dev):
- * `{ resultados, pagina, limite, total, totalPaginas }`. `totalPaginas` es 0 si no hay resultados.
+ * Busca por id algo que el pedido nombra en el cuerpo (no en la URL): si no está responde 422
+ * (REFERENCIA_INEXISTENTE), igual que `comoReferencia` del backend. Ver `buscarPorId` para los ids de la URL.
+ */
+export function buscarReferencia(tabla, id, nombre) {
+  const encontrado = tabla.find((fila) => fila.id === id);
+  if (!encontrado) fallar('REFERENCIA_INEXISTENTE', `No existe ${nombre} con el id ${id}`);
+  return encontrado;
+}
+
+/**
+ * Las habilidades que llegan en un pedido tienen que existir todas (`habilidadService.obtenerPorIds` del
+ * backend): si falta alguna responde 400 DATOS_INVALIDOS, sin `errores[]`, porque en el backend sale de un
+ * AppError y no de la validación del esquema. Sirve para altas y ediciones de perfiles, de colaboradoras y el registro.
+ */
+export function exigirHabilidades(ids) {
+  const inexistentes = [...new Set(ids)].filter((id) => !db.habilidades.some((h) => h.id === id));
+  if (inexistentes.length > 0) {
+    fallar('DATOS_INVALIDOS', `No existen las siguientes habilidades: ${inexistentes.join(', ')}`);
+  }
+}
+
+/**
+ * Sobre paginado de los listados que hoy paginan en origin/dev: proyectos, colaboradoras y los proyectos de un
+ * colectivo. `{ resultados, pagina, limite, total, totalPaginas }`; `totalPaginas` es 0 si no hay resultados.
+ * El resto de los listados (habilidades, colectivos, colaboraciones, postulaciones y mensajes) responde un array
+ * sin paginar, como origin/dev y como dicen las fichas, hasta que se mergee X-02 (origin/feat/contrato-paginado).
  */
 export function paginar(lista, { pagina, limite }) {
   const desde = (pagina - 1) * limite;

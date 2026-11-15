@@ -24,11 +24,11 @@ export const aceptaPostulaciones = (proyecto, hoy = new Date()) =>
   proyecto.busquedaAbierta &&
   (!proyecto.busquedaHasta || new Date(proyecto.busquedaHasta) >= hoy);
 
-/** Porcentaje del último logro cargado (por fecha); 0 si todavía no hay logros. */
-export const porcentajeActual = (proyecto) => {
-  const ultimo = [...proyecto.logros].sort((a, b) => new Date(b.fecha) - new Date(a.fecha))[0];
-  return ultimo ? ultimo.porcentajeConcrecion : 0;
-};
+/**
+ * Porcentaje del último logro cargado, en el orden del array y no por fecha (`this.logros.at(-1)` en
+ * proyecto.js del backend): un logro nuevo con una fecha vieja pasa a ser el avance. 0 si todavía no hay logros.
+ */
+export const porcentajeActual = (proyecto) => proyecto.logros.at(-1)?.porcentajeConcrecion ?? 0;
 
 export const esParticipacion = (colaboracion) =>
   ESTADOS_DE_PARTICIPACION.includes(colaboracion.estado);
@@ -179,8 +179,8 @@ export const colaboracionPublicaDTO = (colaboracion) => {
  *  - D6: una postulación con nombre visible muestra el nombre (con enlace al perfil público); una anónima no,
  *    y la tarjeta dice «Postulación anónima N».
  *  - D7 / X-08: una anónima ya aceptada se le revela al colectivo dueño (nombre y contacto); hacia el público
- *    sigue siendo «Persona anónima». El backend de origin/dev todavía no revela nada antes de aceptar ni
- *    después: depende de X-08 y de que D6 llegue al backend.
+ *    sigue siendo «Persona anónima». X-08 está resuelto en origin/dev (revela al aceptar). Lo que sigue pendiente
+ *    es la identidad de la pendiente no anónima (decisión 27).
  *  - `postulante`: habilidades y presentación para evaluar.
  */
 export const colaboracionParaElColectivoDTO = (colaboracion) => {

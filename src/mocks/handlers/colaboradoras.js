@@ -3,6 +3,7 @@ import { db, nuevoId } from '../estado.js';
 import * as esquemas from '../esquemas.js';
 import {
   buscarPorId,
+  exigirHabilidades,
   fallar,
   get,
   idDe,
@@ -39,23 +40,18 @@ function problemaDeConsistencia(c) {
   return null;
 }
 
-const habilidadesInexistentes = (ids) =>
-  ids.filter((id) => !db.habilidades.some((h) => h.id === id));
-
 /**
- * Crea la colaboradora en las tablas. `modo`:
- *  - 'admin' (POST /colaboradoras): los habilidadIds que no existen se ignoran.
- *  - 'registro' (POST /auth/registro): una habilidad inexistente es un 422 (REFERENCIA_INEXISTENTE).
+ * Crea la colaboradora en las tablas (alta administrativa y registro). Una habilidad que no existe es un 400
+ * DATOS_INVALIDOS sin `errores[]`, igual que en el backend (`obtenerPorIds`).
  */
-export function crearColaboradoraEnLaBase(datos, modo = 'admin') {
+export function crearColaboradoraEnLaBase(datos) {
   const problema = problemaDeConsistencia(datos);
   if (problema) {
     fallar('DATOS_INVALIDOS', ERRORES_DE_ALTA[problema], {
       errores: [{ campo: CAMPO_DEL_PROBLEMA[problema], mensaje: ERRORES_DE_ALTA[problema] }],
     });
   }
-  const inexistentes = habilidadesInexistentes(datos.habilidadIds);
-  if (modo === 'registro' && inexistentes.length > 0) fallar('REFERENCIA_INEXISTENTE');
+  exigirHabilidades(datos.habilidadIds);
   const colaboradora = {
     id: nuevoId(),
     nombre: datos.nombre ?? null,
@@ -69,7 +65,7 @@ export function crearColaboradoraEnLaBase(datos, modo = 'admin') {
     medioPreferido: datos.medioPreferido ?? null,
     mediosDeContacto: datos.mediosDeContacto,
     pronombres: datos.pronombres.map((p) => ({ ...p, otroPronombre: p.otroPronombre ?? null })),
-    habilidadIds: datos.habilidadIds.filter((id) => !inexistentes.includes(id)),
+    habilidadIds: datos.habilidadIds,
   };
   db.colaboradoras.push(colaboradora);
   return colaboradora;
@@ -99,8 +95,6 @@ const coincideTexto = (colaboradora, buscado) =>
     nombreVisible(colaboradora),
   ].some((campo) => normalizar(campo).includes(buscado));
 
-const ordenadasPorId = (lista) => [...lista].sort((a, b) => a.id.localeCompare(b.id));
-
 /** ¿El colectivo con sesión puede ver el contacto? Si tiene una postulación ACEPTADA en un proyecto no finalizado. */
 const colectivoVeElContacto = (usuario, colaboradoraId) =>
   usuario.rol === Rol.COLECTIVO &&
@@ -125,7 +119,8 @@ export const handlersDeColaboradoras = [
         consulta.habilidades.includes(db.habilidades.find((h) => h.id === id)?.codigo)
       );
     });
-    return json(paginar(ordenadasPorId(coinciden).map(colaboradoraDTO), consulta));
+    // En el orden de alta (el de la tabla), como el backend, que ordena por _id: los ids nuevos son UUID al azar
+    return json(paginar(coinciden.map(colaboradoraDTO), consulta));
   }),
 
   post('/colaboradoras', async ({ request }) => {
@@ -142,15 +137,7 @@ export const handlersDeColaboradoras = [
     exigirColaboradora(params.id);
     const colaboradora = buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
     const datos = validar(esquemas.actualizarColaboradora, await leerJson(request));
-    if (datos.habilidadIds && habilidadesInexistentes(datos.habilidadIds).length > 0) {
-      fallar(
-        'DATOS_INVALIDOS',
-        "Error en el campo 'habilidadIds': Hay habilidades que no existen",
-        {
-          errores: [{ campo: 'habilidadIds', mensaje: 'Hay habilidades que no existen' }],
-        }
-      );
-    }
+    if (datos.habilidadIds) exigirHabilidades(datos.habilidadIds);
     // Solo se cambia lo enviado; los textos con null se borran y las listas se reemplazan enteras
     const resultado = { ...colaboradora, ...datos };
     const problema = problemaDeConsistencia(resultado);
@@ -170,15 +157,13 @@ export const handlersDeColaboradoras = [
     return json(contactoDTO(colaboradora));
   }),
 
-  // X-02: hoy devuelve la lista completa; con el contrato final es un listado paginado
-  get('/colaboradoras/:id/postulaciones', ({ request, params }) => {
+  // Un array sin paginar, en el orden de alta (lo más viejo primero), como origin/dev y las fichas (X-02
+  // todavía no lo cambia para este listado)
+  get('/colaboradoras/:id/postulaciones', ({ params }) => {
     exigirColaboradora(params.id);
     buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
-    const consulta = leerConsulta(request, esquemas.consultaPaginada);
-    const propias = db.colaboraciones
-      .filter((c) => c.colaboradoraId === params.id)
-      .sort((a, b) => b.fechaPostulacion.localeCompare(a.fechaPostulacion));
-    return json(paginar(propias.map(colaboracionDTO), consulta));
+    const propias = db.colaboraciones.filter((c) => c.colaboradoraId === params.id);
+    return json(propias.map(colaboracionDTO));
   }),
 
   // CANCELADA retira una postulación pendiente; FINALIZADA es la desanotación de una aceptada y alcanza a todo
