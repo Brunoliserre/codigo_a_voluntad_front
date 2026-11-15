@@ -1,28 +1,14 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
+import Encabezado from '../../catalogo/Encabezado.jsx';
 import Button from '../../components/Button/Button.jsx';
 import CupoPerfil from '../../components/CupoPerfil/CupoPerfil.jsx';
+import SkillList from '../../components/SkillList/SkillList.jsx';
 import StatusPill from '../../components/StatusPill/StatusPill.jsx';
 import { Modalidad, rotulo } from '../../lib/enums.js';
 import { textoCompromiso } from '../../lib/formato.js';
 import { anclaDePerfil, equipoDelPerfil, estadoDelPerfil } from './proyecto.js';
 import styles from './ProfileCard.module.css';
-
-function Habilidades({ titulo, habilidades, perfil }) {
-  if (!Array.isArray(habilidades) || habilidades.length === 0) return null;
-  return (
-    <div className={styles.habilidades}>
-      <p className={styles.rotulo}>{titulo}</p>
-      <ul className={styles.chips} aria-label={`${titulo} para ${perfil}`}>
-        {habilidades.map((habilidad) => (
-          <li key={habilidad.id} className={styles.chip}>
-            {habilidad.titulo}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 /**
  * Un perfil del proyecto como «variante» de la ficha de producto (lineamientos, sección 2): qué hace, su estado en
@@ -33,11 +19,13 @@ function Habilidades({ titulo, habilidades, perfil }) {
  * - Si no las recibe (búsqueda cerrada, cupo completo, proyecto finalizado, pausado o cancelado), no hay botón: el
  *   estado va en una píldora y el motivo en una frase (N-203). El color nunca es la única señal.
  *
- * Props: `proyecto` (DTO), `perfil` (DTO), `puedePostularse` (la sesión lo permite), `nivel` (del título).
+ * El título es un <h3> en la app (Encabezado: dentro de una muestra de /catalogo baja solo). Las habilidades van con
+ * SkillList: las requeridas con contorno continuo y las opcionales con contorno punteado, cada lista con su rótulo.
+ *
+ * Props: `proyecto` (DTO), `perfil` (DTO), `puedePostularse` (la sesión lo permite).
  */
-export default function ProfileCard({ proyecto, perfil, puedePostularse, nivel = 3 }) {
+export default function ProfileCard({ proyecto, perfil, puedePostularse }) {
   const idMotivo = useId();
-  const Titulo = `h${Math.min(6, nivel)}`;
   const estado = estadoDelPerfil(proyecto, perfil);
   const ocupados = equipoDelPerfil(proyecto, perfil.id).ocupantes.length;
   const nombre = perfil.descripcion;
@@ -46,7 +34,9 @@ export default function ProfileCard({ proyecto, perfil, puedePostularse, nivel =
 
   return (
     <li id={anclaDePerfil(perfil.id)} className={styles.tarjeta}>
-      <Titulo className={styles.titulo}>{nombre}</Titulo>
+      <Encabezado nivel={3} className={styles.titulo}>
+        {nombre}
+      </Encabezado>
       <p className={styles.estado}>
         <StatusPill texto={estado.estado} tono={estado.tono} />
       </p>
@@ -69,15 +59,16 @@ export default function ProfileCard({ proyecto, perfil, puedePostularse, nivel =
         </dl>
       ) : null}
 
-      <Habilidades
-        titulo="Habilidades que pide"
+      <SkillList
+        rotulo="Habilidades que pide"
+        nombre={`Habilidades que pide para ${nombre}`}
         habilidades={perfil.habilidadesRequeridas}
-        perfil={nombre}
       />
-      <Habilidades
-        titulo="Suman, pero no son obligatorias"
+      <SkillList
+        rotulo="Suman, pero no son obligatorias"
+        nombre={`Suman, pero no son obligatorias para ${nombre}`}
+        tipo="opcional"
         habilidades={perfil.habilidadesOpcionales}
-        perfil={nombre}
       />
 
       <div className={styles.accion}>

@@ -77,6 +77,11 @@ describe('página de proyecto: camino feliz', () => {
     ).toBeInTheDocument();
     expect(within(lleno).getByText('1 de 1 lugar ocupado')).toBeInTheDocument();
 
+    // Las habilidades de cada perfil van en listas con nombre (SkillList), las opcionales aparte
+    expect(
+      screen.getAllByRole('list', { name: /^Habilidades que pide para / }).length
+    ).toBeGreaterThan(0);
+
     // Sin sesión se avisa que hace falta una cuenta
     expect(screen.getByText(/Para postularte hace falta una cuenta/)).toBeInTheDocument();
 
@@ -251,7 +256,8 @@ describe('página de proyecto: errores', () => {
   test('sin permiso (403) muestra la página de error con un camino de vuelta', async () => {
     server.use(escenarios.sinPermiso(RUTA_DETALLE));
     montar(ID.proyecto.turnos);
-    await titulo('No tenés permiso para ver esta página');
+    await titulo('No tenés permiso para ver este proyecto');
+    expect(screen.getByText(/Tu cuenta no tiene acceso a este proyecto/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir al inicio' })).toBeInTheDocument();
   });
 

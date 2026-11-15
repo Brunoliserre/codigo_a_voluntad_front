@@ -16,18 +16,6 @@ export const IDS_DE_SECCIONES = Object.freeze(SECCIONES.map((seccion) => seccion
 /** Id del ancla de la tarjeta de un perfil: `#perfil-‹id›` lleva a la sección Perfiles (es la primera). */
 export const anclaDePerfil = (perfilId) => `perfil-${perfilId}`;
 
-// D7: una colaboración anónima ocupa su lugar sin decir quién es.
-export const NOMBRE_ANONIMA = 'Persona anónima';
-// El backend siempre manda un nombre visible (nickname o nombre y apellido), pero no se muestra un hueco si falta.
-export const NOMBRE_DESCONOCIDO = 'Persona del equipo';
-
-/** Nombre que se muestra de quien ocupa un lugar. */
-export const nombreDeOcupante = (colaboracion) => {
-  if (colaboracion.anonima || !colaboracion.colaboradora) return NOMBRE_ANONIMA;
-  const nombre = colaboracion.colaboradora.nombreVisible?.trim();
-  return nombre || NOMBRE_DESCONOCIDO;
-};
-
 const colaboracionesDe = (proyecto) =>
   Array.isArray(proyecto?.colaboraciones) ? proyecto.colaboraciones : [];
 

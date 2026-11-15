@@ -2,8 +2,12 @@
    Celular primero: una columna. Desde 64em la cabecera pasa a dos columnas (datos y la ficha del proyecto en
    marcha). Las secciones las muestra o esconde la pantalla (decisión 23); acá solo se les da aire. */
 
+/* Una sola columna que se achica hasta el ancho disponible: sin minmax(0, 1fr), la fila de pestañas (SectionNav,
+   que no se parte y se desliza en horizontal) estiraba la columna a su ancho mínimo y la cabecera, las pestañas y
+   las secciones se salían de la pantalla a 320 px. */
 .pagina {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-5);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -11,12 +15,14 @@
 
 .cabecera {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-5);
   min-width: 0;
 }
 
 .principal {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-3);
   align-content: start;
   min-width: 0;
@@ -95,6 +101,7 @@
 
 .seccion {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-4);
   min-width: 0;
   scroll-margin-top: var(--indice-alto);
@@ -128,6 +135,19 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
   gap: var(--esp-5);
+}
+
+/* Un perfil dentro de Equipo: su título y, debajo, OccupantList. */
+.grupo {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tituloGrupo {
+  margin: 0;
+  font-size: var(--titulo-3);
 }
 
 @media (min-width: 64em) {
