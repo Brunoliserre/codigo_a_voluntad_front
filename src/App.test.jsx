@@ -8,6 +8,7 @@ import { crearQueryClientDePrueba } from './api/queryClient.js';
 import App from './App.jsx';
 import { FRASES } from './lib/errores.js';
 import { Rol } from './lib/enums.js';
+import { ID } from './mocks/fixtures/ids.js';
 import { usuarios } from './mocks/fixtures/usuarios.js';
 import { rutas } from './rutas.jsx';
 import SesionProvider from './sesion/SesionProvider.jsx';
@@ -36,9 +37,10 @@ beforeAll(() => {
 // Todas las rutas de docs/ux/mapa-sitio.md, con parámetros de ejemplo, y el <h1> de su página provisoria.
 // Las privadas se prueban con la sesión del rol que las ve (hoy RutaPrivada todavía no protege: X-09).
 const MAPA = [
-  ['/', 'Código a Voluntad', null],
+  ['/', 'Una red que junta causas con quienes saben programar.', null],
   ['/proyectos', 'Explorar proyectos', null],
-  ['/proyectos/7', 'Página de proyecto', null],
+  // La página de proyecto pide el proyecto: se usa uno de los fixtures y se espera a que llegue.
+  [`/proyectos/${ID.proyecto.turnos}`, 'Sistema de turnos para el comedor', null],
   ['/ingresar', 'Ingresar', null],
   ['/registro', 'Elegir rol', null],
   ['/registro/colaboradora', 'Crear mi cuenta para colaborar', null],
@@ -65,10 +67,12 @@ const MAPA = [
 ];
 
 describe('mapa de rutas', () => {
-  test.each(MAPA)('%s muestra «%s» dentro del <main>', (ruta, titulo, usuario) => {
+  test.each(MAPA)('%s muestra «%s» dentro del <main>', async (ruta, titulo, usuario) => {
     montar(ruta, usuario);
     const main = screen.getByRole('main');
-    expect(within(main).getByRole('heading', { level: 1, name: titulo })).toBeInTheDocument();
+    expect(
+      await within(main).findByRole('heading', { level: 1, name: titulo })
+    ).toBeInTheDocument();
   });
 
   test('cada página pone su título de pestaña', () => {
@@ -269,7 +273,12 @@ describe('foco al navegar desde el menú de cuenta', () => {
     );
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(router.state.location.pathname).toBe('/');
-    expect(screen.getByRole('heading', { level: 1, name: 'Código a Voluntad' })).toHaveFocus();
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Una red que junta causas con quienes saben programar.',
+      })
+    ).toHaveFocus();
   });
 });
 
