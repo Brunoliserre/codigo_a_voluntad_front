@@ -379,7 +379,7 @@ describe('Confirmación de postulación: errores al cargar', () => {
     expect(
       await screen.findByRole('heading', {
         level: 2,
-        name: 'No tenés permiso para ver esta página',
+        name: 'No tenés permiso para ver este proyecto',
       })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir al inicio' })).toBeInTheDocument();
