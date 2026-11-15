@@ -1,35 +1,26 @@
 import { useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMarcarLeido, useMensajes, useMensajesNoLeidos } from '../../api/mensajes.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
-import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
+import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import MessageItem from '../../components/MessageItem/MessageItem.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
-import { enlaceAPagina } from '../../components/Pagination/paginas.js';
+import { leerPagina, tramoDe } from '../../components/Pagination/paginas.js';
+import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { inicioDe } from '../../layout/destinos.js';
-import useTituloDocumento from '../../layout/useTituloDocumento.js';
+import { FRASES } from '../../lib/errores.js';
 import { cantidadDe, textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
+import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
+import TituloDePestana from '../errores/TituloDePestana.jsx';
 import styles from './Inbox.module.css';
 
 const MENSAJES_POR_PAGINA = 10;
-const RUTA_INGRESO = '/ingresar?volver=%2Fmensajes';
-
-function TituloDeLaPestana() {
-  useTituloDocumento('Mensajes');
-  return null;
-}
-
-// La página pedida, de ?pagina=. Un valor que no es un entero desde 1 cuenta como la primera
-function paginaDeLaUrl(params) {
-  const pagina = Number(params.get('pagina'));
-  return Number.isInteger(pagina) && pagina >= 1 ? pagina : 1;
-}
 
 function textoSinLeer(cantidad) {
   return cantidad === 0
@@ -47,37 +38,50 @@ function Cargando() {
  * se vuelven a pedir juntos (U6). No ofrece «Marcar como no leído»: el backend de hoy no lo acepta (N-207).
  *
  * Todos los datos salen de los hooks de src/api. Dibuja: cargando, con datos, vacío, error de red o del servidor
- * (con «Reintentar»), 403, 404, sesión vencida y sin sesión. No maneja la sesión (X-09): lee `usuario` de
+ * (con «Reintentar»), 403, 404, sesión vencida y sin sesión. Los errores del pedido van por ErrorDePantalla, dentro
+ * del cuerpo y debajo del <h1> «Mensajes» (que sigue a la vista y es el título de la pestaña); la página pedida y su
+ * corrección, por leerPagina y usePaginaEnRango (src/components/Pagination).
+ *
+ * Marcar leído usa `mutateAsync`: el resultado de cada mensaje se maneja en su propia llamada (no en callbacks de
+ * `mutate`, que solo corren para la última) y, mientras hay un PATCH en curso para un mensaje, abrirlo otra vez no
+ * manda otro. No maneja la sesión (X-09): lee `usuario` de
  * useSesion() y, sin él, dice que hay que ingresar; la redirección es de RutaPrivada. El contador de la barra de
  * navegación es aparte: acá solo está el de la bandeja.
  *
  * No recibe props. Escribe los niveles que tiene en la app (el <h1> «Mensajes», y los mensajes y los estados un nivel
- * más abajo) y, dentro de una muestra de /catalogo, <Encabezado> y useNivelDeTitulo los bajan solos; useEnMuestra
- * apaga el título de la pestaña (src/catalogo/enMuestra.js).
+ * más abajo) y, dentro de una muestra de /catalogo, <Encabezado> y useNivelDeTitulo los bajan solos; TituloDePestana
+ * no toca la pestaña en una muestra (src/catalogo/enMuestra.js).
  */
 export default function Inbox() {
   const { usuario, cargando: cargandoSesion } = useSesion();
   const colaboradoraId = usuario?.colaboradoraId ?? null;
-  const [params] = useSearchParams();
+  const busqueda = useSearchParams();
   const { pathname, search } = useLocation();
-  const pagina = paginaDeLaUrl(params);
+  // Ingresar vuelve a esta misma página de la bandeja, con su ?pagina=
+  const rutaIngreso = `/ingresar?volver=${encodeURIComponent(pathname + search)}`;
   const tituloRef = useRef(null);
-  const enMuestra = useEnMuestra();
   const nivelHijo = useNivelDeTitulo(2);
 
-  const lista = useMensajes({ pagina, limite: MENSAJES_POR_PAGINA });
+  const lista = useMensajes({ pagina: leerPagina(busqueda[0]), limite: MENSAJES_POR_PAGINA });
+  const { fueraDeRango } = usePaginaEnRango(lista.data, busqueda);
   const noLeidos = useMensajesNoLeidos();
   const marcar = useMarcarLeido();
   const [falloAlMarcar, setFalloAlMarcar] = useState(null);
+  // Los mensajes con un PATCH en curso: abrir uno otra vez antes de que vuelva no manda otro
+  const marcandoRef = useRef(new Set());
 
-  function marcarLeido(mensajeId) {
-    marcar.mutate(
-      { mensajeId },
-      {
-        onSuccess: () => setFalloAlMarcar(null),
-        onError: (error) => setFalloAlMarcar({ mensajeId, frase: error.frase }),
-      }
-    );
+  async function marcarLeido(mensajeId) {
+    if (marcandoRef.current.has(mensajeId)) return;
+    marcandoRef.current.add(mensajeId);
+    try {
+      await marcar.mutateAsync({ mensajeId });
+      // Solo se borra el aviso de este mensaje: el de otro que falló sigue a la vista
+      setFalloAlMarcar((actual) => (actual?.mensajeId === mensajeId ? null : actual));
+    } catch (error) {
+      setFalloAlMarcar({ mensajeId, frase: error?.frase ?? FRASES.INESPERADO });
+    } finally {
+      marcandoRef.current.delete(mensajeId);
+    }
   }
 
   function abrir(mensaje) {
@@ -90,55 +94,37 @@ export default function Inbox() {
     noLeidos.refetch();
   }
 
+  // El error va en el cuerpo, debajo del <h1> «Mensajes»: título de nivel 2, el foco no se mueve y la pestaña sigue
+  // diciendo «Mensajes». La red y el servidor van en un aviso con «Reintentar».
   function errorDeCarga(error) {
     const inicio = inicioDe(usuario.rol);
-    if (error?.status === 401) {
-      return (
-        <ErrorPage
-          tipo="sesion-vencida"
-          rutaIngreso={RUTA_INGRESO}
-          rutaInicio={inicio}
-          nivelTitulo={nivelHijo}
-          enfocar={false}
-        />
-      );
-    }
-    if (error?.status === 403) {
-      return (
-        <ErrorPage
-          titulo="No tenés permiso para ver esta bandeja"
-          descripcion="Los mensajes son personales y solo los puede ver quien los recibió. Ingresá con tu cuenta o volvé al inicio."
-          acciones={[
-            { texto: 'Ir al inicio', href: inicio },
-            { texto: 'Ingresar con otra cuenta', href: RUTA_INGRESO },
-          ]}
-          nivelTitulo={nivelHijo}
-          enfocar={false}
-        />
-      );
-    }
-    if (error?.status === 404) {
-      return (
-        <ErrorPage
-          titulo="No encontramos tu bandeja"
-          descripcion="No encontramos una cuenta para colaborar asociada a tu sesión. Volvé al inicio o ingresá de nuevo."
-          acciones={[
-            { texto: 'Ir al inicio', href: inicio },
-            { texto: 'Ingresar de nuevo', href: RUTA_INGRESO },
-          ]}
-          nivelTitulo={nivelHijo}
-          enfocar={false}
-        />
-      );
-    }
     return (
-      <Banner
-        titulo="No pudimos cargar tus mensajes"
+      <ErrorDePantalla
+        error={error}
+        recurso="tus mensajes"
+        nivelTitulo={2}
+        enfocar={false}
+        tituloPestana={null}
+        rutaInicio={inicio}
+        rutaIngreso={rutaIngreso}
         onReintentar={reintentar}
         reintentando={lista.isFetching}
-      >
-        <p>{error?.frase}</p>
-      </Banner>
+        sinPermiso={{
+          titulo: 'No tenés permiso para ver esta bandeja',
+          descripcion:
+            'Los mensajes son personales y solo los puede ver quien los recibió. Ingresá con tu cuenta o volvé al inicio.',
+        }}
+        noExiste={{
+          titulo: 'No encontramos tu bandeja',
+          descripcion:
+            'No encontramos una cuenta para colaborar asociada a tu sesión. Volvé al inicio o ingresá de nuevo.',
+          acciones: [
+            { texto: 'Ir al inicio', href: inicio },
+            { texto: 'Ingresar de nuevo', href: rutaIngreso },
+          ],
+        }}
+        red={{ variante: 'banner' }}
+      />
     );
   }
 
@@ -151,7 +137,7 @@ export default function Inbox() {
           titulo="Ingresá para ver tus mensajes"
           descripcion="Los mensajes son personales: los ves después de ingresar con tu cuenta."
           acciones={[
-            { texto: 'Ingresar', href: RUTA_INGRESO },
+            { texto: 'Ingresar', href: rutaIngreso },
             { texto: 'Ir al inicio', href: '/' },
           ]}
           nivelTitulo={nivelHijo}
@@ -178,12 +164,12 @@ export default function Inbox() {
     if (!lista.data) return errorDeCarga(lista.error);
 
     const { resultados, total, totalPaginas } = lista.data;
+    const tramo = tramoDe(lista.data);
 
-    // Más allá de la última página se muestra la última, nunca una lista vacía (lineamientos 4). Se mira la
-    // página de los datos y no la de la URL: mientras llega la nueva, los datos son los de la anterior
-    if (total > 0 && lista.data.pagina > totalPaginas) {
-      return <Navigate to={enlaceAPagina(pathname, search, totalPaginas)} replace />;
-    }
+    // Más allá de la última página se muestra la última, nunca una lista vacía (lineamientos 4): mientras
+    // usePaginaEnRango corrige la URL, y mientras la página corregida llega con la de antes como placeholder (con
+    // resultados de sobra pero ninguno en esa página: sin tramo), se sigue cargando
+    if (fueraDeRango || (total > 0 && !tramo)) return <Cargando />;
 
     if (total === 0) {
       return (
@@ -198,9 +184,6 @@ export default function Inbox() {
         </EmptyState>
       );
     }
-
-    const desde = (lista.data.pagina - 1) * lista.data.limite + 1;
-    const hasta = desde + resultados.length - 1;
 
     return (
       <>
@@ -225,7 +208,7 @@ export default function Inbox() {
           </Banner>
         ) : null}
         <div className={styles.resumen}>
-          <p className={styles.tramo}>{textoTramo({ desde, hasta, total }, 'mensaje')}</p>
+          {tramo ? <p className={styles.tramo}>{textoTramo(tramo, 'mensaje')}</p> : null}
           {noLeidos.data === undefined ? null : (
             <p className={styles.sinLeer} role="status">
               {textoSinLeer(noLeidos.data)}
@@ -249,7 +232,7 @@ export default function Inbox() {
 
   return (
     <div className={styles.pagina}>
-      {enMuestra ? null : <TituloDeLaPestana />}
+      <TituloDePestana titulo="Mensajes" />
       <Encabezado nivel={1} ref={tituloRef} tabIndex={-1} className={styles.titulo}>
         Mensajes
       </Encabezado>
