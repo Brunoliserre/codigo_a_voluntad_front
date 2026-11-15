@@ -10,6 +10,7 @@ import { crearQueryClientDePrueba } from '../../api/queryClient.js';
 import Layout from '../../layout/Layout.jsx';
 import SesionProvider from '../../sesion/SesionProvider.jsx';
 import { FRASES } from '../../lib/errores.js';
+import { FRASE_NO_ENCONTRADO_EN_LA_PORTADA } from './fraseDeLaPortada.js';
 import { Rol } from '../../lib/enums.js';
 import { numero } from '../../lib/formato.js';
 import { entrarComo, escenarios, fixtures, ID } from '../../mocks';
@@ -277,7 +278,7 @@ describe('portada: estados', () => {
 
   test.each([
     ['sin permiso (403)', escenarios.sinPermiso, FRASES.SIN_PERMISO],
-    ['no existe (404)', escenarios.noEncontrado, FRASES.NO_ENCONTRADO],
+    ['no existe (404)', escenarios.noEncontrado, FRASE_NO_ENCONTRADO_EN_LA_PORTADA],
     ['error del servidor (500)', escenarios.errorDelServidor, FRASES.INESPERADO],
   ])('%s: muestra la frase del error, nunca el código', async (_nombre, escenario, frase) => {
     server.use(escenario('/api/proyectos'));
@@ -394,7 +395,7 @@ describe('vista de estados de /catalogo', () => {
     Cargando: () => screen.findByText('Cargando proyectos…'),
     'Error de red': () => screen.findAllByText(FRASES.RED),
     'Sin permiso (403)': () => screen.findAllByText(FRASES.SIN_PERMISO),
-    'No existe (404)': () => screen.findAllByText(FRASES.NO_ENCONTRADO),
+    'No existe (404)': () => screen.findAllByText(FRASE_NO_ENCONTRADO_EN_LA_PORTADA),
     'Falla una sola cifra': () => screen.findByText('No pudimos cargar una de las cifras'),
   };
 
@@ -449,7 +450,9 @@ describe('vista de estados de /catalogo', () => {
     expect(
       await within(region('Sin permiso (403)')).findAllByText(FRASES.SIN_PERMISO)
     ).toHaveLength(2);
-    expect(within(region('No existe (404)')).getAllByText(FRASES.NO_ENCONTRADO)).toHaveLength(2);
+    expect(
+      within(region('No existe (404)')).getAllByText(FRASE_NO_ENCONTRADO_EN_LA_PORTADA)
+    ).toHaveLength(2);
     expect(within(region('Error de red')).getAllByText(FRASES.RED)).toHaveLength(2);
     expect(within(region('Con datos')).queryByRole('alert')).not.toBeInTheDocument();
     const destacadosDe = (nombre) =>
