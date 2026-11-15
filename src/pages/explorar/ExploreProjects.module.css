@@ -1,0 +1,123 @@
+/* Explorar proyectos (N-202). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.cabeza {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+/* Decisión 8: en el celular la bajada se oculta y el primer proyecto sube. */
+.bajada {
+  display: none;
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+.filtros {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.buscador {
+  min-width: 0;
+}
+
+.chips {
+  min-width: 0;
+}
+
+.casilla {
+  margin: 0;
+}
+
+.resultados {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.resultadosCabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.resultadosTitulo {
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: start;
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.contador,
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.orden {
+  min-width: 0;
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  margin: 0 0 var(--esp-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* Tableta y escritorio: bajada visible, buscador de unos 36rem con los chips al lado (decisión 9) y un solo
+   «Limpiar filtros», el del final de la fila de chips (decisión 10). */
+@media (min-width: 48em) {
+  .bajada {
+    display: block;
+  }
+
+  .filtros {
+    grid-template-columns: minmax(0, var(--ancho-parrafo)) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--esp-5);
+  }
+
+  /* Los chips quedan a la altura del campo, debajo de su etiqueta. */
+  .chips {
+    padding-top: var(--esp-6);
+  }
+
+  .filtros > :not(.buscador, .chips) {
+    grid-column: 1 / -1;
+  }
+
+  .limpiarCelular {
+    display: none;
+  }
+}
