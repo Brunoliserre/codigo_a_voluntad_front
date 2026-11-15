@@ -8,6 +8,8 @@ import Button from '../../components/Button/Button.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import Encabezado from '../../catalogo/Encabezado.jsx';
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import { inicioDe } from '../../layout/destinos.js';
 import useSesion from '../../sesion/useSesion.js';
 import ApplicationSent from './ApplicationSent.jsx';
@@ -55,19 +57,17 @@ function Acciones({ lista }) {
  * El <h1> está desde el primer dibujo, también mientras carga y en cada error (el Layout lleva el foco ahí al
  * navegar).
  *
+ * Los niveles de encabezado son los de la app (<h1> y secciones <h2>); dentro de una muestra de /catalogo bajan solos
+ * (src/catalogo/enMuestra.js). Ahí tampoco se mueve el foco al aparecer un aviso y la barra del botón no se pega
+ * sobre la barra inferior, que en /catalogo no está.
+ *
  * Props
  * - `proyectoId`, `perfilId`  los de la ruta /proyectos/:id/postular/:perfilId.
- * - `nivelTitulo`             nivel del título de la pantalla (1 por defecto; las secciones, uno más). En /catalogo,
- *                             donde la vista ya tiene su <h1> y su <h2>, va más abajo.
- * - `muestra`                 para /catalogo: nada toma el foco al aparecer y la barra del botón no se pega sobre la
- *                             barra inferior, que ahí no está.
  */
-export default function ConfirmApplication({
-  proyectoId,
-  perfilId,
-  nivelTitulo = 1,
-  muestra = false,
-}) {
+export default function ConfirmApplication({ proyectoId, perfilId }) {
+  const enMuestra = useEnMuestra();
+  // Las secciones de la pantalla (resumen, qué se comparte, avisos) son <h2> en la app
+  const nivelSeccion = useNivelDeTitulo(2);
   const { usuario } = useSesion();
   const colaboradoraId = usuario?.colaboradoraId ?? null;
   const [anonima, setAnonima] = useState(false);
@@ -77,8 +77,6 @@ export default function ConfirmApplication({
 
   const volver = rutaDelFormulario(proyectoId, perfilId);
   const rutaIngreso = rutaDeIngreso(volver);
-  const Titulo = `h${nivelTitulo}`;
-  const nivelSeccion = Math.min(6, nivelTitulo + 1);
   const proyecto = consulta.data;
 
   function enviar(evento) {
@@ -136,10 +134,10 @@ export default function ConfirmApplication({
         return (
           <ErrorPage
             tipo="no-existe"
-            titulo="No encontramos este proyecto"
+            recurso="este proyecto"
             descripcion="Puede que el proyecto ya no exista o que el enlace esté incompleto."
             nivelTitulo={nivelSeccion}
-            enfocar={!muestra}
+            enfocar={!enMuestra}
           />
         );
       }
@@ -149,7 +147,7 @@ export default function ConfirmApplication({
             tipo="sin-permiso"
             rutaIngreso={rutaIngreso}
             nivelTitulo={nivelSeccion}
-            enfocar={!muestra}
+            enfocar={!enMuestra}
           />
         );
       }
@@ -159,7 +157,7 @@ export default function ConfirmApplication({
             tipo="sesion-vencida"
             rutaIngreso={rutaIngreso}
             nivelTitulo={nivelSeccion}
-            enfocar={!muestra}
+            enfocar={!enMuestra}
           />
         );
       }
@@ -191,15 +189,7 @@ export default function ConfirmApplication({
     }
 
     if (postular.isSuccess) {
-      return (
-        <ApplicationSent
-          proyecto={proyecto}
-          perfil={perfil}
-          colaboracion={postular.data}
-          nivelTitulo={nivelSeccion}
-          enfocar={!muestra}
-        />
-      );
+      return <ApplicationSent proyecto={proyecto} perfil={perfil} colaboracion={postular.data} />;
     }
 
     const bloqueo = motivoDeBloqueo(proyecto, perfil);
@@ -215,7 +205,7 @@ export default function ConfirmApplication({
         <Banner
           tipo="error"
           anuncio="ninguno"
-          enfocar={!muestra}
+          enfocar={!enMuestra}
           titulo={salida.titulo}
           acciones={<Acciones lista={salida.acciones} />}
         >
@@ -247,7 +237,7 @@ export default function ConfirmApplication({
           aria-label={sinEnvio ? undefined : `Postularme a ${perfil.descripcion}`}
         >
           <div className={styles.resumen}>
-            <ApplicationSummary proyecto={proyecto} perfil={perfil} nivelTitulo={nivelSeccion} />
+            <ApplicationSummary proyecto={proyecto} perfil={perfil} />
           </div>
           {!sinEnvio && (
             <>
@@ -256,10 +246,9 @@ export default function ConfirmApplication({
                   anonima={anonima}
                   onCambiar={setAnonima}
                   deshabilitada={postular.isPending}
-                  nivelTitulo={nivelSeccion}
                 />
               </div>
-              <div className={muestra ? styles.acciones : `${styles.acciones} ${styles.fijas}`}>
+              <div className={enMuestra ? styles.acciones : `${styles.acciones} ${styles.fijas}`}>
                 <Button
                   type="submit"
                   variante="principal"
@@ -287,7 +276,9 @@ export default function ConfirmApplication({
           ]}
         />
       )}
-      <Titulo className={styles.titulo}>Confirmación de postulación</Titulo>
+      <Encabezado nivel={1} className={styles.titulo}>
+        Confirmación de postulación
+      </Encabezado>
       {colaboradoraId && (
         <p className={styles.bajada}>
           Revisá el perfil y lo que se comparte. Es un solo paso: al confirmar, tu postulación queda

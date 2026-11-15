@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import Encabezado from '../../catalogo/Encabezado.jsx';
 import Checkbox from '../../components/Checkbox/Checkbox.jsx';
 import styles from './SharingNotice.module.css';
 
@@ -26,20 +27,15 @@ function Fila({ rotulo, children }) {
  * - `anonima`       valor de la casilla.
  * - `onCambiar`     `(anonima: boolean) => void`.
  * - `deshabilitada` mientras se envía.
- * - `nivelTitulo`   nivel del encabezado de la sección (2 por defecto).
+ *
+ * El título es un <h2> (dentro de una muestra de /catalogo baja solo: src/catalogo/Encabezado.jsx).
  */
-export default function SharingNotice({
-  anonima,
-  onCambiar,
-  deshabilitada = false,
-  nivelTitulo = 2,
-}) {
+export default function SharingNotice({ anonima, onCambiar, deshabilitada = false }) {
   const idTitulo = useId();
-  const Encabezado = `h${nivelTitulo}`;
 
   return (
     <section className={styles.papel} aria-labelledby={idTitulo}>
-      <Encabezado id={idTitulo} className={styles.subtitulo}>
+      <Encabezado nivel={2} id={idTitulo} className={styles.subtitulo}>
         Qué se comparte y cuándo
       </Encabezado>
       <dl className={styles.ficha}>

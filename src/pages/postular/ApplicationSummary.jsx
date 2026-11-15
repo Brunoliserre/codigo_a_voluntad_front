@@ -1,5 +1,7 @@
 import { useId } from 'react';
+import Encabezado from '../../catalogo/Encabezado.jsx';
 import CupoPerfil from '../../components/CupoPerfil/CupoPerfil.jsx';
+import SkillList from '../../components/SkillList/SkillList.jsx';
 import { Modalidad, rotulo } from '../../lib/enums.js';
 import { textoCompromiso } from '../../lib/formato.js';
 import { ocupantesDelPerfil } from './motivos.js';
@@ -14,8 +16,6 @@ function Fila({ rotulo: nombre, children }) {
   );
 }
 
-const titulos = (habilidades) => (habilidades ?? []).map((habilidad) => habilidad.titulo);
-
 /**
  * Resumen del perfil al que la persona se postula (D8): proyecto, colectivo, perfil, habilidades, lugares, dedicación
  * y modalidad. Solo muestra datos de `useProyecto`; no pide nada.
@@ -23,19 +23,19 @@ const titulos = (habilidades) => (habilidades ?? []).map((habilidad) => habilida
  * Props
  * - `proyecto`     DTO de GET /proyectos/:id.
  * - `perfil`       uno de `proyecto.perfiles`.
- * - `nivelTitulo`  nivel del encabezado de la sección (2 por defecto; en /catalogo, más abajo).
+ *
+ * El título es un <h2> (dentro de una muestra de /catalogo baja solo: src/catalogo/Encabezado.jsx).
  */
-export default function ApplicationSummary({ proyecto, perfil, nivelTitulo = 2 }) {
+export default function ApplicationSummary({ proyecto, perfil }) {
   const idTitulo = useId();
-  const Encabezado = `h${nivelTitulo}`;
-  const requeridas = titulos(perfil.habilidadesRequeridas);
-  const opcionales = titulos(perfil.habilidadesOpcionales);
+  const requeridas = perfil.habilidadesRequeridas ?? [];
+  const opcionales = perfil.habilidadesOpcionales ?? [];
   const modalidades = (perfil.modalidades ?? []).map((valor) => rotulo(Modalidad, valor));
   const dedicacion = textoCompromiso(perfil.compromiso);
 
   return (
     <section className={styles.papel} aria-labelledby={idTitulo}>
-      <Encabezado id={idTitulo} className={styles.subtitulo}>
+      <Encabezado nivel={2} id={idTitulo} className={styles.subtitulo}>
         Resumen del perfil
       </Encabezado>
       <dl className={styles.ficha}>
@@ -43,10 +43,19 @@ export default function ApplicationSummary({ proyecto, perfil, nivelTitulo = 2 }
         {proyecto.colectivo?.nombre && <Fila rotulo="Colectivo">{proyecto.colectivo.nombre}</Fila>}
         <Fila rotulo="Perfil">{perfil.descripcion}</Fila>
         {requeridas.length > 0 && (
-          <Fila rotulo="Habilidades que pide">{requeridas.join(', ')}</Fila>
+          <Fila rotulo="Habilidades que pide">
+            <SkillList nombre="Habilidades que pide" habilidades={requeridas} tamano="normal" />
+          </Fila>
         )}
         {opcionales.length > 0 && (
-          <Fila rotulo="Habilidades que suman">{opcionales.join(', ')}</Fila>
+          <Fila rotulo="Habilidades que suman">
+            <SkillList
+              nombre="Habilidades que suman"
+              tipo="opcional"
+              habilidades={opcionales}
+              tamano="normal"
+            />
+          </Fila>
         )}
         <Fila rotulo="Lugares">
           <CupoPerfil
