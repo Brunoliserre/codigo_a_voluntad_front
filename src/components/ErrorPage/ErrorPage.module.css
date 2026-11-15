@@ -18,6 +18,15 @@
   overflow-wrap: anywhere;
 }
 
+/* sinEncabezado: el título va en un párrafo bajo el título de la pantalla. Más chico que un encabezado para no
+   parecer uno (el que se ve como encabezado tiene que serlo); se distingue de la descripción por el peso. */
+.tituloPlano {
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-grande);
+  font-weight: var(--peso-fuerte);
+  font-variation-settings: normal;
+}
+
 /* Recibe el foco por código al montarse: no es un control, así que no lleva contorno. El foco de los enlaces
    sí se ve (base.css). */
 .titulo:focus {
