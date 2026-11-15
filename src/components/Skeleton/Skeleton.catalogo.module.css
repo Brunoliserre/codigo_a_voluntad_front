@@ -11,23 +11,6 @@
   gap: var(--esp-2);
 }
 
-/* Botón nativo con el tamaño mínimo de toque, hasta que exista Button (N-103). */
-.boton {
-  min-height: var(--toque-objetivo);
-  padding: var(--esp-2) var(--esp-5);
-  border: 0;
-  border-radius: var(--radio-pildora);
-  font-weight: var(--peso-fuerte);
-  line-height: var(--interlineado-compacto);
-  background: var(--color-accion);
-  color: var(--color-accion-texto);
-  cursor: pointer;
-}
-
-.boton:hover {
-  background: var(--color-accion-hover);
-}
-
 .contenido {
   margin: 0;
   padding: var(--esp-4);

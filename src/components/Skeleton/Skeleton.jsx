@@ -7,7 +7,8 @@ import useRetraso, { RETRASO_ESQUELETO_MS } from './useRetraso.js';
  *
  * El esqueleto aparece solo si la espera pasa de 300 ms (`retraso`): con una respuesta rápida no hay parpadeo.
  * Mientras tanto la región ya está ocupada para los lectores de pantalla. Al aparecer, una región `role="status"`
- * anuncia `etiqueta` («Cargando proyectos…»). Las formas son decorativas y quedan ocultas a los lectores.
+ * anuncia `etiqueta` («Cargando proyectos…»). Esa región va FUERA de la que lleva `aria-busy` (son hermanas dentro
+ * de un contenedor): los lectores pueden posponer el anuncio de todo lo que está adentro de una región ocupada. Las formas son decorativas y quedan ocultas a los lectores.
  * El brillo dura menos de 5 s y no se muestra con «reducir movimiento».
  *
  * Props:
@@ -39,22 +40,20 @@ export default function Skeleton({
   const Forma = FORMAS[forma] ?? FORMAS.lista;
 
   return (
-    <div className={styles.region} aria-busy={cargando ? 'true' : 'false'}>
-      {cargando ? (
-        <>
-          <div role="status" className={visible && detalle ? styles.aviso : 'visually-hidden'}>
-            {visible && (
-              <p className={styles.textoAviso}>
-                <strong>{etiqueta}</strong>
-                {detalle}
-              </p>
-            )}
-          </div>
-          {visible && <Forma cantidad={cantidad} />}
-        </>
-      ) : (
-        children
+    <div className={styles.envoltorio}>
+      {cargando && (
+        <div role="status" className={visible && detalle ? styles.aviso : 'visually-hidden'}>
+          {visible && (
+            <p className={styles.textoAviso}>
+              <strong>{etiqueta}</strong>
+              {detalle}
+            </p>
+          )}
+        </div>
       )}
+      <div className={styles.region} aria-busy={cargando ? 'true' : 'false'}>
+        {cargando ? visible && <Forma cantidad={cantidad} /> : children}
+      </div>
     </div>
   );
 }

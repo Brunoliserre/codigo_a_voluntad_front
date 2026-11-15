@@ -1,17 +1,13 @@
+import Button from '../Button/Button.jsx';
 import Toast from './Toast.jsx';
 import ToastProvider from './ToastProvider.jsx';
 import useToast from './useToast.js';
-import styles from './Toast.catalogo.module.css';
 
 // Las muestras con proveedor montan su propia región viva al pie de la ventana: el aviso aparece abajo, centrado.
 
 function Disparar({ texto, children }) {
   const { mostrar } = useToast();
-  return (
-    <button type="button" className={styles.boton} onClick={() => mostrar(texto)}>
-      {children}
-    </button>
-  );
+  return <Button onClick={() => mostrar(texto)}>{children}</Button>;
 }
 
 export default {

@@ -1,4 +1,11 @@
 /* Portado de .cargando, .cargando-aviso y .esqueleto de la maqueta Huerta (estilos.css). */
+
+/* Junta el aviso (role="status", que NO puede ir dentro de la región ocupada) con la región con aria-busy. */
+.envoltorio {
+  display: grid;
+  gap: var(--esp-4);
+}
+
 .region {
   display: grid;
   gap: var(--esp-4);
