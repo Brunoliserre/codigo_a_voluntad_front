@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useMarcarLeido, useMensajes, useMensajesNoLeidos } from '../../api/mensajes.js';
+import Encabezado from '../../catalogo/Encabezado.jsx';
+import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
@@ -49,20 +51,19 @@ function Cargando() {
  * useSesion() y, sin él, dice que hay que ingresar; la redirección es de RutaPrivada. El contador de la barra de
  * navegación es aparte: acá solo está el de la bandeja.
  *
- * Props
- * - `nivelTitulo` nivel del <h1> (1 por defecto). Solo lo cambia /catalogo, donde la vista ya tiene su <h1> y su
- *   <h2>. Los mensajes y los estados van un nivel más abajo.
- * - `conTituloDeDocumento` si pone el título de la pestaña (true por defecto). /catalogo lo apaga: ahí manda el suyo.
+ * No recibe props. Escribe los niveles que tiene en la app (el <h1> «Mensajes», y los mensajes y los estados un nivel
+ * más abajo) y, dentro de una muestra de /catalogo, <Encabezado> y useNivelDeTitulo los bajan solos; useEnMuestra
+ * apaga el título de la pestaña (src/catalogo/enMuestra.js).
  */
-export default function Inbox({ nivelTitulo = 1, conTituloDeDocumento = true }) {
+export default function Inbox() {
   const { usuario, cargando: cargandoSesion } = useSesion();
   const colaboradoraId = usuario?.colaboradoraId ?? null;
   const [params] = useSearchParams();
   const { pathname, search } = useLocation();
   const pagina = paginaDeLaUrl(params);
   const tituloRef = useRef(null);
-  const Titulo = `h${nivelTitulo}`;
-  const nivelHijo = nivelTitulo + 1;
+  const enMuestra = useEnMuestra();
+  const nivelHijo = useNivelDeTitulo(2);
 
   const lista = useMensajes({ pagina, limite: MENSAJES_POR_PAGINA });
   const noLeidos = useMensajesNoLeidos();
@@ -236,7 +237,7 @@ export default function Inbox({ nivelTitulo = 1, conTituloDeDocumento = true }) 
             <MessageItem
               key={mensaje.id}
               mensaje={mensaje}
-              nivelTitulo={Math.min(nivelHijo, 4)}
+              nivelTitulo={nivelHijo}
               onAbrir={abrir}
             />
           ))}
@@ -248,10 +249,10 @@ export default function Inbox({ nivelTitulo = 1, conTituloDeDocumento = true }) 
 
   return (
     <div className={styles.pagina}>
-      {conTituloDeDocumento ? <TituloDeLaPestana /> : null}
-      <Titulo ref={tituloRef} tabIndex={-1} className={styles.titulo}>
+      {enMuestra ? null : <TituloDeLaPestana />}
+      <Encabezado nivel={1} ref={tituloRef} tabIndex={-1} className={styles.titulo}>
         Mensajes
-      </Titulo>
+      </Encabezado>
       <p className={styles.intro}>
         Acá ves los mensajes que te mandaron los colectivos. Al abrir uno, queda como leído.
       </p>

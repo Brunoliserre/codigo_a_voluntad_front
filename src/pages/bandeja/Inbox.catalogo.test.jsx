@@ -1,13 +1,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
-import ProveedorDeConsultas from '../../api/ProveedorDeConsultas.jsx';
 import { FRASES } from '../../lib/errores.js';
 import entrada from './Inbox.catalogo.jsx';
 
-// Cada variante de /catalogo se monta sola, como en Catalog.jsx (con su propio QueryClient), y muestra lo suyo
-// aunque las demás ya hayan registrado sus escenarios: no dependen del orden.
+// Cada variante de /catalogo se monta sola, como en Catalog.jsx (<MuestraDePantalla> trae su propio router, su
+// QueryClient y su sesión), y muestra lo suyo aunque las demás ya hayan registrado sus escenarios: no dependen del
+// orden.
 const CASOS = {
   'Con datos': () => screen.findByText('2 mensajes sin leer'),
   'Con varias páginas': () => screen.findByText('Mostrando 1 a 10 de 14 mensajes'),
@@ -26,13 +25,7 @@ const CASOS = {
 
 function montar(variante) {
   const { render: Variante } = variante;
-  return render(
-    <MemoryRouter>
-      <ProveedorDeConsultas>
-        <Variante />
-      </ProveedorDeConsultas>
-    </MemoryRouter>
-  );
+  return render(<Variante />);
 }
 
 describe('Bandeja en /catalogo', () => {
@@ -48,6 +41,22 @@ describe('Bandeja en /catalogo', () => {
       expect(await CASOS[nombre]()).toBeInTheDocument();
     }
   );
+
+  test('dentro de la muestra el título baja a <h3> y no pisa el título de la pestaña', async () => {
+    document.title = 'Catálogo';
+    montar(entrada.variantes.find((v) => v.nombre === 'Con datos'));
+    expect(await screen.findByRole('heading', { level: 3, name: 'Mensajes' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+    expect(document.title).toBe('Catálogo');
+  });
+
+  test('«Con varias páginas»: el paginador cambia la página de la muestra', async () => {
+    montar(entrada.variantes.find((v) => v.nombre === 'Con varias páginas'));
+    expect(await screen.findByText('Mostrando 1 a 10 de 14 mensajes')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: /2/ }));
+    expect(await screen.findByText('Mostrando 11 a 14 de 14 mensajes')).toBeInTheDocument();
+  });
 
   test('«Cargando» deja la región ocupada y «Falla al marcar como leído» avisa al abrir uno sin leer', async () => {
     const cargando = montar(entrada.variantes.find((v) => v.nombre === 'Cargando'));
