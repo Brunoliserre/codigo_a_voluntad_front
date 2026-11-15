@@ -28,6 +28,7 @@ Todos bajo `/api`, como en los mocks (`src/mocks/escenarios.js`).
 
 - `tipoColectivo`: `FUNDACION`, `ASOCIACION_BARRIAL`, `ONG`, `ASAMBLEA`. Los rótulos salen del módulo de enums (N-112): Fundación, Asociación barrial, ONG, Asamblea.
 - **Huecos.** No hay cambio de email ni de contraseña. Varios usuarios por colectivo es un extra sin backend: la pantalla no lo menciona. X-03 no afecta: cada status tiene una sola causa.
+- **Pendiente de verificar en la tanda 0 del paso 2:** el backend (origin/dev 55db682, 15/11) mergeó X-03: los errores traen `codigo`. Donde esta ficha dice «X-03 abierto» o «sin código», se revisa contra el contrato real en esa tanda.
 
 ## 4. Recorrido con desvíos
 
