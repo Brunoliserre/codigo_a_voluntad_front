@@ -133,7 +133,7 @@ export const FRASES_POR_CODIGO = Object.freeze({
   [CodigoDeError.SIN_MEDIOS_DE_CONTACTO]:
     'Para recibir avisos por fuera de la plataforma, primero cargá al menos un medio de contacto.',
   [CodigoDeError.SIN_IDENTIFICACION]:
-    'Cargá un apodo o tu nombre y apellido. Hace falta al menos uno de los dos.',
+    'Cargá un alias o tu nombre y apellido. Hace falta al menos uno de los dos.',
   [CodigoDeError.CONSENTIMIENTO_INCONSISTENTE]:
     'Para recibir avisos por fuera de la plataforma, también tenés que aceptar los mensajes dentro de ella.',
   // 5xx
