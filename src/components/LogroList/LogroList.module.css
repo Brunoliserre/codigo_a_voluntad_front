@@ -1,0 +1,102 @@
+/* Logros del proyecto (maqueta: .logros y .form-logro). Solo tokens.
+   Cada logro lleva una tilde y su avance en texto: cumplido no depende del color. */
+
+.logros {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  max-width: var(--ancho-logros);
+  overflow-wrap: anywhere;
+}
+
+.avance {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.segun {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.rotulo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-medio);
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  min-height: var(--logro-alto-min);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-chico);
+  background: var(--color-superficie-alt);
+}
+
+.tilde {
+  flex: none;
+  margin-top: var(--esp-1);
+  color: var(--color-exito);
+}
+
+.texto {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.descripcion {
+  font-weight: var(--peso-medio);
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-3);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+/* Aviso de porcentaje menor: informa, no bloquea ni es un error. */
+.aviso {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.alta {
+  display: grid;
+  gap: var(--esp-3);
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.tituloAlta {
+  margin: 0;
+}
+
+@media (max-width: 29.99em) {
+  .alta {
+    padding: var(--esp-4);
+  }
+}

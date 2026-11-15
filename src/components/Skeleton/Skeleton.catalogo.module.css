@@ -1,0 +1,20 @@
+/* Solo para las muestras de /catalogo. */
+.demo {
+  display: grid;
+  gap: var(--esp-4);
+  justify-items: start;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.contenido {
+  margin: 0;
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}

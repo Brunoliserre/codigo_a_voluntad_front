@@ -1,0 +1,8 @@
+/* Bandeja de muestra: la <ul> que pone la pantalla. */
+.lista {
+  display: grid;
+  gap: var(--esp-3);
+  max-width: var(--ancho-logros);
+  margin: 0;
+  padding: 0;
+}

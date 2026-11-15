@@ -1,0 +1,11 @@
+.columna {
+  display: grid;
+  gap: var(--esp-3);
+  max-width: var(--ancho-logros);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

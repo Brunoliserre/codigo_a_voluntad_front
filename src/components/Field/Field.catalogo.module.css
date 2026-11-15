@@ -1,0 +1,13 @@
+/* Muestras de los campos: una columna angosta, como en un formulario real. */
+
+.columna {
+  display: grid;
+  gap: var(--esp-4);
+  max-width: var(--acceso-ancho-max);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}

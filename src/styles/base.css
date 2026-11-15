@@ -1,0 +1,143 @@
+/* Base global (D17): reset, tipografía, enlaces, foco visible y utilidades que usa toda la app.
+   Portada de la base de la maqueta A2 Huerta. Los estilos de cada componente (botones, tarjetas, campos…) no van
+   acá: viven en el CSS Module de su componente. Solo tokens: ningún valor suelto. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  line-height: var(--interlineado);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--fuente-titulos);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulos);
+  margin: 0 0 var(--esp-3);
+  letter-spacing: var(--espaciado-letras-titulos);
+}
+
+h1 {
+  font-size: var(--titulo-1);
+  font-variation-settings: 'opsz' var(--optico-titulo-1);
+  letter-spacing: var(--espaciado-letras-titulo-1);
+}
+
+h2 {
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+}
+
+h3 {
+  font-size: var(--titulo-3);
+  font-weight: var(--peso-medio);
+}
+
+h4,
+h5,
+h6 {
+  font-size: var(--texto-grande);
+  font-weight: var(--peso-medio);
+}
+
+p {
+  margin: 0 0 var(--esp-4);
+  max-width: var(--ancho-parrafo);
+}
+
+a {
+  color: var(--color-accion);
+  text-underline-offset: var(--subrayado-separacion);
+  text-decoration-thickness: var(--subrayado-grosor);
+}
+
+a:hover {
+  color: var(--color-accion-hover);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+ul,
+ol {
+  padding-left: var(--sangria-lista);
+}
+
+/* Los controles heredan la letra del documento; el resto de su estilo lo pone cada componente. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+
+/* Foco visible de 3 px (lineamientos 6.1). Solo con teclado: :focus-visible. */
+:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+  border-radius: var(--radio-chico);
+}
+
+/* main recibe el foco por código al cambiar de página (tabindex="-1"): no muestra el contorno. */
+main:focus {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Utilidades globales ---------- */
+
+/* Queda solo para lectores de pantalla. */
+.visually-hidden {
+  position: absolute !important;
+  width: var(--tam-oculto);
+  height: var(--tam-oculto);
+  padding: 0;
+  margin: calc(var(--tam-oculto) * -1);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Columna centrada de la página, con 16 px de aire a cada lado en el celular. */
+.contenedor {
+  width: min(100% - 2 * var(--margen-lateral), var(--ancho-max));
+  margin-inline: auto;
+}
+
+/* «Reducir movimiento»: los tokens de duración ya van a cero (tokens.css); acá se corta lo que no los usa,
+   como el desplazamiento suave hacia un ancla. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

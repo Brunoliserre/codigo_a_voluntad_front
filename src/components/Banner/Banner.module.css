@@ -1,0 +1,83 @@
+/* Banner: portado de .banner y .banner--error de la maqueta A2 Huerta (estilos.css). Solo tokens. */
+
+.banner {
+  display: grid;
+  gap: var(--esp-2);
+  justify-items: start;
+  padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-5);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+}
+
+/* La franja de la izquierda refuerza el título; el estado ya lo dicen el título y el ícono. */
+.aviso {
+  background: var(--color-advertencia-fondo);
+  box-shadow: inset var(--banner-marca-ancho) 0 0 var(--color-advertencia);
+  --banner-acento: var(--color-advertencia);
+}
+
+.error {
+  background: var(--color-error-fondo);
+  box-shadow: inset var(--banner-marca-ancho) 0 0 var(--color-error);
+  --banner-acento: var(--color-error);
+}
+
+/* Recibe el foco por código (enfocar): el contorno se separa un poco y sigue la forma del banner. */
+.banner:focus-visible {
+  outline-offset: var(--esp-1);
+  border-radius: var(--radio);
+}
+
+.titulo {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: start;
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+  font-size: var(--texto-grande);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulos);
+}
+
+.icono {
+  display: inline-flex;
+  flex: none;
+  color: var(--banner-acento); /* un <Icon> (currentColor) toma el color del banner */
+}
+
+/* Solo los íconos propios del banner son de trazo; un <Icon> pasado por `icono` se dibuja como es. */
+.icono .propio {
+  width: var(--tam-icono);
+  height: var(--tam-icono);
+  fill: none;
+  stroke: var(--banner-acento);
+  stroke-width: var(--icono-trazo);
+  stroke-linecap: round;
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--esp-2);
+  justify-items: start;
+}
+
+.cuerpo p,
+.cuerpo ul {
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+/* Enlaces sueltos dentro del banner (acciones o texto): con alto de toque. */
+.banner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  font-weight: var(--peso-fuerte);
+}

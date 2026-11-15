@@ -1,0 +1,29 @@
+/* Pie: portado de .pie de la maqueta A2 Huerta. Solo tokens. */
+
+.pie {
+  margin-top: var(--esp-7);
+  padding-block: var(--esp-6);
+  background: var(--color-superficie-alt);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.pie p {
+  margin: 0 0 var(--esp-2);
+  max-width: var(--ancho-parrafo);
+}
+
+.pie strong {
+  color: var(--color-texto);
+}
+
+/* Con barra inferior en el celular, el final del pie queda arriba de ella. */
+.conBarra {
+  padding-bottom: calc(var(--esp-6) + var(--nav-inferior-alto) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48em) {
+  .conBarra {
+    padding-bottom: var(--esp-6);
+  }
+}

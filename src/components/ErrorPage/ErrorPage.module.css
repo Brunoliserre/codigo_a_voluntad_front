@@ -1,0 +1,45 @@
+/* Portado de .estado-pagina y .vacio de la maqueta Huerta (estilos.css). Los enlaces de acción son Button. */
+.pagina {
+  display: grid;
+  justify-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-6) var(--esp-4);
+  margin-block: var(--esp-6) var(--esp-7);
+  text-align: center;
+  background: var(--color-superficie);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al montarse: no es un control, así que no lleva contorno. El foco de los enlaces
+   sí se ve (base.css). */
+.titulo:focus {
+  outline: none;
+}
+
+.descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-grande);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--esp-2);
+  margin-top: var(--esp-2);
+}
+
+@media (min-width: 30em) {
+  .pagina {
+    padding: var(--esp-7) var(--esp-5);
+  }
+}

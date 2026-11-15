@@ -1,0 +1,124 @@
+/* Tarjeta de proyecto (maqueta: .papel.tarjeta-proyecto). Solo tokens. Sin sombra extra al pasar el puntero
+   (lineamientos 6.4): lo que cambia es el título, que se subraya.
+   Enlace estirado: el ::after del enlace del título cubre toda la tarjeta, así se toca en cualquier lugar sin
+   anidar interactivos. La tarjeta no tiene otro control. */
+
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+  height: 100%;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+  overflow-wrap: anywhere;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+/* El enlace mismo mide al menos 44 px de alto (lineamientos 6.1), no solo su ::after: con un título de una línea
+   el texto queda centrado en ese alto. */
+.enlace {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--toque-minimo);
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-grande);
+}
+
+.tarjeta:hover .enlace {
+  color: var(--color-accion);
+  text-decoration: underline;
+}
+
+/* El foco se dibuja sobre toda la tarjeta (el ::after), no solo sobre el texto del título. */
+.enlace:focus-visible {
+  outline: none;
+}
+
+.enlace:focus-visible::after {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.descripcion {
+  margin: 0;
+}
+
+.estado {
+  margin: 0;
+}
+
+.bloque {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.rotulo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-medio);
+}
+
+.habilidades,
+.cupos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cupos > li {
+  max-width: 100%;
+}
+
+.habilidad {
+  max-width: 100%;
+  padding: var(--pildora-relleno-bloque) var(--esp-3);
+  border-radius: var(--radio-pildora);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
+  font-size: var(--texto-chico);
+}
+
+.motivo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.avance {
+  margin-top: auto;
+  padding-top: var(--esp-2);
+}
+
+@media (max-width: 29.99em) {
+  .tarjeta {
+    padding: var(--esp-4);
+  }
+}

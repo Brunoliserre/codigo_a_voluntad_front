@@ -1,0 +1,87 @@
+/* Barra inferior con sesión (decisión 22): portada de .nav-inferior de la maqueta A2 Huerta. Solo tokens.
+   Una columna igual por destino: 4 de la persona colaboradora o 3 del colectivo. */
+
+.barra {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--capa-nav-inferior);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-superficie);
+  border-top: var(--borde-fino) solid var(--color-borde);
+}
+
+/* Desde 48em los destinos van en la cabecera. */
+@media (min-width: 48em) {
+  .barra {
+    display: none;
+  }
+}
+
+/* /catalogo: en su lugar y visible en cualquier ancho. */
+.barra.muestra {
+  position: static;
+  display: block;
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.lista {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: var(--nav-inferior-ancho-max);
+  margin: 0 auto;
+  padding: 0 var(--esp-1);
+  list-style: none;
+}
+
+/* Un destino: ícono arriba, rótulo abajo, 64 px de alto (más que el piso de 44). */
+.destino {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-1);
+  min-height: var(--nav-inferior-alto);
+  padding: var(--esp-1) 0;
+  border-radius: var(--radio);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-mini);
+  font-weight: var(--peso-medio);
+  line-height: var(--interlineado-compacto);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.destino:hover {
+  color: var(--color-texto);
+}
+
+.destino:focus-visible {
+  outline-offset: calc(var(--esp-1) * -1);
+}
+
+.icono {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--nav-indicador-ancho);
+  height: var(--nav-indicador-alto);
+  border-radius: var(--radio-pildora);
+  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.destino:hover .icono {
+  background: var(--color-superficie-alt);
+}
+
+/* Destino actual: píldora detrás del ícono y rótulo en negrita, además del color. */
+.destino[aria-current] {
+  color: var(--color-accion);
+  font-weight: var(--peso-fuerte);
+}
+
+.destino[aria-current] .icono {
+  background: var(--color-exito-fondo);
+}

@@ -1,0 +1,17 @@
+/* Página provisoria. Solo tokens. */
+
+.titulo {
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar: no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.nota {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

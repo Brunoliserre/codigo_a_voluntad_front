@@ -1,0 +1,125 @@
+/* ConfirmDialog: portado de `dialog` de la maqueta A2 Huerta (estilos.css). Radix monta velo y contenido en un portal
+   al final del body: van con --capa-velo y --capa-hoja. Solo tokens. */
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-velo);
+  background: var(--color-velo);
+}
+
+.dialogo {
+  position: fixed;
+  z-index: var(--capa-hoja);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(100% - 2 * var(--margen-lateral), var(--dialogo-ancho-max));
+  max-height: calc(100dvh - 2 * var(--esp-4));
+  overflow-y: auto;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra-alta);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+/* El contorno de foco del propio diálogo no hace falta: el foco va siempre a un botón. */
+.dialogo:focus {
+  outline: none;
+}
+
+.titulo {
+  font-size: var(--escala-6);
+  font-variation-settings: normal;
+}
+
+.descripcion,
+.contenido p {
+  margin: 0 0 var(--esp-4);
+}
+
+.contenido ul {
+  margin: 0 0 var(--esp-4);
+}
+
+.error {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: start;
+  margin-bottom: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-error-fondo);
+  color: var(--color-texto);
+  box-shadow: inset var(--banner-marca-ancho) 0 0 var(--color-error);
+}
+
+.error p {
+  margin: 0;
+}
+
+.errorIcono {
+  flex: none;
+  width: var(--tam-icono);
+  height: var(--tam-icono);
+  margin-top: var(--esp-1);
+  fill: none;
+  stroke: var(--color-error);
+  stroke-width: var(--icono-trazo);
+  stroke-linecap: round;
+}
+
+/* Los botones se alinean a la derecha y la opción segura (primera en el DOM) queda a la izquierda en escritorio; al
+   partirse en el celular, wrap-reverse la pasa abajo. */
+.botones {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  margin-top: var(--esp-4);
+}
+
+/* Movimiento (A2: blando): escala leve + fundido al entrar, fundido al salir. Radix espera el fin de la animación
+   para desmontar. */
+.velo[data-state='open'] {
+  animation: fundido-entrar var(--motion-duracion-media) var(--motion-curva-estado) both;
+}
+
+.velo[data-state='closed'] {
+  animation: fundido-salir var(--motion-duracion-corta) var(--motion-curva-salida) forwards;
+}
+
+.dialogo[data-state='open'] {
+  animation: dialogo-entrar var(--motion-duracion-media) var(--motion-curva) both;
+}
+
+.dialogo[data-state='closed'] {
+  animation: fundido-salir var(--motion-duracion-corta) var(--motion-curva-salida) forwards;
+}
+
+@keyframes dialogo-entrar {
+  from {
+    opacity: 0;
+    scale: var(--motion-escala-entrada);
+  }
+}
+
+@keyframes fundido-entrar {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fundido-salir {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velo[data-state],
+  .dialogo[data-state] {
+    animation: none;
+  }
+}
