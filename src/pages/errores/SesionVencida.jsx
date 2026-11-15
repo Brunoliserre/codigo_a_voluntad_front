@@ -29,6 +29,8 @@ const SIN_ORIGEN = `${MOTIVO} Ingresá de nuevo para seguir.`;
  * Props (todas opcionales)
  * - `volver`         la ruta de origen, si no viene en la URL (la usa ErrorDePantalla para un 401).
  *                    Por defecto, el `?volver=` de la URL. También se valida.
+ * - `nivelTitulo`, `enfocar`, `sinEncabezado`  como en NoExiste: nivel en la app (1), `false` para no mover el
+ *                    foco, título en un párrafo bajo el <h1> de la pantalla.
  * - `rutaInicio`     por defecto, el inicio del rol.
  * - `tituloPestana`  por defecto «Sesión vencida». `null`: no toca la pestaña.
  */
@@ -36,11 +38,14 @@ export default function SesionVencida({
   volver: volverPedido,
   rutaInicio,
   tituloPestana = 'Sesión vencida',
+  nivelTitulo = 1,
+  enfocar = true,
+  sinEncabezado = false,
 }) {
   const [parametros] = useSearchParams();
   const { usuario } = useSesion();
   const enMuestra = useEnMuestra();
-  const nivelTitulo = useNivelDeTitulo(1);
+  const nivel = useNivelDeTitulo(nivelTitulo);
   const volver = destinoSeguro(volverPedido ?? parametros.get('volver'));
   return (
     <>
@@ -50,8 +55,9 @@ export default function SesionVencida({
         descripcion={volver ? CON_ORIGEN : SIN_ORIGEN}
         rutaIngreso={volver ? `/ingresar?volver=${encodeURIComponent(volver)}` : '/ingresar'}
         rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
-        nivelTitulo={nivelTitulo}
-        enfocar={!enMuestra}
+        nivelTitulo={nivel}
+        sinEncabezado={sinEncabezado}
+        enfocar={enfocar && !enMuestra}
       />
     </>
   );

@@ -19,6 +19,10 @@ import TituloDePestana from './TituloDePestana.jsx';
  * - `titulo`, `descripcion`  para una pantalla concreta.
  * - `acciones`               `[{ texto, href }]`: reemplaza los dos enlaces. Un camino de vuelta siempre tiene
  *                            que quedar.
+ * - `recurso`                lo que no se puede ver, con su demostrativo («este proyecto»): «No tenés permiso para
+ *                            ver este proyecto». `titulo` y `descripcion` lo reemplazan.
+ * - `nivelTitulo`, `enfocar`, `sinEncabezado`  como en NoExiste: nivel en la app (1), `false` para no mover el
+ *                            foco, título en un párrafo bajo el <h1> de la pantalla.
  * - `rutaInicio`             por defecto, el inicio del rol de la sesión. `rutaIngreso`: por defecto /ingresar.
  * - `tituloPestana`          por defecto, «Sin permiso». `null`: no toca la pestaña. Si la pantalla ya pone la
  *                            suya con useTituloDocumento, pasá `null`: el de la pantalla, que está más arriba en
@@ -28,28 +32,34 @@ import TituloDePestana from './TituloDePestana.jsx';
  *   if (error?.status === 403) return <SinPermiso />;
  */
 export default function SinPermiso({
+  recurso,
   titulo,
   descripcion,
   acciones,
   rutaInicio,
   rutaIngreso,
   tituloPestana = 'Sin permiso',
+  nivelTitulo = 1,
+  enfocar = true,
+  sinEncabezado = false,
 }) {
   const { usuario } = useSesion();
   const enMuestra = useEnMuestra();
-  const nivelTitulo = useNivelDeTitulo(1);
+  const nivel = useNivelDeTitulo(nivelTitulo);
   return (
     <>
       <TituloDePestana titulo={tituloPestana} />
       <ErrorPage
         tipo="sin-permiso"
+        recurso={recurso}
         titulo={titulo}
         descripcion={descripcion}
         acciones={acciones}
         rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
         rutaIngreso={rutaIngreso}
-        nivelTitulo={nivelTitulo}
-        enfocar={!enMuestra}
+        nivelTitulo={nivel}
+        sinEncabezado={sinEncabezado}
+        enfocar={enfocar && !enMuestra}
       />
     </>
   );

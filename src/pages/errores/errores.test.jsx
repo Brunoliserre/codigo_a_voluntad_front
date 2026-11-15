@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
@@ -16,6 +16,8 @@ import entrada from './Errores.catalogo.jsx';
 import NoExiste from './NoExiste.jsx';
 import SesionVencida from './SesionVencida.jsx';
 import SinPermiso from './SinPermiso.jsx';
+import { tipoDeError } from './tipoDeError.js';
+import TituloDePestana from './TituloDePestana.jsx';
 
 // ScrollRestoration lleva la vista arriba al navegar; jsdom no implementa window.scrollTo.
 beforeAll(() => {
@@ -319,6 +321,164 @@ describe('ErrorDePantalla elige la página según el error', () => {
       'href',
       `/ingresar?volver=${encodeURIComponent('/proyectos/7?x=1#equipo')}`
     );
+  });
+});
+
+describe('tipoDeError: la regla única', () => {
+  test('401, 403 y 404 van a su página; el resto, a ErrorDeRed', () => {
+    expect(tipoDeError({ status: 401 })).toBe('sesion-vencida');
+    expect(tipoDeError({ status: 403 })).toBe('sin-permiso');
+    expect(tipoDeError({ status: 404 })).toBe('no-existe');
+    expect(tipoDeError({ status: 500 })).toBe('red');
+    expect(tipoDeError({ status: 503 })).toBe('red');
+    expect(tipoDeError({ status: null })).toBe('red');
+    expect(tipoDeError(new Error('se rompió'))).toBe('red');
+    expect(tipoDeError(null)).toBe('red');
+  });
+
+  test('un 400 es «no existe» solo con la opción explícita', () => {
+    expect(tipoDeError({ status: 400 })).toBe('red');
+    expect(tipoDeError({ status: 400 }, { tratar400ComoNoExiste: true })).toBe('no-existe');
+    expect(tipoDeError({ status: 422 }, { tratar400ComoNoExiste: true })).toBe('red');
+  });
+});
+
+describe('ErrorDePantalla: las props que cada pantalla resolvía a mano', () => {
+  const errorCon = (status, frase = FRASES.INESPERADO) =>
+    new ErrorDeApi({ status, codigo: null, frase, sinRespuesta: status === null, cuerpo: null });
+
+  function dibujar(props, { ruta = '/proyectos/7', usuario = null } = {}) {
+    return renderConQuery(
+      <MemoryRouter initialEntries={[ruta]}>
+        <main>
+          <ErrorDePantalla {...props} />
+        </main>
+      </MemoryRouter>,
+      { usuario }
+    );
+  }
+
+  test('con tratar400ComoNoExiste, el 400 de un id inválido es la página de no existe del recurso', () => {
+    dibujar({ error: errorCon(400), recurso: 'este proyecto', tratar400ComoNoExiste: true });
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'No encontramos este proyecto' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+    expect(document.title).toMatch(/^No encontramos este proyecto · /);
+  });
+
+  test('sin la opción, un 400 es un error con su frase y «Reintentar», nunca «no existe»', async () => {
+    const onReintentar = vi.fn();
+    dibujar({ error: errorCon(400), recurso: 'este proyecto', onReintentar });
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'No pudimos cargar este proyecto' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(FRASES.INESPERADO)).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(onReintentar).toHaveBeenCalledTimes(1);
+  });
+
+  test('`recurso` arma los títulos de la 403 y del 5xx', () => {
+    const { unmount } = dibujar({ error: errorCon(403), recurso: 'este proyecto' });
+    expect(
+      screen.getByRole('heading', { name: 'No tenés permiso para ver este proyecto' })
+    ).toBeInTheDocument();
+    unmount();
+    dibujar({ error: errorCon(500), recurso: 'este proyecto' });
+    expect(
+      screen.getByRole('heading', { name: 'No pudimos cargar este proyecto' })
+    ).toBeInTheDocument();
+  });
+
+  test('lo de cada caso gana sobre lo común', () => {
+    dibujar({
+      error: errorCon(404),
+      recurso: 'este proyecto',
+      noExiste: {
+        titulo: 'No encontramos tu bandeja',
+        acciones: [{ texto: 'Ir al inicio', href: '/' }],
+      },
+    });
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'No encontramos tu bandeja' })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  test('por defecto el título es <h1> y se lleva el foco', () => {
+    dibujar({ error: errorCon(404) });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  test('dentro de una sección: `nivelTitulo` y `enfocar={false}`', () => {
+    for (const status of [401, 403, 404, 500]) {
+      const { unmount } = dibujar({ error: errorCon(status), nivelTitulo: 2, enfocar: false });
+      const titulo = screen.getByRole('heading', { level: 2 });
+      expect(titulo).not.toHaveFocus();
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  test('`sinEncabezado`: el título va en un párrafo, sin encabezado, en todas las páginas', () => {
+    for (const status of [401, 403, 404, 500]) {
+      const { unmount } = dibujar({ error: errorCon(status), sinEncabezado: true });
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  test('red como aviso: Banner con «Reintentar», sin encabezado de página ni tocar la pestaña', () => {
+    document.title = 'Mensajes · Código a Voluntad';
+    dibujar({
+      error: errorCon(null, FRASES.RED),
+      recurso: 'tus mensajes',
+      onReintentar: () => {},
+      red: { variante: 'banner' },
+    });
+    const aviso = screen.getByRole('alert');
+    expect(within(aviso).getByText('No pudimos cargar tus mensajes')).toBeInTheDocument();
+    expect(within(aviso).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(document.title).toBe('Mensajes · Código a Voluntad');
+  });
+
+  test('401: el origen conserva la query de la pantalla (?pagina=) y se puede reemplazar', () => {
+    const { unmount } = dibujar({ error: errorCon(401) }, { ruta: '/mensajes?pagina=3' });
+    expect(screen.getByRole('link', { name: 'Ingresar de nuevo' })).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/mensajes?pagina=3')}`
+    );
+    unmount();
+    dibujar({ error: errorCon(401), volver: '/mis-postulaciones' });
+    expect(screen.getByRole('link', { name: 'Ingresar de nuevo' })).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/mis-postulaciones')}`
+    );
+  });
+
+  test('403: `rutaIngreso` arma «Ingresar con otra cuenta»', () => {
+    dibujar({ error: errorCon(403), rutaIngreso: '/ingresar?volver=%2Fmensajes' });
+    expect(screen.getByRole('link', { name: 'Ingresar con otra cuenta' })).toHaveAttribute(
+      'href',
+      '/ingresar?volver=%2Fmensajes'
+    );
+  });
+
+  test('`tituloPestana={null}` deja la pestaña de la pantalla', () => {
+    document.title = 'Explorar proyectos · Código a Voluntad';
+    dibujar({ error: errorCon(404), tituloPestana: null });
+    expect(document.title).toBe('Explorar proyectos · Código a Voluntad');
+  });
+});
+
+describe('TituloDePestana', () => {
+  test('pone el título con el nombre del sitio; sin título no toca la pestaña', () => {
+    document.title = 'Antes';
+    const { rerender } = render(<TituloDePestana titulo={null} />);
+    expect(document.title).toBe('Antes');
+    rerender(<TituloDePestana titulo="Mensajes" />);
+    expect(document.title).toBe('Mensajes · Código a Voluntad');
   });
 });
 

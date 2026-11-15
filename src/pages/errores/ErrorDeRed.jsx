@@ -34,6 +34,11 @@ import TituloDePestana from './TituloDePestana.jsx';
  * - `textoReintentar` por defecto «Reintentar».
  * - `titulo`         reemplaza el título (por defecto, «No pudimos cargar esta página» o, en banner, «No pudimos
  *                    cargar esta sección»).
+ * - `recurso`        lo que no se pudo cargar, con su demostrativo («este proyecto»): el título por defecto pasa a
+ *                    «No pudimos cargar este proyecto», en las dos variantes. `titulo` lo reemplaza, y el corte al
+ *                    enviar sigue diciendo «No sabemos si se guardó».
+ * - `nivelTitulo`, `enfocar`, `sinEncabezado`  solo en la página, como en NoExiste: nivel en la app (1), `false`
+ *                    para no mover el foco, título en un párrafo bajo el <h1> de la pantalla.
  * - `rutaInicio`     por defecto, el inicio del rol de la sesión.
  * - `tituloPestana`  solo en la página; por defecto, el título. `null`: no toca la pestaña.
  * - `anuncio`        solo en el banner; el de Banner.
@@ -49,18 +54,22 @@ export default function ErrorDeRed({
   reintentando = false,
   textoReintentar = 'Reintentar',
   titulo,
+  recurso,
   rutaInicio,
   tituloPestana,
   anuncio,
+  nivelTitulo = 1,
+  enfocar = true,
+  sinEncabezado = false,
 }) {
   const { usuario } = useSesion();
   const enMuestra = useEnMuestra();
-  const nivelTitulo = useNivelDeTitulo(1);
+  const nivel = useNivelDeTitulo(nivelTitulo);
   const enPagina = variante !== 'banner';
 
   const frase = error ? (error.frase ?? FRASES.INESPERADO) : FRASES.RED;
   const cortado = frase === FRASES.CORTE_AL_ENVIAR;
-  const porDefecto = enPagina ? 'No pudimos cargar esta página' : 'No pudimos cargar esta sección';
+  const porDefecto = `No pudimos cargar ${recurso || (enPagina ? 'esta página' : 'esta sección')}`;
   const textoTitulo = titulo ?? (cortado ? 'No sabemos si se guardó' : porDefecto);
 
   if (!enPagina) {
@@ -88,8 +97,9 @@ export default function ErrorDeRed({
         reintentando={reintentando}
         textoReintentar={textoReintentar}
         rutaInicio={rutaInicio ?? inicioDe(usuario?.rol)}
-        nivelTitulo={nivelTitulo}
-        enfocar={!enMuestra}
+        nivelTitulo={nivel}
+        sinEncabezado={sinEncabezado}
+        enfocar={enfocar && !enMuestra}
       />
     </>
   );

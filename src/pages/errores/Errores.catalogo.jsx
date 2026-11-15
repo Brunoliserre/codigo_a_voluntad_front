@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { errorDeMuestra } from '../../catalogo/estadosDeConsulta.js';
 import MuestraDePantalla from '../../catalogo/MuestraDePantalla.jsx';
 import { sesionColectivo } from '../../layout/muestras.js';
+import ErrorDePantalla from './ErrorDePantalla.jsx';
 import ErrorDeRed from './ErrorDeRed.jsx';
 import NoExiste from './NoExiste.jsx';
 import SesionVencida from './SesionVencida.jsx';
@@ -20,7 +21,9 @@ import SinPermiso from './SinPermiso.jsx';
  * Qué estados aplican: «con datos», «vacío» y «cargando» no, porque la pantalla no tiene datos. Quedan los de error
  * (404, 403, red y servidor, corte al enviar) y la sesión vencida con y sin ruta de origen.
  *
- * En una pantalla real se usan tal cual: <NoExiste />, <SinPermiso />, <ErrorDePantalla error={error} … />.
+ * En una pantalla real se usan tal cual: <NoExiste />, <SinPermiso />, <ErrorDePantalla error={error} … />. Una
+ * pantalla con datos usa siempre ErrorDePantalla (las tres últimas variantes muestran sus props: `recurso`,
+ * `tratar400ComoNoExiste`, `nivelTitulo`, `enfocar` y `red`); la API completa está en su JSDoc.
  */
 
 /** Una muestra sin red de una pantalla de error: su ruta es la de la app y no pide nada a la API. */
@@ -162,6 +165,50 @@ export default {
       render: () => (
         <Muestra ruta="/sesion-vencida?volver=%2F%2Fsitio-malo.example">
           <SesionVencida />
+        </Muestra>
+      ),
+    },
+    {
+      nombre: 'ErrorDePantalla: id inválido (400)',
+      descripcion:
+        'Una pantalla pedida por id de la URL: <ErrorDePantalla error={error} recurso="este proyecto" tratar400ComoNoExiste />. El 400 de un id con forma inválida se muestra como no existe; sin la prop, iría a error de red con su frase.',
+      render: () => (
+        <Muestra ruta="/proyectos/..%2Fhabilidades">
+          <ErrorDePantalla
+            error={errorDeMuestra.conEstado(400)}
+            recurso="este proyecto"
+            tratar400ComoNoExiste
+          />
+        </Muestra>
+      ),
+    },
+    {
+      nombre: 'ErrorDePantalla dentro de una sección',
+      descripcion:
+        'El error ocupa una sección, debajo del <h1> de la pantalla: nivelTitulo={2} (el nivel en la app) y enfocar={false}. La regla es la misma: 401 sesión vencida, 403 sin permiso, 404 no existe, el resto error de red.',
+      render: () => (
+        <Muestra ruta="/mensajes?pagina=2" usuario={sesionColectivo}>
+          <ErrorDePantalla
+            error={errorDeMuestra.sinPermiso()}
+            recurso="esta bandeja"
+            nivelTitulo={2}
+            enfocar={false}
+          />
+        </Muestra>
+      ),
+    },
+    {
+      nombre: 'ErrorDePantalla con la red en un aviso',
+      descripcion:
+        'red={{ variante: "banner" }}: un 5xx o la red caída van en un aviso con «Reintentar» y el resto de la pantalla sigue a la vista; un 401, 403 o 404 igual reemplazan la sección.',
+      render: () => (
+        <Muestra>
+          <ErrorDePantalla
+            error={errorDeMuestra.delServidor()}
+            recurso="tus mensajes"
+            onReintentar={() => {}}
+            red={{ variante: 'banner', anuncio: 'ninguno' }}
+          />
         </Muestra>
       ),
     },

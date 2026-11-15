@@ -7,12 +7,24 @@ function PonerTitulo({ titulo }) {
 }
 
 /**
- * Pone el título de la pestaña de una página de error («Sin permiso · Código a Voluntad»). Sin título (`null`), no
- * toca la pestaña: una pantalla que muestra el error en el lugar de su contenido y quiere conservar su propio
- * título. Dentro de una muestra de /catalogo tampoco la toca (`useEnMuestra`): la pestaña es la del catálogo.
+ * Pone el título de la pestaña («Explorar proyectos · Código a Voluntad»). Es la única versión: la usan las páginas
+ * de error de esta carpeta y cualquier pantalla que ponga su título, en lugar de una copia local con
+ * useTituloDocumento.
+ *
+ * - Sin título (`null`, `undefined` o '') no toca la pestaña: una pantalla que muestra el error en el lugar de su
+ *   contenido y quiere conservar su propio título.
+ * - Dentro de una muestra de /catalogo no la toca (`useEnMuestra`): la pestaña es la del catálogo. La pantalla no
+ *   tiene que preguntarlo antes.
+ * - Si hay dos en el mismo árbol, gana el de más arriba (su efecto corre después). Una pantalla que dibuja una
+ *   página de error en lugar de su contenido no pone el suyo en ese caso: deja que lo ponga la página de error, o le
+ *   pasa `tituloPestana={null}` a la página de error y pone el suyo.
  *
  * Es un componente y no un hook para poder omitirlo con una condición: un hook no puede llamarse a veces sí y a
  * veces no.
+ *
+ * @example
+ *   import TituloDePestana from '../errores/TituloDePestana.jsx';
+ *   <TituloDePestana titulo="Mensajes" />
  */
 export default function TituloDePestana({ titulo }) {
   const enMuestra = useEnMuestra();
