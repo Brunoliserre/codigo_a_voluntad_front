@@ -1,0 +1,26 @@
+/* La raíz aparte no agrega aspecto: el lienzo ya lo pone .muestra de Catalog.module.css. */
+.marco {
+  min-width: 0;
+}
+
+.preparando {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Aviso de un enlace que en la app lleva a otra pantalla. */
+.fuera {
+  display: grid;
+  gap: var(--esp-3);
+  justify-items: start;
+  padding: var(--esp-4);
+  background: var(--color-superficie-alt);
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.fuera p {
+  margin: 0;
+  max-width: 65ch;
+}
