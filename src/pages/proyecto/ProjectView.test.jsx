@@ -8,6 +8,7 @@ import { entrarComo, escenarios, ID } from '../../mocks';
 import { db } from '../../mocks/estado.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
 import { server } from '../../mocks/server.js';
+import { SesionContext } from '../../sesion/SesionContext.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
 import ProjectPage from '../ProjectPage.jsx';
 
@@ -16,7 +17,8 @@ import ProjectPage from '../ProjectPage.jsx';
 
 const RUTA_DETALLE = '/api/proyectos/:id';
 
-function montar(id, { usuario = null, hash = '' } = {}) {
+// `sesion`: un valor de SesionContext para la página (por ejemplo, la sesión todavía cargando); gana sobre `usuario`.
+function montar(id, { usuario = null, hash = '', sesion } = {}) {
   const router = createMemoryRouter(
     [
       { path: '/proyectos/:id', element: <ProjectPage /> },
@@ -26,9 +28,15 @@ function montar(id, { usuario = null, hash = '' } = {}) {
     ],
     { initialEntries: [`/proyectos/${id}${hash}`] }
   );
-  renderConQuery(<RouterProvider router={router} />, { usuario });
-  return router;
+  const pagina = <RouterProvider router={router} />;
+  const { client } = renderConQuery(
+    sesion ? <SesionContext.Provider value={sesion}>{pagina}</SesionContext.Provider> : pagina,
+    { usuario }
+  );
+  return { router, client };
 }
+
+const detalleDe = (id) => ['proyectos', 'detalle', id];
 
 const titulo = (nombre) => screen.findByRole('heading', { level: 1, name: nombre });
 
@@ -39,7 +47,7 @@ afterEach(() => {
 describe('página de proyecto: camino feliz', () => {
   test('muestra la cabecera, los perfiles con su estado y el botón solo donde se puede postular', async () => {
     const user = userEvent.setup();
-    const router = montar(ID.proyecto.turnos);
+    const { router } = montar(ID.proyecto.turnos);
 
     // Mientras carga, la pantalla ya tiene su <h1> (Layout le pasa el foco al navegar)
     expect(
@@ -101,7 +109,7 @@ describe('página de proyecto: camino feliz', () => {
 
   test('en el celular, las secciones son pestañas con el hash: Equipo y Avance y logros', async () => {
     const user = userEvent.setup();
-    const router = montar(ID.proyecto.turnos);
+    const { router } = montar(ID.proyecto.turnos);
     await titulo('Sistema de turnos para el comedor');
 
     // Una sección por vez: la de entrada es Perfiles. Su título repite la pestaña: queda solo para lectores de
@@ -297,6 +305,170 @@ describe('página de proyecto: errores', () => {
       expect(
         screen.getByRole('heading', { level: 1, name: 'Sistema de turnos para el comedor' })
       ).toBeInTheDocument()
+    );
+  });
+});
+
+describe('página de proyecto: foco al ir a un perfil', () => {
+  const ANCLA = `perfil-${ID.perfil.turnosFrontend}`;
+
+  test('«Ver el perfil para postularte» desde Equipo deja el foco en la tarjeta del perfil', async () => {
+    const user = userEvent.setup();
+    const { router } = montar(ID.proyecto.turnos, { hash: '#equipo' });
+    await titulo('Sistema de turnos para el comedor');
+
+    const equipo = screen.getByRole('region', { name: 'Equipo' });
+    await user.click(within(equipo).getByRole('link', { name: /^Ver el perfil para postularte/ }));
+
+    expect(router.state.location.hash).toBe(`#${ANCLA}`);
+    await waitFor(() => expect(document.getElementById(ANCLA)).toHaveFocus());
+  });
+
+  test('al entrar directo con #perfil-‹id›, el foco no se mueve a la tarjeta', async () => {
+    montar(ID.proyecto.turnos, { hash: `#${ANCLA}` });
+    await titulo('Sistema de turnos para el comedor');
+
+    const tarjeta = document.getElementById(ANCLA);
+    expect(tarjeta).toBeInTheDocument();
+    // Les da tiempo a los efectos antes de mirar el foco
+    await new Promise((listo) => setTimeout(listo, 0));
+    expect(tarjeta).not.toHaveFocus();
+  });
+});
+
+describe('página de proyecto: mientras se averigua la sesión', () => {
+  test('con el proyecto ya cargado sigue el Skeleton: ni botones ni notas que dependen de la sesión', async () => {
+    const { client } = montar(ID.proyecto.turnos, {
+      sesion: { usuario: null, cargando: true, salir: async () => {} },
+    });
+
+    await waitFor(() =>
+      expect(client.getQueryState(detalleDe(ID.proyecto.turnos))?.status).toBe('success')
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Cargando el proyecto' })
+    ).toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+    expect(screen.queryByText(/Para postularte hace falta una cuenta/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tu contacto lo ve el colectivo/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Postularme/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('página de proyecto: acepta postulaciones pero todos los cupos están llenos', () => {
+  // Turnos acepta postulaciones; con el cupo de cada perfil igual a sus ocupantes, ningún perfil tiene lugar
+  function conTodoLleno() {
+    const proyecto = db.proyectos.find((p) => p.id === ID.proyecto.turnos);
+    const dto = proyectoDTO(proyecto);
+    const perfiles = dto.perfiles.map((perfil) => {
+      const ocupados = dto.colaboraciones.filter(
+        (c) => c.perfilId === perfil.id && c.estado === 'ACEPTADA'
+      ).length;
+      return { ...perfil, cupo: Math.max(1, ocupados) };
+    });
+    const colaboraciones = [...dto.colaboraciones];
+    // Un perfil sin ocupantes queda con cupo 1: se le suma una persona aceptada para llenarlo
+    for (const perfil of perfiles) {
+      if (!colaboraciones.some((c) => c.perfilId === perfil.id && c.estado === 'ACEPTADA')) {
+        colaboraciones.push({
+          id: `extra-${perfil.id}`,
+          perfilId: perfil.id,
+          estado: 'ACEPTADA',
+          anonima: true,
+          colaboradora: null,
+          fechaInicio: '2026-10-01T12:00:00.000Z',
+          fechaFin: null,
+        });
+      }
+    }
+    server.use(
+      http.get(RUTA_DETALLE, () => HttpResponse.json({ ...dto, perfiles, colaboraciones }))
+    );
+    return dto;
+  }
+
+  test.each([
+    ['sin cuenta', null, /Para postularte hace falta una cuenta/],
+    ['persona que colabora', 'colaboradora', /Tu contacto lo ve el colectivo/],
+    ['colectivo', 'colectivo', /Solo las cuentas para colaborar/],
+  ])('%s: no hay botón ni notas sobre cómo postularse', async (_caso, rol, nota) => {
+    const dto = conTodoLleno();
+    expect(dto.aceptaPostulaciones).toBe(true);
+    montar(ID.proyecto.turnos, { usuario: rol ? entrarComo(rol) : null });
+    await titulo('Sistema de turnos para el comedor');
+
+    expect(screen.getAllByText('Cupo completo').length).toBe(dto.perfiles.length);
+    expect(screen.queryByRole('link', { name: /Postularme/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(nota)).not.toBeInTheDocument();
+  });
+});
+
+describe('página de proyecto: el equipo cuando no recibe postulaciones', () => {
+  test('con la búsqueda cerrada, un lugar libre dice «Lugar sin ocupar» y no ofrece postularse', async () => {
+    montar(ID.proyecto.catalogoBibliotecas, { hash: '#equipo' });
+    await titulo('Catálogo compartido de bibliotecas populares');
+
+    const equipo = screen.getByRole('region', { name: 'Equipo' });
+    expect(within(equipo).getAllByText('Lugar sin ocupar').length).toBeGreaterThan(0);
+    expect(within(equipo).queryByText('Lugar libre')).not.toBeInTheDocument();
+    expect(
+      within(equipo).queryByRole('link', { name: /Ver el perfil para postularte/ })
+    ).not.toBeInTheDocument();
+  });
+
+  test('finalizado, un perfil sin participaciones dice «Nadie participó de este perfil.»', async () => {
+    const proyecto = db.proyectos.find((p) => p.id === ID.proyecto.portalCooperativas);
+    const dto = proyectoDTO(proyecto);
+    // Sin la colaboración del manual: ese perfil queda sin nadie que haya participado
+    server.use(
+      http.get(RUTA_DETALLE, () =>
+        HttpResponse.json({
+          ...dto,
+          colaboraciones: dto.colaboraciones.filter(
+            (c) => c.perfilId !== ID.perfil.portalDocumentacion
+          ),
+        })
+      )
+    );
+    montar(ID.proyecto.portalCooperativas, { hash: '#equipo' });
+    await titulo('Portal de la cooperativa');
+
+    const equipo = screen.getByRole('region', { name: 'Equipo' });
+    const grupo = within(equipo)
+      .getByRole('heading', { level: 3, name: 'Manual de carga de productos' })
+      .closest('div');
+    expect(within(grupo).getByText('Nadie participó de este perfil.')).toBeInTheDocument();
+    expect(within(grupo).queryByText(/Todavía nadie ocupa/)).not.toBeInTheDocument();
+    expect(within(grupo).queryByText(/^Lugar/)).not.toBeInTheDocument();
+  });
+});
+
+describe('página de proyecto: una recarga que falla con los datos a la vista', () => {
+  test('va en el aviso «No pudimos actualizar el proyecto» y el contenido sigue', async () => {
+    const user = userEvent.setup();
+    const { client } = montar(ID.proyecto.turnos);
+    await titulo('Sistema de turnos para el comedor');
+
+    server.use(escenarios.errorDeRed(RUTA_DETALLE));
+    await client.invalidateQueries({ queryKey: detalleDe(ID.proyecto.turnos) });
+
+    expect(await screen.findByText('No pudimos actualizar el proyecto')).toBeInTheDocument();
+    expect(screen.getByText(FRASES.RED)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Sistema de turnos para el comedor' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', {
+        name: 'Postularme a Desarrollo de la interfaz de reserva con React',
+      })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Sistema de turnos para el comedor · Código a Voluntad');
+
+    // «Reintentar» vuelve a pedir y el aviso se va
+    server.resetHandlers();
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+    await waitFor(() =>
+      expect(screen.queryByText('No pudimos actualizar el proyecto')).not.toBeInTheDocument()
     );
   });
 });
