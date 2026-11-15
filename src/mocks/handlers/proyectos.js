@@ -13,6 +13,7 @@ import {
   leerConsulta,
   leerJson,
   normalizar,
+  ordenar,
   paginar,
   patch,
   post,
@@ -34,19 +35,38 @@ import { exigirDuenoDelProyecto, exigirRol } from '../sesion.js';
 
 const ahora = () => new Date().toISOString();
 
-/** Filtros de GET /proyectos y GET /colectivos/:id/proyectos: q, habilidades, estado y aceptaPostulaciones. */
+/**
+ * ¿El proyecto es de un colectivo que actúa en esa provincia? Lo son los de la provincia y los de alcance nacional
+ * (`ubicacion: null`), que actúan en todas (`findIdsByProvincia` del backend). El id es el de Geo, como texto
+ * ('14'): una provincia que no existe no es un error, solo deja los nacionales.
+ */
+const actuaEnLaProvincia = (proyecto, provincia) => {
+  const colectivo = db.colectivos.find((c) => c.id === proyecto.colectivoId);
+  if (!colectivo) return false;
+  return colectivo.ubicacion === null || String(colectivo.ubicacion.provincia.id) === provincia;
+};
+
+/**
+ * Filtros de GET /proyectos y GET /colectivos/:id/proyectos: q, habilidades, estado, aceptaPostulaciones y
+ * provincia. Conserva el orden de la tabla (el de alta): el orden del listado (`?orden=`) lo aplica `ordenar`.
+ */
 export function filtrarProyectos(
   proyectos,
-  { q, habilidades, estado, aceptaPostulaciones: acepta }
+  { q, habilidades, estado, aceptaPostulaciones: acepta, provincia }
 ) {
   const buscado = q ? normalizar(q) : null;
-  // En el orden de alta (el de la tabla), como el backend, que ordena por _id: los ids nuevos son UUID al azar
   return proyectos.filter((proyecto) => {
-    if (buscado && !normalizar(`${proyecto.titulo} ${proyecto.descripcion}`).includes(buscado)) {
+    // El texto se busca en cada campo por separado, no en los dos pegados (`contieneTexto(['titulo', 'descripcion'])`)
+    if (
+      buscado &&
+      !normalizar(proyecto.titulo).includes(buscado) &&
+      !normalizar(proyecto.descripcion).includes(buscado)
+    ) {
       return false;
     }
     if (estado && proyecto.estado !== estado) return false;
     if (acepta !== undefined && aceptaPostulaciones(proyecto) !== acepta) return false;
+    if (provincia && !actuaEnLaProvincia(proyecto, provincia)) return false;
     if (habilidades) {
       // Los que requieren al menos una de esas habilidades en algún perfil; un código inexistente no coincide
       const codigos = proyecto.perfiles.flatMap((perfil) =>
@@ -83,7 +103,7 @@ export function darDeBaja(colaboracion, origen, motivo) {
 
 /**
  * Finalizar un proyecto cierra lo que seguía en pie con bajaPor CIERRE_DEL_PROYECTO: las aceptadas quedan
- * FINALIZADAS (figuran como participación) y las pendientes CANCELADAS. X-07 está resuelto en origin/dev (PR #45,
+ * FINALIZADAS (figuran como participación) y las pendientes CANCELADAS. X-07 está resuelto en origin/main (39b0251,
  * `cerrarPorFinDelProyecto`): el proyecto se guarda primero y después se cierran las colaboraciones.
  */
 function finalizarProyecto(proyecto) {
@@ -151,7 +171,8 @@ const colaboracionesDe = (proyectoId) =>
 export const handlersDeProyectos = [
   get('/proyectos', ({ request }) => {
     const consulta = leerConsulta(request, esquemas.consultaProyectos);
-    return json(paginar(filtrarProyectos(db.proyectos, consulta).map(proyectoDTO), consulta));
+    const proyectos = ordenar(filtrarProyectos(db.proyectos, consulta), consulta.orden);
+    return json(paginar(proyectos.map(proyectoDTO), consulta));
   }),
 
   post('/proyectos', async ({ request }) => {
@@ -215,8 +236,10 @@ export const handlersDeProyectos = [
 
   patch('/proyectos/:id/perfiles/:perfilId', async ({ request, params }) => {
     const { proyecto } = exigirDuenoDelProyecto(params.id);
-    const perfil = perfilDe(proyecto, params.perfilId);
+    // Como el controlador del backend: los ids de la URL y el cuerpo se validan (400) antes de buscar el perfil (404)
+    idDe(params.perfilId, 'perfilId');
     const datos = validar(esquemas.actualizarPerfil, await leerJson(request));
+    const perfil = perfilDe(proyecto, params.perfilId);
     noFinalizado(proyecto);
     if (typeof datos.cupo === 'number' && datos.cupo < ocupantesDelPerfil(perfil.id)) {
       fallar('CUPO_MENOR_QUE_ACEPTADAS');
@@ -265,8 +288,11 @@ export const handlersDeProyectos = [
 
   patch('/proyectos/:id/logros/:logroId', async ({ request, params }) => {
     const { proyecto } = exigirDuenoDelProyecto(params.id);
+    // Igual que en el perfil: el cuerpo se valida (400) antes de buscar el logro (404)
+    idDe(params.logroId, 'logroId');
+    const datos = validar(esquemas.actualizarLogro, await leerJson(request));
     const logro = logroDe(proyecto, params.logroId);
-    Object.assign(logro, validar(esquemas.actualizarLogro, await leerJson(request)));
+    Object.assign(logro, datos);
     return json(logroDTO(logro));
   }),
 
@@ -280,11 +306,13 @@ export const handlersDeProyectos = [
   // --- Postulaciones ---
 
   // Solo el colectivo dueño. Las evalúa con las habilidades y la presentación de la persona (`postulante`).
-  // Un array sin paginar, por orden de llegada (el de alta, lo más viejo primero), como origin/dev y las fichas
-  // (X-02 todavía no lo cambia para este listado)
-  get('/proyectos/:id/postulaciones', ({ params }) => {
+  // Paginado como en origin/main (39b0251, X-02), con `?pagina=`, `?limite=` y `?orden=` (por defecto la última en
+  // llegar primero). No filtra por estado ni por perfil: las pestañas por estado se arman recorriendo las páginas
+  get('/proyectos/:id/postulaciones', ({ request, params }) => {
     const { proyecto } = exigirDuenoDelProyecto(params.id);
-    return json(colaboracionesDe(proyecto.id).map(colaboracionParaElColectivoDTO));
+    const consulta = leerConsulta(request, esquemas.consultaPostulaciones);
+    const postulaciones = ordenar(colaboracionesDe(proyecto.id), consulta.orden);
+    return json(paginar(postulaciones.map(colaboracionParaElColectivoDTO), consulta));
   }),
 
   // D5: la anónima es opcional. D8: una sola pantalla de confirmación. La postulación nace PENDIENTE
@@ -371,19 +399,25 @@ export const handlersDeProyectos = [
         `No existe la postulación ${postulacionId} en el proyecto ${proyecto.id}`
       );
     }
-    noFinalizado(proyecto);
 
     const { PENDIENTE, ACEPTADA, RECHAZADA, FINALIZADA } = EstadoColaboracion;
-    const desde = cambio.estado === FINALIZADA ? ACEPTADA : PENDIENTE;
+    // Aceptar y rechazar revisan primero el proyecto (`cargarPendienteDeProyectoVigente`); dar de baja revisa
+    // primero el estado de la postulación (`darDeBaja`) y recién después el proyecto (`desanotar`)
+    const esBaja = cambio.estado === FINALIZADA;
+    if (!esBaja) noFinalizado(proyecto);
+    const desde = esBaja ? ACEPTADA : PENDIENTE;
     if (colaboracion.estado !== desde) {
-      const accion = { [ACEPTADA]: 'aceptar', [RECHAZADA]: 'rechazar', [FINALIZADA]: 'finalizar' }[
-        cambio.estado
-      ];
+      const accion = {
+        [ACEPTADA]: 'aceptar',
+        [RECHAZADA]: 'rechazar',
+        [FINALIZADA]: 'dar de baja',
+      }[cambio.estado];
       fallar(
         'ESTADO_COLABORACION_INVALIDO',
         `No se puede ${accion} una colaboración en estado ${colaboracion.estado}`
       );
     }
+    if (esBaja) noFinalizado(proyecto);
 
     if (cambio.estado === ACEPTADA) {
       const perfil = proyecto.perfiles.find((p) => p.id === colaboracion.perfilId);

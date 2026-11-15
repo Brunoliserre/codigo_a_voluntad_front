@@ -10,6 +10,8 @@ import {
   json,
   leerConsulta,
   leerJson,
+  ordenarPorFecha,
+  paginar,
   patch,
   post,
   validar,
@@ -20,17 +22,17 @@ import { exigirColaboradora, exigirRol } from '../sesion.js';
 /** Bandeja de mensajes internos: la lee la colaboradora y los envía el colectivo. */
 
 export const handlersDeMensajes = [
-  // Solo la propia colaboradora, del más nuevo al más viejo. ?leido=true|false filtra.
-  // Un array sin paginar, como origin/dev (X-02 todavía no lo cambia para la bandeja)
+  // Solo la propia colaboradora, paginado como en origin/main (39b0251, X-02), con `?pagina=`, `?limite=` y
+  // `?orden=` (por defecto el más nuevo primero, por fecha). ?leido=true|false filtra y el `total` ya sale filtrado:
+  // `?leido=false&limite=1` da la cantidad de no leídos (X-11)
   get('/colaboradoras/:id/mensajes', ({ request, params }) => {
     exigirColaboradora(params.id);
     buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
     const consulta = leerConsulta(request, esquemas.consultaMensajes);
     const suyos = db.mensajes
       .filter((m) => m.colaboradoraId === params.id)
-      .filter((m) => consulta.leido === undefined || m.leido === consulta.leido)
-      .sort((a, b) => b.fecha.localeCompare(a.fecha));
-    return json(suyos.map(mensajeDTO));
+      .filter((m) => consulta.leido === undefined || m.leido === consulta.leido);
+    return json(paginar(ordenarPorFecha(suyos, consulta.orden).map(mensajeDTO), consulta));
   }),
 
   // Solo un colectivo, que tiene que ser el dueño del proyecto indicado. El remitente es el usuario con sesión.

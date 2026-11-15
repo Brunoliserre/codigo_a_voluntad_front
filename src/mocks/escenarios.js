@@ -42,9 +42,11 @@ function armar(ruta, { metodo = 'get' } = {}, resolver) {
 }
 
 // Los endpoints que devuelven una lista simple (un array) en vez del sobre paginado (ver `paginar` en respuestas.js).
-// Los que sí paginan son proyectos, colaboradoras y los proyectos de un colectivo
+// En origin/main (39b0251, X-02) siguen siendo un array las provincias, sus localidades, las habilidades, las
+// colaboraciones públicas y los perfiles y logros de un proyecto. Paginan proyectos, colectivos, colaboradoras, los
+// proyectos de un colectivo, las postulaciones (de un proyecto y de una colaboradora) y los mensajes
 const ES_LISTA_SIMPLE =
-  /\/(provincias|provincias\/[^/]+\/localidades|habilidades|colectivos|colaboraciones|perfiles|logros|postulaciones|mensajes)$/;
+  /\/(provincias|provincias\/[^/]+\/localidades|habilidades|colaboraciones|perfiles|logros)$/;
 
 function enteroDeLaQuery(request, nombre, pordefecto) {
   const valor = Number(new URL(request.url).searchParams.get(nombre));
@@ -54,8 +56,8 @@ function enteroDeLaQuery(request, nombre, pordefecto) {
 export const escenarios = {
   /**
    * 200 sin resultados: el sobre paginado con `resultados: []`, `total: 0` y `totalPaginas: 0` (o `[]` en las
-   * listas simples: provincias, localidades, habilidades, colectivos, colaboraciones, perfiles, logros,
-   * postulaciones y mensajes). Se puede forzar con `forma`.
+   * listas simples: provincias, localidades, habilidades, colaboraciones, perfiles y logros). Se puede forzar con
+   * `forma`.
    * @param {string} ruta
    * @param {OpcionesDeEscenario & { forma?: 'pagina'|'lista' }} [opciones]
    */
@@ -124,10 +126,10 @@ export const escenarios = {
   },
 
   /**
-   * Un error con su estado HTTP pero SIN `codigo`: `{ status, message, timestamp }`. Es lo que responde el backend
-   * cuando falla un AppError que todavía no tiene código, como el 409 de proyecto cambiado por otro pedido
-   * (`ProyectoModificadoError`, en los logros y los perfiles). La pantalla tiene que mostrar
-   * `FRASES.CONFLICTO_SIN_CODIGO` (src/lib/errores.js): `fraseDeError` cae al estado cuando no hay código.
+   * Un error con su estado HTTP pero SIN `codigo`: `{ status, message, timestamp }`. El backend de origin/main
+   * (39b0251) siempre manda uno; sirve para probar que la pantalla no se rompe con una respuesta sin código (un
+   * proxy, un servicio que cae) y muestra la frase del estado: `fraseDeError` cae al estado cuando no hay código
+   * (con un 409, `FRASES.CONFLICTO_SIN_CODIGO` de src/lib/errores.js).
    * @example server.use(escenarios.conEstado('/api/proyectos/:id/logros', 409, { metodo: 'post' }));
    * @param {string} ruta
    * @param {number} estado el estado HTTP (400 a 599)
@@ -149,11 +151,11 @@ export const escenarios = {
     );
   },
 
-  /** 409 sin código: el proyecto cambió por otro pedido mientras se editaba (ver `conEstado`). */
+  /**
+   * 409 PROYECTO_MODIFICADO: otro pedido guardó el proyecto mientras este lo leía (en los perfiles, los logros y el
+   * cierre del proyecto). La pantalla muestra `FRASES_POR_CODIGO.PROYECTO_MODIFICADO` (src/lib/errores.js).
+   */
   proyectoModificado(ruta, opciones = {}) {
-    return escenarios.conEstado(ruta, 409, {
-      mensaje: 'El proyecto cambió mientras se procesaba el pedido: volvé a cargarlo y reintentá',
-      ...opciones,
-    });
+    return escenarios.conCodigo(ruta, 'PROYECTO_MODIFICADO', opciones);
   },
 };
