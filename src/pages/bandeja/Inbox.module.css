@@ -1,0 +1,55 @@
+/* Bandeja de mensajes (N-206). Solo tokens. */
+
+.pagina {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código (al navegar y al cambiar de página): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.intro {
+  max-width: var(--ancho-parrafo);
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-1) var(--esp-4);
+}
+
+.tramo,
+.sinLeer {
+  margin: 0;
+  font-size: var(--texto-chico);
+}
+
+.tramo {
+  color: var(--color-texto-suave);
+}
+
+.sinLeer {
+  font-weight: var(--peso-fuerte);
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
