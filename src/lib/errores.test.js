@@ -84,11 +84,19 @@ describe('fraseDeCodigo', () => {
 });
 
 describe('fraseDeEstado', () => {
-  test('distingue 401, 403 y 404', () => {
+  test('distingue 401, 403, 404 y 409', () => {
     expect(fraseDeEstado(401)).toBe(FRASES.SESION_VENCIDA);
     expect(fraseDeEstado(403)).toBe(FRASES.SIN_PERMISO);
     expect(fraseDeEstado(404)).toBe(FRASES.NO_ENCONTRADO);
     expect(fraseDeEstado('404')).toBe(FRASES.NO_ENCONTRADO);
+    expect(fraseDeEstado(409)).toBe(FRASES.CONFLICTO_SIN_CODIGO);
+  });
+
+  test('un 409 sin código (proyecto cambiado por otro pedido) pide volver a cargar, no dice que algo salió mal', () => {
+    expect(FRASES.CONFLICTO_SIN_CODIGO).toBe(
+      'Alguien cambió esto mientras lo tenías abierto. Volvé a cargar para ver lo último.'
+    );
+    expect(FRASES.CONFLICTO_SIN_CODIGO).not.toBe(FRASES.INESPERADO);
   });
 
   test('cualquier otro estado o ninguno da la frase inesperada', () => {
@@ -111,7 +119,9 @@ describe('fraseDeError', () => {
   test('con un código desconocido o sin código, cae al estado y después a la frase inesperada', () => {
     expect(fraseDeError({ codigo: 'NUEVO_CODIGO', status: 403 })).toBe(FRASES.SIN_PERMISO);
     expect(fraseDeError({ status: 401 })).toBe(FRASES.SESION_VENCIDA);
-    expect(fraseDeError({ codigo: 'NUEVO_CODIGO', status: 409 })).toBe(FRASES.INESPERADO);
+    expect(fraseDeError({ codigo: 'NUEVO_CODIGO', status: 409 })).toBe(FRASES.CONFLICTO_SIN_CODIGO);
+    expect(fraseDeError({ status: 409 })).toBe(FRASES.CONFLICTO_SIN_CODIGO);
+    expect(fraseDeError({ codigo: 'NUEVO_CODIGO', status: 500 })).toBe(FRASES.INESPERADO);
     expect(fraseDeError({})).toBe(FRASES.INESPERADO);
     expect(fraseDeError()).toBe(FRASES.INESPERADO);
   });

@@ -6,7 +6,7 @@
 //   fechaLarga('2026-11-14')            // '14 de noviembre de 2026'
 //   fechaRelativa(fecha, ahora)         // 'hace 2 días'
 //   numero(1234)                        // '1.234'
-//   porcentaje(0.4)                     // '40 %'   (con espacio sin corte)
+//   porcentaje(40)                      // '40 %'   (con espacio sin corte; recibe de 0 a 100, como la API)
 //   cantidadDe(2, 'lugar')              // '2 lugares'
 //   textoCupo(2, 3)                     // '2 de 3 lugares ocupados'
 //
@@ -114,10 +114,12 @@ export const numero = (valor, { decimales = 0 } = {}) => {
   }).format(Number(valor));
 };
 
-// Recibe una fracción (0,4) y devuelve «40 %», con un espacio sin corte antes del signo
-export const porcentaje = (fraccion, { decimales = 0 } = {}) => {
-  if (noEsNumero(fraccion)) return '';
-  return `${numero(Number(fraccion) * 100, { decimales })}${ESPACIO_SIN_CORTE}%`;
+// Recibe un valor de 0 a 100, que es lo que manda la API (`porcentajeConcrecion`, `porcentajeActual`) y lo que
+// recibe AvanceProyecto, y devuelve «40 %» con un espacio sin corte antes del signo. No es una fracción:
+// porcentaje(0.4) es «0 %»
+export const porcentaje = (valor, { decimales = 0 } = {}) => {
+  if (noEsNumero(valor)) return '';
+  return `${numero(valor, { decimales })}${ESPACIO_SIN_CORTE}%`;
 };
 
 // Plural simple del español: termina en vocal +s, en «z» cambia a «ces», en otra letra +es.

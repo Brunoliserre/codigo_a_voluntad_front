@@ -32,6 +32,7 @@ import { paginaVacia, respuestaDeError } from './respuestas.js';
 /** @typedef {{ metodo?: 'get'|'post'|'patch'|'put'|'delete' }} OpcionesDeEscenario */
 
 const METODOS = ['get', 'post', 'patch', 'put', 'delete'];
+const MENSAJE_SIN_CODIGO = 'El pedido no se pudo completar';
 
 function armar(ruta, { metodo = 'get' } = {}, resolver) {
   if (!METODOS.includes(metodo)) {
@@ -40,8 +41,10 @@ function armar(ruta, { metodo = 'get' } = {}, resolver) {
   return http[metodo](ruta, resolver);
 }
 
-// Los únicos endpoints que devuelven una lista simple en vez del sobre paginado (ver respuestas.js)
-const ES_LISTA_SIMPLE = /\/(provincias|provincias\/[^/]+\/localidades|perfiles|logros)$/;
+// Los endpoints que devuelven una lista simple (un array) en vez del sobre paginado (ver `paginar` en respuestas.js).
+// Los que sí paginan son proyectos, colaboradoras y los proyectos de un colectivo
+const ES_LISTA_SIMPLE =
+  /\/(provincias|provincias\/[^/]+\/localidades|habilidades|colectivos|colaboraciones|perfiles|logros|postulaciones|mensajes)$/;
 
 function enteroDeLaQuery(request, nombre, pordefecto) {
   const valor = Number(new URL(request.url).searchParams.get(nombre));
@@ -51,7 +54,8 @@ function enteroDeLaQuery(request, nombre, pordefecto) {
 export const escenarios = {
   /**
    * 200 sin resultados: el sobre paginado con `resultados: []`, `total: 0` y `totalPaginas: 0` (o `[]` en las
-   * pocas listas simples: provincias, localidades, perfiles y logros). Se puede forzar con `forma`.
+   * listas simples: provincias, localidades, habilidades, colectivos, colaboraciones, perfiles, logros,
+   * postulaciones y mensajes). Se puede forzar con `forma`.
    * @param {string} ruta
    * @param {OpcionesDeEscenario & { forma?: 'pagina'|'lista' }} [opciones]
    */
@@ -117,5 +121,39 @@ export const escenarios = {
   conCodigo(ruta, codigo, opciones = {}) {
     if (!ERRORES[codigo]) throw new Error(`Escenario: no existe el código de error "${codigo}"`);
     return armar(ruta, opciones, () => respuestaDeError(codigo, opciones.mensaje));
+  },
+
+  /**
+   * Un error con su estado HTTP pero SIN `codigo`: `{ status, message, timestamp }`. Es lo que responde el backend
+   * cuando falla un AppError que todavía no tiene código, como el 409 de proyecto cambiado por otro pedido
+   * (`ProyectoModificadoError`, en los logros y los perfiles). La pantalla tiene que mostrar
+   * `FRASES.CONFLICTO_SIN_CODIGO` (src/lib/errores.js): `fraseDeError` cae al estado cuando no hay código.
+   * @example server.use(escenarios.conEstado('/api/proyectos/:id/logros', 409, { metodo: 'post' }));
+   * @param {string} ruta
+   * @param {number} estado el estado HTTP (400 a 599)
+   * @param {OpcionesDeEscenario & { mensaje?: string }} [opciones]
+   */
+  conEstado(ruta, estado, opciones = {}) {
+    if (!Number.isInteger(estado) || estado < 400 || estado > 599) {
+      throw new Error(`Escenario: el estado "${estado}" no es un error HTTP (400 a 599)`);
+    }
+    return armar(ruta, opciones, () =>
+      HttpResponse.json(
+        {
+          status: estado >= 500 ? 'error' : 'fail',
+          message: opciones.mensaje ?? MENSAJE_SIN_CODIGO,
+          timestamp: new Date().toISOString(),
+        },
+        { status: estado }
+      )
+    );
+  },
+
+  /** 409 sin código: el proyecto cambió por otro pedido mientras se editaba (ver `conEstado`). */
+  proyectoModificado(ruta, opciones = {}) {
+    return escenarios.conEstado(ruta, 409, {
+      mensaje: 'El proyecto cambió mientras se procesaba el pedido: volvé a cargarlo y reintentá',
+      ...opciones,
+    });
   },
 };

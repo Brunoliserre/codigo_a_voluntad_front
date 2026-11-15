@@ -1,6 +1,6 @@
 import { USUARIO_POR_CLAVE } from './fixtures/index.js';
 import { db, sesion } from './estado.js';
-import { buscarPorId, fallar } from './respuestas.js';
+import { buscarPorId, fallar, idDe } from './respuestas.js';
 
 /**
  * Sesión simulada. El backend guarda el JWT en una cookie httpOnly y el front se entera de quién es con
@@ -87,12 +87,15 @@ export function exigirColectivo(id) {
 }
 
 /**
- * El proyecto de la URL es del colectivo con sesión. Mismo orden que el backend: 401, 404 y recién después 403.
+ * El proyecto de la URL es del colectivo con sesión. Mismo orden que el backend (`esDuenoDelProyecto`): 401, 400
+ * si el id está mal formado, 404 y recién después 403. Recibe el id tal cual vino en la URL: la sesión se exige
+ * antes de validarlo, así que sin sesión un id mal formado responde 401 y no 400.
+ * @param {string} idCrudo el `:id` de la ruta, sin validar
  * @returns {{ usuario: object, proyecto: object }}
  */
-export function exigirDuenoDelProyecto(proyectoId) {
+export function exigirDuenoDelProyecto(idCrudo) {
   const usuario = exigirSesion();
-  const proyecto = buscarPorId(db.proyectos, proyectoId, 'el proyecto');
+  const proyecto = buscarPorId(db.proyectos, idDe(idCrudo), 'el proyecto');
   if (proyecto.colectivoId !== usuario.colectivoId) fallar('SIN_PERMISO');
   return { usuario, proyecto };
 }

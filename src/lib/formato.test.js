@@ -103,12 +103,15 @@ describe('numero y porcentaje', () => {
     }
   });
 
-  test('porcentaje recibe una fracción y deja un espacio sin corte antes del signo', () => {
-    expect(porcentaje(0.4)).toBe(`40${NBSP}%`);
-    expect(porcentaje(1)).toBe(`100${NBSP}%`);
+  test('porcentaje recibe de 0 a 100, como la API, y deja un espacio sin corte antes del signo', () => {
+    expect(porcentaje(40)).toBe(`40${NBSP}%`);
+    expect(porcentaje(100)).toBe(`100${NBSP}%`);
     expect(porcentaje(0)).toBe(`0${NBSP}%`);
-    expect(porcentaje(0.666)).toBe(`67${NBSP}%`);
-    expect(porcentaje(0.666, { decimales: 1 })).toBe(`66,6${NBSP}%`);
+    expect(porcentaje(60)).toBe(`60${NBSP}%`);
+    expect(porcentaje(66.6)).toBe(`67${NBSP}%`);
+    expect(porcentaje(66.6, { decimales: 1 })).toBe(`66,6${NBSP}%`);
+    expect(porcentaje(42.5, { decimales: 1 })).toBe(`42,5${NBSP}%`);
+    expect(porcentaje('60')).toBe(`60${NBSP}%`);
     expect(porcentaje(undefined)).toBe('');
   });
 });

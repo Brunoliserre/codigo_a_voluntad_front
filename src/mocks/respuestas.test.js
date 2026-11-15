@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { ID } from './fixtures/index.js';
-import { obtener } from './pedir.js';
+import { obtener, pedir } from './pedir.js';
+import { entrarComo } from './sesion.js';
 
 describe('URL base y sobre paginado', () => {
   test('una ruta relativa /api/... llega a los handlers en jsdom (MSW la resuelve contra el origen)', async () => {
@@ -25,19 +26,57 @@ describe('URL base y sobre paginado', () => {
     expect(cuerpo.resultados).toHaveLength(8);
   });
 
+  test.each(['/api/colaboradoras', `/api/colectivos/${ID.colectivo.comedor}/proyectos`])(
+    '%s también viene en el sobre paginado',
+    async (ruta) => {
+      const { status, cuerpo } = await obtener(ruta);
+
+      expect(status).toBe(200);
+      expect(cuerpo).toMatchObject({ pagina: 1, limite: 10 });
+      expect(Array.isArray(cuerpo.resultados)).toBe(true);
+      expect(cuerpo.total).toBeGreaterThan(0);
+    }
+  );
+
+  // Como origin/dev y las fichas: estos listados son un array, no el sobre (X-02 todavía no los cambia)
   test.each([
-    '/api/colectivos',
-    '/api/colaboradoras',
-    '/api/habilidades',
-    '/api/colaboraciones',
-    `/api/colectivos/${ID.colectivo.comedor}/proyectos`,
-  ])('%s también viene en el sobre paginado', async (ruta) => {
+    ['/api/habilidades', 10],
+    ['/api/colaboraciones', 8],
+    ['/api/colectivos', 8],
+  ])('%s responde un array sin paginar', async (ruta, cantidad) => {
     const { status, cuerpo } = await obtener(ruta);
 
     expect(status).toBe(200);
-    expect(cuerpo).toMatchObject({ pagina: 1, limite: 10 });
-    expect(Array.isArray(cuerpo.resultados)).toBe(true);
-    expect(cuerpo.total).toBeGreaterThan(0);
+    expect(Array.isArray(cuerpo)).toBe(true);
+    expect(cuerpo).toHaveLength(cantidad);
+  });
+
+  test('una habilidad creada con POST sale en el listado, aunque ya haya 10 (no queda fuera de una primera página)', async () => {
+    entrarComo('admin');
+    const alta = await pedir('POST', '/api/habilidades', {
+      titulo: 'Rust',
+      descripcion: 'Programación de sistemas',
+    });
+    const { cuerpo } = await obtener('/api/habilidades');
+
+    expect(alta.status).toBe(201);
+    expect(cuerpo.map((h) => h.id)).toContain(alta.cuerpo.id);
+  });
+
+  test('las postulaciones y la bandeja también son arrays', async () => {
+    entrarComo('colectivo');
+    const recibidas = await obtener(`/api/proyectos/${ID.proyecto.turnos}/postulaciones`);
+    entrarComo('colaboradora');
+    const propias = await obtener(`/api/colaboradoras/${ID.colaboradora.ana}/postulaciones`);
+    const bandeja = await obtener(`/api/colaboradoras/${ID.colaboradora.ana}/mensajes`);
+
+    expect(recibidas.cuerpo).toHaveLength(7);
+    expect(propias.cuerpo.map((c) => c.id)).toEqual([
+      ID.colaboracion.anaTurnosFrontend,
+      ID.colaboracion.anaPortalFrontend,
+      ID.colaboracion.anaMapaDatos,
+    ]);
+    expect(bandeja.cuerpo).toHaveLength(4);
   });
 
   test('pagina y limite recortan el resultado y calculan totalPaginas', async () => {

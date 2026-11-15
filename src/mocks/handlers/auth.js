@@ -24,8 +24,8 @@ export const handlersDeAuth = [
 
     const esColaboradora = datos.tipo === Rol.COLABORADORA;
     const perfil = esColaboradora
-      ? crearColaboradoraEnLaBase(datos.colaboradora, 'registro')
-      : crearColectivoEnLaBase(datos.colectivo, { estricto: true });
+      ? crearColaboradoraEnLaBase(datos.colaboradora)
+      : crearColectivoEnLaBase(datos.colectivo);
     const usuario = {
       id: nuevoId(),
       email: datos.email,

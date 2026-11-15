@@ -8,10 +8,8 @@ import {
   get,
   idDe,
   json,
-  leerConsulta,
   leerJson,
   normalizar,
-  paginar,
   post,
   validar,
   buscarPorId,
@@ -27,11 +25,8 @@ const codigoDeHabilidad = (titulo) =>
 export const handlersDeSistema = [
   get('/healthcheck', () => json({ status: 'ok', timestamp: new Date().toISOString() })),
 
-  // X-02: hoy devuelve la colección completa; con el contrato final es un listado paginado
-  get('/habilidades', ({ request }) => {
-    const consulta = leerConsulta(request, esquemas.consultaHabilidades);
-    return json(paginar(db.habilidades.map(habilidadDTO), consulta));
-  }),
+  // Un array sin paginar, como origin/dev y como dicen las fichas (X-02 todavía no lo cambia para este listado)
+  get('/habilidades', () => json(db.habilidades.map(habilidadDTO))),
 
   get('/habilidades/:id', ({ params }) => {
     const habilidad = buscarPorId(db.habilidades, idDe(params.id), 'la habilidad');
