@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { useState } from 'react';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
+import ProveedorDeConsultas from './api/ProveedorDeConsultas.jsx';
+import { crearQueryClientDePrueba } from './api/queryClient.js';
 import App from './App.jsx';
 import { FRASES } from './lib/errores.js';
 import { Rol } from './lib/enums.js';
@@ -17,9 +19,11 @@ const admin = usuarios.find((u) => u.rol === Rol.ADMIN);
 function montar(ruta, usuario = null) {
   const router = createMemoryRouter(rutas, { initialEntries: [ruta] });
   render(
-    <SesionProvider usuario={usuario}>
-      <RouterProvider router={router} />
-    </SesionProvider>
+    <ProveedorDeConsultas client={crearQueryClientDePrueba()}>
+      <SesionProvider usuario={usuario}>
+        <RouterProvider router={router} />
+      </SesionProvider>
+    </ProveedorDeConsultas>
   );
   return router;
 }
@@ -222,7 +226,11 @@ function montarConSalida(ruta, usuarioInicial) {
       </SesionProvider>
     );
   }
-  render(<ConSesion />);
+  render(
+    <ProveedorDeConsultas client={crearQueryClientDePrueba()}>
+      <ConSesion />
+    </ProveedorDeConsultas>
+  );
   return router;
 }
 
