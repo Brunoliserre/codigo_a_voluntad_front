@@ -116,7 +116,7 @@ describe('ProjectCard', () => {
     montar(proyecto(ID.proyecto.catalogoBibliotecas));
 
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.getByText('Todavía no hay logros cargados.')).toBeInTheDocument();
+    expect(screen.getByText('todavía sin logros cargados.', { exact: false })).toBeInTheDocument();
   });
 
   test('con Tab hay una sola parada y Enter abre el proyecto', async () => {

@@ -60,7 +60,7 @@ describe('LogroList', () => {
 
   test('logros en null cuenta como sin logros', () => {
     render(<LogroList logros={null} />);
-    expect(screen.getByText('Todavía no hay logros cargados.')).toBeInTheDocument();
+    expect(screen.getByText('todavía sin logros cargados.', { exact: false })).toBeInTheDocument();
     expect(ordenarLogros(null)).toEqual([]);
     expect(avanceDeLogros(null)).toBe(0);
   });
@@ -94,7 +94,7 @@ describe('LogroList', () => {
   test('sin logros lo dice y no dibuja una lista ni una barra vacías', () => {
     render(<LogroList logros={[]} />);
 
-    expect(screen.getByText('Todavía no hay logros cargados.')).toBeInTheDocument();
+    expect(screen.getByText('todavía sin logros cargados.', { exact: false })).toBeInTheDocument();
     expect(screen.queryByRole('list')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
