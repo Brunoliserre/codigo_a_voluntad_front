@@ -10,7 +10,7 @@ Quien administra el colectivo dueño del proyecto. Escritorio sobre todo; en el 
 
 ## 2. Patrón
 
-Gestión de pedidos (lineamientos, sección 2): lista agrupada por perfil, con pestañas por estado dentro de cada perfil y un atajo «Ver solo pendientes» arriba (decisión 54), aceptar y rechazar en cada tarjeta y el cupo siempre visible. Aceptar es directo, sin diálogo, con un toast; rechazar pide confirmación con ConfirmDialog (decisión 12, ratificada el 14/11/2026).
+Gestión de pedidos (lineamientos, sección 2): lista agrupada por perfil, con pestañas por estado dentro de cada perfil y un atajo «Ver solo pendientes (N)» arriba (decisión 54), aceptar y rechazar en cada tarjeta y el cupo siempre visible. Aceptar es directo, sin diálogo, con un toast; rechazar pide confirmación con ConfirmDialog (decisión 12, ratificada el 14/11/2026).
 
 Componentes: PostulanteCard (tal cual, con su bloque de contacto: decisión 41), CupoPerfil, StatusPill, Button, ConfirmDialog, Toast, Banner, EmptyState, Skeleton, ErrorPage, Breadcrumbs, pestañas por estado (tablist ARIA; en el celular, un Select por perfil) y el botón del atajo. Layout: SectionNav de las secciones del proyecto (Postulaciones · Perfiles y búsquedas · Equipo y contactos · Avance y logros · Editar), con el contador de pendientes.
 
