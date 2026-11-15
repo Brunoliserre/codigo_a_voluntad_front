@@ -1,0 +1,113 @@
+/* Confirmación de postulación (maqueta: .postularme). Solo tokens. */
+
+.pagina {
+  display: grid;
+  gap: var(--esp-4);
+  align-content: start;
+  padding-bottom: var(--esp-5);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar: no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.bajada {
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-grande);
+}
+
+.textoAviso {
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+}
+
+.contenido {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+/* Una columna en el celular; dos desde 64em (resumen a la izquierda, lo que se comparte y el botón a la derecha). */
+.formulario,
+.sinEnvio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  align-items: stretch;
+}
+
+.acciones {
+  display: grid;
+  min-width: 0;
+}
+
+/* En el celular el botón principal queda fijo sobre la barra inferior, así se ve sin bajar hasta el final. */
+.fijas {
+  position: sticky;
+  bottom: calc(var(--nav-inferior-alto) + env(safe-area-inset-bottom));
+  z-index: var(--capa-pegajosa);
+  padding-block: var(--esp-2);
+  background: var(--color-fondo);
+}
+
+/* El foco que el navegador lleva a un campo no queda tapado por la barra del botón ni por la barra inferior. */
+@media (max-width: 47.99em) {
+  :global(html):has(.fijas) {
+    scroll-padding-bottom: calc(
+      var(--nav-inferior-alto) + var(--postularme-barra-alto) + env(safe-area-inset-bottom) +
+        var(--esp-4)
+    );
+  }
+}
+
+@media (min-width: 48em) {
+  .acciones {
+    justify-items: start;
+  }
+
+  .fijas {
+    position: static;
+    padding-block: 0;
+    background: none;
+  }
+}
+
+@media (max-width: 47.99em) {
+  /* En el celular el título alcanza y el botón entra sin scroll */
+  .bajada {
+    display: none;
+  }
+}
+
+@media (min-width: 64em) {
+  .formulario {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--esp-4) var(--esp-5);
+  }
+
+  .formulario .resumen {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .formulario .compartir {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .formulario .acciones {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
