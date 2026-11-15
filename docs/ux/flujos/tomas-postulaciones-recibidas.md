@@ -27,7 +27,7 @@ Componentes: PostulanteCard, CupoPerfil, StatusPill, Button, ConfirmDialog, Toas
 - **`colaboradora` es `null` hasta aceptar, sea anónima o no.** Ya aceptada, viene con nombre aunque sea anónima: **X-08 está resuelto** (`Colaboracion#revelaIdentidadAlColectivo`, y `anonima` solo oculta en lo público).
 - **Dependencia nueva: identidad de la pendiente no anónima** (Tomás, sin id todavía en el backlog). D6 se mantiene: en una pendiente con `anonima: false`, el colectivo dueño ve el nombre con enlace al perfil público. Hoy el backend no lo manda: `desdeParaElColectivo` (`src/dtos/colaboracion.dto.js`) deja `colaboradora` en `null` en toda pendiente, sea anónima o no. El cambio pedido: que `desdeParaElColectivo` mande `colaboradora` también en una pendiente no anónima. Mientras no exista, la confirmación de postulación de Nico (N-204) no puede decir que el colectivo ve el nombre antes de aceptar.
 - **El front ya está hecho según D6 para cuando llegue la dependencia:** con `colaboradora`, PostulanteCard muestra el nombre con enlace al perfil público. **Diferencia entre ficha y componente:** toda pendiente sin `colaboradora` se rotula «Postulación anónima N» (`quien = nombre ?? nombreAnonima(numeroAnonima)`, sin mirar `anonima`). Con el backend de hoy, que no manda `colaboradora` en ninguna pendiente, la pantalla diría «anónima» también de quien no eligió el anonimato.
-- **Propuesta, no decidida:** mientras falte la dependencia, rotular la pendiente con `anonima: false` y sin `colaboradora` como «Postulación N» (cambio chico en PostulanteCard, que ya recibe `anonima`). Lo decide Nico; hasta entonces esta ficha no lo da por hecho.
+- **Decidido el 14/11/2026 (decisión 27):** mientras falte la dependencia, la pendiente con `anonima: false` y sin `colaboradora` se rotula «Postulación N», sin la palabra «anónima». PostulanteCard ya lo hace.
 - **Numeración** (decidido el 14/11/2026): «Postulación anónima N» lleva una numeración propia por perfil (1, 2, 3 dentro de cada perfil), por orden de llegada (decisión 17). Las que tienen nombre no llevan número.
 - **X-07 está resuelto** (PR #45, `2e7f6ca`): al finalizar el proyecto, las pendientes pasan a CANCELADA con `bajaPor: 'CIERRE_DEL_PROYECTO'`.
 - Rechazar es permanente: la persona no puede volver a postularse a ningún perfil del proyecto. Retirar (CANCELADA) no lo impide.
@@ -79,7 +79,7 @@ Rótulos de StatusPill, del módulo de enums (N-112): Pendiente, Aceptada, Recha
 
 ## Dudas de diseño
 
-- Decidido el 14/11/2026: D6 se mantiene y se le pide a Tomás el nombre de la pendiente no anónima (dependencia nueva: identidad de la pendiente no anónima). El rótulo de la no anónima mientras tanto queda como propuesta (sección 3).
+- Decidido el 14/11/2026: D6 se mantiene y se le pide a Tomás el nombre de la pendiente no anónima (dependencia nueva: identidad de la pendiente no anónima). Mientras tanto, la no anónima se rotula «Postulación N» (sección 3).
 - Decidido el 14/11/2026: «Postulación anónima N» numera por perfil; las que tienen nombre no llevan número.
 - Decidido el 14/11/2026: «Aceptar» es directo con toast y «Rechazar» confirma con ConfirmDialog (decisión 12 de la maqueta).
 - **Filtro o grupos.** ¿El chip de estado alcanza o conviene una pestaña por estado dentro de cada perfil? Hace falta un boceto a 375 px con tres perfiles.
