@@ -51,7 +51,7 @@ describe('AvanceProyecto', () => {
   test('sin logros cargados se dice en palabras y no hay barra', () => {
     const { container } = render(<AvanceProyecto cumplidos={0} total={0} />);
 
-    expect(container).toHaveTextContent('Avance: Todavía no hay logros cargados.');
+    expect(container).toHaveTextContent('Avance: todavía sin logros cargados.');
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
@@ -109,7 +109,7 @@ describe('AvanceProyecto', () => {
     for (const variante of catalogo.variantes) {
       const Muestra = variante.render;
       const { container, unmount } = render(<Muestra />);
-      expect(container.textContent).toMatch(/Avance|Todavía no hay logros/);
+      expect(container.textContent).toMatch(/Avance|todavía sin logros/);
       for (const barra of container.querySelectorAll('[role="progressbar"]')) {
         expect(barra).toHaveAccessibleName();
         expect(barra).toHaveAttribute('aria-valuetext');
