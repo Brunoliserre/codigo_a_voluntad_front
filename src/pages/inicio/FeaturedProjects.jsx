@@ -4,6 +4,7 @@ import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { Link } from 'react-router-dom';
+import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import { useProyectos } from '../../api/proyectos.js';
 import { FILTROS_DE_DESTACADOS, LIMITE_DE_DESTACADOS } from './destacados.js';
 import LandingSection from './LandingSection.jsx';
@@ -18,11 +19,11 @@ const ENLACE_A_EXPLORAR = { texto: 'Ver todos los proyectos', ruta: '/proyectos'
  * Estados: cargando (Skeleton de tarjetas), con datos (ProjectCard en una grilla), vacío (EmptyState con el camino a
  * Explorar) y error (Banner con «Reintentar»: la frase sale de `error.frase`, también si la API responde 403 o 404).
  *
- * Props
- * - `nivelTitulo`  nivel del encabezado de la sección. Las tarjetas bajan un nivel más (hasta h4, el tope de
- *                  ProjectCard). Por defecto 2.
+ * Sin props: la sección es un <h2> y sus tarjetas, <h3> (hasta h4, el tope de ProjectCard); dentro de una muestra de
+ * /catalogo bajan dos niveles.
  */
-export default function FeaturedProjects({ nivelTitulo = 2 }) {
+export default function FeaturedProjects() {
+  const nivelDeLasTarjetas = useNivelDeTitulo(3);
   const { data, isPending, isError, error, refetch, isFetching } =
     useProyectos(FILTROS_DE_DESTACADOS);
   const proyectos = data?.resultados ?? [];
@@ -32,7 +33,7 @@ export default function FeaturedProjects({ nivelTitulo = 2 }) {
   return (
     <LandingSection
       titulo="Búsquedas abiertas"
-      nivel={nivelTitulo}
+      nivel={2}
       bajada="Los más recientes entre los proyectos que reciben postulaciones."
       enlace={vacio ? undefined : ENLACE_A_EXPLORAR}
     >
@@ -55,7 +56,7 @@ export default function FeaturedProjects({ nivelTitulo = 2 }) {
           <EmptyState
             titulo="Por ahora ningún proyecto recibe postulaciones"
             descripcion="Podés mirar todos los proyectos, también los que ya no buscan gente."
-            nivel={nivelTitulo + 1}
+            nivel={nivelDeLasTarjetas}
           >
             <Button as={Link} to="/proyectos" variante="principal">
               Ver todos los proyectos
@@ -66,7 +67,7 @@ export default function FeaturedProjects({ nivelTitulo = 2 }) {
           <ul className={styles.grilla}>
             {proyectos.map((proyecto) => (
               <li key={proyecto.id}>
-                <ProjectCard proyecto={proyecto} nivelTitulo={Math.min(4, nivelTitulo + 1)} />
+                <ProjectCard proyecto={proyecto} nivelTitulo={Math.min(4, nivelDeLasTarjetas)} />
               </li>
             ))}
           </ul>

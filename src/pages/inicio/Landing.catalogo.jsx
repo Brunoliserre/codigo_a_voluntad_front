@@ -1,31 +1,33 @@
-import { useState } from 'react';
-import ProveedorDeConsultas from '../../api/ProveedorDeConsultas.jsx';
 import { claves } from '../../api/claves.js';
-import { ErrorDeApi } from '../../api/cliente.js';
 import { consultaDeProyectos } from '../../api/proyectos.js';
-import { crearQueryClient } from '../../api/queryClient.js';
+import {
+  errorDeMuestra,
+  ponerCargando,
+  ponerDatos,
+  ponerError,
+} from '../../catalogo/estadosDeConsulta.js';
+import MuestraDePantalla from '../../catalogo/MuestraDePantalla.jsx';
 import { Rol } from '../../lib/enums.js';
-import { CodigoDeError, FRASES, fraseDeError } from '../../lib/errores.js';
 import { db } from '../../mocks/estado.js';
 import { usuarios } from '../../mocks/fixtures/usuarios.js';
 import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { ordenar, paginar } from '../../mocks/respuestas.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
-import SesionProvider from '../../sesion/SesionProvider.jsx';
 import { FILTROS_DE_DESTACADOS, LIMITE_DE_DESTACADOS } from './destacados.js';
 import Landing from './Landing.jsx';
 
 /*
- * Vista de estados de la portada (D19, N-108, lineamientos sección 4): una variante por estado.
+ * Vista de estados de la portada (D19, N-108, lineamientos sección 4): una variante por estado, cada una dentro de
+ * <MuestraDePantalla> (src/catalogo/MuestraDePantalla.jsx): su router, su sesión y su caché de consultas propios.
  *
- * CÓMO SE ARMA EL ESTADO: con un QueryClient precargado y sin red, no con worker.use(...) de MSW. /catalogo dibuja
- * TODAS las variantes de una entrada en la misma página y a la vez; los handlers de MSW son globales al worker, así
- * que un escenario («GET /api/proyectos nunca responde») le cambiaría la respuesta a las demás variantes. Con una
- * caché propia por variante cada una es independiente y no depende del orden en que se abran:
+ * CÓMO SE ARMA EL ESTADO: con la caché precargada y sin red (`red={false}`), no con handlers de MSW. /catalogo
+ * dibuja TODAS las variantes de una entrada en la misma página y a la vez; los handlers de MSW son globales al
+ * worker, así que un escenario («GET /api/proyectos nunca responde») le cambiaría la respuesta a las demás
+ * variantes. Con una caché propia por variante cada una es independiente y no depende del orden en que se abran:
  *   · con datos y vacío: la caché ya tiene la respuesta, armada con los fixtures y los mismos serializadores y
  *     filtros que usan los handlers de MSW (contrato final), y con las mismas claves que usan los hooks de src/api;
- *   · cargando: la caché no tiene nada y las consultas no salen (`enabled: false`), así queda cargando;
- *   · error de red, 403 y 404: la consulta queda en estado de error con un ErrorDeApi, como lo deja la API real.
+ *   · cargando: ponerCargando, la respuesta no llega nunca;
+ *   · error de red, 403 y 404: la consulta queda en estado de error con un ErrorDeApi real (errorDeMuestra).
  * Ninguna variante hace pedidos al abrirse. Si se toca «Reintentar», ese pedido sí sale, contra el worker de MSW
  * que /catalogo ya tiene activo, y responde con los datos de base: así se ve el paso de error a datos.
  */
@@ -46,107 +48,54 @@ const destacados = () =>
   );
 const sobreDeTotal = (lista) => paginar(lista, { pagina: 1, limite: 1 });
 
-const error = (status, codigo) =>
-  new ErrorDeApi({
-    status,
-    codigo,
-    frase: fraseDeError({ codigo, status }),
-    sinRespuesta: false,
-    cuerpo: null,
-  });
-const errorDeRed = () =>
-  new ErrorDeApi({
-    status: null,
-    codigo: null,
-    frase: FRASES.RED,
-    sinRespuesta: true,
-    cuerpo: null,
-  });
-
-/** Deja la consulta en error, como la deja un pedido fallido: sin datos y con el ErrorDeApi. */
-function ponerError(client, queryKey, causa) {
-  const consulta = client.getQueryCache().build(client, client.defaultQueryOptions({ queryKey }));
-  consulta.setState({
-    status: 'error',
-    fetchStatus: 'idle',
-    error: causa,
-    errorUpdateCount: 1,
-    errorUpdatedAt: Date.now(),
-    fetchFailureCount: 1,
-    fetchFailureReason: causa,
-  });
-}
-
 const CLAVES = [claveDeDestacados, claveDelTotalDeProyectos, claveDelTotalDePersonas];
 
 const ESCENARIOS = {
   conDatos(client) {
-    client.setQueryData(claveDeDestacados, destacados());
-    client.setQueryData(claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
-    client.setQueryData(claveDelTotalDePersonas, sobreDeTotal(db.colaboradoras));
+    ponerDatos(client, claveDeDestacados, destacados());
+    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
+    ponerDatos(client, claveDelTotalDePersonas, sobreDeTotal(db.colaboradoras));
   },
   // Sin búsquedas abiertas, pero con la plataforma en marcha: las cifras siguen siendo reales
   sinBusquedasAbiertas(client) {
-    client.setQueryData(
-      claveDeDestacados,
-      paginar([], { pagina: 1, limite: LIMITE_DE_DESTACADOS })
-    );
-    client.setQueryData(claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
-    client.setQueryData(claveDelTotalDePersonas, sobreDeTotal(db.colaboradoras));
+    ponerDatos(client, claveDeDestacados, paginar([], { pagina: 1, limite: LIMITE_DE_DESTACADOS }));
+    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
+    ponerDatos(client, claveDelTotalDePersonas, sobreDeTotal(db.colaboradoras));
   },
   // La plataforma recién estrenada: ni proyectos ni personas, y las cifras dicen cero
   plataformaVacia(client) {
-    client.setQueryData(
-      claveDeDestacados,
-      paginar([], { pagina: 1, limite: LIMITE_DE_DESTACADOS })
-    );
-    client.setQueryData(claveDelTotalDeProyectos, sobreDeTotal([]));
-    client.setQueryData(claveDelTotalDePersonas, sobreDeTotal([]));
+    ponerDatos(client, claveDeDestacados, paginar([], { pagina: 1, limite: LIMITE_DE_DESTACADOS }));
+    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal([]));
+    ponerDatos(client, claveDelTotalDePersonas, sobreDeTotal([]));
   },
-  cargando() {},
+  cargando(client) {
+    for (const clave of CLAVES) ponerCargando(client, clave);
+  },
   errorDeRed(client) {
-    for (const clave of CLAVES) ponerError(client, clave, errorDeRed());
+    for (const clave of CLAVES) ponerError(client, clave, errorDeMuestra.red());
   },
   sinPermiso(client) {
-    for (const clave of CLAVES) ponerError(client, clave, error(403, CodigoDeError.SIN_PERMISO));
+    for (const clave of CLAVES) ponerError(client, clave, errorDeMuestra.sinPermiso());
   },
   noExiste(client) {
-    for (const clave of CLAVES) ponerError(client, clave, error(404, CodigoDeError.NO_ENCONTRADO));
+    for (const clave of CLAVES) ponerError(client, clave, errorDeMuestra.noEncontrado());
   },
   // Falla solo la cifra de personas: la de proyectos y los destacados se ven
   falloUnaCifra(client) {
-    client.setQueryData(claveDeDestacados, destacados());
-    client.setQueryData(claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
-    ponerError(client, claveDelTotalDePersonas, errorDeRed());
+    ponerDatos(client, claveDeDestacados, destacados());
+    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
+    ponerError(client, claveDelTotalDePersonas, errorDeMuestra.red());
   },
 };
 
-function armarCliente(escenario) {
-  // Sin consultas automáticas ni reintentos: la caché es la que armó el escenario. Sin vencimiento ni recolección,
-  // para que no cambie sola mientras alguien mira la variante.
-  const client = crearQueryClient({
-    defaultOptions: {
-      queries: { enabled: false, retry: false, staleTime: Infinity, gcTime: Infinity },
-    },
-  });
-  ESCENARIOS[escenario](client);
-  return client;
-}
-
 const sesionDe = (rol, nombre) => ({ ...usuarios.find((u) => u.rol === rol), nombre });
 
-/**
- * La portada en un escenario. El título baja a <h3>: la vista de /catalogo ya tiene su <h1> y un <h2> por variante.
- * Cada montaje arma su propia caché, así las variantes no se pisan.
- */
+/** La portada en un escenario, tal como va en la app (ruta «/»): sin props de muestra. */
 function Muestra({ escenario, usuario = null }) {
-  const [client] = useState(() => armarCliente(escenario));
   return (
-    <ProveedorDeConsultas client={client}>
-      <SesionProvider usuario={usuario}>
-        <Landing nivelTitulo={3} />
-      </SesionProvider>
-    </ProveedorDeConsultas>
+    <MuestraDePantalla ruta="/" usuario={usuario} red={false} preparar={ESCENARIOS[escenario]}>
+      <Landing />
+    </MuestraDePantalla>
   );
 }
 

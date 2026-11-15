@@ -412,12 +412,16 @@ describe('vista de estados de /catalogo', () => {
       renderConQuery(<RouterProvider router={router} />);
 
       await ESPERADO[nombre]();
-      // La portada se dibuja entera, con su título (que en /catalogo baja a <h3>)
+      // La portada se dibuja entera, con su título: el <h1> de la app baja a <h3> dentro de la muestra (la vista
+      // ya tiene su <h1> y un <h2> por variante) y las secciones, a <h4>
       expect(
         screen.getByRole('heading', {
+          level: 3,
           name: 'Una red que junta causas con quienes saben programar.',
         })
       ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 4, name: 'Búsquedas abiertas' })).toBeVisible();
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
       server.events.removeAllListeners();
       expect(pedidos).toEqual([]);
     }
