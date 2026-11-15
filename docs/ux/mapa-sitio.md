@@ -367,7 +367,7 @@ Por el menú «Crear cuenta» se suma el clic de elegir el rol (Elegir rol → R
 | 17  | Rechazar una postulación             | Inicio del colectivo          | Mis proyectos → Postulaciones recibidas → Diálogo: rechazar postulación → Aviso: postulación rechazada                       | 3     | 3 (L) | Sí     |
 | 18  | Crear y publicar un proyecto         | Inicio del colectivo          | Mis proyectos → Nuevo proyecto (paso 1 de 3) → Nuevo proyecto (paso 2 de 3) → Nuevo proyecto (paso 3 de 3) → Mis proyectos   | 4     | 4 (L) | Sí     |
 | 19  | Buscar colaboradoras por habilidad   | Inicio del colectivo          | Mis proyectos → Buscar colaboradoras → Chip Habilidades abierto → Colaboradoras filtradas                                    | 3     | 3 (L) | Sí     |
-| 20  | Enviar un mensaje a una colaboradora | Inicio del colectivo          | Mis proyectos → Buscar colaboradoras → Enviar mensaje (desde la tarjeta, decisión 45) → Aviso: mensaje enviado               | 3     | 3 (P) | Sí     |
+| 20  | Enviar un mensaje a una colaboradora | Inicio del colectivo          | Mis proyectos → Buscar colaboradoras → Enviar mensaje (desde la tarjeta, decisión 45) → Aviso: mensaje enviado               | 3     | 3 (G) | Sí     |
 | 21  | Ver los contactos del equipo         | Inicio del colectivo          | Mis proyectos → Postulaciones recibidas → Equipo y contactos                                                                 | 2     | 3 (G) | Sí     |
 | 22  | Desasociar a una persona del equipo  | Inicio del colectivo          | Mis proyectos → Postulaciones recibidas → Equipo y contactos → Diálogo: desasociar del proyecto → Aviso: persona desasociada | 4     | 4 (P) | Sí     |
 | 23  | Editar los datos de mi organización  | Cualquier pantalla con sesión | Mis proyectos → Menú de cuenta → Mi organización                                                                             | 2     | 3 (G) | Sí     |
@@ -383,7 +383,7 @@ Por el menú «Crear cuenta» se suma el clic de elegir el rol (Elegir rol → R
 
 La sección 7 de los [lineamientos](lineamientos-maqueta-iteracion-2.md#7-arquitectura-de-la-información) ya tiene estos topes (decisión de Nico del 14/11).
 
-Las otras tareas con tope P no están en los lineamientos. Crear una cuenta y postularse sin haber ingresado se hacen una sola vez. Desasociar a una persona es secundaria y suma un clic de confirmación. Enviar un mensaje, desde la tarjeta (decisión 45), llega a la pantalla del mensaje en 2 clics y el envío es el tercero, así que su tope baja a 3 (P).
+Las otras tareas con tope P no están en los lineamientos. Crear una cuenta y postularse sin haber ingresado se hacen una sola vez. Desasociar a una persona es secundaria y suma un clic de confirmación. Enviar un mensaje dejó de tener tope P: desde la tarjeta (decisión 45) llega a la pantalla del mensaje en 2 clics y el envío es el tercero, así que entra en el tope general de 3 (G).
 
 ### Profundidad
 
