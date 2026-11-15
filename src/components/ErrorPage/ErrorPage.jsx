@@ -24,7 +24,7 @@ const TIPOS = {
  * Página de error: qué pasó y un camino de vuelta (lineamientos, secciones 3 y 4).
  * Es una página: ErrorPage pone el `<h1>` y, al montarse, le da el foco (con tabindex="-1") para que cambiar a
  * esta pantalla se anuncie y quien navega con teclado siga desde el título. No incluye el `<main>`: va dentro del
- * de la página. Los enlaces son de react-router-dom: tiene que estar dentro de un Router.
+ * `<main>` de la página. Los enlaces son de react-router-dom: tiene que estar dentro de un Router.
  *
  * Props:
  * - `tipo`: qué pasó.

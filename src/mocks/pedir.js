@@ -3,7 +3,7 @@
  * (`cuerpo` es el JSON, o null si no hay cuerpo, como en el 204).
  *
  * @example
- *   const { status, cuerpo } = await pedir('POST', '/api/proyectos/ID/postulaciones', { perfilId: ID.perfil.x });
+ *   const { status, cuerpo } = await pedir('POST', '/api/proyectos/ID/postulaciones', { perfilId: ID.perfil.turnosFrontend });
  */
 export async function pedir(metodo, ruta, cuerpo) {
   const respuesta = await fetch(ruta, {

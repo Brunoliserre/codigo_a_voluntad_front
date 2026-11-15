@@ -43,7 +43,7 @@ const enlaceDeContacto = (medio) => {
  *   de Nico del 14/11 (decisión 27), no una propuesta.)
  * - Anónima pendiente: «Postulación anónima N», sin nombre ni enlace, aunque el DTO trajera `colaboradora`: la
  *   tarjeta no lo muestra, así un cambio del backend para las no anónimas no filtra el nombre de una anónima.
- *   N es la numeración propia de cada perfil (decisión 8, ver nombreAnonima.js); las que tienen nombre no llevan.
+ *   N es la numeración propia de cada perfil (decisión 34, ver nombreAnonima.js); las que tienen nombre no llevan.
  * - Anónima ya aceptada: el colectivo dueño ve el nombre (el backend lo devuelve en `colaboradora`) y una nota
  *   dice que en la página pública aparece como «Persona anónima».
  * - El contacto se muestra solo si la postulación está ACEPTADA y la pantalla pasa `contacto`.
@@ -60,7 +60,7 @@ const enlaceDeContacto = (medio) => {
  *                 perfil { descripcion }, colaboradora { id, nombreVisible } | null,
  *                 postulante { habilidades, presentacion }.
  * - `numeroAnonima` el N de «Postulación anónima N». Lo calcula la pantalla: numeración propia de cada perfil,
- *                 por orden de llegada (decisión 8). Solo para las anónimas.
+ *                 por orden de llegada (decisiones 34 y 17). Solo para las anónimas.
  * - `contacto`    el DTO de GET /api/colaboradoras/:id/contacto ({ medioPreferido, mediosDeContacto }). Solo se
  *                 muestra con la postulación aceptada.
  * - `onAceptar(postulacion)`, `onRechazar(postulacion)` callbacks de las acciones. Sin callback no hay botón.

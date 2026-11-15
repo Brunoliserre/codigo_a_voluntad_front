@@ -96,7 +96,7 @@ function rotuloDelChip(etiqueta, elegidas) {
  * Dónde se abren las opciones (`modo`):
  * - 'auto' (por defecto): se decide con matchMedia('(min-width: 48em)'), el quiebre --medida-quiebre-medio, y se
  *   recalcula al cambiar el ancho. Desde 48em, desplegable liviano debajo del chip (Radix Popover, lineamientos 3:
- *   «desplegable liviano para filtros»); por debajo, hoja inferior (BottomSheet, Radix Dialog; decisión 11). Sin
+ *   «desplegable liviano, para menús, filtros y ayudas»); por debajo, hoja inferior (BottomSheet, Radix Dialog; decisión 11). Sin
  *   matchMedia (jsdom) se usa la hoja, que entra en cualquier ancho.
  * - 'desplegable' o 'hoja': fuerza uno (tests, /catalogo).
  *

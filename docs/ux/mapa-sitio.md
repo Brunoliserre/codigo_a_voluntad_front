@@ -35,7 +35,7 @@ Fuentes: las decisiones D1 a D30 del [backlog](../backlog-nico.md#2-decisiones-d
 - **Flecha punteada:** cero clics. Pasa sola: una redirección o una página de error.
 - **Colores:** azul, público. Verde, persona colaboradora. Naranja, colectivo. Violeta, compartido con sesión. Gris, errores. Amarillo, navegación. El color acompaña: el título de cada recuadro dice lo mismo.
 
-No se dibujan los pasos del registro (`?paso=N`, con su «Atrás») ni los filtros: viajan en la query string (U9). Tampoco se dibujan los extras de varios usuarios por colectivo y mapa. Si entran, se agregan acá con su ruta. Los mensajes enviados del colectivo tampoco se dibujan: son un extra P2 y, si entran, se agregan acá.
+No se dibujan las flechas de «Atrás» entre los pasos del registro (cada paso va en `?paso=N`) ni los filtros, que viajan en la query string (U9). Tampoco se dibujan los extras de varios usuarios por colectivo y mapa. Si entran, se agregan acá con su ruta. Los mensajes enviados del colectivo tampoco se dibujan: son un extra P2 y, si entran, se agregan acá.
 
 ## Diagrama
 
