@@ -3,6 +3,7 @@ import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { useTotalDeColaboradoras } from '../../api/colaboradoras.js';
 import { useTotalDeProyectos } from '../../api/proyectos.js';
 import { numero, plural } from '../../lib/formato.js';
+import { fraseDeLaPortada } from './fraseDeLaPortada.js';
 import LandingSection from './LandingSection.jsx';
 import styles from './PlatformFigures.module.css';
 
@@ -60,7 +61,7 @@ export default function PlatformFigures() {
               onReintentar={() => fallidas.forEach((consulta) => consulta.refetch())}
               reintentando={fallidas.some((consulta) => consulta.isFetching)}
             >
-              {fallidas[0].error?.frase}
+              {fraseDeLaPortada(fallidas[0].error)}
             </Banner>
           </div>
         )}

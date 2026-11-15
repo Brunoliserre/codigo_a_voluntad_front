@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import { useProyectos } from '../../api/proyectos.js';
 import { FILTROS_DE_DESTACADOS, LIMITE_DE_DESTACADOS } from './destacados.js';
+import { fraseDeLaPortada } from './fraseDeLaPortada.js';
 import LandingSection from './LandingSection.jsx';
 import styles from './FeaturedProjects.module.css';
 
@@ -49,7 +50,7 @@ export default function FeaturedProjects() {
             onReintentar={() => refetch()}
             reintentando={isFetching}
           >
-            {error?.frase}
+            {fraseDeLaPortada(error)}
           </Banner>
         )}
         {vacio && (

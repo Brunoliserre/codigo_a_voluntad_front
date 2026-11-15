@@ -1,11 +1,12 @@
-/* Portado de .estado-pagina y .vacio de la maqueta Huerta (estilos.css). Los enlaces de acción son Button. */
+/* Portado de .estado-pagina y .vacio de la maqueta Huerta (estilos.css). Los enlaces de acción son Button.
+   Todo el bloque va alineado a la izquierda en todos los anchos (lineamientos 6.2); la descripción no pasa de 65ch. */
 .pagina {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: var(--esp-3);
   padding: var(--esp-6) var(--esp-4);
   margin-block: var(--esp-6) var(--esp-7);
-  text-align: center;
+  text-align: left;
   background: var(--color-superficie);
   border-radius: var(--radio-grande);
   box-shadow: var(--sombra);
@@ -35,6 +36,8 @@
 
 .descripcion {
   margin: 0;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
   color: var(--color-texto-suave);
   font-size: var(--texto-grande);
 }
@@ -42,7 +45,7 @@
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--esp-2);
   margin-top: var(--esp-2);
 }

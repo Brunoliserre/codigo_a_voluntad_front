@@ -42,8 +42,8 @@ export default function ProjectSearch({ conAyuda = false }) {
         maxLength={100}
         ayuda={
           conAyuda
-            ? 'Buscamos en el título y la descripción de los proyectos. No hace falta cuenta para mirar.'
-            : 'Buscamos en el título y la descripción de los proyectos.'
+            ? 'Se busca en el título y la descripción de cada proyecto. No hace falta cuenta para mirar.'
+            : 'Se busca en el título y la descripción de cada proyecto.'
         }
       />
       <Button type="submit" variante="principal" anchoCompleto>
