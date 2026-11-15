@@ -42,6 +42,10 @@ export const claves = Object.freeze({
       consulta,
     ],
   }),
+  catalogos: Object.freeze({
+    habilidades: () => ['catalogos', 'habilidades'],
+    provincias: () => ['catalogos', 'provincias'],
+  }),
   mensajes: Object.freeze({
     todo: () => ['mensajes'],
     deColaboradora: (colaboradoraId) => ['mensajes', colaboradoraId],
