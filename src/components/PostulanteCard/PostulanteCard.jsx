@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../Button/Button.jsx';
+import SkillList from '../SkillList/SkillList.jsx';
 import StatusPill from '../StatusPill/StatusPill.jsx';
 import {
   EstadoColaboracion,
@@ -236,15 +237,7 @@ export default function PostulanteCard({
         </p>
       ) : null}
 
-      {habilidades.length > 0 ? (
-        <ul className={styles.habilidades} aria-label={`Habilidades de ${quien}`}>
-          {habilidades.map((habilidad) => (
-            <li key={habilidad.id} className={styles.habilidad}>
-              {habilidad.titulo}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <SkillList nombre={`Habilidades de ${quien}`} habilidades={habilidades} />
 
       {presentacion ? (
         <blockquote className={styles.presentacion}>

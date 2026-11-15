@@ -1,0 +1,62 @@
+/* Lista de habilidades como chips estáticos (D30). Solo tokens (D17).
+   Son texto, no controles: sin hover, sin cursor de mano y sin foco propio. La requerida lleva contorno continuo y la
+   opcional punteado, así no se distinguen solo por el color (lineamientos 6). */
+
+.bloque {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.rotulo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-medio);
+}
+
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip,
+.mas {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.chip {
+  padding: var(--pildora-relleno-bloque) var(--esp-3);
+  border-radius: var(--radio-pildora);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
+  font-size: var(--texto-chico);
+}
+
+/* Opcional: el mismo chip con el contorno punteado. El contorno va hacia adentro para que mida lo mismo. */
+.lista[data-tipo='opcional'] .chip {
+  box-shadow: none;
+  outline: var(--borde-fino) dashed var(--color-borde);
+  outline-offset: calc(-1 * var(--borde-fino));
+}
+
+/* «… y N más»: texto, sin contorno, alineado con el texto de los chips. */
+.mas {
+  padding: var(--pildora-relleno-bloque) var(--esp-1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.normal .chip,
+.normal .mas {
+  font-size: var(--texto-base);
+}
+
+.normal .chip {
+  padding: var(--esp-1) var(--esp-4);
+}

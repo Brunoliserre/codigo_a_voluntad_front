@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import AvanceProyecto from '../AvanceProyecto/AvanceProyecto.jsx';
 import CupoChip from '../CupoChip/CupoChip.jsx';
 import Icon from '../Icon/Icon.jsx';
+import SkillList from '../SkillList/SkillList.jsx';
 import StatusPill from '../StatusPill/StatusPill.jsx';
 import { EstadoProyecto, rotulo, tono } from '../../lib/enums.js';
 import { habilidadesDelProyecto, ocupadosPorPerfil, textoUbicacion } from './proyecto.js';
@@ -106,20 +107,7 @@ export default function ProjectCard({
         />
       </p>
 
-      {habilidades.length > 0 ? (
-        <div className={styles.bloque}>
-          <p className={styles.rotulo} id={`${idTitulo}-habilidades`}>
-            Habilidades que busca
-          </p>
-          <ul className={styles.habilidades} aria-labelledby={`${idTitulo}-habilidades`}>
-            {habilidades.map((titulo) => (
-              <li key={titulo} className={styles.habilidad}>
-                {titulo}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <SkillList rotulo="Habilidades que busca" habilidades={habilidades} />
 
       {proyecto.aceptaPostulaciones && perfiles.length > 0 && !todoCompleto ? (
         <div className={styles.bloque}>

@@ -84,7 +84,6 @@
   font-weight: var(--peso-medio);
 }
 
-.habilidades,
 .cupos {
   display: flex;
   flex-wrap: wrap;
@@ -96,14 +95,6 @@
 
 .cupos > li {
   max-width: 100%;
-}
-
-.habilidad {
-  max-width: 100%;
-  padding: var(--pildora-relleno-bloque) var(--esp-3);
-  border-radius: var(--radio-pildora);
-  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
-  font-size: var(--texto-chico);
 }
 
 .motivo {
