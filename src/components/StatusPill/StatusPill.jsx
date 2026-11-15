@@ -11,7 +11,8 @@ const TONOS = ['neutro', 'positivo', 'atencion', 'negativo', 'informativo'];
  * - `texto` (string, obligatorio): lo que se lee, p. ej. «Pendiente». Siempre en palabras, sin códigos crudos.
  * - `tono` ('neutro' | 'positivo' | 'atencion' | 'negativo' | 'informativo', por defecto 'neutro'): el color.
  *   Referencia: positivo = aceptada, abierta, cumplido; atencion = pendiente; negativo = rechazada, error;
- *   neutro = cerrada, retirada, finalizado; informativo = avisos sin juicio, como «2 sin leer».
+ *   neutro = cerrada, retirada; informativo (azul, decisión 42) = estados sin juicio, como proyecto o
+ *   colaboración finalizados, o avisos como «2 sin leer».
  *   Un tono desconocido cae en 'neutro'.
  * - `icono` (nodo, opcional): una forma que refuerza el texto (p. ej. una tilde). Es decorativo: va oculto a lectores
  *   de pantalla, así que el texto tiene que decirlo todo.

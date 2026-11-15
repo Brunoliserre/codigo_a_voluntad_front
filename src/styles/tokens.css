@@ -45,6 +45,9 @@
   --color-foco: light-dark(#176b5c, var(--mostaza));
   --color-exito: light-dark(#176b5c, #6fcbb6);
   --color-exito-fondo: light-dark(#dcefe8, #1d3a32);
+  /* decisión 42: tono «informativo» de StatusPill, azul para no confundirse con el verde de positivo ni con
+     el amarillo de atención. 6,84:1 sobre blanco y 8,37:1 sobre la superficie oscura. */
+  --color-informativo: light-dark(#1f5f8b, #8ec3ea);
   --color-advertencia: light-dark(#8a5b00, var(--mostaza));
   --color-advertencia-fondo: light-dark(#fbf0cf, #3a3012);
   --color-error: light-dark(#b3261e, #ff8a7a);

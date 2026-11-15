@@ -126,12 +126,14 @@
 
 /* ---------- Estados ---------- */
 
-/* Deshabilitado: se ve inactivo y con contorno fino, sin depender solo del color. */
+/* Deshabilitado: se ve inactivo con borde punteado (decisión 43, como la flecha inactiva de Pagination), así no se
+   confunde con la variante de contorno y no depende solo del color. */
 .boton:disabled,
 .boton[aria-disabled='true']:not([aria-busy='true']) {
   --boton-fondo: var(--color-superficie-alt);
   --boton-texto: var(--color-texto-suave);
-  --boton-sombra: inset 0 0 0 var(--borde-fino) var(--color-borde-control);
+  --boton-sombra: none;
+  border: var(--borde-fino) dashed var(--color-borde-control);
   cursor: not-allowed;
 }
 

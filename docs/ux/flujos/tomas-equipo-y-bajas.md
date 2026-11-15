@@ -30,7 +30,7 @@ Todos bajo `/api`, como en los mocks (`src/mocks/escenarios.js`).
 
 - **Qué hace la baja** (`colaboracion.service.js`, `desanotar`): alcanza a **todo lo que la persona tiene en pie en el proyecto**. Las aceptadas pasan a FINALIZADA y las pendientes a otros perfiles, a CANCELADA. Libera el lugar del cupo y corta el acceso al contacto. Después, la persona no puede volver a postularse a ese proyecto.
 - **El motivo** es opcional. Lo ve la otra parte (`motivoBaja` en las dos vistas) y no sale en lo público (`desdePublica` lo borra).
-- **409, tres causas** que hoy solo se distinguen por el texto (X-03): ya no está aceptada (la otra parte dio la baja antes); el proyecto está finalizado; las colaboraciones cambiaron mientras tanto. Hoy no traen `codigo` (X-03 abierto). Regla común a todas las fichas: sin `codigo`, el 409 muestra `FRASES.CONFLICTO_SIN_CODIGO` y se vuelve a pedir la lista; con `codigo`, la frase de ese código (abajo).
+- **409, tres causas** que hoy solo se distinguen por el texto (X-03): ya no está aceptada (la otra parte dio la baja antes); el proyecto está finalizado; las colaboraciones cambiaron mientras tanto. Hoy no traen `codigo` (X-03 abierto). Regla común a todas las fichas: sin `codigo`, el 409 muestra `FRASES.CONFLICTO_SIN_CODIGO` y la lista se vuelve a pedir al tocar «Volver a la lista»; con `codigo`, la frase de ese código (abajo).
 - **X-07 resuelto** (PR #45): al finalizar el proyecto, las aceptadas pasan a FINALIZADA con `bajaPor: 'CIERRE_DEL_PROYECTO'`. Ya no hay baja posible y se pierde el acceso al contacto.
 - **X-01 resuelto:** `GET /colaboraciones` devuelve solo ACEPTADA y FINALIZADA. Estas pantallas no lo usan.
 - No hay endpoint para que la persona vea el contacto del colectivo: Mis colaboraciones no lo ofrece.
