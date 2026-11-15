@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router-dom';
+import { delay, http, HttpResponse } from 'msw';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
 import { entrarComo, escenarios, fixtures, ID } from '../../mocks';
@@ -22,6 +22,24 @@ function montar({ usuario, ruta = '/mensajes' } = {}) {
     </MemoryRouter>,
     { usuario }
   );
+}
+
+// Con el router de datos, para mirar la URL después de una corrección de página
+function montarConRouter({ usuario, ruta = '/mensajes' } = {}) {
+  const router = createMemoryRouter([{ path: '/mensajes', element: <Inbox /> }], {
+    initialEntries: [ruta],
+  });
+  renderConQuery(<RouterProvider router={router} />, { usuario });
+  return router;
+}
+
+// Cuenta los PATCH de marcar leído por id de mensaje
+function contarPatches() {
+  const patches = [];
+  server.events.on('request:start', ({ request }) => {
+    if (request.method === 'PATCH') patches.push(new URL(request.url).pathname.split('/').pop());
+  });
+  return patches;
 }
 
 const tituloDeProyecto = (id) => fixtures.proyectos.find((p) => p.id === id).titulo;
@@ -257,5 +275,122 @@ describe('Bandeja', () => {
     expect(screen.getByText('Mostrando 11 a 12 de 12 mensajes')).toBeInTheDocument();
     expect(await screen.findByText('No tenés mensajes sin leer')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Paginación' })).toBeInTheDocument();
+  });
+
+  test('sin mensajes y con ?pagina=5 se corrige la URL a la primera página y se ve el vacío', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.vacio(RUTA_LISTA));
+    const router = montarConRouter({ usuario, ruta: '/mensajes?pagina=5' });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no recibiste mensajes' })
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+    // La corrección reemplaza la entrada: no suma una al historial
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  test('más allá de la última página la URL pasa a la última y conserva el resto de la query', async () => {
+    const usuario = entrarComo('colaboradora');
+    const router = montarConRouter({ usuario, ruta: '/mensajes?pagina=9&otro=x' });
+
+    expect(await screen.findByText('Mostrando 1 a 4 de 4 mensajes')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?otro=x');
+  });
+
+  test('un 401 en otra página lleva a ingresar volviendo a esa misma página', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.sinSesion(RUTA_LISTA));
+    montar({ usuario, ruta: '/mensajes?pagina=2' });
+
+    expect(await screen.findByRole('heading', { name: 'Tu sesión venció' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ingresar de nuevo' })).toHaveAttribute(
+      'href',
+      '/ingresar?volver=%2Fmensajes%3Fpagina%3D2'
+    );
+    // El error va debajo del <h1> «Mensajes» y la pestaña sigue diciendo «Mensajes»
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(document.title).toBe('Mensajes · Código a Voluntad');
+  });
+
+  test('sin sesión en otra página, «Ingresar» vuelve a esa página', () => {
+    montar({ ruta: '/mensajes?pagina=3' });
+    expect(screen.getByRole('link', { name: 'Ingresar' })).toHaveAttribute(
+      'href',
+      '/ingresar?volver=%2Fmensajes%3Fpagina%3D3'
+    );
+  });
+
+  test('un 403 ofrece ingresar con otra cuenta volviendo a la página donde estaba', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.sinPermiso(RUTA_LISTA));
+    montar({ usuario, ruta: '/mensajes?pagina=2' });
+
+    await screen.findByRole('heading', { name: 'No tenés permiso para ver esta bandeja' });
+    expect(screen.getByRole('link', { name: 'Ingresar con otra cuenta' })).toHaveAttribute(
+      'href',
+      '/ingresar?volver=%2Fmensajes%3Fpagina%3D2'
+    );
+  });
+
+  test('abrir, cerrar y volver a abrir un mensaje mientras se marca no manda otro PATCH', async () => {
+    const usuario = entrarComo('colaboradora');
+    // El PATCH tarda: el mensaje sigue sin leer mientras tanto
+    server.use(
+      http.patch(RUTA_MENSAJE, async () => {
+        await delay(150);
+      })
+    );
+    const patches = contarPatches();
+    try {
+      montar({ usuario });
+      await screen.findByRole('list', { name: 'Mensajes recibidos' });
+      const fila = filaSinLeerDe(ID.proyecto.turnos);
+
+      await userEvent.click(fila);
+      await userEvent.click(fila);
+      await userEvent.click(fila);
+      expect(fila).toHaveAttribute('aria-expanded', 'true');
+
+      expect(await screen.findByText('1 mensaje sin leer')).toBeInTheDocument();
+      expect(patches).toEqual([ID.mensaje.anaDeComedorSinLeer]);
+    } finally {
+      server.events.removeAllListeners();
+    }
+  });
+
+  test('si se marcan dos mensajes seguidos y falla el primero, el aviso es del primero', async () => {
+    const usuario = entrarComo('colaboradora');
+    // Falla el del comedor, y tarde: con callbacks por llamada a `mutate` su error se perdía (solo corrían los
+    // del último). El de la huerta, y el reintento del comedor, responde el handler de base.
+    let fallosDelComedor = 0;
+    server.use(
+      http.patch(RUTA_MENSAJE, async ({ params }) => {
+        if (params.mensajeId !== ID.mensaje.anaDeComedorSinLeer || fallosDelComedor > 0) {
+          return undefined;
+        }
+        fallosDelComedor += 1;
+        await delay(150);
+        return HttpResponse.error();
+      })
+    );
+    montar({ usuario });
+    await screen.findByRole('list', { name: 'Mensajes recibidos' });
+
+    await userEvent.click(filaSinLeerDe(ID.proyecto.turnos));
+    await userEvent.click(filaSinLeerDe(ID.proyecto.mapaHuertas));
+
+    const aviso = await screen.findByRole('alert');
+    expect(within(aviso).getByText('No pudimos marcar el mensaje como leído')).toBeInTheDocument();
+    expect(mensajeDeAna(ID.mensaje.anaDeHuertaSinLeer).leido).toBe(true);
+    expect(mensajeDeAna(ID.mensaje.anaDeComedorSinLeer).leido).toBe(false);
+    expect(await screen.findByText('1 mensaje sin leer')).toBeInTheDocument();
+
+    // «Volver a marcar» reintenta el del comedor, no el último que se abrió
+    await userEvent.click(
+      within(aviso).getByRole('button', { name: 'Volver a marcar como leído' })
+    );
+    expect(await screen.findByText('No tenés mensajes sin leer')).toBeInTheDocument();
+    expect(mensajeDeAna(ID.mensaje.anaDeComedorSinLeer).leido).toBe(true);
   });
 });

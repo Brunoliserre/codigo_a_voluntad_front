@@ -312,6 +312,25 @@ describe('Mis postulaciones: estados', () => {
     );
   });
 
+  test('sin sesión en otra página y otro orden, «Ingresar de nuevo» vuelve con la query', async () => {
+    montar(`${RUTA}?pagina=2&orden=antiguos`, null);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tu sesión venció' })
+    ).toBeInTheDocument();
+    expect(principal().getByRole('link', { name: 'Ingresar de nuevo' })).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/mi-actividad/postulaciones?pagina=2&orden=antiguos')}`
+    );
+    expect(document.title).toBe('Sesión vencida · Código a Voluntad');
+  });
+
+  test('un error de red deja la pestaña en «Mis postulaciones»', async () => {
+    server.use(escenarios.errorDeRed(API_POSTULACIONES));
+    montar();
+    await screen.findByRole('alert');
+    expect(document.title).toBe('Mis postulaciones · Código a Voluntad');
+  });
+
   test('con la sesión de otro rol, sin permiso y sin quedar cargando', async () => {
     montar(RUTA, 'colectivo');
     expect(
@@ -372,6 +391,16 @@ describe('Mis postulaciones: paginado y orden', () => {
       })
     ).toBeInTheDocument();
     expect(router.state.location.search).toBe('?pagina=2');
+  });
+
+  test('sin postulaciones y con ?pagina=5 se corrige a la primera página y se ve el vacío', async () => {
+    server.use(escenarios.vacio(API_POSTULACIONES));
+    const router = montar(`${RUTA}?pagina=5&orden=antiguos`);
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no te postulaste a ningún proyecto' })
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?orden=antiguos');
+    expect(router.state.historyAction).toBe('REPLACE');
   });
 
   test('el orden va en la URL y la API lo recibe', async () => {

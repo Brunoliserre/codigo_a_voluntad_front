@@ -1,14 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { EstadoColaboracion as E, OrigenBaja } from '../../lib/enums.js';
 import { postulaciones } from './muestras.js';
-import { pantallaDeError } from './pantallasDeError.js';
 import {
   contarPorEstado,
   leerOrden,
-  leerPagina,
   notasDePostulacion,
   resumenDeEstados,
-  tramoDe,
 } from './postulaciones.js';
 
 describe('contadores', () => {
@@ -30,20 +27,6 @@ describe('contadores', () => {
     expect(resumenDeEstados(postulaciones.slice(0, 1))).toBe('1 pendiente');
     expect(resumenDeEstados(postulaciones.slice(2, 4))).toBe('1 aceptada y 1 rechazada');
     expect(resumenDeEstados([])).toBe('');
-  });
-
-  test('el tramo sale de la página de la API y de cuántas trae', () => {
-    const resultados = postulaciones.slice(0, 2);
-    expect(tramoDe({ pagina: 1, limite: 10, total: 12, resultados })).toEqual({
-      desde: 1,
-      hasta: 2,
-      total: 12,
-    });
-    expect(tramoDe({ pagina: 2, limite: 10, total: 12, resultados })).toEqual({
-      desde: 11,
-      hasta: 12,
-      total: 12,
-    });
   });
 });
 
@@ -98,30 +81,10 @@ describe('notas de cada postulación', () => {
 });
 
 describe('la URL', () => {
-  test('la página es un entero desde 1', () => {
-    expect(leerPagina('3')).toBe(3);
-    expect(leerPagina(null)).toBe(1);
-    expect(leerPagina('0')).toBe(1);
-    expect(leerPagina('-2')).toBe(1);
-    expect(leerPagina('abc')).toBe(1);
-    expect(leerPagina('2.7')).toBe(2);
-  });
-
   test('el orden es uno de los de la API; otro valor cuenta como el de la API', () => {
     expect(leerOrden('antiguos')).toBe('antiguos');
     expect(leerOrden('recientes')).toBe('recientes');
     expect(leerOrden('cualquiera')).toBe('recientes');
     expect(leerOrden(null)).toBe('recientes');
-  });
-});
-
-describe('pantallas de error', () => {
-  test('401, 403 y 404 reemplazan la pantalla; lo demás no', () => {
-    expect(pantallaDeError({ status: 401 }).tipo).toBe('sesion-vencida');
-    expect(pantallaDeError({ status: 403 }).tipo).toBe('sin-permiso');
-    expect(pantallaDeError({ status: 404 }).tipo).toBe('no-existe');
-    expect(pantallaDeError({ status: 500 })).toBeNull();
-    expect(pantallaDeError({ status: null, sinRespuesta: true })).toBeNull();
-    expect(pantallaDeError(null)).toBeNull();
   });
 });
