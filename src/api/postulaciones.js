@@ -48,7 +48,7 @@ export function usePostulacionesPropias(filtros = {}, opciones = {}) {
     queryKey: claves.postulaciones.listado(colaboradoraId, consulta),
     queryFn: async ({ signal }) =>
       (
-        await api.get(`/colaboradoras/${colaboradoraId}/postulaciones`, {
+        await api.get(`/colaboradoras/${encodeURIComponent(colaboradoraId)}/postulaciones`, {
           params: consulta,
           signal,
         })
@@ -94,22 +94,28 @@ function useMutacionDePostulacion(pedir) {
 /** `mutate({ proyectoId, perfilId, anonima = false })`. Devuelve la colaboración creada (PENDIENTE). */
 export const usePostular = () =>
   useMutacionDePostulacion((_colaboradoraId, { proyectoId, perfilId, anonima = false }) =>
-    api.post(`/proyectos/${proyectoId}/postulaciones`, { perfilId, anonima })
+    api.post(`/proyectos/${encodeURIComponent(proyectoId)}/postulaciones`, { perfilId, anonima })
   );
 
 /** `mutate({ postulacionId, proyectoId? })`: retira una postulación PENDIENTE (queda CANCELADA). */
 export const useRetirarPostulacion = () =>
   useMutacionDePostulacion((colaboradoraId, { postulacionId }) =>
-    api.patch(`/colaboradoras/${colaboradoraId}/postulaciones/${postulacionId}`, {
-      estado: EstadoColaboracion.CANCELADA,
-    })
+    api.patch(
+      `/colaboradoras/${encodeURIComponent(colaboradoraId)}/postulaciones/${encodeURIComponent(postulacionId)}`,
+      {
+        estado: EstadoColaboracion.CANCELADA,
+      }
+    )
   );
 
 /** `mutate({ postulacionId, proyectoId?, motivo? })`: deja una colaboración ACEPTADA (queda FINALIZADA). */
 export const useDarseDeBaja = () =>
   useMutacionDePostulacion((colaboradoraId, { postulacionId, motivo }) =>
-    api.patch(`/colaboradoras/${colaboradoraId}/postulaciones/${postulacionId}`, {
-      estado: EstadoColaboracion.FINALIZADA,
-      ...(motivo?.trim() ? { motivo: motivo.trim() } : {}),
-    })
+    api.patch(
+      `/colaboradoras/${encodeURIComponent(colaboradoraId)}/postulaciones/${encodeURIComponent(postulacionId)}`,
+      {
+        estado: EstadoColaboracion.FINALIZADA,
+        ...(motivo?.trim() ? { motivo: motivo.trim() } : {}),
+      }
+    )
   );

@@ -36,7 +36,12 @@ import {
 const FILTROS_DE_MENSAJES = Object.freeze(['leido', ...PAGINACION_Y_ORDEN]);
 
 const pedirMensajes = async (colaboradoraId, consulta, signal) =>
-  (await api.get(`/colaboradoras/${colaboradoraId}/mensajes`, { params: consulta, signal })).data;
+  (
+    await api.get(`/colaboradoras/${encodeURIComponent(colaboradoraId)}/mensajes`, {
+      params: consulta,
+      signal,
+    })
+  ).data;
 
 export function useMensajes(filtros = {}, opciones = {}) {
   const colaboradoraId = useColaboradoraId();
@@ -73,8 +78,12 @@ export function useMarcarLeido() {
   return useMutation({
     mutationFn: async ({ mensajeId, leido = true }) => {
       if (!colaboradoraId) throw errorSinSesion();
-      return (await api.patch(`/colaboradoras/${colaboradoraId}/mensajes/${mensajeId}`, { leido }))
-        .data;
+      return (
+        await api.patch(
+          `/colaboradoras/${encodeURIComponent(colaboradoraId)}/mensajes/${encodeURIComponent(mensajeId)}`,
+          { leido }
+        )
+      ).data;
     },
     onSettled: () =>
       colaboradoraId
