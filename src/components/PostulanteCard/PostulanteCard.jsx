@@ -11,7 +11,7 @@ const NIVELES = [3, 4, 5];
 
 // Cómo se ofrece cada medio (decisión 33, 14/11). EMAIL: la dirección es el enlace. WhatsApp y SMS: un enlace que
 // dice qué hace («Abrir WhatsApp», «Mandar un SMS») y el número al lado como texto común, para poder copiarlo si
-// el enlace no abre la app. Devuelve { href, texto } o null si no hay enlace posible (el valor se ve como texto).
+// el enlace no abre la app. Devuelve { href, texto, numeroAparte } o null si no hay enlace posible (el valor se ve como texto).
 const enlaceDeContacto = (medio) => {
   const valor = medio.valor ?? '';
   if (medio.tipo === TipoMedioDeContacto.EMAIL) {
