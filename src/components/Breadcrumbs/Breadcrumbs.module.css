@@ -35,3 +35,20 @@
   font-weight: var(--peso-medio);
   overflow-wrap: anywhere;
 }
+
+/* Celular: la miga actual repite el <h1> que está justo debajo y, con un título largo, ocupaba una fila más (a 360 px
+   las migas medían 78 px en vez de 52). Se ve solo el camino de vuelta; la miga actual sigue en el árbol de
+   accesibilidad con aria-current, así el lector de pantalla oye el rastro completo. Mismo recorte que .visually-hidden. */
+@media (max-width: 47.99em) {
+  .miga:last-child:not(:first-child) {
+    position: absolute;
+    width: var(--tam-oculto);
+    height: var(--tam-oculto);
+    padding: 0;
+    margin: calc(var(--tam-oculto) * -1);
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

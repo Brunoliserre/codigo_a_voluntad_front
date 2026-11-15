@@ -199,6 +199,11 @@
   gap: var(--esp-3);
 }
 
+/* Las pestañas traen 16 px de margen abajo (SectionNav) que acá se suman al gap de .plegada: alcanza con el gap. */
+.plegada > nav {
+  margin-bottom: 0;
+}
+
 @media (min-width: 64em) {
   .cabecera {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);

@@ -101,6 +101,19 @@
   }
 }
 
+/* Celular: la marca un escalón más chica y menos aire entre la marca y «Menú», para que entren en una fila desde
+   360 px (lineamientos 2: «sin sesión, cabecera de una línea con menú»). Antes medía 112 px en dos filas; en una, 60.
+   Si no entran (320 px, texto agrandado), la fila se parte como antes: no hay nowrap ni desborde. */
+@media (max-width: 47.99em) {
+  .fila {
+    column-gap: var(--esp-2);
+  }
+
+  .marca {
+    font-size: var(--escala-4);
+  }
+}
+
 /* ---------- Sin sesión: menú del celular ---------- */
 
 .menu {
