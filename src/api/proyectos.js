@@ -75,7 +75,8 @@ export function useTotalDeProyectos(filtros = {}, opciones = {}) {
 export function useProyecto(id, opciones = {}) {
   return useQuery({
     queryKey: claves.proyectos.detalle(id),
-    queryFn: async ({ signal }) => (await api.get(`/proyectos/${id}`, { signal })).data,
+    queryFn: async ({ signal }) =>
+      (await api.get(`/proyectos/${encodeURIComponent(id)}`, { signal })).data,
     enabled: Boolean(id),
     ...opciones,
   });

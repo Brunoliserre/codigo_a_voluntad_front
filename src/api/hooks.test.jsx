@@ -30,6 +30,20 @@ function espiar(ruta, metodo = 'get') {
   return pedidos;
 }
 
+const ID_MALICIOSO = '../habilidades';
+const ID_CODIFICADO = '..%2Fhabilidades';
+
+/** Rutas (pathname crudo) de cada pedido a `ruta` sin responder: sirve para ver cómo viaja el id. */
+function espiarRutas(ruta, metodo = 'get') {
+  const rutas = [];
+  server.use(
+    http[metodo](ruta, ({ request }) => {
+      rutas.push(new URL(request.url).pathname);
+    })
+  );
+  return rutas;
+}
+
 const CODIGO_REACT = fixtures.habilidades.find((h) => h.id === ID.habilidad.react).codigo;
 
 describe('proyectos', () => {
@@ -294,5 +308,59 @@ describe('ProveedorDeConsultas', () => {
     expect(
       await screen.findByText(`${fixtures.colaboradoras.length} personas`)
     ).toBeInTheDocument();
+  });
+});
+
+describe('ids en la ruta', () => {
+  test('el detalle del proyecto codifica el id: "../habilidades" no pide /api/habilidades', async () => {
+    const proyectos = espiarRutas('/api/proyectos/:id');
+    const habilidades = espiarRutas('/api/habilidades');
+    const { result } = renderHookConQuery(() => useProyecto(ID_MALICIOSO));
+    await waitFor(() => expect(proyectos).toHaveLength(1));
+    expect(proyectos[0]).toBe(`/api/proyectos/${ID_CODIFICADO}`);
+    expect(habilidades).toHaveLength(0);
+    expect(result.current.data).toBeUndefined();
+  });
+
+  test('postular codifica el id del proyecto', async () => {
+    const usuario = entrarComo('colaboradora');
+    const postulaciones = espiarRutas('/api/proyectos/:id/postulaciones', 'post');
+    const habilidades = espiarRutas('/api/habilidades', 'post');
+    const { result } = renderHookConQuery(() => usePostular(), { usuario });
+    await act(async () => {
+      await result.current
+        .mutateAsync({ proyectoId: ID_MALICIOSO, perfilId: ID.perfil.feriaFrontend })
+        .catch(() => undefined);
+    });
+    expect(postulaciones).toEqual([`/api/proyectos/${ID_CODIFICADO}/postulaciones`]);
+    expect(habilidades).toHaveLength(0);
+  });
+
+  test('retirarse y darse de baja codifican el id de la postulación', async () => {
+    const usuario = entrarComo('colaboradora');
+    const rutas = espiarRutas('/api/colaboradoras/:id/postulaciones/:postulacionId', 'patch');
+    const { result } = renderHookConQuery(
+      () => ({ retirar: useRetirarPostulacion(), baja: useDarseDeBaja() }),
+      { usuario }
+    );
+    await act(async () => {
+      await result.current.retirar
+        .mutateAsync({ postulacionId: ID_MALICIOSO })
+        .catch(() => undefined);
+      await result.current.baja.mutateAsync({ postulacionId: ID_MALICIOSO }).catch(() => undefined);
+    });
+    expect(rutas).toHaveLength(2);
+    for (const ruta of rutas) expect(ruta.endsWith(`/postulaciones/${ID_CODIFICADO}`)).toBe(true);
+  });
+
+  test('marcar leído codifica el id del mensaje', async () => {
+    const usuario = entrarComo('colaboradora');
+    const rutas = espiarRutas('/api/colaboradoras/:id/mensajes/:mensajeId', 'patch');
+    const { result } = renderHookConQuery(() => useMarcarLeido(), { usuario });
+    await act(async () => {
+      await result.current.mutateAsync({ mensajeId: ID_MALICIOSO }).catch(() => undefined);
+    });
+    expect(rutas).toHaveLength(1);
+    expect(rutas[0].endsWith(`/mensajes/${ID_CODIFICADO}`)).toBe(true);
   });
 });
