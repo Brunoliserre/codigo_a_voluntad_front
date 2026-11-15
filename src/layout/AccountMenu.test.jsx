@@ -68,6 +68,21 @@ describe('AccountMenu', () => {
     expect(disparador).toHaveFocus();
   });
 
+  test('Tab cierra el menú abierto y deja el foco en el disparador', async () => {
+    const user = userEvent.setup();
+    montar({ usuario: colaboradora });
+    const disparador = screen.getByRole('button', { name: 'Cuenta de anadev' });
+
+    disparador.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Mi perfil' })).toHaveFocus());
+    await user.tab();
+
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(disparador).toHaveAttribute('aria-expanded', 'false');
+    expect(disparador).toHaveFocus();
+  });
+
   test('«Mi perfil» se elige con Enter y lleva a /perfil', async () => {
     const user = userEvent.setup();
     const router = montar({ usuario: colaboradora });

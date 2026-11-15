@@ -1,4 +1,5 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useSesion from '../sesion/useSesion.js';
 import { enlacesDeCuenta, nombreDe, rotuloDeRol } from './destinos.js';
@@ -10,7 +11,8 @@ import styles from './AccountMenu.module.css';
  * como «Cuenta» en la barra inferior del celular, también en la portada y en las páginas de error.
  *
  * Es un Radix DropdownMenu (D18): el disparador es un <button>; Enter, Espacio o flecha abajo lo abren con el foco en
- * la primera opción; las flechas recorren las opciones; Esc lo cierra y devuelve el foco al disparador.
+ * la primera opción; las flechas recorren las opciones; Esc lo cierra y devuelve el foco al disparador. Tab también lo
+ * cierra con el foco en el disparador (patrón de menú de WAI-ARIA): Radix, solo, anula Tab con el menú abierto.
  * Opciones: el nombre y el rol de la cuenta (rótulo, no se elige), «Mi perfil» (persona colaboradora) o
  * «Mi organización» (colectivo) y «Salir». «Salir» llama a `salir()` de la sesión y, cuando termina, lleva a la
  * portada.
@@ -31,6 +33,7 @@ import styles from './AccountMenu.module.css';
 export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
   const { usuario, salir } = useSesion();
   const navigate = useNavigate();
+  const [abierto, setAbierto] = useState(false);
   if (!usuario) return null;
 
   const nombre = nombreDe(usuario);
@@ -41,8 +44,12 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
     navigate('/');
   }
 
+  function alTeclearEnMenu(evento) {
+    if (evento.key === 'Tab') setAbierto(false);
+  }
+
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root open={abierto} onOpenChange={setAbierto}>
       <DropdownMenu.Trigger
         className={
           enBarra
@@ -69,7 +76,12 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
         )}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className={styles.menu} side={enBarra ? 'top' : 'bottom'} align="end">
+        <DropdownMenu.Content
+          className={styles.menu}
+          side={enBarra ? 'top' : 'bottom'}
+          align="end"
+          onKeyDown={alTeclearEnMenu}
+        >
           <DropdownMenu.Label className={styles.rotulo}>
             <span className={styles.rotuloNombre}>{nombre}</span>
             <span className={styles.rotuloRol}>{rotuloDeRol(usuario.rol)}</span>

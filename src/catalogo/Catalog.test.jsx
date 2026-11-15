@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
 import { rutas } from '../rutas.jsx';
@@ -33,6 +34,30 @@ describe('catálogo', () => {
       screen.getByRole('heading', { level: 2, name: 'Escala tipográfica' })
     ).toBeInTheDocument();
     expect(screen.getByText('--color-accion')).toBeInTheDocument();
+  });
+
+  test('al navegar dentro del catálogo el foco va al h1 de la vista nueva, pero no al cargar', async () => {
+    const user = userEvent.setup();
+    montar('/catalogo');
+
+    const indice = await screen.findByRole('heading', { level: 1, name: 'Catálogo' });
+    expect(indice).toHaveAttribute('tabindex', '-1');
+    expect(indice).not.toHaveFocus();
+
+    await user.click(screen.getByRole('link', { name: 'Tokens' }));
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Tokens' });
+    await waitFor(() => expect(titulo).toHaveFocus());
+
+    await user.click(screen.getByRole('link', { name: 'Catálogo' }));
+    const deVuelta = await screen.findByRole('heading', { level: 1, name: 'Catálogo' });
+    await waitFor(() => expect(deVuelta).toHaveFocus());
+  });
+
+  test('al entrar directo a una entrada el foco no se mueve', async () => {
+    montar('/catalogo/tokens');
+
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Tokens' });
+    expect(titulo).not.toHaveFocus();
   });
 
   test('un id que no existe muestra un camino de vuelta', async () => {

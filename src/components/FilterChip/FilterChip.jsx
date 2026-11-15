@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useId, useRef, useState, useSyncExternalStore } from 'react';
 import BottomSheet from '../BottomSheet/BottomSheet.jsx';
 import Button from '../Button/Button.jsx';
 import Checkbox from '../Checkbox/Checkbox.jsx';
@@ -27,6 +27,46 @@ function useModoPanel(modo = 'auto') {
   const escritorio = useSyncExternalStore(suscribirAncho, esEscritorio, () => false);
   if (modo === 'desplegable' || modo === 'hoja') return modo;
   return escritorio ? 'desplegable' : 'hoja';
+}
+
+const SELECTOR_TABULABLE = [
+  'a[href]',
+  'button',
+  'input:not([type="hidden"])',
+  'select',
+  'textarea',
+  '[tabindex]',
+  '[contenteditable="true"]',
+].join(',');
+
+/**
+ * Controles a los que llega Tab dentro de `raiz`, en orden. Deja afuera los deshabilitados, los ocultos, los de
+ * tabindex negativo y las guardas de foco de Radix; de cada grupo de botones de opción cuenta uno solo (el marcado o
+ * el primero), como hace el navegador.
+ */
+function tabulables(raiz) {
+  const grupos = new Map();
+  for (const radio of raiz.querySelectorAll('input[type="radio"][name]')) {
+    const elegido = grupos.get(radio.name);
+    if (!elegido || (radio.checked && !elegido.checked)) grupos.set(radio.name, radio);
+  }
+  return [...raiz.querySelectorAll(SELECTOR_TABULABLE)].filter(
+    (elemento) =>
+      !elemento.disabled &&
+      elemento.tabIndex >= 0 &&
+      !elemento.closest('[hidden], [inert], [data-radix-focus-guard]') &&
+      (elemento.type !== 'radio' || !elemento.name || grupos.get(elemento.name) === elemento)
+  );
+}
+
+/** El primer control tabulable que sigue a `origen` en la página, sin contar los de `excluir` (el panel). */
+function siguienteTabulable(origen, excluir) {
+  return tabulables(document.body).find(
+    (elemento) =>
+      origen.compareDocumentPosition(elemento) & Node.DOCUMENT_POSITION_FOLLOWING &&
+      !origen.contains(elemento) &&
+      !excluir?.contains(elemento)
+  );
 }
 
 /** Lo que dice el chip: el filtro solo, la opción elegida o «Filtro · N». */
@@ -62,7 +102,9 @@ function rotuloDelChip(etiqueta, elegidas) {
  *
  * Teclado y foco: el chip es un <button> con aria-expanded. Enter o Espacio lo abren y el foco va a la primera opción.
  * Esc cierra y devuelve el foco al chip; también vuelve al chip después de «Aplicar» o «Limpiar». En el desplegable,
- * tocar afuera o salir con Tab lo cierra; la hoja es modal (foco atrapado, velo, título visible).
+ * tocar afuera o salir con Tab lo cierra: Tab desde el último control lleva el foco al control que sigue al chip en la
+ * página y Shift+Tab desde el primero lo devuelve al chip (el panel va en un portal, así que el orden de Tab de la
+ * página no lo incluye); la hoja es modal (foco atrapado, velo, título visible).
  *
  * Qué se aplica: lo elegido dentro del panel es un borrador. «Aplicar» llama a `onAplicar(valores)` con la lista de
  * valores (en el orden de `opciones`) y cierra. «Limpiar» llama a `onAplicar([])` y cierra. Cerrar de otra forma (Esc,
@@ -113,6 +155,9 @@ export default function FilterChip({
   const modoPanel = useModoPanel(modo);
   const nombre = useId();
   const leyendaId = useId();
+  const chipRef = useRef(null);
+  // Al salir con Tab el foco ya se movió: que Radix no lo devuelva al chip al cerrar.
+  const salioConTab = useRef(false);
 
   const aplicados = controlado ? valores : aplicadosPropios;
   const elegidas = opciones.filter((opcion) => aplicados.includes(opcion.valor));
@@ -151,6 +196,7 @@ export default function FilterChip({
 
   const chip = (
     <button
+      ref={chipRef}
       type="button"
       className={[styles.chip, className].filter(Boolean).join(' ')}
       data-activo={elegidas.length > 0 || undefined}
@@ -225,11 +271,50 @@ export default function FilterChip({
     );
   }
 
+  /* Radix rodea el desplegable con un FocusScope en bucle: Tab desde el último control volvería al primero. Acá se
+     sale del panel antes de que lo haga. */
+  function alTeclearEnPanel(evento) {
+    if (evento.key !== 'Tab' || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    const controles = tabulables(evento.currentTarget);
+    if (controles.length === 0) return;
+    const enfocado = document.activeElement;
+    const chipActual = chipRef.current;
+    if (evento.shiftKey && enfocado === controles[0]) {
+      evento.preventDefault();
+      chipActual?.focus();
+      setAbierto(false);
+    } else if (!evento.shiftKey && enfocado === controles[controles.length - 1]) {
+      const siguiente = chipActual && siguienteTabulable(chipActual, evento.currentTarget);
+      evento.preventDefault();
+      if (siguiente) {
+        salioConTab.current = true;
+        siguiente.focus();
+      } else {
+        // No hay nada después del chip en la página: el foco vuelve al chip.
+        chipActual?.focus();
+      }
+      setAbierto(false);
+    }
+  }
+
+  function alCerrarFoco(evento) {
+    if (salioConTab.current) {
+      salioConTab.current = false;
+      evento.preventDefault();
+    }
+  }
+
   return (
     <Popover.Root open={abierto} onOpenChange={cambiarAbierto}>
       <Popover.Trigger asChild>{chip}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className={styles.panel} align="start" aria-labelledby={leyendaId}>
+        <Popover.Content
+          className={styles.panel}
+          align="start"
+          aria-labelledby={leyendaId}
+          onKeyDown={alTeclearEnPanel}
+          onCloseAutoFocus={alCerrarFoco}
+        >
           {campos}
           <div className={styles.pie}>{pie}</div>
         </Popover.Content>
