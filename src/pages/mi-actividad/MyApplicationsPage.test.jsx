@@ -408,6 +408,63 @@ describe('Mis postulaciones: paginado y orden', () => {
     expect(router.state.location.search).toBe('?pagina=2');
   });
 
+  test('?pagina=9 con 2 páginas: mientras corrige nunca se ve una lista vacía con paginación', async () => {
+    // La página corregida tarda: mientras tanto la caché muestra el sobre de la 9 como placeholder
+    let soltar;
+    const espera = new Promise((resolver) => (soltar = resolver));
+    server.use(
+      http.get(API_POSTULACIONES, async ({ request }) => {
+        const pagina = Number(new URL(request.url).searchParams.get('pagina') ?? 1);
+        if (pagina === 2) await espera;
+        return HttpResponse.json(
+          sobreDe(doce.slice((pagina - 1) * 10, pagina * 10), { pagina, total: doce.length })
+        );
+      })
+    );
+    let listaVaciaConPaginacion = false;
+    let seVioElVacio = false;
+    const observador = new MutationObserver(() => {
+      if (document.body.textContent.includes('Todavía no te postulaste a ningún proyecto'))
+        seVioElVacio = true;
+      const paginador = document.querySelector('main nav[aria-label="Paginación"]');
+      if (paginador && document.querySelectorAll('main article').length === 0) {
+        listaVaciaConPaginacion = true;
+      }
+    });
+    observador.observe(document.body, { childList: true, subtree: true });
+    try {
+      const router = montar(`${RUTA}?pagina=9`);
+      await waitFor(() => expect(router.state.location.search).toBe('?pagina=2'));
+      expect(principal().queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+      // El esqueleto ocupa la lista (su región está ocupada)
+      expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+
+      soltar();
+      expect(
+        await screen.findByRole('heading', {
+          level: 2,
+          name: 'Mostrando 11 a 12 de 12 postulaciones',
+        })
+      ).toBeInTheDocument();
+      expect(principal().getAllByRole('heading', { level: 3 })).toHaveLength(2);
+      expect(listaVaciaConPaginacion).toBe(false);
+      expect(seVioElVacio).toBe(false);
+    } finally {
+      observador.disconnect();
+    }
+  });
+
+  test('un sobre de la página pedida con total > 0 y resultados [] muestra el vacío, no se queda cargando', async () => {
+    server.use(
+      http.get(API_POSTULACIONES, () => HttpResponse.json(sobreDe([], { pagina: 1, total: 4 })))
+    );
+    montar();
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no te postulaste a ningún proyecto' })
+    ).toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
   test('sin postulaciones y con ?pagina=5 se corrige a la primera página y se ve el vacío', async () => {
     server.use(escenarios.vacio(API_POSTULACIONES));
     const router = montar(`${RUTA}?pagina=5&orden=antiguos`);

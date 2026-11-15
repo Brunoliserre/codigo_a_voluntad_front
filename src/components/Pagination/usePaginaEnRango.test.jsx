@@ -5,24 +5,31 @@ import usePaginaEnRango from './usePaginaEnRango.js';
 
 // Una pantalla mínima: el sobre lo arma la prueba a partir de la página de la URL, como lo devolvería la API (que
 // repite en `pagina` la que se le pidió). `sobreDe(pagina)` puede devolver undefined (todavía no llegó).
-function Pantalla({ sobreDe }) {
+// `consultaDe(pagina)`, si se pasa, devuelve el resultado entero de la consulta (`data` e `isPlaceholderData`).
+function Pantalla({ sobreDe, consultaDe = (pagina) => ({ data: sobreDe(pagina) }) }) {
   const busqueda = useSearchParams();
   const { search } = useLocation();
   const pagina = Number(busqueda[0].get('pagina')) || 1;
-  const { pagina: pedida, fueraDeRango } = usePaginaEnRango(sobreDe(pagina), busqueda);
+  const {
+    pagina: pedida,
+    fueraDeRango,
+    corrigiendo,
+  } = usePaginaEnRango(consultaDe(pagina), busqueda);
   return (
     <>
       <p data-testid="url">{search}</p>
       <p data-testid="pedida">{pedida}</p>
       <p data-testid="fuera">{String(fueraDeRango)}</p>
+      <p data-testid="corrigiendo">{String(corrigiendo)}</p>
     </>
   );
 }
 
-function montar(entradas, sobreDe) {
-  const router = createMemoryRouter([{ path: '/lista', element: <Pantalla sobreDe={sobreDe} /> }], {
-    initialEntries: entradas,
-  });
+function montar(entradas, sobreDe, consultaDe) {
+  const router = createMemoryRouter(
+    [{ path: '/lista', element: <Pantalla sobreDe={sobreDe} consultaDe={consultaDe} /> }],
+    { initialEntries: entradas }
+  );
   render(<RouterProvider router={router} />);
   return router;
 }
@@ -78,5 +85,73 @@ describe('usePaginaEnRango', () => {
     expect(url()).toBe('?pagina=9');
     expect(screen.getByTestId('fuera')).toHaveTextContent('false');
     expect(router.state.historyAction).toBe('POP');
+  });
+
+  test('con el sobre real de la página pedida no corrige ni carga, aunque traiga resultados: []', () => {
+    const router = montar(['/lista?pagina=2'], () => ({
+      pagina: 2,
+      totalPaginas: 3,
+      total: 25,
+      resultados: [],
+    }));
+    expect(screen.getByTestId('fuera')).toHaveTextContent('false');
+    expect(screen.getByTestId('corrigiendo')).toHaveTextContent('false');
+    expect(router.state.historyAction).toBe('POP');
+  });
+
+  test('corrigiendo: fuera de rango, y después mientras se ve el placeholder de la página de antes', async () => {
+    // ?pagina=9 con 3 páginas: llega el sobre de la 9 (fuera de rango) y, con la URL ya en la 3, la caché sigue
+    // mostrando ese sobre como placeholderData hasta que llega el de la 3
+    let llegoLaTres = false;
+    const sobre9 = { pagina: 9, totalPaginas: 3, total: 30, resultados: [] };
+    const consultaDe = (pagina) =>
+      pagina === 9
+        ? { data: sobre9, isPlaceholderData: false }
+        : llegoLaTres
+          ? { data: { pagina: 3, totalPaginas: 3 }, isPlaceholderData: false }
+          : { data: sobre9, isPlaceholderData: true };
+    const router = montar(['/lista?pagina=9'], undefined, consultaDe);
+    expect(await screen.findByText('?pagina=3')).toBeInTheDocument();
+    expect(screen.getByTestId('fuera')).toHaveTextContent('false');
+    expect(screen.getByTestId('corrigiendo')).toHaveTextContent('true');
+
+    llegoLaTres = true;
+    await router.navigate('/lista?pagina=3', { replace: true });
+    await waitFor(() => expect(screen.getByTestId('corrigiendo')).toHaveTextContent('false'));
+  });
+
+  test('mientras la URL está fuera de rango, corrigiendo es true desde el primer dibujo', () => {
+    const vistos = [];
+    function Espia() {
+      const busqueda = useSearchParams();
+      const pagina = Number(busqueda[0].get('pagina')) || 1;
+      const { corrigiendo } = usePaginaEnRango(
+        { data: { pagina, totalPaginas: 3 }, isPlaceholderData: false },
+        busqueda
+      );
+      vistos.push([pagina, corrigiendo]);
+      return null;
+    }
+    const router = createMemoryRouter([{ path: '/lista', element: <Espia /> }], {
+      initialEntries: ['/lista?pagina=9'],
+    });
+    render(<RouterProvider router={router} />);
+    expect(vistos[0]).toEqual([9, true]);
+  });
+
+  test('el placeholder de otra página que existe (de la 1 a la 2) no es corregir: la lista sigue a la vista', () => {
+    montar(['/lista?pagina=2'], undefined, () => ({
+      data: { pagina: 1, totalPaginas: 3, total: 30, resultados: [{}] },
+      isPlaceholderData: true,
+    }));
+    expect(screen.getByTestId('corrigiendo')).toHaveTextContent('false');
+  });
+
+  test('un placeholder de la misma página (otro filtro u orden) no es corregir', () => {
+    montar(['/lista?pagina=2'], undefined, (pagina) => ({
+      data: { pagina, totalPaginas: 3 },
+      isPlaceholderData: true,
+    }));
+    expect(screen.getByTestId('corrigiendo')).toHaveTextContent('false');
   });
 });

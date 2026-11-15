@@ -174,6 +174,56 @@ describe('Explorar proyectos: camino feliz', () => {
     expect(parametros(router).get('pagina')).toBe('3');
     expect(router.state.historyAction).toBe('REPLACE');
   });
+
+  test('?pagina=9 con 3 páginas: mientras corrige nunca se ve una lista vacía con paginación', async () => {
+    const base = db.proyectos.map(proyectoDTO);
+    const lista = Array.from({ length: 30 }, (_, i) => ({
+      ...base[i % base.length],
+      id: `copia-${i + 1}`,
+      titulo: `Proyecto número ${i + 1}`,
+    }));
+    // La página corregida tarda: mientras tanto la caché muestra el sobre de la 9 como placeholder
+    let soltar;
+    const espera = new Promise((resolver) => (soltar = resolver));
+    server.use(
+      http.get('/api/proyectos', async ({ request }) => {
+        const url = new URL(request.url);
+        const pagina = Number(url.searchParams.get('pagina') ?? 1);
+        if (pagina === 3) await espera;
+        return HttpResponse.json(paginar(lista, { pagina, limite: 12 }));
+      })
+    );
+    let listaVaciaConPaginacion = false;
+    let seVioElVacio = false;
+    const observador = new MutationObserver(() => {
+      const region = document.querySelector('nav[aria-label="Paginación"]');
+      if (region && document.querySelectorAll('article').length === 0) {
+        listaVaciaConPaginacion = true;
+      }
+      // Tampoco el vacío: hay proyectos, solo que no en la página 9
+      if (document.body.textContent.includes('Todavía no hay proyectos publicados')) {
+        seVioElVacio = true;
+      }
+    });
+    observador.observe(document.body, { childList: true, subtree: true });
+    try {
+      const router = montar('/proyectos?pagina=9');
+      await waitFor(() => expect(parametros(router).get('pagina')).toBe('3'));
+      // Corrigiendo: el esqueleto, sin paginador ni contador
+      expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+      // El esqueleto ocupa la lista (su región está ocupada)
+      expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+      expect(screen.queryByText(/^Mostrando/)).not.toBeInTheDocument();
+
+      soltar();
+      expect(await screen.findByText('Mostrando 25 a 30 de 30 proyectos')).toBeInTheDocument();
+      expect(tarjetas()).toHaveLength(6);
+      expect(listaVaciaConPaginacion).toBe(false);
+      expect(seVioElVacio).toBe(false);
+    } finally {
+      observador.disconnect();
+    }
+  });
 });
 
 describe('Explorar proyectos: vacíos', () => {
@@ -218,6 +268,22 @@ describe('Explorar proyectos: vacíos', () => {
       'href',
       '/registro/colectivo'
     );
+  });
+});
+
+describe('Explorar proyectos: un sobre de la página pedida sin resultados', () => {
+  test('con total > 0 y resultados [] muestra el vacío, no se queda cargando', async () => {
+    server.use(
+      http.get('/api/proyectos', () =>
+        HttpResponse.json({ resultados: [], pagina: 1, limite: 12, total: 5, totalPaginas: 1 })
+      )
+    );
+    montar();
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no hay proyectos publicados' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
   });
 });
 

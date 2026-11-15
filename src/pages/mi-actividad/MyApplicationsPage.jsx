@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ErrorDeApi } from '../../api/cliente.js';
 import { errorSinSesion } from '../../api/consulta.js';
 import { usePostulacionesPropias, useRetirarPostulacion } from '../../api/postulaciones.js';
-import { leerPagina, tramoDe } from '../../components/Pagination/paginas.js';
+import { leerPagina } from '../../components/Pagination/paginas.js';
 import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import useToast from '../../components/Toast/useToast.js';
 import { ORDENES } from '../../lib/enums.js';
@@ -49,10 +49,9 @@ export default function MyApplicationsPage() {
   const retirar = useRetirarPostulacion();
 
   // «Más allá de la última página se muestra la última» (lineamientos 4): usePaginaEnRango reemplaza la URL sin
-  // sumar una entrada al historial; mientras tanto se sigue cargando. También mientras la página corregida llega con
-  // la de antes como placeholder: hay postulaciones pero ninguna en esa página (sin tramo).
-  const { fueraDeRango } = usePaginaEnRango(consulta.data, busqueda);
-  const corrigiendo = fueraDeRango || (consulta.data?.total > 0 && !tramoDe(consulta.data));
+  // sumar una entrada al historial; mientras tanto, y mientras se ve el placeholder de otra página, se sigue
+  // cargando.
+  const { corrigiendo } = usePaginaEnRango(consulta, busqueda);
 
   let error = consulta.error ?? null;
   if (!cargandoSesion && !usuario) error = errorSinSesion();

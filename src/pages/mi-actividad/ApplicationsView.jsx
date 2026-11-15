@@ -92,6 +92,8 @@ export default function ApplicationsView({
   if (error && tipoDeError(error) !== 'red') return errorDePantalla;
 
   const hayDatos = Boolean(sobre);
+  // Un sobre sin resultados en esta página (aunque `total` diga otra cosa) es el vacío, no una lista vacía
+  const sinResultados = hayDatos && (sobre.total === 0 || !sobre.resultados?.length);
   const variasPaginas = hayDatos && sobre.totalPaginas > 1;
   const tramo = tramoDe(sobre);
 
@@ -134,7 +136,7 @@ export default function ApplicationsView({
         <Skeleton etiqueta="Cargando tus postulaciones…" forma="lista" cantidad={3} />
       )}
 
-      {hayDatos && sobre.total === 0 && (
+      {sinResultados && (
         <EmptyState
           nivel={nivelLista}
           titulo="Todavía no te postulaste a ningún proyecto"
@@ -146,7 +148,7 @@ export default function ApplicationsView({
         </EmptyState>
       )}
 
-      {hayDatos && sobre.total > 0 && (
+      {hayDatos && !sinResultados && (
         <section
           className={styles.lista}
           aria-labelledby={idTituloLista}

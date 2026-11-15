@@ -91,8 +91,9 @@ export default function ExploreProjects() {
   // 401, 403 y 404 reemplazan la pantalla; el resto (red, 5xx) va en un aviso dentro de la lista
   const reemplazaLaPantalla = proyectos.isError && tipoDeError(error) !== 'red';
 
-  // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial.
-  const { fueraDeRango } = usePaginaEnRango(sobre, busqueda);
+  // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial. Mientras
+  // tanto (y mientras se ve el placeholder de otra página) `corrigiendo`: se sigue cargando.
+  const { corrigiendo } = usePaginaEnRango(proyectos, busqueda);
 
   // ---------- Búsqueda: el texto del campo sigue a la URL (atrás, «Limpiar filtros») ----------
   const [texto, setTexto] = useState(filtros.q);
@@ -155,7 +156,7 @@ export default function ExploreProjects() {
   const fallaronLasOpciones = habilidades.isError || provincias.isError;
 
   const tramo = tramoDe(sobre);
-  const cargando = proyectos.isPending || fueraDeRango;
+  const cargando = proyectos.isPending || corrigiendo;
   const actualizando = proyectos.isPlaceholderData;
 
   return (
@@ -307,7 +308,7 @@ export default function ExploreProjects() {
           />
         ) : (
           <Skeleton cargando={cargando} etiqueta="Cargando proyectos…" forma="lista" cantidad={4}>
-            {sobre && sobre.total === 0 ? (
+            {sobre && (sobre.total === 0 || !sobre.resultados?.length) ? (
               conFiltros ? (
                 <EmptyState
                   nivel={nivelDeVacio}
