@@ -49,12 +49,11 @@
   margin: 0;
 }
 
-/* La acción (o el motivo de que no la haya) va al pie, alineada entre tarjetas de distinta altura. */
+/* La acción (o el motivo de que no la haya) va debajo del cupo, como en la maqueta (proyecto.html). */
 .accion {
   display: grid;
   gap: var(--esp-2);
   justify-items: start;
-  margin-top: auto;
 }
 
 .motivo,

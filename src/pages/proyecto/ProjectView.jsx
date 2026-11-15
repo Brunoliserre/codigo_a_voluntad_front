@@ -6,6 +6,7 @@ import Encabezado from '../../catalogo/Encabezado.jsx';
 import { useEnMuestra, useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import Breadcrumbs from '../../components/Breadcrumbs/Breadcrumbs.jsx';
 import Button from '../../components/Button/Button.jsx';
+import Disclosure from '../../components/Disclosure/Disclosure.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import ErrorPage from '../../components/ErrorPage/ErrorPage.jsx';
 import Icon from '../../components/Icon/Icon.jsx';
@@ -69,7 +70,12 @@ function Enlaces({ proyecto }) {
   );
 }
 
-function Cabecera({ proyecto, esDueno }) {
+/**
+ * `plegar` (celular, el mismo corte que las pestañas): la descripción y los enlaces van en un Disclosure, como en la
+ * maqueta (proyecto.html), así las pestañas y el primer «Postularme» suben hacia la primera pantalla. En escritorio, todo
+ * a la vista como hasta ahora.
+ */
+function Cabecera({ proyecto, esDueno, plegar = false }) {
   const ubicacion = textoUbicacion(proyecto.colectivo);
   const nombreColectivo = proyecto.colectivo?.nombre?.trim();
   const parrafos = String(proyecto.descripcion ?? '')
@@ -106,11 +112,22 @@ function Cabecera({ proyecto, esDueno }) {
             />
           </p>
         </div>
-        {parrafos.map((parrafo, i) => (
-          <p key={i} className={styles.descripcion}>
-            {parrafo}
-          </p>
-        ))}
+        {plegar ? (
+          <Disclosure titulo="De qué se trata y enlaces">
+            {parrafos.map((parrafo, i) => (
+              <p key={i} className={styles.descripcion}>
+                {parrafo}
+              </p>
+            ))}
+            <Enlaces proyecto={proyecto} />
+          </Disclosure>
+        ) : (
+          parrafos.map((parrafo, i) => (
+            <p key={i} className={styles.descripcion}>
+              {parrafo}
+            </p>
+          ))
+        )}
         {esDueno ? (
           <p>
             <Button as={Link} to={`/mis-proyectos/${proyecto.id}`} variante="secundario">
@@ -129,7 +146,7 @@ function Cabecera({ proyecto, esDueno }) {
         ) : (
           <AvanceProyecto total={0} />
         )}
-        <Enlaces proyecto={proyecto} />
+        {plegar ? null : <Enlaces proyecto={proyecto} />}
       </aside>
     </div>
   );
@@ -321,7 +338,7 @@ function Contenido({ proyecto }) {
 
   return (
     <div className={styles.pagina}>
-      <Cabecera proyecto={proyecto} esDueno={esDueno} />
+      <Cabecera proyecto={proyecto} esDueno={esDueno} plegar={unaPorVez} />
       <SectionNav modo="anclas" etiqueta="Secciones del proyecto" items={SECCIONES} />
       {SECCIONES.map(({ id, texto }) => (
         <section

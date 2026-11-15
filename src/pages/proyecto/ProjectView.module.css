@@ -28,8 +28,11 @@
   min-width: 0;
 }
 
+/* El mismo tamaño que el título de las otras pantallas (Explorar, Mis postulaciones, Mensajes): titulo-1 es solo de
+   la portada, y a 360 px empujaba las pestañas y el primer «Postularme» fuera de la primera pantalla. */
 .titulo {
   margin: 0;
+  font-size: var(--titulo-2);
 }
 
 /* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
@@ -85,9 +88,10 @@
 }
 
 .enlaces {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--esp-2);
-  justify-items: start;
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -107,8 +111,10 @@
   scroll-margin-top: var(--indice-alto);
 }
 
+/* Un escalón debajo del título de la página (si no, «Perfiles» mide lo mismo que el <h1> de las otras pantallas). */
 .tituloSeccion {
   margin: 0;
+  font-size: var(--titulo-3);
 }
 
 .intro,

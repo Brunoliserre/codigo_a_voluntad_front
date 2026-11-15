@@ -12,7 +12,8 @@ import styles from './ProfileCard.module.css';
 
 /**
  * Un perfil del proyecto como «variante» de la ficha de producto (lineamientos, sección 2): qué hace, su estado en
- * palabras, el cupo como barra de segmentos (CupoPerfil, decisión 25), la dedicación, las habilidades y la acción.
+ * palabras, el cupo como barra de segmentos (CupoPerfil, decisión 25), la acción (como en la maqueta, justo debajo del
+ * cupo: a 360 × 640 el primer «Postularme» queda más cerca del pliegue), la dedicación y las habilidades.
  *
  * - Si el perfil recibe postulaciones y quien mira puede postularse, «Postularme a ‹perfil›» lleva a
  *   /proyectos/:id/postular/:perfilId (D8).
@@ -41,6 +42,24 @@ export default function ProfileCard({ proyecto, perfil, puedePostularse }) {
         <StatusPill texto={estado.estado} tono={estado.tono} />
       </p>
       <CupoPerfil ocupados={ocupados} lugares={perfil.cupo} />
+      <div className={styles.accion}>
+        {estado.acepta && puedePostularse ? (
+          <Button
+            as={Link}
+            to={`/proyectos/${proyecto.id}/postular/${perfil.id}`}
+            variante="principal"
+            aria-describedby={estado.motivo ? idMotivo : undefined}
+          >
+            Postularme a {nombre}
+          </Button>
+        ) : null}
+        {estado.motivo ? (
+          <p id={idMotivo} className={estado.acepta ? styles.nota : styles.motivo}>
+            {estado.acepta ? null : <strong>{estado.estado}. </strong>}
+            {estado.motivo}
+          </p>
+        ) : null}
+      </div>
 
       {dedicacion || modalidades ? (
         <dl className={styles.datos}>
@@ -70,25 +89,6 @@ export default function ProfileCard({ proyecto, perfil, puedePostularse }) {
         tipo="opcional"
         habilidades={perfil.habilidadesOpcionales}
       />
-
-      <div className={styles.accion}>
-        {estado.acepta && puedePostularse ? (
-          <Button
-            as={Link}
-            to={`/proyectos/${proyecto.id}/postular/${perfil.id}`}
-            variante="principal"
-            aria-describedby={estado.motivo ? idMotivo : undefined}
-          >
-            Postularme a {nombre}
-          </Button>
-        ) : null}
-        {estado.motivo ? (
-          <p id={idMotivo} className={estado.acepta ? styles.nota : styles.motivo}>
-            {estado.acepta ? null : <strong>{estado.estado}. </strong>}
-            {estado.motivo}
-          </p>
-        ) : null}
-      </div>
     </li>
   );
 }
