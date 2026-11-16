@@ -1,12 +1,2 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function CollaboratorProfilePage() {
-  return (
-    <PlaceholderPage
-      titulo="Perfil público"
-      descripcion="El perfil público de una persona registrada para colaborar."
-      responsable="Bruno"
-      item="ficha de N-115"
-    />
-  );
-}
+// Ruta /colaboradoras/:id (src/rutas.jsx): la pantalla vive en src/pages/colaboradoras/ (ficha bruno-buscar-colaboradoras.md).
+export { default } from './colaboradoras/CollaboratorProfile.jsx';

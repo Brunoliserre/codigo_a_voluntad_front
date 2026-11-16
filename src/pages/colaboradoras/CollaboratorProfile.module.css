@@ -1,0 +1,90 @@
+/* Perfil público (N-115). Solo tokens. */
+
+.pagina {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.cabeza {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.pronombres,
+.nota,
+.vacio,
+.detalle {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.pronombres,
+.nota,
+.detalle {
+  font-size: var(--texto-chico);
+}
+
+.accion {
+  display: grid;
+  justify-items: start;
+  gap: var(--esp-2);
+  margin-top: var(--esp-2);
+}
+
+.nota a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
+
+.seccion {
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.presentacion {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.cuentas,
+.participaciones {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding-left: var(--sangria-lista);
+}
+
+/* Los enlaces alcanzan los 44 px de alto con su renglón. */
+.cuentas a,
+.participaciones a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  overflow-wrap: anywhere;
+}
+
+.participaciones li {
+  display: grid;
+}

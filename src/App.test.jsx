@@ -60,7 +60,8 @@ const MAPA = [
   ['/mis-proyectos/7/avance', 'Avance y logros', colectivo],
   ['/mis-proyectos/7/editar', 'Editar proyecto', colectivo],
   ['/colaboradoras', 'Buscar personas', colectivo],
-  ['/colaboradoras/4', 'Perfil público', colectivo],
+  // El perfil público pide la persona: se usa una de los fixtures y se espera a que llegue.
+  [`/colaboradoras/${ID.colaboradora.ana}`, 'anadev', colectivo],
   ['/colaboradoras/4/mensaje', 'Enviar mensaje', colectivo],
   ['/organizacion', 'Mi organización', colectivo],
   ['/admin', 'Administración', admin],
