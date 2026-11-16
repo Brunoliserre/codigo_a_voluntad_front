@@ -99,8 +99,8 @@ flowchart TB
     OK_MSG(["Aviso: mensaje enviado"])
     ORG["Mi organización<br/>/organizacion<br/>consultar y editar"]
   end
-  subgraph G_ADM["Administración (provisoria)"]
-    ADMIN["Administración<br/>/admin<br/>provisoria, sin pantallas en E3"]
+  subgraph G_ADM["Administración"]
+    ADMIN["Administración<br/>/admin"]
   end
   subgraph G_ERR["Errores y sesión vencida"]
     E404["No existe (404)<br/>*"]
@@ -263,11 +263,11 @@ Una ruta es **fijada** si la fija un documento, y **propuesta** si la propone es
 
 El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la URL. El 403 por rol lo resuelve RutaPrivada con ErrorPage `tipo="sin-permiso"` y «Ir al inicio» del rol. El 403 de un contacto restringido no va a la ErrorPage: falla solo el bloque de esa persona, en Equipo y contactos y en las tarjetas aceptadas de Postulaciones recibidas (decisión 53).
 
-### Administración (provisoria)
+### Administración
 
-| Ruta     | Pantalla       | Estado                   | Nota                                                                                                                          |
-| -------- | -------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `/admin` | Administración | **Fijada** (decisión 29) | Rol `ADMIN`. Inicio de la cuenta de administración después de ingresar. Sin pantallas en E3: la página dice que es provisoria |
+| Ruta     | Pantalla       | Estado                  | Nota                                                                                                                                                                                                                                          |
+| -------- | -------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin` | Administración | Propuesta (decisión 60) | Rol `ADMIN`. Inicio de la cuenta de administración después de ingresar. Panel con los colectivos y las personas colaboradoras registradas, y habilidades con listado y alta (N-404). Hasta que se construya, la página dice que es provisoria |
 
 ### Persona colaboradora
 
