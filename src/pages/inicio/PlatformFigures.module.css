@@ -52,7 +52,7 @@
   margin: 0 auto;
 }
 
-@media (max-width: 19em) {
+@media (max-width: 19.99em) {
   .cifras {
     grid-template-columns: minmax(0, 1fr);
   }
