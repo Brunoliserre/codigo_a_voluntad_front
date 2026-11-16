@@ -2,6 +2,9 @@
 
 .pagina {
   display: grid;
+  /* La pista única no puede crecer más que la pantalla: con la pista implícita (auto) el ancho mínimo de algún hijo
+     que no se parte (con texto grande, en pantalla angosta) la ensanchaba y arrastraba el h1 y las migas. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-4);
   align-content: start;
   padding-bottom: var(--esp-5);
@@ -117,5 +120,14 @@
   .formulario .acciones {
     grid-column: 2;
     grid-row: 2;
+  }
+}
+
+/* Texto grande en pantalla angosta (menos de 20em): el aviso (Banner) lleva más relleno que ancho sobrante y una
+   palabra larga («postulaciones») lo hacía más ancho que la pantalla. Las palabras que no entran se parten, en vez de
+   ensanchar la página. Con el texto normal no cambia nada. */
+@media (max-width: 19.99em) {
+  .contenido {
+    overflow-wrap: anywhere;
   }
 }

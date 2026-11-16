@@ -49,3 +49,12 @@
     gap: var(--esp-3);
   }
 }
+
+/* Texto grande en pantalla angosta (menos de 20em): el relleno de 1,5rem de cada lado se come casi toda la pantalla
+   y los datos del perfil no entran. Se achica el relleno, así el papel nunca es más ancho que la pantalla. Con el
+   texto normal no cambia nada. */
+@media (max-width: 19.99em) {
+  .papel {
+    padding: var(--esp-3);
+  }
+}
