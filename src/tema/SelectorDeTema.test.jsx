@@ -8,6 +8,7 @@ import { CLAVE_TEMA, guardarTema } from './tema.js';
 afterEach(() => {
   vi.restoreAllMocks();
   guardarTema('sistema');
+  localStorage.clear();
 });
 
 const grupo = () => screen.getByRole('group', { name: 'Tema' });
@@ -115,7 +116,6 @@ describe('SelectorDeTema con otra pestaña', () => {
     avisarCambio('otra');
     expect(opcion('Sistema')).toBeChecked();
     expect(document.documentElement).not.toHaveAttribute('data-tema');
-    localStorage.clear();
   });
 
   test('con localStorage.clear() en otra pestaña vuelve a Sistema', () => {

@@ -3,11 +3,12 @@
    Los CSS Modules y base.css usan solo var(--…).
 
    Tema: un solo juego de tokens con light-dark(claro, oscuro). Lo decide color-scheme en :root, que por defecto
-   sigue al sistema (light dark); el selector lo fija con data-tema (ver abajo). Ojo: en desarrollo light-dark() llega nativo, pero en el build de producción Vite lo baja
-   con lightningcss a variables que siguen la media query prefers-color-scheme. Lo que se compila bien es una regla
-   CSS con color-scheme (por ejemplo, [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas
-   variables. Lo que no funciona en producción es cambiar color-scheme en línea desde JS (element.style): fuerza el
-   tema en desarrollo y no en el build.
+   sigue al sistema (light dark); el selector lo fija con data-tema (ver abajo). Ojo: en desarrollo light-dark()
+   llega nativo, pero en el build de producción Vite lo baja con lightningcss a variables que siguen la media query
+   prefers-color-scheme. Lo que se compila bien es una regla CSS con color-scheme (por ejemplo,
+   [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas variables. Lo que no funciona en
+   producción es cambiar color-scheme en línea desde JS (element.style): fuerza el tema en desarrollo y no en el
+   build.
 
    Selector manual (N-401, D16): va por esa vía. El script en línea de index.html y src/tema/ ponen
    data-tema="claro" u "oscuro" en <html>, y las dos reglas de abajo fijan color-scheme; «Sistema» es sin atributo
