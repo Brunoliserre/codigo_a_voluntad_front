@@ -180,6 +180,16 @@
   --marca-tamano: 36px; /* círculo del logo */
   --marca-relleno: 5px;
   --avatar-tamano: 40px;
+  /* Interruptor de tema de la cabecera (N-401): pastilla con sol y luna. Compacta en el celular, un poco más grande
+     desde 48em. El área de toque es el botón, de --toque-minimo de alto o más. */
+  --interruptor-ancho: 52px;
+  --interruptor-alto: 28px;
+  --interruptor-perilla: 20px; /* círculo que se arrastra */
+  --interruptor-icono: 14px;
+  --interruptor-ancho-grande: 60px;
+  --interruptor-alto-grande: 32px;
+  --interruptor-perilla-grande: 24px;
+  --interruptor-icono-grande: 16px;
   --select-flecha: 6px; /* flecha dibujada de un <select> */
   --alto-barra: 10px; /* barras de avance y de cupo */
   --alto-barra-grande: calc(var(--alto-barra) * 1.4);

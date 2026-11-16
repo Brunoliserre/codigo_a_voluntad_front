@@ -40,7 +40,8 @@ describe('Header', () => {
     const menu = document.getElementById(boton.getAttribute('aria-controls'));
     expect(menu).toHaveAccessibleName('Principal');
 
-    await user.tab();
+    await user.tab(); // marca
+    await user.tab(); // interruptor de tema
     await user.tab();
     expect(boton).toHaveFocus();
     await user.keyboard('{Enter}');
@@ -111,6 +112,21 @@ describe('Header', () => {
     expect(within(nav).getByRole('link', { name: 'Mensajes, 2 sin leer' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cuenta de anadev' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument();
+  });
+
+  test('el interruptor de tema está con y sin sesión (N-401)', () => {
+    for (const usuario of [null, colaboradora]) {
+      const router = createMemoryRouter([{ path: '*', element: <Header /> }]);
+      const { unmount } = render(
+        <SesionProvider usuario={usuario}>
+          <RouterProvider router={router} />
+        </SesionProvider>
+      );
+      expect(
+        within(screen.getByRole('banner')).getByRole('switch', { name: 'Modo oscuro' })
+      ).toBeInTheDocument();
+      unmount();
+    }
   });
 
   test('las muestras del catálogo dibujan la marca', () => {

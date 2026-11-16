@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Tema elegido a mano (N-401, D16): «claro», «oscuro» o «sistema».
+ * Tema elegido a mano (N-401, D16): «claro», «oscuro» o «sistema» (sin elección: sigue al sistema). El
+ * InterruptorDeTema de la cabecera elige claro u oscuro; «Usar el tema del sistema», en el pie, vuelve a «sistema».
  *
  * Cómo se aplica: con «claro» u «oscuro» se pone data-tema en <html> y las reglas de src/styles/tokens.css fijan
  * color-scheme (no se toca color-scheme en línea: en el build no funcionaría). «Sistema» es sin atributo y sin
@@ -15,12 +16,6 @@ import { useSyncExternalStore } from 'react';
  */
 
 export const CLAVE_TEMA = 'cav-tema';
-
-export const TEMAS = [
-  { valor: 'claro', rotulo: 'Claro' },
-  { valor: 'oscuro', rotulo: 'Oscuro' },
-  { valor: 'sistema', rotulo: 'Sistema' },
-];
 
 const FORZADOS = ['claro', 'oscuro'];
 
@@ -86,4 +81,34 @@ const instantanea = () => enMemoria ?? leerTema();
 export function useTema() {
   const tema = useSyncExternalStore(suscribir, instantanea, () => 'sistema');
   return [tema, guardarTema];
+}
+
+/** La misma consulta que decide el tema sin elección (el light dark de :root en tokens.css). */
+export const CONSULTA_SISTEMA_OSCURO = '(prefers-color-scheme: dark)';
+
+function consultaSistema() {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(CONSULTA_SISTEMA_OSCURO)
+    : null;
+}
+
+function suscribirAlSistema(oyente) {
+  const consulta = consultaSistema();
+  if (!consulta) return () => {};
+  consulta.addEventListener('change', oyente);
+  return () => consulta.removeEventListener('change', oyente);
+}
+
+const sistemaOscuro = () => consultaSistema()?.matches ?? false;
+
+/** `true` si el sistema pide tema oscuro; se actualiza cuando cambia. Sin matchMedia (jsdom), `false`. */
+export function useSistemaOscuro() {
+  return useSyncExternalStore(suscribirAlSistema, sistemaOscuro, () => false);
+}
+
+/** `true` si la página se ve en oscuro: lo elegido o, sin elección, lo que pide el sistema. */
+export function useTemaOscuro() {
+  const [tema] = useTema();
+  const sistema = useSistemaOscuro();
+  return tema === 'sistema' ? sistema : tema === 'oscuro';
 }

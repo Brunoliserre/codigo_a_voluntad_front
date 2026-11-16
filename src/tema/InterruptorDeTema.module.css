@@ -1,0 +1,144 @@
+/* Interruptor de tema de la cabecera: pastilla con sol y luna y una perilla que se arrastra. Solo tokens.
+   El <button> es el área de toque (44 px de alto o más); la pastilla va centrada adentro. */
+
+.interruptor {
+  --ancho: var(--interruptor-ancho);
+  --alto: var(--interruptor-alto);
+  --perilla: var(--interruptor-perilla);
+  --icono: var(--interruptor-icono);
+  /* margen de la perilla dentro de la pastilla, igual arriba, abajo y a los lados */
+  --margen: calc((var(--alto) - 2 * var(--borde-medio) - var(--perilla)) / 2);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--toque-minimo);
+  min-height: var(--toque-minimo);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  touch-action: none; /* el arrastre no desplaza la página */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 48em) {
+  .interruptor {
+    --ancho: var(--interruptor-ancho-grande);
+    --alto: var(--interruptor-alto-grande);
+    --perilla: var(--interruptor-perilla-grande);
+    --icono: var(--interruptor-icono-grande);
+  }
+}
+
+/* El foco de 3 px va alrededor de la pastilla, no del área de toque. */
+.interruptor:focus-visible {
+  outline: none;
+}
+
+.interruptor:focus-visible .pista {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion-chica);
+}
+
+.pista {
+  position: relative;
+  display: block;
+  width: var(--ancho);
+  height: var(--alto);
+  border: var(--borde-medio) solid var(--color-borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-alt);
+  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.interruptor:hover .pista {
+  background: var(--color-superficie-fuerte);
+}
+
+.perilla {
+  --perilla-x: 0px;
+
+  position: absolute;
+  top: var(--margen);
+  left: var(--margen);
+  width: var(--perilla);
+  height: var(--perilla);
+  border-radius: var(--radio-circulo);
+  background: var(--color-accion);
+  box-shadow: var(--sombra);
+  transform: translateX(var(--perilla-x));
+  transition: transform var(--motion-duracion-media) var(--motion-curva-estado);
+}
+
+/* Lado oscuro: la perilla recorre el ancho interno menos ella misma y sus dos márgenes. Mientras se arrastra, la
+   posición llega en línea (--perilla-x) y no hay transición: sigue al dedo. */
+.interruptor[data-lado='oscuro'] .perilla {
+  --perilla-x: calc(var(--ancho) - 2 * var(--borde-medio) - var(--perilla) - 2 * var(--margen));
+}
+
+.interruptor[data-arrastrando] .perilla {
+  transition: none;
+}
+
+/* Sol y luna en los dos extremos, encima de la perilla. El del lado activo va sobre la perilla con el color de texto
+   de la acción; el otro, en texto suave sobre la pastilla (los dos pasan AA en claro y en oscuro). */
+.icono {
+  position: absolute;
+  top: var(--margen);
+  display: grid;
+  place-items: center;
+  width: var(--perilla);
+  height: var(--perilla);
+  pointer-events: none;
+  transition: color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.icono svg {
+  width: var(--icono);
+  height: var(--icono);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icono-trazo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sol {
+  left: var(--margen);
+}
+
+.luna {
+  right: var(--margen);
+}
+
+.interruptor[data-lado='claro'] .sol,
+.interruptor[data-lado='oscuro'] .luna {
+  color: var(--color-accion-texto);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pista,
+  .perilla,
+  .icono {
+    transition: none;
+  }
+}
+
+/* Colores forzados (alto contraste de Windows): la perilla y el ícono activo con colores del sistema, si no la
+   perilla queda del color del fondo y no se ve de qué lado está. */
+@media (forced-colors: active) {
+  .perilla {
+    background: CanvasText;
+  }
+
+  .interruptor[data-lado='claro'] .sol,
+  .interruptor[data-lado='oscuro'] .luna {
+    color: Canvas;
+  }
+}

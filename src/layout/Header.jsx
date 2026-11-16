@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import Button from '../components/Button/Button.jsx';
 import Icon from '../components/Icon/Icon.jsx';
 import useSesion from '../sesion/useSesion.js';
+import InterruptorDeTema from '../tema/InterruptorDeTema.jsx';
 import AccountMenu from './AccountMenu.jsx';
 import { ariaCurrent, destinosDe } from './destinos.js';
 import { Insignia, SinLeerOculto } from './Piezas.jsx';
@@ -50,8 +51,12 @@ function Destino({ destino, ruta, sinLeer, alElegir }) {
  *   El menú se cierra con Esc (el foco vuelve al botón), al elegir un destino o al cambiar de página. Si el
  *   destino elegido es la página actual, el foco vuelve al botón.
  * - **Con sesión** (decisión 22): desde 48em, los destinos del rol y el AccountMenu (la cuenta se ve siempre,
- *   también en la portada y en las páginas de error). En el celular queda solo la marca: los destinos y la cuenta
- *   están en la barra inferior (MobileNav).
+ *   también en la portada y en las páginas de error). En el celular quedan la marca y el interruptor de tema: los
+ *   destinos y la cuenta están en la barra inferior (MobileNav).
+ * - **Interruptor de tema** (N-401, decisión 60): siempre a la vista, con y sin sesión. Sin sesión va entre la marca
+ *   y «Menú» (desde 48em, antes de los enlaces); con sesión, entre los destinos y la cuenta. Sin sesión y por debajo
+ *   de 30em la marca se parte en dos líneas («Código a / Voluntad») para que marca, interruptor y «Menú» entren en
+ *   una fila desde 360 px.
  *
  * Lee la sesión con useSesion(). Va dentro de un Router.
  *
@@ -87,9 +92,15 @@ export default function Header({ sinLeer, rutaActual }) {
   return (
     <header className={styles.cabecera}>
       <div className={`contenedor ${styles.fila}`}>
-        <Link to="/" className={styles.marca} aria-label="Código a Voluntad, inicio">
+        <Link
+          to="/"
+          className={usuario ? styles.marca : `${styles.marca} ${styles.marcaPartible}`}
+          aria-label="Código a Voluntad, inicio"
+        >
           <Logo />
-          <span>Código a Voluntad</span>
+          <span>
+            Código a <span className={styles.segundaLinea}>Voluntad</span>
+          </span>
         </Link>
 
         {usuario ? (
@@ -101,64 +112,68 @@ export default function Header({ sinLeer, rutaActual }) {
                 ))}
               </ul>
             </nav>
+            <InterruptorDeTema />
             <div className={styles.soloEscritorio}>
               <AccountMenu />
             </div>
           </>
         ) : (
-          <div className={styles.menu} onKeyDown={alTeclear}>
-            <Button
-              ref={botonRef}
-              variante="sutil"
-              tamano="chico"
-              className={styles.botonMenu}
-              aria-expanded={abierto}
-              aria-controls={idMenu}
-              icono={<Icon nombre="menu" />}
-              onClick={() => setAbiertoEn(abierto ? null : ruta)}
-            >
-              Menú
-            </Button>
-            <nav
-              id={idMenu}
-              aria-label="Principal"
-              className={styles.panel}
-              data-abierto={abierto || undefined}
-            >
-              <ul className={styles.lista}>
-                {destinosDe(null).map((destino) => (
-                  <Destino
-                    key={destino.clave}
-                    destino={destino}
-                    ruta={ruta}
-                    alElegir={() => alElegir(destino.ruta)}
-                  />
-                ))}
-                <li>
-                  <Link
-                    to="/ingresar"
-                    className={styles.enlace}
-                    aria-current={ariaCurrent({ ruta: '/ingresar' }, ruta)}
-                    onClick={() => alElegir('/ingresar')}
-                  >
-                    Ingresar
-                  </Link>
-                </li>
-                <li>
-                  <Button
-                    as={Link}
-                    to="/registro"
-                    variante="principal"
-                    tamano="chico"
-                    aria-current={ariaCurrent({ ruta: '/registro', seccion: '/registro' }, ruta)}
-                    onClick={() => alElegir('/registro')}
-                  >
-                    Crear cuenta
-                  </Button>
-                </li>
-              </ul>
-            </nav>
-          </div>
+          <>
+            <InterruptorDeTema />
+            <div className={styles.menu} onKeyDown={alTeclear}>
+              <Button
+                ref={botonRef}
+                variante="sutil"
+                tamano="chico"
+                className={styles.botonMenu}
+                aria-expanded={abierto}
+                aria-controls={idMenu}
+                icono={<Icon nombre="menu" />}
+                onClick={() => setAbiertoEn(abierto ? null : ruta)}
+              >
+                Menú
+              </Button>
+              <nav
+                id={idMenu}
+                aria-label="Principal"
+                className={styles.panel}
+                data-abierto={abierto || undefined}
+              >
+                <ul className={styles.lista}>
+                  {destinosDe(null).map((destino) => (
+                    <Destino
+                      key={destino.clave}
+                      destino={destino}
+                      ruta={ruta}
+                      alElegir={() => alElegir(destino.ruta)}
+                    />
+                  ))}
+                  <li>
+                    <Link
+                      to="/ingresar"
+                      className={styles.enlace}
+                      aria-current={ariaCurrent({ ruta: '/ingresar' }, ruta)}
+                      onClick={() => alElegir('/ingresar')}
+                    >
+                      Ingresar
+                    </Link>
+                  </li>
+                  <li>
+                    <Button
+                      as={Link}
+                      to="/registro"
+                      variante="principal"
+                      tamano="chico"
+                      aria-current={ariaCurrent({ ruta: '/registro', seccion: '/registro' }, ruta)}
+                      onClick={() => alElegir('/registro')}
+                    >
+                      Crear cuenta
+                    </Button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </>
         )}
       </div>
     </header>

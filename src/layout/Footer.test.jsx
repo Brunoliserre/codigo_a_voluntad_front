@@ -1,7 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, test } from 'vitest';
+import { guardarTema } from '../tema/tema.js';
 import Footer from './Footer.jsx';
 import entrada from './Footer.catalogo.jsx';
+
+afterEach(() => {
+  guardarTema('sistema');
+});
 
 describe('Footer', () => {
   test('es el pie de la página y dice qué es el sitio', () => {
@@ -11,13 +16,14 @@ describe('Footer', () => {
     expect(pie).toHaveTextContent('UTN FRBA, grupo 7');
   });
 
-  test('lleva el selector de tema, con y sin barra inferior (N-401)', () => {
+  test('«Usar el tema del sistema» está solo con un tema fijado, con y sin barra inferior (N-401)', () => {
     for (const props of [{}, { conBarraInferior: true }]) {
       const { unmount } = render(<Footer {...props} />);
-      const tema = within(screen.getByRole('contentinfo')).getByRole('group', { name: 'Tema' });
-      for (const nombre of ['Claro', 'Oscuro', 'Sistema']) {
-        expect(within(tema).getByRole('radio', { name: nombre })).toBeInTheDocument();
-      }
+      const pie = within(screen.getByRole('contentinfo'));
+      expect(pie.queryByRole('button', { name: 'Usar el tema del sistema' })).toBeNull();
+      act(() => guardarTema('oscuro'));
+      expect(pie.getByRole('button', { name: 'Usar el tema del sistema' })).toBeInTheDocument();
+      act(() => guardarTema('sistema'));
       unmount();
     }
   });

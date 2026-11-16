@@ -116,6 +116,15 @@
 
 /* ---------- Sin sesión: menú del celular ---------- */
 
+/* Con el interruptor de tema (N-401), la marca en una línea, el interruptor y «Menú» suman 383 px y no entran en una
+   fila hasta 430 px. Por debajo de 30em la marca va en dos líneas: mide 132 px de ancho y 42 de alto (entra en los
+   44 del enlace), así la cabecera sigue de una fila (60 px) desde 360 px. A 320 se parte en dos filas, como antes. */
+@media (max-width: 29.99em) {
+  .marcaPartible .segundaLinea {
+    display: block;
+  }
+}
+
 .menu {
   display: contents;
 }
