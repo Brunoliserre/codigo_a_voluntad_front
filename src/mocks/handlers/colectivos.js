@@ -11,6 +11,7 @@ import {
   leerConsulta,
   leerJson,
   normalizar,
+  ordenar,
   paginar,
   patch,
   post,
@@ -18,7 +19,7 @@ import {
 } from '../respuestas.js';
 import { colectivoDTO, proyectoDTO } from '../serializadores.js';
 import { exigirColectivo, exigirRol } from '../sesion.js';
-import { filtrarProyectos } from './proyectos.js';
+import { conPendientesParaElDueno, filtrarProyectos, ordenarProyectos } from './proyectos.js';
 
 /** Colectivos: listado público, alta administrativa, edición por el propio colectivo y sus proyectos. */
 
@@ -58,14 +59,15 @@ function fallarPorLocalidad(localidadId) {
 }
 
 export const handlersDeColectivos = [
-  // Un array sin paginar, en el orden de alta, como origin/dev (X-02 todavía no lo cambia para este listado)
+  // Paginado como en origin/main (39b0251, X-02), con `?q=`, `?pagina=`, `?limite=` y `?orden=` (por defecto el
+  // último dado de alta primero)
   get('/colectivos', ({ request }) => {
     const consulta = leerConsulta(request, esquemas.consultaColectivos);
     const buscado = consulta.q ? normalizar(consulta.q) : null;
     const coinciden = db.colectivos.filter(
       (c) => !buscado || normalizar(c.nombre).includes(buscado)
     );
-    return json(coinciden.map(colectivoDTO));
+    return json(paginar(ordenar(coinciden, consulta.orden).map(colectivoDTO), consulta));
   }),
 
   post('/colectivos', async ({ request }) => {
@@ -94,11 +96,19 @@ export const handlersDeColectivos = [
     return json(colectivoDTO(colectivo));
   }),
 
-  // Pública, con los mismos filtros y paginación que GET /proyectos («Mis proyectos» y la página del colectivo)
+  // Pública, con los mismos filtros (también `?provincia=`), orden y paginación que GET /proyectos («Mis proyectos»
+  // y la página del colectivo). Como el backend: el id y la query se validan (400) antes de buscar el colectivo (404)
   get('/colectivos/:id/proyectos', ({ request, params }) => {
-    const colectivo = buscarPorId(db.colectivos, idDe(params.id), 'el colectivo');
+    const id = idDe(params.id);
     const consulta = leerConsulta(request, esquemas.consultaProyectos);
+    const colectivo = buscarPorId(db.colectivos, id, 'el colectivo');
     const delColectivo = db.proyectos.filter((p) => p.colectivoId === colectivo.id);
-    return json(paginar(filtrarProyectos(delColectivo, consulta).map(proyectoDTO), consulta));
+    const proyectos = ordenarProyectos(filtrarProyectos(delColectivo, consulta), consulta.orden);
+    return json(
+      paginar(
+        proyectos.map((proyecto) => conPendientesParaElDueno(proyectoDTO(proyecto), proyecto)),
+        consulta
+      )
+    );
   }),
 ];

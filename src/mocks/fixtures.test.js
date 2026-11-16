@@ -85,15 +85,17 @@ describe('un solo juego de fixtures', () => {
 });
 
 describe('cobertura de situaciones', () => {
-  test('hay proyectos en todos los estados y convocatorias abierta, cerrada y vencida', () => {
+  test('hay proyectos en todos los estados y perfiles con la búsqueda abierta, cerrada y vencida', () => {
     expect(new Set(proyectos.map((p) => p.estado))).toEqual(new Set(valores(EstadoProyecto)));
-    const activos = proyectos.filter((p) => p.estado === EstadoProyecto.ACTIVO);
-    expect(activos.some((p) => p.busquedaAbierta && p.busquedaHasta === null)).toBe(true);
-    expect(activos.some((p) => p.busquedaAbierta && new Date(p.busquedaHasta) > new Date())).toBe(
+    const perfiles = proyectos
+      .filter((p) => p.estado === EstadoProyecto.ACTIVO)
+      .flatMap((p) => p.perfiles);
+    expect(perfiles.some((p) => p.busquedaAbierta && p.busquedaHasta === null)).toBe(true);
+    expect(perfiles.some((p) => p.busquedaAbierta && new Date(p.busquedaHasta) > new Date())).toBe(
       true
     );
-    expect(activos.some((p) => !p.busquedaAbierta)).toBe(true);
-    expect(activos.some((p) => p.busquedaAbierta && new Date(p.busquedaHasta) < new Date())).toBe(
+    expect(perfiles.some((p) => !p.busquedaAbierta)).toBe(true);
+    expect(perfiles.some((p) => p.busquedaAbierta && new Date(p.busquedaHasta) < new Date())).toBe(
       true
     );
   });

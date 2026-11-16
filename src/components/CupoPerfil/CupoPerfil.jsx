@@ -13,10 +13,19 @@ import styles from './CupoPerfil.module.css';
  * - `ocupados` (número): lugares ya tomados. Se acota entre 0 y `lugares`.
  * - `lugares` (número): lugares que tiene el perfil (el cupo). Cada uno es un segmento; los segmentos se achican
  *   para entrar en el ancho (con 12 lugares entran bien a 320 px).
+ * - `recibePostulaciones` (boolean, por defecto true): con false (el proyecto o el perfil no recibe postulaciones)
+ *   el texto queda en «1 de 2 lugares ocupados», sin «· 1 libre» ni «· cupo completo»: un lugar libre no se lee
+ *   como abierto y el estado y el motivo los dice la tarjeta. Los segmentos no cambian.
  * - El resto de las props (`id`, `data-*`, `className`) se pasan al contenedor.
  */
-export default function CupoPerfil({ ocupados, lugares, className, ...resto }) {
-  const cupo = textoCupo(ocupados, lugares);
+export default function CupoPerfil({
+  ocupados,
+  lugares,
+  recibePostulaciones = true,
+  className,
+  ...resto
+}) {
+  const cupo = textoCupo(ocupados, lugares, { recibePostulaciones });
   const clases = [styles.medidor, className].filter(Boolean).join(' ');
   return (
     <div {...resto} className={clases}>

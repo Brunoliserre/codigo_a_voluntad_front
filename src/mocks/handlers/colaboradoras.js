@@ -11,12 +11,13 @@ import {
   leerConsulta,
   leerJson,
   normalizar,
+  ordenar,
   paginar,
   patch,
   post,
   validar,
 } from '../respuestas.js';
-import { colaboracionDTO, colaboradoraDTO, contactoDTO, nombreVisible } from '../serializadores.js';
+import { colaboracionDTO, colaboradoraDTO, contactoDTO } from '../serializadores.js';
 import { exigirColaboradora, exigirRol, exigirSesion } from '../sesion.js';
 import { darDeBaja } from './proyectos.js';
 
@@ -86,13 +87,14 @@ const CAMPO_DEL_PROBLEMA = {
   MEDIO_PREFERIDO_NO_REGISTRADO: 'medioPreferido',
 };
 
+// El texto se busca en cada campo por separado (`contieneTexto` del backend): «Ana Pérez» no coincide con nombre
+// «Ana» y apellido «Pérez», que están en campos distintos
 const coincideTexto = (colaboradora, buscado) =>
   [
     colaboradora.nickname,
     colaboradora.nombre,
     colaboradora.apellido,
     colaboradora.presentacion,
-    nombreVisible(colaboradora),
   ].some((campo) => normalizar(campo).includes(buscado));
 
 /** ¿El colectivo con sesión puede ver el contacto? Si tiene una postulación ACEPTADA en un proyecto no finalizado. */
@@ -119,8 +121,7 @@ export const handlersDeColaboradoras = [
         consulta.habilidades.includes(db.habilidades.find((h) => h.id === id)?.codigo)
       );
     });
-    // En el orden de alta (el de la tabla), como el backend, que ordena por _id: los ids nuevos son UUID al azar
-    return json(paginar(coinciden.map(colaboradoraDTO), consulta));
+    return json(paginar(ordenar(coinciden, consulta.orden).map(colaboradoraDTO), consulta));
   }),
 
   post('/colaboradoras', async ({ request }) => {
@@ -157,13 +158,14 @@ export const handlersDeColaboradoras = [
     return json(contactoDTO(colaboradora));
   }),
 
-  // Un array sin paginar, en el orden de alta (lo más viejo primero), como origin/dev y las fichas (X-02
-  // todavía no lo cambia para este listado)
-  get('/colaboradoras/:id/postulaciones', ({ params }) => {
+  // Paginado como en origin/main (39b0251, X-02), con `?pagina=`, `?limite=` y `?orden=` (por defecto la última en
+  // llegar primero). No filtra por estado
+  get('/colaboradoras/:id/postulaciones', ({ request, params }) => {
     exigirColaboradora(params.id);
     buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
+    const consulta = leerConsulta(request, esquemas.consultaPostulaciones);
     const propias = db.colaboraciones.filter((c) => c.colaboradoraId === params.id);
-    return json(propias.map(colaboracionDTO));
+    return json(paginar(ordenar(propias, consulta.orden).map(colaboracionDTO), consulta));
   }),
 
   // CANCELADA retira una postulación pendiente; FINALIZADA es la desanotación de una aceptada y alcanza a todo
@@ -179,9 +181,14 @@ export const handlersDeColaboradoras = [
     if (!colaboracion)
       fallar('NO_ENCONTRADO', `No existe la postulación ${postulacionId} entre las tuyas`);
     const proyecto = db.proyectos.find((p) => p.id === colaboracion.proyectoId);
-    if (proyecto.estado === EstadoProyecto.FINALIZADO) fallar('PROYECTO_FINALIZADO');
+    const noFinalizado = () => {
+      if (proyecto.estado === EstadoProyecto.FINALIZADO) fallar('PROYECTO_FINALIZADO');
+    };
 
+    // Cancelar revisa primero el proyecto (`cargarPendienteDeProyectoVigente` del backend); dar de baja revisa
+    // primero el estado de la postulación (`darDeBaja`) y recién después el proyecto (`desanotar`)
     if (cambio.estado === EstadoColaboracion.CANCELADA) {
+      noFinalizado();
       if (colaboracion.estado !== EstadoColaboracion.PENDIENTE) {
         fallar(
           'ESTADO_COLABORACION_INVALIDO',
@@ -194,9 +201,10 @@ export const handlersDeColaboradoras = [
       if (colaboracion.estado !== EstadoColaboracion.ACEPTADA) {
         fallar(
           'ESTADO_COLABORACION_INVALIDO',
-          `No se puede finalizar una colaboración en estado ${colaboracion.estado}`
+          `No se puede dar de baja una colaboración en estado ${colaboracion.estado}`
         );
       }
+      noFinalizado();
       darDeBaja(colaboracion, OrigenBaja.COLABORADORA, cambio.motivo);
     }
     return json(colaboracionDTO(colaboracion));

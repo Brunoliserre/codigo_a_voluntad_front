@@ -12,10 +12,19 @@ import styles from './CupoChip.module.css';
  * - `lugares` (número | null): lugares que tiene el perfil (el cupo). null (o sin pasar) es un perfil sin límite.
  * - `perfil` (string, opcional): nombre del perfil; se muestra antes del cupo («Back-end · 1 de 2 lugares ocupados»).
  *   Con varios chips juntos (una lista de perfiles) conviene pasarlo para que cada uno diga de cuál habla.
+ * - `recibePostulaciones` (boolean, por defecto true): con false (el proyecto o el perfil no recibe postulaciones)
+ *   dice solo «N de M lugares ocupados», sin «· cupo completo»: el estado y el motivo los dice la pantalla.
  * - El resto de las props (`id`, `data-*`, `className`) se pasan al <span>. Para una lista, envolverlo en <li>.
  */
-export default function CupoChip({ ocupados, lugares, perfil, className, ...resto }) {
-  const cupo = textoCupo(ocupados, lugares);
+export default function CupoChip({
+  ocupados,
+  lugares,
+  perfil,
+  recibePostulaciones = true,
+  className,
+  ...resto
+}) {
+  const cupo = textoCupo(ocupados, lugares, { recibePostulaciones });
   const clases = [styles.chip, cupo.lleno ? styles.lleno : null, className]
     .filter(Boolean)
     .join(' ');
@@ -23,7 +32,7 @@ export default function CupoChip({ ocupados, lugares, perfil, className, ...rest
     <span {...resto} className={clases}>
       {perfil ? `${perfil} · ` : null}
       <b className={styles.cifra}>{cupo.principal}</b>
-      {cupo.lleno ? ' · cupo completo' : null}
+      {cupo.resto === 'cupo completo' ? ' · cupo completo' : null}
     </span>
   );
 }

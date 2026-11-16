@@ -1,0 +1,51 @@
+/* Cifras de la portada (D23): son dos, así que van en dos columnas en todos los anchos y el bloque no se estira.
+   Solo tokens. */
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-3);
+  width: 100%;
+  max-width: var(--ancho-cifras);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.cifra {
+  display: grid;
+  gap: var(--esp-2);
+  align-content: center;
+  padding: var(--esp-5) var(--esp-4);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie-alt);
+  text-align: center;
+}
+
+.valor {
+  display: block;
+  font-family: var(--fuente-titulos);
+  font-weight: var(--peso-fuerte);
+  font-size: var(--cifra);
+  line-height: 1;
+  color: var(--color-accion);
+  font-variation-settings: 'opsz' var(--optico-titulo-1);
+}
+
+.rotulo {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.nota {
+  margin: var(--esp-4) auto 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  text-align: center;
+}
+
+.aviso {
+  width: 100%;
+  max-width: var(--ancho-cifras);
+  margin: 0 auto;
+}

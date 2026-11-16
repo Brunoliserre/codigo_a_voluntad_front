@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { EstadoProyecto, Modalidad, opciones } from '../../lib/enums.js';
 import { habilidades } from '../../mocks/fixtures/index.js';
+import Button from '../Button/Button.jsx';
+import estilos from './FilterChip.catalogo.module.css';
 import FilterBar from './FilterBar.jsx';
 import FilterChip from './FilterChip.jsx';
 
@@ -26,7 +28,7 @@ function ConAviso({ children }) {
   );
 }
 
-function Barra() {
+function Barra({ limpiarEnCelular = true }) {
   const [habilidadesElegidas, setHabilidadesElegidas] = useState([
     opcionesDeHabilidades[0].valor,
     opcionesDeHabilidades[2].valor,
@@ -37,6 +39,7 @@ function Barra() {
   return (
     <FilterBar
       hayFiltrosActivos={hayFiltrosActivos}
+      limpiarEnCelular={limpiarEnCelular}
       onLimpiarFiltros={() => {
         setHabilidadesElegidas([]);
         setEstado([]);
@@ -63,6 +66,37 @@ function Barra() {
         onAplicar={setModalidades}
       />
     </FilterBar>
+  );
+}
+
+/** Como Explorar: «Limpiar filtros» de la barra solo desde 48em y otro debajo del contador solo en el celular. */
+function BarraConLimpiarAparte() {
+  const [elegidas, setElegidas] = useState([opcionesDeHabilidades[1].valor]);
+  const hayFiltrosActivos = elegidas.length > 0;
+  const limpiar = () => setElegidas([]);
+  return (
+    <div>
+      <FilterBar
+        hayFiltrosActivos={hayFiltrosActivos}
+        limpiarEnCelular={false}
+        onLimpiarFiltros={limpiar}
+      >
+        <FilterChip
+          etiqueta="Habilidades"
+          opciones={opcionesDeHabilidades}
+          valores={elegidas}
+          onAplicar={setElegidas}
+        />
+      </FilterBar>
+      <p role="status">{elegidas.length} filtro(s) aplicado(s).</p>
+      {hayFiltrosActivos && (
+        <div className={estilos.soloCelular}>
+          <Button variante="sutil" tamano="chico" onClick={limpiar}>
+            Limpiar filtros
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -162,6 +196,45 @@ export default {
       descripcion:
         'FilterBar: «Limpiar filtros» solo con algún filtro activo. En el celular la fila se desliza de costado.',
       render: () => <Barra />,
+    },
+    {
+      nombre: 'Con ayuda',
+      descripcion:
+        'ayuda: una línea de contexto dentro del panel. En la hoja es la descripción debajo del título; en el desplegable, un párrafo bajo la leyenda. Abrilo en los dos modos.',
+      render: () => (
+        <div className={estilos.fila}>
+          <FilterChip
+            etiqueta="Provincia"
+            leyenda="Provincia donde trabaja el colectivo"
+            multiple={false}
+            opciones={[
+              { valor: 'cordoba', rotulo: 'Córdoba' },
+              { valor: 'mendoza', rotulo: 'Mendoza' },
+              { valor: 'salta', rotulo: 'Salta' },
+            ]}
+            ayuda="Incluye los proyectos de colectivos que trabajan en todo el país."
+            modo="desplegable"
+          />
+          <FilterChip
+            etiqueta="Provincia (hoja)"
+            leyenda="Provincia donde trabaja el colectivo"
+            multiple={false}
+            opciones={[
+              { valor: 'cordoba', rotulo: 'Córdoba' },
+              { valor: 'mendoza', rotulo: 'Mendoza' },
+              { valor: 'salta', rotulo: 'Salta' },
+            ]}
+            ayuda="Incluye los proyectos de colectivos que trabajan en todo el país."
+            modo="hoja"
+          />
+        </div>
+      ),
+    },
+    {
+      nombre: 'Barra sin «Limpiar» en el celular',
+      descripcion:
+        'limpiarEnCelular={false}: el botón de la barra se ve solo desde 48em. En el celular, la pantalla pone el suyo debajo del contador de resultados (decisión 10). Achicá la ventana por debajo de 48em: el botón desaparece de la fila y el de abajo toma su lugar.',
+      render: () => <BarraConLimpiarAparte />,
     },
     {
       nombre: 'Textos largos',

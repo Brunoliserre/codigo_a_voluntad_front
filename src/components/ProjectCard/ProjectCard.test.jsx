@@ -42,6 +42,28 @@ describe('ProjectCard', () => {
     expect(within(tarjeta).queryByRole('button')).not.toBeInTheDocument();
   });
 
+  test.each([
+    [3, '3 postulaciones pendientes'],
+    [1, '1 postulación pendiente'],
+    [0, 'Sin pendientes'],
+  ])('con pendientes=%i dice «%s» en texto', (pendientes, texto) => {
+    montar(proyecto(ID.proyecto.turnos), { pendientes });
+
+    const tarjeta = screen.getByRole('article', { name: 'Sistema de turnos para el comedor' });
+    expect(within(tarjeta).getByText(texto)).toBeInTheDocument();
+    // Sigue siendo un solo enlace por tarjeta: las pendientes son texto
+    expect(within(tarjeta).getAllByRole('link')).toHaveLength(1);
+  });
+
+  test.each([undefined, null])(
+    'con pendientes=%s la tarjeta no dice nada de pendientes',
+    (pendientes) => {
+      montar(proyecto(ID.proyecto.turnos), { pendientes });
+
+      expect(screen.queryByText(/pendiente/i)).not.toBeInTheDocument();
+    }
+  );
+
   test('muestra colectivo y ubicación del contrato X-04', () => {
     montar(proyecto(ID.proyecto.turnos));
 
@@ -78,6 +100,15 @@ describe('ProjectCard', () => {
     expect(nombres.length).toBeGreaterThan(0);
   });
 
+  test('sin recibir postulaciones el rótulo de las habilidades no dice que busca', () => {
+    for (const id of [ID.proyecto.catalogoBibliotecas, ID.proyecto.portalCooperativas]) {
+      const { unmount } = montar(proyecto(id));
+      expect(screen.getByRole('list', { name: 'Habilidades' })).toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Habilidades que busca' })).toBeNull();
+      unmount();
+    }
+  });
+
   test('sin búsqueda no muestra cupos y dice por qué', () => {
     montar(proyecto(ID.proyecto.catalogoBibliotecas));
 
@@ -107,7 +138,7 @@ describe('ProjectCard', () => {
     montar(proyecto(ID.proyecto.catalogoBibliotecas));
 
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.getByText('Todavía no hay logros cargados.')).toBeInTheDocument();
+    expect(screen.getByText('todavía sin logros cargados.', { exact: false })).toBeInTheDocument();
   });
 
   test('con Tab hay una sola parada y Enter abre el proyecto', async () => {

@@ -1,10 +1,18 @@
 // Cálculos de ProjectCard sobre el DTO del proyecto (aparte del componente para el refresco en caliente).
 import { EstadoColaboracion } from '../../lib/enums.js';
+import { cantidadDe } from '../../lib/formato.js';
 
 /** «Alta Gracia, Córdoba»; sin ubicación el colectivo es de alcance nacional (ubicacion null en el backend). */
 export function textoUbicacion(ubicacion) {
   if (!ubicacion) return 'Alcance nacional';
   return [ubicacion.localidad?.nombre, ubicacion.provincia?.nombre].filter(Boolean).join(', ');
+}
+
+/** «3 postulaciones pendientes», «1 postulación pendiente» o «Sin pendientes» (el campo `pendientes` del dueño). */
+export function textoPendientes(pendientes) {
+  return pendientes === 0
+    ? 'Sin pendientes'
+    : cantidadDe(pendientes, 'postulación pendiente', 'postulaciones pendientes');
 }
 
 /** Títulos de las habilidades requeridas de todos los perfiles, sin repetir y en el orden en que aparecen. */

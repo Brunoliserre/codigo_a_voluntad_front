@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar · Código a Voluntad</title>
+<meta name="description" content="Ingresá a Código a Voluntad con el email y la contraseña de tu cuenta. Maqueta, concepto A2 Huerta.">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="estilos.css">
+<script src="../shared/app.js"></script>
+<script src="huerta.js" defer></script>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 0 1 10.5 3a7.5 7.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.5a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2.5a1 1 0 0 1-2 0V19.5a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.5a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0L7.8 6.4A1 1 0 0 1 6.4 7.8L4.6 6a1 1 0 0 1 0-1.4zm11.6 11.6a1 1 0 0 1 1.4 0l1.8 1.8a1 1 0 0 1-1.4 1.4l-1.8-1.8a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.8-1.8a1 1 0 0 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.2 7.8a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.8 1.8a1 1 0 0 1-1.4 0z"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Maqueta con datos de ejemplo<span class="franja-extra"> · Concepto A2, Huerta</span></span>
+    <a href="../index.html">Volver al comparador</a>
+  </div>
+</div>
+<header class="encabezado">
+  <div class="contenedor">
+    <a class="marca" href="landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <details class="menu-movil" data-menu-movil>
+      <summary><span class="visually-hidden">Menú</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+      <div class="menu-panel">
+        <nav aria-label="Principal">
+          <ul class="nav">
+            <li><a href="explorar.html">Explorar proyectos</a></li>
+            <li><a href="ingresar.html" aria-current="page">Ingresar</a></li>
+          </ul>
+        </nav>
+        <div class="acciones-cuenta">
+          <a class="btn btn--primario btn--chico" href="crear-cuenta.html">Crear cuenta</a>
+          <button type="button" class="btn btn--sutil btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+            <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+            <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="contenido" class="acceso">
+  <div class="contenedor">
+    <section class="papel acceso-tarjeta" aria-labelledby="titulo-ingresar">
+      <h1 id="titulo-ingresar">Ingresar</h1>
+      <p class="acceso-bajada">Con el email y la contraseña de tu cuenta.</p>
+
+      <form class="acceso-form" method="post" novalidate data-login-form>
+        <!-- D9: con ?motivo=sesion-vencida. Solo si hay una página de origen (?volver=… o la página anterior del mismo
+             sitio) el JS cambia el texto para decir a cuál se vuelve; si no, no se promete ningún regreso. -->
+        <div class="banner" id="aviso-sesion" role="status" tabindex="-1" data-aviso-sesion hidden>
+          <p class="banner-titulo">Tu sesión venció</p>
+          <p>Por seguridad, las sesiones se cierran pasado un tiempo. <span data-aviso-destino>Ingresá de nuevo para seguir.</span></p>
+        </div>
+
+        <div class="banner banner--error" id="error-red" role="alert" tabindex="-1" data-error-red hidden>
+          <p class="banner-titulo">No pudimos conectarnos con el servidor</p>
+          <p>Puede ser la conexión o el servidor, que a veces tarda en arrancar. Lo que escribiste sigue acá.</p>
+          <div class="botones">
+            <button type="button" class="btn btn--chico btn--contorno" data-reintentar>Reintentar</button>
+          </div>
+        </div>
+
+        <!-- Sin role="alert": al aparecer recibe el foco (mostrarBanner en huerta.js) y así se lee una sola vez. -->
+        <div class="banner banner--error" id="error-credenciales" tabindex="-1" data-error-credenciales hidden>
+          <p class="banner-titulo">El email o la contraseña no coinciden</p>
+          <p>Revisá los dos datos y probá de nuevo.</p>
+        </div>
+
+        <div class="campo">
+          <label for="ing-email">Email</label>
+          <input id="ing-email" name="email" type="email" autocomplete="username" inputmode="email" spellcheck="false" required>
+          <p class="error-campo" id="ing-email-error" hidden></p>
+        </div>
+
+        <div class="campo">
+          <label for="ing-clave">Contraseña</label>
+          <div class="campo-clave">
+            <input id="ing-clave" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="btn btn--contorno btn-ver-clave" aria-pressed="false" aria-controls="ing-clave" data-ver-clave>Mostrar<span class="visually-hidden"> contraseña</span></button>
+          </div>
+          <p class="error-campo" id="ing-clave-error" hidden></p>
+        </div>
+
+        <button class="btn btn--primario btn-ancho" type="submit" data-enviar><span data-enviar-texto>Ingresar</span></button>
+      </form>
+
+      <p class="acceso-alterno">¿Todavía no tenés cuenta? <a href="crear-cuenta.html">Crear cuenta</a></p>
+    </section>
+
+    <p class="demos">Estados de la maqueta:
+      <a href="ingresar.html?estado=error">ver error de conexión</a>
+      <a href="ingresar.html?estado=cargando">ver ingresando</a>
+      <a href="ingresar.html?estado=credenciales">ver datos que no coinciden</a>
+      <a href="ingresar.html?motivo=sesion-vencida&amp;volver=gestionar-proyecto.html">ver sesión vencida</a>
+      <a href="ingresar.html">ver el formulario</a>
+    </p>
+    <p class="demos">Para probar el ingreso: lucia.benitez@ejemplo.org (persona que colabora) o lospibesdelsur@ejemplo.org (colectivo), con cualquier contraseña. Otro email muestra que los datos no coinciden.</p>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Código a Voluntad</strong> · TP de Desarrollo de Software, UTN FRBA, grupo 7.</p>
+    <p>En esta maqueta el ingreso es simulado: no se envía nada a ningún servidor.</p>
+    <p><a href="../index.html">Volver al comparador</a></p>
+  </div>
+</footer>
+<div id="anuncio" role="status" class="visually-hidden"></div>
+</body>
+</html>

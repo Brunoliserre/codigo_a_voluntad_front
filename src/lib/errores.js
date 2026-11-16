@@ -1,6 +1,6 @@
 // Frases de error (N-113): qué pasó y qué hacer, en voz neutra y sin jerga, sin números de estado ni
 // códigos crudos (lineamientos 4 y 5.2). Está separado de formato.js porque depende del contrato de errores
-// del backend y va a cambiar cuando se mergee X-03; formato.js solo formatea.
+// del backend; formato.js solo formatea.
 //
 //   fraseDeCodigo(error.codigo)                  // frase del código; uno desconocido o ausente, la inesperada
 //   fraseDeEstado(401)                           // frase del estado HTTP cuando la API no mandó código (401, 403, 404, 409)
@@ -10,11 +10,11 @@
 // Ninguna frase promete algo que la API no hace (no «se guardó», no «te avisamos»). Los textos que dicen
 // «volvé a intentar» no reintentan solos: es la pantalla la que ofrece el botón.
 //
-// X-03: los códigos salen de la rama origin/feat/codigo-de-error del backend, sin mergear
-// (src/errors/codigos.js, commit e008b62). Cuando se mergee a dev hay que revisar que la lista no cambió;
-// el test de este módulo compara contra una copia con la cita del archivo.
+// X-03: los 32 códigos salen de `Codigo` en src/errors/codigos.js del backend, en origin/main (39b0251). Si el
+// backend suma o quita uno hay que revisar esta lista; el test de este módulo compara contra una copia con la
+// cita del archivo.
 
-// X-03 sin mergear: src/errors/codigos.js del backend
+// X-03: src/errors/codigos.js del backend (origin/main 39b0251)
 export const CodigoDeError = Object.freeze({
   // 400
   DATOS_INVALIDOS: 'DATOS_INVALIDOS',
@@ -39,6 +39,7 @@ export const CodigoDeError = Object.freeze({
   HABILIDAD_DUPLICADA: 'HABILIDAD_DUPLICADA',
   ESTADO_COLABORACION_INVALIDO: 'ESTADO_COLABORACION_INVALIDO',
   COLABORACION_MODIFICADA: 'COLABORACION_MODIFICADA',
+  PROYECTO_MODIFICADO: 'PROYECTO_MODIFICADO',
   POSTULACION_EN_CURSO: 'POSTULACION_EN_CURSO',
   POSTULACION_RECHAZADA: 'POSTULACION_RECHAZADA',
   POSTULACION_DADA_DE_BAJA: 'POSTULACION_DADA_DE_BAJA',
@@ -66,9 +67,9 @@ export const FRASES = Object.freeze({
   SIN_PERMISO: 'Tu cuenta no tiene permiso para ver esto ni para hacer este cambio.',
   NO_ENCONTRADO:
     'No encontramos lo que buscabas. Puede que ya no exista o que el enlace esté incompleto. Revisá el enlace o volvé al inicio.',
-  // Cualquier 409 sin `codigo` (`ProyectoModificadoError` del backend y el fallback de fraseDeEstado). No promete
-  // que la pantalla ya recargó: unas fichas recargan solas y otras ofrecen «Volver a cargar». Las fichas la citan
-  // por este nombre
+  // Un 409 sin `codigo` (el fallback de fraseDeEstado: el backend de origin/main 39b0251 siempre manda código, así
+  // que solo llega por una respuesta que no es de la API). No promete que la pantalla ya recargó: unas fichas
+  // recargan solas y otras ofrecen «Volver a cargar». Las fichas la citan por este nombre
   CONFLICTO_SIN_CODIGO:
     'Alguien cambió esto mientras lo tenías abierto. Revisá cómo quedó antes de seguir.',
   // Lineamientos 4: no se afirma que se guardó ni que no, y se dice cómo comprobarlo
@@ -114,6 +115,8 @@ export const FRASES_POR_CODIGO = Object.freeze({
     'La postulación ya cambió de estado y no se puede hacer este cambio. Actualizá la página para ver cómo quedó.',
   [CodigoDeError.COLABORACION_MODIFICADA]:
     'Las postulaciones cambiaron mientras se procesaba el pedido. Actualizá la página, revisá cómo quedaron y volvé a intentar.',
+  [CodigoDeError.PROYECTO_MODIFICADO]:
+    'El proyecto cambió mientras se procesaba el pedido. Actualizá la página, revisá cómo quedó y volvé a intentar.',
   [CodigoDeError.POSTULACION_EN_CURSO]:
     'Ya tenés una postulación en curso para este perfil. Esperá la respuesta del colectivo.',
   [CodigoDeError.POSTULACION_RECHAZADA]:

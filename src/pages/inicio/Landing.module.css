@@ -1,0 +1,80 @@
+/* Portada: título, bajada y buscador centrados, con una ilustración decorativa. Solo tokens. */
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--esp-5);
+  padding-block: var(--esp-6) var(--esp-5);
+  text-align: center;
+}
+
+.texto {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: var(--registro-ancho-max);
+}
+
+/* El título conserva el aspecto del <h1> también cuando /catalogo lo baja de nivel. */
+.titulo {
+  font-size: var(--titulo-1);
+  font-variation-settings: 'opsz' var(--optico-titulo-1);
+  letter-spacing: var(--espaciado-letras-titulo-1);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar: no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.bajada {
+  margin-inline: auto;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-grande);
+}
+
+/* Decorativa. En el celular se oculta para que el buscador se vea sin desplazarse (lineamientos 6.3). */
+.ilustracion {
+  display: none;
+  width: min(100%, var(--ancho-tarjeta-min));
+}
+
+.ilustracion svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hojaVerde {
+  fill: var(--color-accion);
+}
+
+.hojaMostaza {
+  fill: var(--color-resalte);
+}
+
+.nervio {
+  fill: none;
+  stroke: var(--color-fondo);
+  stroke-width: var(--borde-pestana);
+  stroke-linecap: round;
+}
+
+.sol {
+  fill: var(--color-exito-fondo);
+}
+
+.tallo {
+  fill: none;
+  stroke: var(--color-superficie-fuerte);
+  stroke-width: var(--borde-pestana);
+  stroke-linecap: round;
+}
+
+@media (min-width: 48em) {
+  .ilustracion {
+    display: block;
+  }
+}

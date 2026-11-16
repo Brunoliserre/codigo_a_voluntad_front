@@ -1,7 +1,7 @@
 // Enums del dominio con sus rótulos en español (N-112, D12).
 //
 // Los valores son idénticos a los del backend (src/domain/ de ddsw-martes-2c2026-backend-group-7, rama
-// dev): son lo que viaja por la API y no se traducen. Los rótulos son lo que ve la persona, en voz neutra
+// origin/main, 39b0251): son lo que viaja por la API y no se traducen. Los rótulos son lo que ve la persona, en voz neutra
 // (D22). Ninguna pantalla escribe un valor ni un rótulo a mano: usa estas constantes.
 //
 //   import { EstadoColaboracion, rotulo, opciones, tono } from '../lib/enums.js';
@@ -113,6 +113,25 @@ export const Rol = Object.freeze({
   COLECTIVO: 'COLECTIVO',
   COLABORADORA: 'COLABORADORA',
   ADMIN: 'ADMIN',
+});
+
+// src/schemas/comunes.schema.js: el `?orden=` de los listados paginados. Con el nombre del backend (ORDENES) y,
+// como allá, la clave en mayúsculas y el valor en minúsculas. `recientes` es el que aplica la API si no se manda
+// `?orden=`: lo último dado de alta primero
+export const ORDENES = Object.freeze({
+  RECIENTES: 'recientes',
+  ANTIGUOS: 'antiguos',
+});
+
+// src/schemas/proyecto.schema.js: los proyectos admiten, además de esos dos, `titulo` (de la A a la Z, sin
+// distinguir mayúsculas ni acentos), `avance` (el que más avanzó primero) y `cierre` (la convocatoria que vence
+// primero; después los que no tienen fecha y al final los que ya la vencieron). Solo GET /proyectos y
+// GET /colectivos/:id/proyectos: los demás listados siguen aceptando solo recientes y antiguos.
+export const ORDENES_DE_PROYECTOS = Object.freeze({
+  ...ORDENES,
+  TITULO: 'titulo',
+  AVANCE: 'avance',
+  CIERRE: 'cierre',
 });
 
 // Rótulos por enum. El orden de cada objeto es el orden en que `opciones` los ofrece a un Select
@@ -235,6 +254,20 @@ definir(Rol, {
   COLABORADORA: 'Persona que colabora',
   COLECTIVO: 'Colectivo',
   ADMIN: 'Administración',
+});
+
+// Para el Select de orden de un listado
+definir(ORDENES, {
+  recientes: 'Más recientes',
+  antiguos: 'Más antiguos',
+});
+
+definir(ORDENES_DE_PROYECTOS, {
+  recientes: 'Más recientes',
+  antiguos: 'Más antiguos',
+  titulo: 'Título (A a Z)',
+  avance: 'Mayor avance',
+  cierre: 'Cierre más próximo',
 });
 
 const definicionDe = (enumeracion) => {

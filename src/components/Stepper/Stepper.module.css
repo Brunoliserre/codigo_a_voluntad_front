@@ -7,10 +7,14 @@
   min-width: 0;
 }
 
-/* La barra de acciones queda pegada abajo: lo que recibe el foco no se esconde detrás de ella. */
-:global(html):has(.acciones) {
+/* La barra de acciones queda pegada abajo, arriba de la barra inferior del celular si está: lo que recibe el foco
+   no se esconde detrás de ninguna de las dos. El área segura ya va dentro de --reserva-nav-inferior cuando hay
+   barra; si no, se suma sola. :root en vez de html le gana en especificidad al scroll-padding del Layout, que solo
+   cuenta la barra inferior. */
+:global(:root):has(.acciones) {
   scroll-padding-bottom: calc(
-    var(--stepper-acciones-alto) + env(safe-area-inset-bottom) + var(--esp-4)
+    var(--stepper-acciones-alto) + max(var(--reserva-nav-inferior), env(safe-area-inset-bottom)) +
+      var(--esp-4)
   );
 }
 
@@ -99,10 +103,12 @@
 }
 
 /* Atrás / Siguiente. La acción principal se ve sin scroll a 360×640 (lineamientos 8.2): la barra queda fija abajo
-   mientras el paso es más alto que la pantalla y vuelve a su lugar al final del formulario. */
+   mientras el paso es más alto que la pantalla y vuelve a su lugar al final del formulario. En el celular se apoya
+   sobre la barra inferior (decisión 61): `bottom` es su reserva y el relleno de abajo suma el área segura solo si
+   la barra inferior no la cubre (max(r, s) − r es max(0, s − r)). */
 .acciones {
   position: sticky;
-  bottom: 0;
+  bottom: var(--reserva-nav-inferior);
   z-index: var(--capa-pegada);
   display: flex;
   flex-wrap: wrap;
@@ -110,9 +116,14 @@
   gap: var(--esp-2);
   margin-top: var(--esp-2);
   padding-top: var(--esp-4);
-  padding-bottom: calc(var(--esp-3) + env(safe-area-inset-bottom));
+  padding-bottom: calc(
+    var(--esp-3) + max(var(--reserva-nav-inferior), env(safe-area-inset-bottom)) -
+      var(--reserva-nav-inferior)
+  );
   border-top: var(--borde-fino) solid var(--color-borde);
-  background: var(--color-superficie);
+  /* El fondo de la página y no el de una tarjeta: no se ve como una banda aparte, pero sigue tapando lo que sube
+     por detrás mientras la barra está pegada abajo. */
+  background: var(--color-fondo);
 }
 
 .motivo {

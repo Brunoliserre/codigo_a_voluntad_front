@@ -72,3 +72,70 @@ export function enlaceAPagina(pathname, search, pagina) {
   parametros.set(PARAMETRO_PAGINA, String(pagina));
   return `${pathname}?${parametros.toString()}`;
 }
+
+/**
+ * La página pedida en la URL (`?pagina=`), desde 1. Es la regla única para todas las pantallas paginadas: lo que
+ * no es un número (falta, vacío, «abc») cuenta como la 1, un decimal se trunca («2.7» → 2) y un cero o un negativo
+ * suben a la 1 (limitarPagina sin tope). Que la página exista lo resuelve usePaginaEnRango cuando llega el sobre.
+ *
+ * @param {URLSearchParams | { get(nombre: string): string | null }} parametros Los de useSearchParams.
+ * @returns {number}
+ */
+export function leerPagina(parametros) {
+  return limitarPagina(parametros?.get(PARAMETRO_PAGINA), Infinity);
+}
+
+/**
+ * Qué tramo se ve, para «Mostrando 1 a 12 de 57 proyectos» (textoTramo de src/lib/formato.js): `{ desde, hasta,
+ * total }` a partir del sobre paginado de la API (`{ resultados, pagina, limite, total }`). `desde` y `hasta` salen
+ * de la página que devolvió la API y de cuántos resultados trae, no de la URL.
+ *
+ * Devuelve `null` cuando no hay nada que contar: sin sobre (todavía no llegó), con `total` 0 o con una página sin
+ * resultados (más allá de la última, mientras usePaginaEnRango corrige la URL). Así nunca se lee «Mostrando 49 a
+ * 48».
+ *
+ * @param {{ resultados: unknown[], pagina: number, limite: number, total: number } | null | undefined} sobre
+ * @returns {{ desde: number, hasta: number, total: number } | null}
+ */
+export function tramoDe(sobre) {
+  const cantidad = sobre?.resultados?.length ?? 0;
+  if (!sobre || !sobre.total || cantidad === 0) return null;
+  const desde = (sobre.pagina - 1) * sobre.limite + 1;
+  return { desde, hasta: desde + cantidad - 1, total: sobre.total };
+}
+
+/**
+ * La página a la que hay que corregir la URL, o `null` si la pedida existe. Es la regla de usePaginaEnRango, sin
+ * React, para probarla sola.
+ *
+ * - Solo se mira un sobre que responde a la página de la URL (`sobre.pagina === pedida`). Mientras llega la nueva
+ *   página la caché puede mostrar la anterior (`placeholderData`): esa no dice nada de la pedida y no se corrige.
+ * - Fuera de rango es `pedida > max(totalPaginas, 1)`: con 0 resultados la única página válida es la 1.
+ * - El destino es la última página (lineamientos 4: más allá de la última se muestra la última, nunca una lista
+ *   vacía); con 0 o 1 páginas, la 1.
+ *
+ * @param {{ pagina: number, totalPaginas: number } | null | undefined} sobre
+ * @param {number} pedida La de leerPagina.
+ * @returns {number | null}
+ */
+export function paginaCorregida(sobre, pedida) {
+  if (!sobre || sobre.pagina !== pedida) return null;
+  const ultima = Math.max(Math.floor(Number(sobre.totalPaginas)) || 0, 1);
+  return pedida > ultima ? ultima : null;
+}
+
+/**
+ * Devuelve una copia de `parametros` que lleva a `pagina` y conserva el resto (filtros, búsqueda, orden). La página
+ * 1 se escribe borrando el parámetro (la dirección sin `?pagina=` es la primera página); otra, con su número. La usa
+ * usePaginaEnRango para corregir la URL; los enlaces de Pagination siguen con enlaceAPagina.
+ *
+ * @param {URLSearchParams} parametros
+ * @param {number} pagina
+ * @returns {URLSearchParams}
+ */
+export function conPagina(parametros, pagina) {
+  const siguientes = new URLSearchParams(parametros);
+  if (pagina > 1) siguientes.set(PARAMETRO_PAGINA, String(pagina));
+  else siguientes.delete(PARAMETRO_PAGINA);
+  return siguientes;
+}

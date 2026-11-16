@@ -1,13 +1,2 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function HomePage() {
-  return (
-    <PlaceholderPage
-      titulo="Código a Voluntad"
-      tituloPestana=""
-      descripcion="Portada: buscador, accesos para cada rol, proyectos destacados y cifras al día de hoy."
-      responsable="Nico"
-      item="N-201"
-    />
-  );
-}
+// La portada (N-201) vive en src/pages/inicio/. Este archivo solo la deja donde la espera el mapa de rutas.
+export { default } from './inicio/LandingPage.jsx';

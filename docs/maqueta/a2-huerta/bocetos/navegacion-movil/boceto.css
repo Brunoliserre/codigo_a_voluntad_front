@@ -1,0 +1,110 @@
+/* Boceto N-002 (D13): navegación móvil con sesión a 375 px.
+   Solo agrega lo que el boceto necesita sobre ../../estilos.css, que no se toca.
+   Tokens nuevos (no existen en estilos.css): */
+:root {
+  --nav-inferior-alto: 4rem;        /* alto de la barra inferior, sin el área segura del sistema */
+  --nav-icono-tamano: 1.5rem;       /* íconos de la barra */
+  --nav-indicador-ancho: 3.5rem;    /* píldora detrás del ícono del destino actual */
+  --nav-indicador-alto: 2rem;
+  --nav-avatar-tamano: 1.75rem;     /* avatar dentro de la barra */
+  --insignia-tamano: 1.25rem;       /* contador de no leídos */
+  --insignia-anillo: 2px;           /* separación de la insignia con lo que tiene debajo */
+  --borde-fino: 1px;                /* línea que separa la barra del contenido */
+  --toque-objetivo: 48px;           /* objetivo de los lineamientos (6.1) para un control */
+  --toque-minimo: 44px;             /* piso de los lineamientos (6.1) */
+  --nav-inferior-ancho-max: 32rem;  /* la barra no se estira de más en pantallas anchas */
+  --variantes-col-min: 20rem;       /* columnas del índice del boceto */
+  --nav-marca-ancho: 4px;           /* barrita a la izquierda del destino actual en el menú (A) */
+  --nav-marca-alto: 1.25rem;
+}
+
+/* ---------- Común: insignia con número (el número es la señal; el color, refuerzo) ---------- */
+.insignia {
+  position: absolute;
+  min-width: var(--insignia-tamano);
+  height: var(--insignia-tamano);
+  padding: 0 var(--esp-1);
+  border-radius: var(--radio-pildora);
+  background: var(--color-resalte);
+  color: var(--color-resalte-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-mini);
+  font-weight: 700;
+  line-height: var(--insignia-tamano);
+  text-align: center;
+  box-shadow: 0 0 0 var(--insignia-anillo) var(--color-superficie);
+}
+
+/* ---------- Variante A: cabecera de una línea con cuenta y menú ---------- */
+.encabezado--sesion .contenedor { gap: var(--esp-2); }
+.cuenta-cabecera { flex: none; display: inline-grid; place-items: center; min-width: var(--toque-objetivo); min-height: var(--toque-objetivo); border-radius: var(--radio-pildora); text-decoration: none; }
+.cuenta-cabecera:hover { background: var(--color-superficie-alt); }
+.menu-movil > summary { position: relative; }
+.menu-movil > summary .insignia { top: var(--esp-1); right: 0; }
+.menu-panel .nav .nav-con-contador { justify-content: space-between; gap: var(--esp-3); }
+/* Destino actual en el menú: además del fondo y el color de estilos.css, negrita y una barrita a la izquierda
+   (forma), para que el color no sea la única señal. */
+.menu-panel .nav a[aria-current="page"] { position: relative; font-weight: 700; }
+.menu-panel .nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: var(--esp-2);
+  top: 50%;
+  width: var(--nav-marca-ancho);
+  height: var(--nav-marca-alto);
+  transform: translateY(-50%);
+  border-radius: var(--radio-pildora);
+  background: currentColor;
+}
+
+/* ---------- Variante B: barra inferior fija con los destinos del rol ---------- */
+.nav-inferior {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  background: var(--color-superficie);
+  border-top: var(--borde-fino) solid var(--color-borde);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-inferior ul { list-style: none; margin: 0 auto; padding: 0 var(--esp-1); max-width: var(--nav-inferior-ancho-max); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nav-inferior a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-1);
+  min-height: var(--nav-inferior-alto);
+  padding: var(--esp-1) 0;
+  color: var(--color-texto-suave);
+  text-decoration: none;
+  font-size: var(--texto-mini);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  border-radius: var(--radio);
+}
+.nav-inferior a:hover { color: var(--color-texto); }
+.nav-inferior a:focus-visible { outline-offset: calc(var(--esp-1) * -1); }
+.nav-inferior-icono { position: relative; display: grid; place-items: center; width: var(--nav-indicador-ancho); height: var(--nav-indicador-alto); border-radius: var(--radio-pildora); transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado); }
+.nav-inferior a:hover .nav-inferior-icono { background: var(--color-superficie-alt); }
+/* Destino actual: píldora detrás del ícono y rótulo en negrita, además del color. */
+.nav-inferior a[aria-current="page"] { color: var(--color-accion); font-weight: 700; }
+.nav-inferior a[aria-current="page"] .nav-inferior-icono { background: var(--color-exito-fondo); }
+.nav-inferior .insignia { top: calc(var(--esp-1) * -1); right: var(--esp-1); }
+.icono-nav { width: var(--nav-icono-tamano); height: var(--nav-icono-tamano); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.avatar--chico { width: var(--nav-avatar-tamano); height: var(--nav-avatar-tamano); font-size: var(--texto-mini); }
+/* El contenido no queda tapado por la barra: ni el final de la página ni el elemento con foco al tabular
+   (scroll-padding-bottom hace que el navegador deje ese margen al desplazar hacia el foco). */
+html:has(> body.con-nav-inferior) { scroll-padding-bottom: calc(var(--nav-inferior-alto) + env(safe-area-inset-bottom) + var(--esp-4)); }
+.con-nav-inferior main { padding-bottom: calc(var(--nav-inferior-alto) + env(safe-area-inset-bottom) + var(--esp-6)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-inferior-icono { transition: none; }
+}
+
+/* ---------- Índice del boceto ---------- */
+.variantes { list-style: none; padding: 0; margin: 0 0 var(--esp-6); display: grid; gap: var(--esp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--variantes-col-min)), 1fr)); }
+.variantes h3 { margin: 0 0 var(--esp-2); }
+.variantes p { margin: 0 0 var(--esp-3); }
+.variantes .enlaces { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--esp-1); }
+.variantes .enlaces a { display: inline-flex; align-items: center; min-height: var(--toque-minimo); font-weight: 700; }
+.tabla-rutas { width: 100%; border-collapse: collapse; margin-bottom: var(--esp-5); font-size: var(--texto-chico); }
+.tabla-rutas th, .tabla-rutas td { text-align: left; padding: var(--esp-2) var(--esp-3); border-bottom: var(--borde-fino) solid var(--color-borde); vertical-align: top; }
+.tabla-rutas code { font-size: var(--texto-chico); }
+.tabla-rutas-marco { overflow-x: auto; }

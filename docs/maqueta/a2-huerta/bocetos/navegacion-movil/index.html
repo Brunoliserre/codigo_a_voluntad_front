@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navegación móvil · N-002</title>
+<meta name="description" content="Boceto A/B de la navegación móvil con sesión a 375 px: menú en la cabecera o barra inferior (D13).">
+<link rel="stylesheet" href="../../fuentes/fuentes.css">
+<link rel="stylesheet" href="../estilos-ronda-2.css">
+<link rel="stylesheet" href="boceto.css">
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Boceto N-002 · D13</span>
+    <a href="../../../index.html">Volver al comparador</a>
+  </div>
+</div>
+
+<main id="contenido" class="contenedor">
+  <div class="titulo-pagina">
+    <h1>Navegación móvil con sesión</h1>
+    <p>Menú en la cabecera o barra inferior, a 375 px. Las dos variantes llevan los mismos destinos, los mismos rótulos y el mismo contenido de fondo; solo cambia dónde está la navegación.</p>
+  </div>
+
+  <section class="seccion u-sin-margen" aria-labelledby="t-variantes">
+    <h2 id="t-variantes">Variantes</h2>
+    <ul class="variantes">
+      <li class="papel">
+        <h3>A · Menú en la cabecera</h3>
+        <p>Lo que hay hoy en Huerta: cabecera de una línea con la marca y el botón de menú, que abre un panel debajo. Se agrega lo que pide N-106: el avatar de la cuenta queda siempre a la vista en la cabecera.</p>
+        <p>Los no leídos se ven en el botón de menú (número «3») y, al abrirlo, junto a «Mensajes» como «3 sin leer». Ver los mensajes lleva 2 toques; el contenido gana alto de pantalla.</p>
+        <ul class="enlaces">
+          <li><a href="a-colaboradora.html">Persona que colabora, menú cerrado</a></li>
+          <li><a href="a-colaboradora-menu.html">Persona que colabora, menú abierto</a></li>
+          <li><a href="a-colectivo.html">Colectivo, menú cerrado</a></li>
+          <li><a href="a-colectivo-menu.html">Colectivo, menú abierto</a></li>
+        </ul>
+      </li>
+      <li class="papel">
+        <h3>B · Barra inferior</h3>
+        <p>Con sesión, los destinos del rol pasan a una barra fija abajo, con ícono y rótulo, y la cabecera queda solo con la marca. «Cuenta» es el último destino, con el avatar.</p>
+        <p>Los no leídos se ven siempre sobre «Mensajes» (número «3»; el lector lee «Mensajes, 3 sin leer»). Todo destino está a 1 toque y al alcance del pulgar; la barra ocupa unos 64 px fijos.</p>
+        <ul class="enlaces">
+          <li><a href="b-colaboradora.html">Persona que colabora</a></li>
+          <li><a href="b-colectivo.html">Colectivo</a></li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="rutas">
+    <h2 id="rutas">Destinos y rutas de cada rol</h2>
+    <p>Salen de la sección 7 de los lineamientos (navegación enfocada: solo los destinos del rol; mensajes a 1 clic desde cualquier pantalla con sesión), de D28 (cada rol entra a la sección con pendientes) y de D30 (rutas en español). Los destinos que no tienen pantalla en la maqueta enlazan a esta tabla.</p>
+    <div class="tabla-rutas-marco">
+      <table class="tabla-rutas">
+        <caption class="visually-hidden">Destinos de la navegación por rol</caption>
+        <thead>
+          <tr><th scope="col">Rol</th><th scope="col">Destino</th><th scope="col">Ruta</th><th scope="col">Nota</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Persona que colabora</td><td>Explorar</td><td><code>/proyectos</code></td><td>Sin sesión también existe.</td></tr>
+          <tr><td>Persona que colabora</td><td>Mi actividad</td><td><code>/mi-actividad</code></td><td>Inicio del rol (D28), en la pestaña Mis postulaciones.</td></tr>
+          <tr><td>Persona que colabora</td><td>Mensajes</td><td><code>/mensajes</code></td><td>Contador de no leídos: depende de X-11 (extra, todavía no existe en la API).</td></tr>
+          <tr><td>Persona que colabora</td><td>Cuenta</td><td><code>/cuenta</code></td><td>Perfil, tema (D16) y Salir.</td></tr>
+          <tr><td>Colectivo</td><td>Mis proyectos</td><td><code>/mis-proyectos</code></td><td>Inicio del rol (D28). De fondo se ve un proyecto abierto desde ahí.</td></tr>
+          <tr><td>Colectivo</td><td>Personas</td><td><code>/colaboradoras</code></td><td>Búsqueda de personas por habilidad y su perfil público.</td></tr>
+          <tr><td>Colectivo</td><td>Mensajes</td><td><code>/mensajes</code></td><td>Mensajes enviados (extra: pide <code>GET /colectivos/:id/mensajes</code>). Sin contador: el colectivo no recibe mensajes.</td></tr>
+          <tr><td>Colectivo</td><td>Cuenta</td><td><code>/cuenta</code></td><td>Datos del colectivo, tema (D16) y Salir.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-notas">
+    <h2 id="t-notas">Para mirar las capturas</h2>
+    <ul>
+      <li>Se comparan a 375 × 812. El boceto no resuelve el escritorio: ahí la cabecera sigue como hoy.</li>
+      <li>En las dos variantes «Mensajes» es un destino propio, por eso Mi actividad ya no muestra la pestaña Mensajes. «Salir» y el selector de tema pasan a Cuenta en las dos.</li>
+      <li>El destino actual se marca con aria-current y, además del color, con negrita y una forma: la píldora detrás del ícono (B) o una barrita a la izquierda del renglón (A).</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

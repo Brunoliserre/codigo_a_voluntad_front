@@ -70,6 +70,18 @@ describe('CupoChip', () => {
     expect(container).toHaveTextContent('0 lugares ocupados, sin límite');
   });
 
+  test('sin recibir postulaciones dice solo cuántos lugares hay ocupados', () => {
+    const { container, rerender } = render(
+      <CupoChip ocupados={3} lugares={3} recibePostulaciones={false} />
+    );
+    expect(container).toHaveTextContent('3 de 3 lugares ocupados');
+    expect(container).not.toHaveTextContent(/cupo completo|libre/);
+
+    rerender(<CupoChip perfil="Back-end" ocupados={1} lugares={2} recibePostulaciones={false} />);
+    expect(container).toHaveTextContent('Back-end · 1 de 2 lugares ocupados');
+    expect(container).not.toHaveTextContent(/cupo completo|libre/);
+  });
+
   test('no es un control: no recibe el foco con Tab', async () => {
     const user = userEvent.setup();
     render(
@@ -122,6 +134,15 @@ describe('textoCupo', () => {
       principal: '0 de 0 lugares ocupados',
       resto: null,
       lleno: false,
+    });
+    expect(textoCupo(1, 2, { recibePostulaciones: false })).toMatchObject({
+      principal: '1 de 2 lugares ocupados',
+      resto: null,
+      libres: 1,
+    });
+    expect(textoCupo(3, 3, { recibePostulaciones: false })).toMatchObject({
+      resto: null,
+      lleno: true,
     });
     expect(textoCupo(4, null)).toMatchObject({
       principal: '4 lugares ocupados, sin límite',

@@ -14,8 +14,8 @@ import { FRASES, fraseDeError } from '../lib/errores.js';
  *
  * @example
  *   import { api } from '../api/cliente.js';
- *   const { data: proyecto } = await api.get(`/proyectos/${id}`);
- *   try { await api.post(`/proyectos/${id}/postulaciones`, { perfilId }); }
+ *   const { data: proyecto } = await api.get(`/proyectos/${encodeURIComponent(id)}`);
+ *   try { await api.post(`/proyectos/${encodeURIComponent(id)}/postulaciones`, { perfilId }); }
  *   catch (error) { mostrarAviso(error.frase); }   // error es un ErrorDeApi
  */
 

@@ -4,8 +4,8 @@ import { ID } from './fixtures/index.js';
 import { obtener, pedir } from './pedir.js';
 import { entrarComo } from './sesion.js';
 
-// Los mocks responden lo mismo que el backend de origin/dev (src/services/): referencias que no existen, orden de
-// las validaciones, avance del proyecto y orden de los listados. Cada bloque cita el servicio del backend.
+// Los mocks responden lo mismo que el backend de origin/main, 39b0251 (src/services/): referencias que no existen,
+// orden de las validaciones, avance del proyecto y orden de los listados. Cada bloque cita el servicio del backend.
 
 const proyecto = (id, resto = '') => `/api/proyectos/${id}${resto}`;
 
@@ -229,8 +229,8 @@ describe('bajas: bajaPor de las pendientes canceladas (colaboracion.service.js, 
       { estado: 'FINALIZADA', motivo: 'No me da el tiempo' }
     );
     entrarComo('colectivo');
-    const recibidas = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones'));
-    const cancelada = recibidas.cuerpo.find((c) => c.id === pendiente.cuerpo.id);
+    const recibidas = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones?limite=50'));
+    const cancelada = recibidas.cuerpo.resultados.find((c) => c.id === pendiente.cuerpo.id);
 
     expect(pendiente.status).toBe(201);
     expect(baja.cuerpo).toMatchObject({ estado: 'FINALIZADA', bajaPor: 'COLABORADORA' });
@@ -241,15 +241,17 @@ describe('bajas: bajaPor de las pendientes canceladas (colaboracion.service.js, 
   test('al finalizar el proyecto, la pendiente cancelada sí queda con CIERRE_DEL_PROYECTO', async () => {
     entrarComo('colectivo');
     await pedir('PATCH', proyecto(ID.proyecto.turnos), { estado: 'FINALIZADO' });
-    const { cuerpo } = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones'));
-    const pendiente = cuerpo.find((c) => c.id === ID.colaboracion.valentinaTurnosFrontend);
+    const { cuerpo } = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones?limite=50'));
+    const pendiente = cuerpo.resultados.find(
+      (c) => c.id === ID.colaboracion.valentinaTurnosFrontend
+    );
 
     expect(pendiente).toMatchObject({ estado: 'CANCELADA', bajaPor: 'CIERRE_DEL_PROYECTO' });
   });
 });
 
-describe('orden de los listados: el de alta, no el del id (que es un UUID al azar)', () => {
-  test('lo que se crea queda al final de proyectos, de los proyectos del colectivo y de colaboradoras', async () => {
+describe('orden de los listados: ?orden=recientes (el defecto) es el último dado de alta primero', () => {
+  test('lo que se crea sale primero de proyectos, de los proyectos del colectivo y de colaboradoras, y con antiguos queda al final', async () => {
     entrarComo('colectivo');
     const proyectoNuevo = await pedir('POST', '/api/proyectos', {
       titulo: 'Agenda del merendero',
@@ -267,13 +269,240 @@ describe('orden de los listados: el de alta, no el del id (que es un UUID al aza
     const colaboradoraNueva = await pedir('POST', '/api/colaboradoras', {
       nickname: 'recien.llegada',
     });
+    const delColectivoRuta = `/api/colectivos/${ID.colectivo.comedor}/proyectos`;
     const proyectos = await obtener('/api/proyectos');
-    const delColectivo = await obtener(`/api/colectivos/${ID.colectivo.comedor}/proyectos`);
+    const delColectivo = await obtener(delColectivoRuta);
     const colaboradoras = await obtener('/api/colaboradoras');
 
-    expect(proyectos.cuerpo.resultados.at(-1).id).toBe(proyectoNuevo.cuerpo.id);
-    expect(delColectivo.cuerpo.resultados.at(-1).id).toBe(proyectoNuevo.cuerpo.id);
-    expect(colaboradoras.cuerpo.resultados.at(-1).id).toBe(colaboradoraNueva.cuerpo.id);
+    expect(proyectos.cuerpo.resultados[0].id).toBe(proyectoNuevo.cuerpo.id);
+    expect(delColectivo.cuerpo.resultados[0].id).toBe(proyectoNuevo.cuerpo.id);
+    expect(colaboradoras.cuerpo.resultados[0].id).toBe(colaboradoraNueva.cuerpo.id);
+
+    const proyectosAntiguos = await obtener('/api/proyectos?orden=antiguos&limite=50');
+    const delColectivoAntiguos = await obtener(`${delColectivoRuta}?orden=antiguos`);
+    const colaboradorasAntiguas = await obtener('/api/colaboradoras?orden=antiguos&limite=50');
+
+    expect(proyectosAntiguos.cuerpo.resultados.at(-1).id).toBe(proyectoNuevo.cuerpo.id);
+    expect(delColectivoAntiguos.cuerpo.resultados.at(-1).id).toBe(proyectoNuevo.cuerpo.id);
+    expect(colaboradorasAntiguas.cuerpo.resultados.at(-1).id).toBe(colaboradoraNueva.cuerpo.id);
+  });
+
+  test('antiguos es el orden de alta (el de la tabla) y recientes, exactamente el inverso', async () => {
+    const recientes = await obtener('/api/proyectos?orden=recientes&limite=50');
+    const antiguos = await obtener('/api/proyectos?orden=antiguos&limite=50');
+    const porDefecto = await obtener('/api/proyectos?limite=50');
+
+    expect(antiguos.cuerpo.resultados[0].id).toBe(ID.proyecto.turnos);
+    expect(antiguos.cuerpo.resultados.at(-1).id).toBe(ID.proyecto.feriaVendimia);
+    expect(recientes.cuerpo.resultados.map((p) => p.id)).toEqual(
+      antiguos.cuerpo.resultados.map((p) => p.id).reverse()
+    );
+    expect(porDefecto.cuerpo).toEqual(recientes.cuerpo);
+  });
+
+  test('el orden se aplica antes de paginar: la primera página es lo más nuevo', async () => {
+    const { cuerpo } = await obtener('/api/proyectos?limite=2');
+
+    expect(cuerpo.resultados.map((p) => p.id)).toEqual([
+      ID.proyecto.feriaVendimia,
+      ID.proyecto.portalCooperativas,
+    ]);
+  });
+
+  test('colectivos, postulaciones y mensajes también traen lo más nuevo primero, y antiguos lo invierte', async () => {
+    const colectivos = await obtener('/api/colectivos');
+    const colectivosAntiguos = await obtener('/api/colectivos?orden=antiguos');
+    entrarComo('colectivo');
+    const recibidas = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones'));
+    const recibidasAntiguas = await obtener(
+      proyecto(ID.proyecto.turnos, '/postulaciones?orden=antiguos')
+    );
+    entrarComo('colaboradora');
+    const propias = await obtener(`/api/colaboradoras/${ID.colaboradora.ana}/postulaciones`);
+    const propiasAntiguas = await obtener(
+      `/api/colaboradoras/${ID.colaboradora.ana}/postulaciones?orden=antiguos`
+    );
+
+    expect(colectivos.cuerpo.resultados[0].id).toBe(ID.colectivo.vendimia);
+    expect(colectivosAntiguos.cuerpo.resultados[0].id).toBe(ID.colectivo.comedor);
+    expect(recibidas.cuerpo.resultados[0].id).toBe(ID.colaboracion.sinContactoTurnosDiseno);
+    expect(recibidasAntiguas.cuerpo.resultados[0].id).toBe(ID.colaboracion.anaTurnosFrontend);
+    expect(propias.cuerpo.resultados.map((c) => c.id)).toEqual(
+      propiasAntiguas.cuerpo.resultados.map((c) => c.id).reverse()
+    );
+  });
+
+  test('la bandeja se ordena por la fecha del mensaje, no por el orden de la tabla', async () => {
+    entrarComo('colaboradora');
+    const ruta = `/api/colaboradoras/${ID.colaboradora.ana}/mensajes`;
+    const recientes = await obtener(ruta);
+    const antiguos = await obtener(`${ruta}?orden=antiguos`);
+    const fechas = (respuesta) => respuesta.cuerpo.resultados.map((m) => m.fecha);
+
+    expect(fechas(recientes)).toEqual([...fechas(recientes)].sort().reverse());
+    expect(fechas(antiguos)).toEqual([...fechas(antiguos)].sort());
+    expect(fechas(antiguos)).toEqual(fechas(recientes).reverse());
+  });
+
+  test('un orden que no existe responde 400 en todos los listados paginados', async () => {
+    entrarComo('colaboradora');
+    // Los proyectos admiten además titulo, avance y cierre; los demás listados, solo recientes y antiguos
+    const deProyectos = ['/api/proyectos', `/api/colectivos/${ID.colectivo.comedor}/proyectos`];
+    const rutas = [
+      '/api/colaboradoras',
+      '/api/colectivos',
+      `/api/colaboradoras/${ID.colaboradora.ana}/postulaciones`,
+      `/api/colaboradoras/${ID.colaboradora.ana}/mensajes`,
+    ];
+
+    for (const ruta of deProyectos) {
+      const { status, cuerpo } = await obtener(`${ruta}?orden=por_nombre`);
+
+      expect(status).toBe(400);
+      expect(cuerpo.errores).toEqual([
+        { campo: 'orden', mensaje: 'Debe ser uno de: recientes, antiguos, titulo, avance, cierre' },
+      ]);
+    }
+    for (const ruta of rutas) {
+      // titulo es un orden de proyectos: en el resto, un 400
+      for (const orden of ['por_nombre', 'titulo']) {
+        const { status, cuerpo } = await obtener(`${ruta}?orden=${orden}`);
+
+        expect(status).toBe(400);
+        expect(cuerpo.errores).toEqual([
+          { campo: 'orden', mensaje: 'Debe ser uno de: recientes, antiguos' },
+        ]);
+      }
+    }
+    entrarComo('colectivo');
+    const recibidas = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones?orden=x'));
+    expect(recibidas.status).toBe(400);
+  });
+});
+
+describe('listas de ids sin repetidos (listaDeIds, comunes.schema.js)', () => {
+  test('un perfil, una edición de perfil y una colaboradora con ids repetidos responden 400', async () => {
+    entrarComo('colectivo');
+    const alta = await pedir('POST', proyecto(ID.proyecto.turnos, '/perfiles'), {
+      descripcion: 'Frontend',
+      compromiso: { unidad: 'HORAS_SEMANALES', cantidad: 4 },
+      modalidades: ['GRATUITA'],
+      habilidadesRequeridasIds: [ID.habilidad.react, ID.habilidad.react],
+    });
+    const edicion = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.turnos, `/perfiles/${ID.perfil.turnosFrontend}`),
+      { habilidadesOpcionalesIds: [ID.habilidad.node, ID.habilidad.node] }
+    );
+    entrarComo('colaboradora');
+    const colaboradora = await pedir('PATCH', `/api/colaboradoras/${ID.colaboradora.ana}`, {
+      habilidadIds: [ID.habilidad.react, ID.habilidad.react],
+    });
+
+    expect(alta.cuerpo.errores).toEqual([
+      { campo: 'habilidadesRequeridasIds', mensaje: 'No puede tener ids repetidos' },
+    ]);
+    expect(edicion.cuerpo.errores).toEqual([
+      { campo: 'habilidadesOpcionalesIds', mensaje: 'No puede tener ids repetidos' },
+    ]);
+    expect(colaboradora.cuerpo.errores).toEqual([
+      { campo: 'habilidadIds', mensaje: 'No puede tener ids repetidos' },
+    ]);
+  });
+});
+
+describe('PATCH de un perfil o un logro: se valida el cuerpo (400) antes de buscarlo (404) (proyecto.controller.js)', () => {
+  test('un cuerpo inválido sobre un perfil o un logro que no existe responde 400; uno válido, 404', async () => {
+    entrarComo('colectivo');
+    const perfilInvalido = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.turnos, `/perfiles/${ID.inexistente}`),
+      { cupo: 0 }
+    );
+    const perfilInexistente = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.turnos, `/perfiles/${ID.inexistente}`),
+      { cupo: 3 }
+    );
+    const logroInvalido = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.turnos, `/logros/${ID.inexistente}`),
+      { porcentajeConcrecion: 101 }
+    );
+    const logroInexistente = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.turnos, `/logros/${ID.inexistente}`),
+      { porcentajeConcrecion: 50 }
+    );
+
+    expect(perfilInvalido.status).toBe(400);
+    expect(perfilInexistente.status).toBe(404);
+    expect(logroInvalido.status).toBe(400);
+    expect(logroInexistente.status).toBe(404);
+  });
+
+  test('un id de perfil mal formado también es 400, aunque el cuerpo esté bien', async () => {
+    entrarComo('colectivo');
+    const { status } = await pedir('PATCH', proyecto(ID.proyecto.turnos, '/perfiles/xx'), {
+      cupo: 3,
+    });
+
+    expect(status).toBe(400);
+  });
+});
+
+describe('dar de baja una postulación que no está ACEPTADA: el estado se revisa antes que el proyecto (colaboracion.service.js, darDeBaja)', () => {
+  test('el colectivo, en un proyecto finalizado: ESTADO_COLABORACION_INVALIDO con «dar de baja»; rechazar sigue dando PROYECTO_FINALIZADO', async () => {
+    entrarComo('colectivo');
+    await pedir('PATCH', proyecto(ID.proyecto.turnos), { estado: 'FINALIZADO' });
+    const baja = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.turnos, `/postulaciones/${ID.colaboracion.valentinaTurnosFrontend}`),
+      { estado: 'FINALIZADA' }
+    );
+    const rechazo = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.turnos, `/postulaciones/${ID.colaboracion.valentinaTurnosFrontend}`),
+      { estado: 'RECHAZADA' }
+    );
+
+    expect(baja).toMatchObject({ status: 409, cuerpo: { codigo: 'ESTADO_COLABORACION_INVALIDO' } });
+    expect(baja.cuerpo.message).toBe(
+      'No se puede dar de baja una colaboración en estado CANCELADA'
+    );
+    expect(rechazo).toMatchObject({ status: 409, cuerpo: { codigo: 'PROYECTO_FINALIZADO' } });
+  });
+
+  test('la colaboradora, igual: darse de baja de una ya finalizada es ESTADO_COLABORACION_INVALIDO y cancelar sigue dando PROYECTO_FINALIZADO', async () => {
+    entrarComo('colectivo');
+    await pedir('PATCH', proyecto(ID.proyecto.turnos), { estado: 'FINALIZADO' });
+    entrarComo('colaboradora');
+    const ruta = `/api/colaboradoras/${ID.colaboradora.ana}/postulaciones/${ID.colaboracion.anaTurnosFrontend}`;
+    const baja = await pedir('PATCH', ruta, { estado: 'FINALIZADA' });
+    const cancelacion = await pedir('PATCH', ruta, { estado: 'CANCELADA' });
+
+    expect(baja).toMatchObject({ status: 409, cuerpo: { codigo: 'ESTADO_COLABORACION_INVALIDO' } });
+    expect(baja.cuerpo.message).toBe(
+      'No se puede dar de baja una colaboración en estado FINALIZADA'
+    );
+    expect(cancelacion).toMatchObject({ status: 409, cuerpo: { codigo: 'PROYECTO_FINALIZADO' } });
+  });
+});
+
+describe('participaciones: por fecha de inicio ascendente (colaboracion.repository.js, findParticipaciones)', () => {
+  const ascendentes = (fechas) => expect(fechas).toEqual([...fechas].sort());
+
+  test('GET /colaboraciones, las del proyecto y las de la colaboradora', async () => {
+    const todas = await obtener('/api/colaboraciones');
+    const delProyecto = await obtener(proyecto(ID.proyecto.turnos));
+    const delPerfil = await obtener(`/api/colaboradoras/${ID.colaboradora.ana}`);
+
+    expect(todas.cuerpo.length).toBeGreaterThan(2);
+    ascendentes(todas.cuerpo.map((c) => c.fechaInicio));
+    expect(delProyecto.cuerpo.colaboraciones.length).toBeGreaterThan(1);
+    ascendentes(delProyecto.cuerpo.colaboraciones.map((c) => c.fechaInicio));
+    expect(delPerfil.cuerpo.colaboraciones.length).toBeGreaterThan(1);
+    ascendentes(delPerfil.cuerpo.colaboraciones.map((c) => c.fechaInicio));
   });
 });
 

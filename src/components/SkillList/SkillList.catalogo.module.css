@@ -1,0 +1,11 @@
+/* Muestras del catálogo de SkillList. Solo tokens. */
+
+.pila {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+/* Ancho de una columna de Explorar: prueba el desborde de una tarjeta angosta. */
+.columna {
+  max-width: var(--ancho-tarjeta-min);
+}

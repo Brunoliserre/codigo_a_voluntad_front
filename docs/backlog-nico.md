@@ -30,38 +30,38 @@ Tamaño: S (hasta medio día), M (un día), L (dos días o más). Los ids `N-xxx
 
 Las marcadas con ⚠ cambian algo ya escrito en la review, en los lineamientos o en las decisiones de la maqueta. Hay que validarlas con el grupo.
 
-| #   | Tema                              | Decisión                                                                                                                                                                             |
-| --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| D1  | Dónde se diseña                   | El destino es React. Las decisiones estéticas se exploran antes con un boceto recortado a lo que se discute (HTML, artifact o imagen)                                                |
-| D2  | Maqueta v2 terminada              | Commit de la iteración 2, documentos al día, decisiones nuevas aplicadas a las 5 pantallas y tres pantallas clave nuevas en HTML: login y registro, página de proyecto y postulación |
-| D3  | Contrato                          | Las pantallas con datos esperan a que el bloque 0 del backend esté mergeado. Mientras, se avanza con la base, los componentes y el catálogo                                          |
-| D4  | Estados y tests                   | MSW con el contrato final, solo en los tests y en `/catalogo`. La app corre contra la API real                                                                                       |
-| D5  | ⚠ Postulación anónima             | Opcional, como en el backend de hoy: la persona elige con un checkbox. Revierte «siempre anónima hasta aceptar» de la review                                                         |
-| D6  | ⚠ Tarjeta de postulación          | Nombre visible con enlace al perfil público, o «Postulación anónima N». El contacto, siempre recién al aceptar. Reemplaza la decisión 13 de la maqueta                               |
-| D7  | Anónima ya aceptada               | Anónima solo hacia el público. El colectivo dueño ve nombre y contacto después de aceptar. En la página pública aparece como «Persona anónima» ocupando el lugar                     |
-| D8  | ⚠ Postularse                      | Una pantalla de confirmación, sin pasos: resumen del perfil, qué se comparte y cuándo, checkbox de anónima y botón «Postularme a ‹perfil›». Reemplaza el «checkout» de 2 pasos       |
-| D9  | Sesión vencida                    | Aviso, login y regreso a la ruta de origen. Lo escrito en un formulario se conserva en `sessionStorage`                                                                              |
-| D10 | Finalizar un proyecto             | El backend debe cerrar las pendientes en cascada. Ya se le pasó a Tomás. El texto de la maqueta se mantiene si él lo confirma                                                        |
-| D11 | Filtro por provincia              | Se le pide a Bruno junto con B5. El chip de provincia queda oculto hasta que exista                                                                                                  |
-| D12 | Enums                             | Constantes con rótulos en español en un módulo del front. Sin endpoint nuevo                                                                                                         |
-| D13 | Navegación móvil                  | Se decide con un A/B visual a 375 px: menú en la cabecera o barra inferior con sesión                                                                                                |
-| D14 | Página de proyecto                | Se decide con un A/B visual: una página con secciones y anclas, o subrutas                                                                                                           |
-| D15 | Token de acción positiva y barras | Se decide viendo la diferencia. El token se crea solo si hace falta                                                                                                                  |
-| D16 | Modo oscuro                       | Sigue al sistema y hay un selector manual (claro, oscuro, sistema) recordado en `localStorage`                                                                                       |
-| D17 | Estilos                           | CSS Modules por componente, con tokens y base globales                                                                                                                               |
-| D18 | Primitivas de foco complejo       | Radix UI (Dialog, DropdownMenu, Popover), sin estilos propios                                                                                                                        |
-| D19 | Catálogo                          | Ruta `/catalogo` dentro de la app, solo en desarrollo                                                                                                                                |
-| D20 | Registro                          | Elección de rol y después un Stepper de hasta 3 pasos con resumen                                                                                                                    |
-| D21 | Iconos                            | El sprite propio, portado a un componente `Icon`                                                                                                                                     |
-| D22 | ⚠ Voz                             | Neutra en toda la interfaz, con una excepción de marca en la portada: «los que saben de software»                                                                                    |
-| D23 | Cifras de la landing              | Derivadas del `total` de los listados que ya existen, con «al día de hoy»: proyectos y «personas registradas para colaborar». Las inventadas salen                                   |
-| D24 | Mapa                              | Leaflet con un marcador por provincia (centroides en el front) y lista equivalente                                                                                                   |
-| D25 | ⚠ Fichas de flujo                 | Solo para las pantallas que construyen Tomás y Bruno, en versión corta. Las de Nico van directo a React                                                                              |
-| D26 | Handoff                           | Ficha más boceto recortado solo de lo dudoso. El resto se arma con el catálogo                                                                                                       |
-| D27 | Revisión de UI                    | Plantilla de PR con la lista «pantalla lista», chequeo automático en CI y una pasada del revisor de UX/UI por lote                                                                   |
-| D28 | Inicio de cada rol                | Se llega a la sección con pendientes: Mi actividad / Postulaciones, o Mis proyectos                                                                                                  |
-| D29 | Bandeja                           | Lista que se expande en el lugar. Al abrir se marca leído y se puede volver a marcar como no leído                                                                                   |
-| D30 | Nombres                           | Rutas en español, componentes en inglés, dominio en español como el backend                                                                                                          |
+| #   | Tema                              | Decisión                                                                                                                                                                                       |
+| --- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Dónde se diseña                   | El destino es React. Las decisiones estéticas se exploran antes con un boceto recortado a lo que se discute (HTML, artifact o imagen)                                                          |
+| D2  | Maqueta v2 terminada              | Commit de la iteración 2, documentos al día, decisiones nuevas aplicadas a las 5 pantallas y tres pantallas clave nuevas en HTML: login y registro, página de proyecto y postulación           |
+| D3  | Contrato                          | Las pantallas con datos esperan a que el bloque 0 del backend esté mergeado. Mientras, se avanza con la base, los componentes y el catálogo                                                    |
+| D4  | Estados y tests                   | MSW con el contrato final, solo en los tests y en `/catalogo`. La app corre contra la API real                                                                                                 |
+| D5  | ⚠ Postulación anónima             | Opcional, como en el backend de hoy: la persona elige con un checkbox. Revierte «siempre anónima hasta aceptar» de la review                                                                   |
+| D6  | ⚠ Tarjeta de postulación          | Nombre visible con enlace al perfil público, o «Postulación anónima N». El contacto, siempre recién al aceptar. Reemplaza la decisión 13 de la maqueta                                         |
+| D7  | Anónima ya aceptada               | Anónima solo hacia el público. El colectivo dueño ve nombre y contacto después de aceptar. En la página pública aparece como «Persona anónima» ocupando el lugar                               |
+| D8  | ⚠ Postularse                      | Una pantalla de confirmación, sin pasos: resumen del perfil, qué se comparte y cuándo, checkbox de anónima y botón «Postularme a ‹perfil›». Reemplaza el «checkout» de 2 pasos                 |
+| D9  | Sesión vencida                    | Aviso, login y regreso a la ruta de origen. Lo escrito en un formulario se conserva en `sessionStorage`                                                                                        |
+| D10 | Finalizar un proyecto             | El backend debe cerrar las pendientes en cascada. Ya se le pasó a Tomás. El texto de la maqueta se mantiene si él lo confirma                                                                  |
+| D11 | Filtro por provincia              | Se le pide a Bruno junto con B5. El chip de provincia queda oculto hasta que exista                                                                                                            |
+| D12 | Enums                             | Constantes con rótulos en español en un módulo del front. Sin endpoint nuevo                                                                                                                   |
+| D13 | Navegación móvil                  | Se decide con un A/B visual a 375 px: menú en la cabecera o barra inferior con sesión                                                                                                          |
+| D14 | Página de proyecto                | Se decide con un A/B visual: una página con secciones y anclas, o subrutas                                                                                                                     |
+| D15 | Token de acción positiva y barras | Se decide viendo la diferencia. El token se crea solo si hace falta                                                                                                                            |
+| D16 | Modo oscuro                       | Sigue al sistema hasta que se elige claro u oscuro con el interruptor de la cabecera (sol y luna); la elección se recuerda en `localStorage` y «Usar el tema del sistema», en el pie, la borra |
+| D17 | Estilos                           | CSS Modules por componente, con tokens y base globales                                                                                                                                         |
+| D18 | Primitivas de foco complejo       | Radix UI (Dialog, DropdownMenu, Popover), sin estilos propios                                                                                                                                  |
+| D19 | Catálogo                          | Ruta `/catalogo` dentro de la app, solo en desarrollo                                                                                                                                          |
+| D20 | Registro                          | Elección de rol y después un Stepper de hasta 3 pasos con resumen                                                                                                                              |
+| D21 | Iconos                            | El sprite propio, portado a un componente `Icon`                                                                                                                                               |
+| D22 | ⚠ Voz                             | Neutra en toda la interfaz, con una excepción de marca en la portada: «los que saben de software»                                                                                              |
+| D23 | Cifras de la landing              | Derivadas del `total` de los listados que ya existen, con «al día de hoy»: proyectos y «personas registradas para colaborar». Las inventadas salen                                             |
+| D24 | Mapa                              | Leaflet con un marcador por provincia (centroides en el front) y lista equivalente                                                                                                             |
+| D25 | ⚠ Fichas de flujo                 | Solo para las pantallas que construyen Tomás y Bruno, en versión corta. Las de Nico van directo a React                                                                                        |
+| D26 | Handoff                           | Ficha más boceto recortado solo de lo dudoso. El resto se arma con el catálogo                                                                                                                 |
+| D27 | Revisión de UI                    | Plantilla de PR con la lista «pantalla lista», chequeo automático en CI y una pasada del revisor de UX/UI por lote                                                                             |
+| D28 | Inicio de cada rol                | Se llega a la sección con pendientes: Mi actividad / Postulaciones, o Mis proyectos                                                                                                            |
+| D29 | Bandeja                           | Lista que se expande en el lugar. Al abrir se marca leído y se puede volver a marcar como no leído                                                                                             |
+| D30 | Nombres                           | Rutas en español, componentes en inglés, dominio en español como el backend                                                                                                                    |
 
 ## 3. Dependencias externas
 
@@ -157,11 +157,12 @@ Repositorio: este. **Arranca cuando el bloque 0 del backend esté mergeado en `d
 
 ### Paso 4. Extras
 
-| Id    | Prio | Tam | Ítem                                                                                  | Frena                     | Listo cuando                                                            |
-| ----- | ---- | --- | ------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| N-401 | P2   | S   | Selector de tema: claro, oscuro o sistema (D16)                                       | —                         | La elección se recuerda y no parpadea al cargar                         |
-| N-402 | P2   | S   | Landing con las cifras del endpoint real, en lugar de las derivadas                   | X-12, N-201               | Llevan período y fuente                                                 |
-| N-403 | P2   | M   | Mapa con Leaflet: un marcador por provincia con su cantidad y lista equivalente (D24) | X-04, X-05, N-201 o N-202 | El mapa no es la única forma de llegar a los proyectos de una provincia |
+| Id    | Prio | Tam | Ítem                                                                                                                                                                                                      | Frena                     | Listo cuando                                                                                                  |
+| ----- | ---- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| N-401 | P2   | S   | Selector de tema: claro, oscuro o sistema (D16)                                                                                                                                                           | —                         | La elección se recuerda y no parpadea al cargar                                                               |
+| N-402 | P2   | S   | Landing con las cifras del endpoint real, en lugar de las derivadas                                                                                                                                       | X-12, N-201               | Llevan período y fuente                                                                                       |
+| N-403 | P2   | M   | Mapa con Leaflet: un marcador por provincia con su cantidad y lista equivalente (D24)                                                                                                                     | X-04, X-05, N-201 o N-202 | El mapa no es la única forma de llegar a los proyectos de una provincia                                       |
+| N-404 | P2   | M   | Administración en `/admin`: panel con todos los colectivos y todas las personas colaboradoras registradas, y habilidades con su listado y alta. Reemplaza la página provisoria (decisión 62 del registro) | —                         | Una cuenta `ADMIN` ve los tres listados completos y crea una habilidad; las demás cuentas no llegan a la ruta |
 
 ## 5. Orden y camino crítico
 
@@ -169,7 +170,7 @@ Repositorio: este. **Arranca cuando el bloque 0 del backend esté mergeado en `d
 2. **Cuando el bloque 0 esté en `dev`:** paso 2, empezando por N-202 y N-203, que son las más grandes y las que definen el resto.
 3. **Al final:** paso 3. El paso 4 se intercala solo si el paso 2 está frenado por una dependencia.
 
-Si hay que recortar, salen en este orden: N-304, N-303, N-403, N-402, N-207, N-401, N-116.
+Si hay que recortar, salen en este orden: N-304, N-303, N-403, N-402, N-404, N-207, N-401, N-116.
 
 El cliente de API de Bruno (X-10) frena N-200 a N-206 y N-208: sin él no hay pantallas con datos. N-207 y N-209 no lo necesitan.
 

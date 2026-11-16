@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Postularme a Back-end · Código a Voluntad</title>
+<meta name="description" content="Confirmación de postulación: resumen del perfil, qué se comparte con el colectivo y cuándo, y la opción de postularte de forma anónima.">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="estilos.css">
+<script src="../shared/app.js"></script>
+<script src="huerta.js" defer></script>
+</head>
+<body class="con-nav-inferior">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 0 1 10.5 3a7.5 7.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.5a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2.5a1 1 0 0 1-2 0V19.5a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.5a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0L7.8 6.4A1 1 0 0 1 6.4 7.8L4.6 6a1 1 0 0 1 0-1.4zm11.6 11.6a1 1 0 0 1 1.4 0l1.8 1.8a1 1 0 0 1-1.4 1.4l-1.8-1.8a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.8-1.8a1 1 0 0 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.2 7.8a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.8 1.8a1 1 0 0 1-1.4 0z"/></symbol>
+  <symbol id="i-explorar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-actividad" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-mensajes" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></symbol>
+  <symbol id="i-proyectos" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14a5 5 0 0 1 5 5.5"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Maqueta con datos de ejemplo<span class="franja-extra"> · Confirmación de postulación</span></span>
+    <a href="../index.html">Volver al comparador</a>
+  </div>
+</div>
+
+<!-- Cabecera: sin sesión, la de una línea con menú; con sesión, en el celular solo la marca (los destinos van en la barra
+     inferior) y en escritorio la cabecera de siempre. Las variantes se alternan con data-vista (lo resuelve initPostularme en huerta.js). -->
+<header class="encabezado">
+  <div class="contenedor">
+    <a class="marca" href="landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <details class="menu-movil" data-menu-movil>
+      <summary><span class="visually-hidden">Menú</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+      <div class="menu-panel">
+        <nav aria-label="Principal" data-vista="sin-sesion" hidden>
+          <ul class="nav">
+            <li><a href="explorar.html">Explorar proyectos</a></li>
+            <li><a href="ingresar.html">Ingresar</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Cuenta para colaborar" data-vista="colaboradora">
+          <ul class="nav">
+            <li><a href="explorar.html">Explorar proyectos</a></li>
+            <li><a href="mi-actividad.html">Mi actividad</a></li>
+            <li><a href="landing.html">Salir</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Área de organización" data-vista="colectivo" hidden>
+          <ul class="nav">
+            <li><a href="gestionar-proyecto.html">Mis proyectos</a></li>
+            <li><a href="landing.html">Salir</a></li>
+          </ul>
+        </nav>
+        <div class="acciones-cuenta">
+          <a class="btn btn--primario btn--chico" href="crear-cuenta.html" data-vista="sin-sesion" hidden>Crear cuenta</a>
+          <span class="persona" data-vista="colaboradora"><span class="avatar" aria-hidden="true">LB</span><span class="visually-hidden">Sesión de </span><span class="persona-nombre">Lucía</span></span>
+          <span class="persona" data-vista="colectivo" hidden><span class="avatar" aria-hidden="true">MG</span><span class="visually-hidden">Sesión de </span><span class="persona-nombre">Marta · Comedor</span></span>
+          <button type="button" class="btn btn--sutil btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+            <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+            <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<!-- Barra inferior del celular (N-002/D13): destinos del rol, «Mensajes» con contador en número y en texto, y «Cuenta». -->
+<nav class="nav-inferior" aria-label="Principal" data-vista="colaboradora">
+  <ul>
+    <li><a href="explorar.html"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-explorar"/></svg></span><span>Explorar</span></a></li>
+    <li><a href="mi-actividad.html"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-actividad"/></svg></span><span>Mi actividad</span></a></li>
+    <li><a href="mi-actividad.html#tab-mensajes"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-mensajes"/></svg><span class="insignia" aria-hidden="true">2</span></span><span>Mensajes</span><span class="visually-hidden">, 2 sin leer</span></a></li>
+    <li><a href="mi-actividad.html#cuenta"><span class="nav-inferior-icono"><span class="avatar avatar--chico" aria-hidden="true">LB</span></span><span>Cuenta</span><span class="visually-hidden"> de Lucía Benítez</span></a></li>
+  </ul>
+</nav>
+<nav class="nav-inferior" aria-label="Principal" data-vista="colectivo" hidden>
+  <ul>
+    <li><a href="gestionar-proyecto.html"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-proyectos"/></svg></span><span>Mis proyectos</span></a></li>
+    <li><a href="bocetos/navegacion-movil/index.html#rutas"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-personas"/></svg></span><span>Personas</span></a></li>
+    <li><a href="gestionar-proyecto.html#cuenta"><span class="nav-inferior-icono"><span class="avatar avatar--chico" aria-hidden="true">MG</span></span><span>Cuenta</span><span class="visually-hidden"> de Marta Gómez, Comedor Los Pibes del Sur</span></a></li>
+  </ul>
+</nav>
+
+<main id="contenido" class="contenedor">
+  <p class="volver"><a href="proyecto.html"><span aria-hidden="true">‹</span> Volver al proyecto</a></p>
+  <div class="postularme-cabeza">
+    <h1 id="titulo-pagina">Postularme a <span data-perfil-nombre>Back-end</span></h1>
+    <p class="bajada">Revisá el perfil y lo que se comparte. Es un solo paso: al confirmar, tu postulación queda enviada.</p>
+  </div>
+
+  <div data-region>
+
+    <!-- Cargando (?estado=cargando) -->
+    <div class="cargando" data-bloque="cargando" hidden>
+      <div class="cargando-aviso" role="status">
+        <p><strong>Estamos cargando el perfil…</strong>Un momento: estamos trayendo los datos del proyecto.</p>
+      </div>
+      <div class="papel esqueleto" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="papel esqueleto" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- Sin permiso (?estado=sin-permiso, o &sesion=colectivo con una sesión de colectivo) -->
+    <div class="vacio papel" data-bloque="sin-permiso" hidden>
+      <div class="vacio-variante" data-sin-permiso="sin-sesion">
+        <h2>Para postularte, ingresá con tu cuenta</h2>
+        <p>Las postulaciones las envían las personas que colaboran. Ingresá o sumate para colaborar.</p>
+        <div class="botones">
+          <a class="btn btn--primario" href="ingresar.html?volver=postularme.html%3Fperfil%3Dback-end" data-ingresar-volver>Ingresar</a>
+          <a class="btn btn--contorno" href="crear-cuenta.html?rol=colaboradora">Sumarme para colaborar</a>
+        </div>
+      </div>
+      <div class="vacio-variante" data-sin-permiso="colectivo" hidden>
+        <h2>Esta cuenta es de un colectivo</h2>
+        <p>Los colectivos publican proyectos y revisan postulaciones, pero no se postulan. Para postularte, ingresá con una cuenta de persona que colabora.</p>
+        <div class="botones">
+          <a class="btn btn--primario" href="ingresar.html?volver=postularme.html%3Fperfil%3Dback-end" data-ingresar-volver>Ingresar con otra cuenta</a>
+          <a class="btn btn--contorno" href="gestionar-proyecto.html">Ir a mis proyectos</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Perfil que no existe (?estado=vacio o un ?perfil= desconocido) -->
+    <div class="vacio papel" data-bloque="sin-perfil" hidden>
+      <h2>No encontramos ese perfil</h2>
+      <p>El perfil no está en este proyecto o ya no existe. Volvé al proyecto para ver los perfiles disponibles.</p>
+      <div class="botones">
+        <a class="btn btn--primario" href="proyecto.html">Volver al proyecto</a>
+      </div>
+    </div>
+
+    <!-- Éxito (simulado): recibe el foco -->
+    <section class="papel exito" data-bloque="exito" id="exito" tabindex="-1" aria-labelledby="exito-t" hidden>
+      <h2 id="exito-t">Qué sigue</h2>
+      <p>Te postulaste a <strong data-perfil-nombre>Back-end</strong> en <strong>Registro de raciones y donaciones</strong>. Quedó pendiente: el colectivo todavía no respondió.</p>
+      <p data-exito-visibilidad>El colectivo ve tus habilidades y tu nombre.</p>
+      <p>Si te aceptan, el colectivo ve tu contacto.</p>
+      <div class="botones">
+        <a class="btn btn--primario" href="mi-actividad.html">Ver mi actividad</a>
+        <a class="btn btn--contorno" href="proyecto.html">Volver al proyecto</a>
+      </div>
+    </section>
+
+    <!-- Postulación: resumen, qué se comparte y botón. Con ?estado=error o ?estado=conflicto muestra el aviso arriba.
+         Con ?estado=error el botón de abajo dice «Reintentar el envío» y es la única acción principal. -->
+    <div data-bloque="postulacion">
+
+      <div class="banner banner--error" data-banner="error" role="alert" tabindex="-1" aria-labelledby="error-t" hidden>
+        <p class="banner-titulo" id="error-t">No pudimos confirmar tu postulación</p>
+        <p>Se cortó la conexión y no sabemos si se guardó. Revisá en Mi actividad si figura. Si no está, reintentá el envío con el botón de abajo: lo que elegiste se conserva.</p>
+        <div class="botones">
+          <a class="btn btn--contorno btn--chico" href="mi-actividad.html">Revisar en Mi actividad</a>
+        </div>
+      </div>
+
+      <div class="banner" data-banner="conflicto" role="alert" tabindex="-1" hidden>
+        <div data-conflicto="en-curso" hidden>
+          <p class="banner-titulo">Ya tenés una postulación para este perfil</p>
+          <p>Tu postulación a <span data-perfil-nombre>Back-end</span> está en curso. Podés ver cómo va en Mi actividad.</p>
+          <div class="botones"><a class="btn btn--primario btn--chico" href="mi-actividad.html">Ver mi actividad</a></div>
+        </div>
+        <div data-conflicto="rechazada" hidden>
+          <p class="banner-titulo">Tu postulación a este proyecto fue rechazada</p>
+          <p>Después de un rechazo no se puede volver a postular al mismo proyecto. Podés buscar otros proyectos que necesiten tu perfil.</p>
+          <div class="botones"><a class="btn btn--primario btn--chico" href="explorar.html">Explorar otros proyectos</a></div>
+        </div>
+        <div data-conflicto="baja" hidden>
+          <p class="banner-titulo">Ya no podés postularte a este proyecto</p>
+          <p>Dejaste el proyecto o el colectivo te dio de baja, y después de una baja no se puede volver a postular. Podés buscar otros proyectos.</p>
+          <div class="botones"><a class="btn btn--primario btn--chico" href="explorar.html">Explorar otros proyectos</a></div>
+        </div>
+        <div data-conflicto="cerrada" hidden>
+          <p class="banner-titulo">El proyecto no recibe postulaciones ahora</p>
+          <p>La búsqueda está cerrada, pausada o venció su plazo. Mirá otros proyectos que sí estén buscando gente.</p>
+          <div class="botones"><a class="btn btn--primario btn--chico" href="explorar.html">Explorar otros proyectos</a></div>
+        </div>
+        <div data-conflicto="finalizado" hidden>
+          <p class="banner-titulo">Este proyecto ya finalizó</p>
+          <p>Un proyecto finalizado no recibe postulaciones. Podés buscar otros proyectos abiertos.</p>
+          <div class="botones"><a class="btn btn--primario btn--chico" href="explorar.html">Explorar otros proyectos</a></div>
+        </div>
+        <div data-conflicto="cupo" hidden>
+          <p class="banner-titulo">Este perfil tiene el cupo completo</p>
+          <p>Todos los lugares de <span data-perfil-nombre>Back-end</span> están ocupados, así que no recibe postulaciones mientras no se libere uno. Mirá los otros perfiles del proyecto.</p>
+          <div class="botones"><a class="btn btn--primario btn--chico" href="proyecto.html#perfiles">Ver los otros perfiles</a></div>
+        </div>
+        <div data-conflicto="habilidades" hidden>
+          <p class="banner-titulo">Tus habilidades no cubren las de este perfil</p>
+          <p>El perfil <span data-perfil-nombre>Back-end</span> pide <span data-perfil-habilidades>Node, MongoDB y API REST</span>. Mirá los otros perfiles del proyecto.</p>
+          <div class="botones"><a class="btn btn--primario btn--chico" href="proyecto.html#perfiles">Ver los otros perfiles</a></div>
+        </div>
+      </div>
+
+      <form class="postularme" id="form-postular" novalidate>
+        <section class="papel postularme-resumen" aria-labelledby="t-resumen">
+          <h2 id="t-resumen" class="postularme-subtitulo">Resumen del perfil</h2>
+          <dl class="ficha">
+            <div class="ficha-fila"><dt>Proyecto</dt><dd>Registro de raciones y donaciones</dd></div>
+            <div class="ficha-fila"><dt>Colectivo</dt><dd>Comedor Los Pibes del Sur</dd></div>
+            <div class="ficha-fila"><dt>Perfil</dt><dd data-perfil-nombre>Back-end</dd></div>
+            <div class="ficha-fila"><dt>Habilidades que pide</dt><dd><ul class="chips" data-perfil-chips><li class="chip">Node</li><li class="chip">MongoDB</li><li class="chip">API REST</li></ul></dd></div>
+            <div class="ficha-fila"><dt>Lugares</dt><dd>
+              <div class="medidor">
+                <p class="medidor-texto" data-cupo-texto><b>1 de 2 lugares ocupados</b> · 1 libre</p>
+                <div class="segmentos" aria-hidden="true" data-cupo-segmentos><span class="is-ocupado"></span><span></span></div>
+              </div>
+            </dd></div>
+            <div class="ficha-fila"><dt>Dedicación</dt><dd>De 4 a 6 horas por semana</dd></div>
+          </dl>
+        </section>
+
+        <section class="papel postularme-compartir" aria-labelledby="t-compartir" data-solo-envio>
+          <h2 id="t-compartir" class="postularme-subtitulo">Qué se comparte y cuándo</h2>
+          <dl class="ficha">
+            <div class="ficha-fila"><dt>Al postularte</dt><dd data-comparte-ahora>El colectivo ve tus habilidades y tu nombre.</dd></div>
+            <div class="ficha-fila"><dt>Si te aceptan</dt><dd>El colectivo ve tu contacto.</dd></div>
+          </dl>
+          <div class="campo-anonima">
+            <label class="opcion" for="anonima"><input type="checkbox" id="anonima" name="anonima" aria-describedby="anonima-ayuda"> Postularme de forma anónima</label>
+            <p class="ayuda" id="anonima-ayuda">Es opcional. Si la elegís, el colectivo no ve tu nombre hasta que te acepte y, si te aceptan, en la página pública del proyecto aparecés como «Persona anónima». Tus habilidades las ve igual.</p>
+          </div>
+        </section>
+
+        <div class="postularme-acciones" data-solo-envio>
+          <button type="submit" class="btn btn--primario" id="enviar"><span data-etiqueta-enviar>Postularme a Back-end</span></button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <nav class="demos" aria-label="Estados de la maqueta">
+    <span>Estados de la maqueta:</span>
+    <a href="postularme.html?perfil=back-end">con datos</a>
+    <a href="postularme.html?perfil=front-end">cupo completo</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=cargando">cargando</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=error">error al enviar</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=sin-permiso">sin sesión</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=sin-permiso&amp;sesion=colectivo">sesión de colectivo</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=conflicto&amp;motivo=en-curso">ya postulada</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=conflicto&amp;motivo=rechazada">rechazada</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=conflicto&amp;motivo=baja">dada de baja</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=conflicto&amp;motivo=cerrada">búsqueda cerrada</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=conflicto&amp;motivo=finalizado">proyecto finalizado</a>
+    <a href="postularme.html?perfil=back-end&amp;estado=conflicto&amp;motivo=habilidades">habilidades</a>
+    <a href="postularme.html?perfil=otro&amp;estado=vacio">perfil inexistente</a>
+  </nav>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Código a Voluntad</strong> · TP de Desarrollo de Software, UTN FRBA, grupo 7.</p>
+    <p>Confirmación de postulación en una sola pantalla. El envío está simulado: no se guarda nada.</p>
+    <p><a href="../index.html">Volver al comparador</a></p>
+  </div>
+</footer>
+<div id="anuncio" role="status" class="visually-hidden"></div>
+</body>
+</html>

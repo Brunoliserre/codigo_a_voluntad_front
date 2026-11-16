@@ -1,0 +1,118 @@
+/* Quién ocupa cada lugar de un perfil (maqueta: .lugar). Solo tokens.
+   Ocupado, anónima y libre se distinguen por el texto y por la forma del avatar (relleno, ícono o contorno
+   punteado), no solo por el color. */
+
+.grupo {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lugares {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lugar {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-3);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.lugarLibre {
+  background: transparent;
+  border: var(--borde-fino) dashed var(--color-borde-control);
+}
+
+/* Con contacto o acción, la fila es un <article>: nombre arriba, contacto y acción debajo. */
+.ficha {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--avatar-tamano);
+  block-size: var(--avatar-tamano);
+  border-radius: var(--radio-circulo);
+}
+
+.persona {
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+}
+
+.anonima {
+  background: var(--color-superficie-fuerte);
+  color: var(--color-texto-suave);
+}
+
+.libre {
+  border: var(--borde-medio) dashed var(--color-borde-control);
+}
+
+.texto {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.nombre {
+  margin: 0;
+  font-weight: var(--peso-fuerte);
+}
+
+.meta,
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Los enlaces de la fila miden al menos 44 px de alto (lineamientos 6.1). */
+.enlaceNombre,
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--toque-minimo);
+}
+
+.contacto {
+  min-width: 0;
+}
+
+.accion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.participaron {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-base);
+}

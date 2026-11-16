@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { describe, expect, test } from 'vitest';
+import ProveedorDeConsultas from '../api/ProveedorDeConsultas.jsx';
 import { api } from '../api/cliente.js';
+import { crearQueryClientDePrueba } from '../api/queryClient.js';
 import { Rol } from '../lib/enums.js';
 import { CLAVE_DE_PRUEBA, entrarComo, escenarios } from '../mocks';
 import { server } from '../mocks/server.js';
@@ -29,15 +31,17 @@ function Espia({ alCambiar }) {
   return <QuienSoy />;
 }
 
-function montarSesion() {
+function montarSesion(client = crearQueryClientDePrueba()) {
   const sesionRef = { current: null };
   const alCambiar = (sesion) => {
     sesionRef.current = sesion;
   };
   render(
-    <SesionProvider>
-      <Espia alCambiar={alCambiar} />
-    </SesionProvider>
+    <ProveedorDeConsultas client={client}>
+      <SesionProvider>
+        <Espia alCambiar={alCambiar} />
+      </SesionProvider>
+    </ProveedorDeConsultas>
   );
   return sesionRef;
 }
@@ -149,6 +153,31 @@ describe('SesionProvider real (GET /api/auth/yo)', () => {
     await expect(act(() => sesion.current.salir())).rejects.toMatchObject({ sinRespuesta: true });
     expect(screen.getByText('Con sesión: COLABORADORA')).toBeInTheDocument();
   });
+
+  test('salir() vacía la caché de consultas: la próxima persona no ve datos de la anterior', async () => {
+    entrarComo('colaboradora');
+    const client = crearQueryClientDePrueba();
+    client.setQueryData(['proyectos', 'listado', {}], { total: 3 });
+    const sesion = montarSesion(client);
+    await screen.findByText('Con sesión: COLABORADORA');
+
+    await act(() => sesion.current.salir());
+
+    expect(client.getQueryData(['proyectos', 'listado', {}])).toBeUndefined();
+  });
+
+  test('si salir() falla, la caché se conserva junto con la sesión', async () => {
+    entrarComo('colaboradora');
+    const client = crearQueryClientDePrueba();
+    client.setQueryData(['proyectos', 'listado', {}], { total: 3 });
+    const sesion = montarSesion(client);
+    await screen.findByText('Con sesión: COLABORADORA');
+    server.use(escenarios.errorDeRed('/api/auth/logout', { metodo: 'post' }));
+
+    await expect(act(() => sesion.current.salir())).rejects.toMatchObject({ sinRespuesta: true });
+
+    expect(client.getQueryData(['proyectos', 'listado', {}])).toEqual({ total: 3 });
+  });
 });
 
 describe('RutaPrivada', () => {
@@ -178,9 +207,11 @@ describe('RutaPrivada', () => {
     );
     render(
       sesion === 'real' ? (
-        <SesionProvider>
-          <RouterProvider router={router} />
-        </SesionProvider>
+        <ProveedorDeConsultas>
+          <SesionProvider>
+            <RouterProvider router={router} />
+          </SesionProvider>
+        </ProveedorDeConsultas>
       ) : (
         <SesionProvider usuario={sesion}>
           <RouterProvider router={router} />
@@ -248,7 +279,7 @@ describe('sesión vencida (401 a mitad de uso)', () => {
     );
   }
 
-  function montarConSesion() {
+  function montarConSesion(client = crearQueryClientDePrueba()) {
     const router = createMemoryRouter(
       [
         {
@@ -261,9 +292,11 @@ describe('sesión vencida (401 a mitad de uso)', () => {
       { initialEntries: ['/mis-proyectos/7?seccion=equipo'] }
     );
     render(
-      <SesionProvider>
-        <RouterProvider router={router} />
-      </SesionProvider>
+      <ProveedorDeConsultas client={client}>
+        <SesionProvider>
+          <RouterProvider router={router} />
+        </SesionProvider>
+      </ProveedorDeConsultas>
     );
     return router;
   }
@@ -279,6 +312,32 @@ describe('sesión vencida (401 a mitad de uso)', () => {
     expect(router.state.location.search).toBe(
       `?volver=${encodeURIComponent('/mis-proyectos/7?seccion=equipo')}`
     );
+  });
+
+  test('un 401 con sesión vacía la caché de consultas', async () => {
+    entrarComo('colectivo');
+    server.use(escenarios.sinSesion('/api/prueba-privada'));
+    const client = crearQueryClientDePrueba();
+    client.setQueryData(['proyectos', 'listado', {}], { total: 3 });
+    const router = montarConSesion(client);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pedir algo' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/sesion-vencida'));
+    expect(client.getQueryData(['proyectos', 'listado', {}])).toBeUndefined();
+  });
+
+  test('un pedido que no da 401 no vacía la caché', async () => {
+    entrarComo('colectivo');
+    server.use(escenarios.sinPermiso('/api/prueba-privada'));
+    const client = crearQueryClientDePrueba();
+    client.setQueryData(['proyectos', 'listado', {}], { total: 3 });
+    montarConSesion(client);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pedir algo' }));
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(client.getQueryData(['proyectos', 'listado', {}])).toEqual({ total: 3 });
   });
 
   test('un pedido que no da 401 no cierra la sesión', async () => {

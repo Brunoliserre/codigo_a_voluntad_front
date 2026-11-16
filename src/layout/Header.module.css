@@ -1,4 +1,4 @@
-/* Cabecera: portada de .encabezado, .marca, .nav y .menu-movil de la maqueta A2 Huerta. Solo tokens. */
+/* Cabecera: portada de .encabezado, .marca y .nav de la maqueta A2 Huerta. Solo tokens. */
 
 .cabecera {
   position: relative;
@@ -87,9 +87,7 @@
   box-shadow: inset 0 0 0 var(--borde-medio) var(--color-accion);
 }
 
-/* ---------- Con sesión ---------- */
-
-/* En el celular los destinos y la cuenta van en la barra inferior. */
+/* En el celular los destinos (y, con sesión, la cuenta) van en la barra inferior (decisiones 22 y 61). */
 .soloEscritorio {
   display: none;
 }
@@ -101,41 +99,53 @@
   }
 }
 
-/* ---------- Sin sesión: menú del celular ---------- */
+/* ---------- Con sesión ---------- */
 
-.menu {
-  display: contents;
+/* El interruptor de tema y la cuenta van juntos: si la fila se parte, bajan los dos alineados a la derecha (en la
+   primera fila el margen automático de la marca se lleva el espacio libre; en la segunda manda el flex-end). */
+.conSesion {
+  justify-content: flex-end;
 }
 
-.panel {
-  display: none;
-  flex-basis: 100%;
-  padding-block: var(--esp-2);
+.extremo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-width: 0;
 }
 
-.panel[data-abierto] {
-  display: block;
-}
-
-.panel .lista {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-@media (min-width: 48em) {
-  .botonMenu {
-    display: none;
+/* Entre 48em y 64em la pastilla compacta (compactoHasta="tableta"), menos aire entre las piezas, la marca un escalón
+   más chica y los enlaces con menos relleno: así destinos, interruptor y cuenta entran en una fila desde 853 px
+   (colaboradora con contador), como antes del interruptor. Con la pastilla grande y el aire de siempre la fila
+   recién entraba desde 930 px. Por debajo de 853 px el interruptor y la cuenta bajan juntos a una segunda fila. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .conSesion {
+    column-gap: var(--esp-2);
   }
 
-  .panel,
-  .panel[data-abierto] {
-    display: block;
-    flex-basis: auto;
-    padding-block: 0;
+  .conSesion .marca {
+    font-size: var(--escala-4);
   }
 
-  .panel .lista {
-    flex-direction: row;
-    align-items: center;
+  .conSesion .enlace {
+    padding-inline: var(--esp-3);
+  }
+
+  .conSesion .extremo {
+    gap: var(--esp-1);
+  }
+}
+
+/* Celular, con y sin sesión: la marca un escalón más chica y menos aire entre la marca y el interruptor, para que
+   entren en una fila desde 320 px (60 px de alto). Si no entran (texto agrandado), la fila se parte en dos: no hay
+   nowrap ni desborde. */
+@media (max-width: 47.99em) {
+  .fila {
+    column-gap: var(--esp-2);
+    justify-content: flex-end; /* si se parte, lo que baja queda a la derecha; la marca sigue a la izquierda */
+  }
+
+  .marca {
+    font-size: var(--escala-4);
   }
 }

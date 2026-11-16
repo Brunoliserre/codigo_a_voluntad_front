@@ -1,7 +1,7 @@
 /**
- * Valores del dominio del backend, copiados tal cual (origin/dev, src/domain/). Los fixtures y los handlers
- * los usan para no escribir ningún valor a mano. El módulo de enums con rótulos en español del front (N-112)
- * es otro: este es solo para los mocks y no se muestra al público.
+ * Valores del dominio del backend, copiados tal cual (origin/main 39b0251, src/domain/). Los fixtures y los
+ * handlers los usan para no escribir ningún valor a mano. El módulo de enums con rótulos en español del front
+ * (N-112) es otro: este es solo para los mocks y no se muestra al público.
  */
 
 export const Rol = Object.freeze({
@@ -30,6 +30,26 @@ export const ESTADOS_DE_PARTICIPACION = Object.freeze([
   EstadoColaboracion.ACEPTADA,
   EstadoColaboracion.FINALIZADA,
 ]);
+
+/**
+ * Orden de los listados paginados (`?orden=`), como `ORDENES` de src/schemas/comunes.schema.js del backend:
+ * `recientes` (por defecto) es lo último dado de alta primero y `antiguos`, el orden de alta.
+ */
+export const ORDENES = Object.freeze({
+  RECIENTES: 'recientes',
+  ANTIGUOS: 'antiguos',
+});
+
+/**
+ * Los proyectos admiten además `titulo`, `avance` y `cierre` (`ORDENES` de src/schemas/proyecto.schema.js del
+ * backend, `feat/orden-de-proyectos`).
+ */
+export const ORDENES_DE_PROYECTOS = Object.freeze({
+  ...ORDENES,
+  TITULO: 'titulo',
+  AVANCE: 'avance',
+  CIERRE: 'cierre',
+});
 
 export const OrigenBaja = Object.freeze({
   COLECTIVO: 'COLECTIVO',
@@ -81,9 +101,12 @@ export const EstadoEntregaExterna = Object.freeze({
 });
 
 /**
- * Códigos estables de error y su estado HTTP (X-03 del backlog, sección 3).
- * Ya no hay `src/errors/codigos.js` en origin/dev: salen de la rama sin mergear origin/feat/codigo-de-error
- * (`Codigo`). Los de 400 a 405 y 5xx son los de esa rama; el mensaje por defecto es el de cada clase de error.
+ * Códigos estables de error y su estado HTTP (X-03 del backlog, sección 3): son los 32 de `Codigo` en
+ * src/errors/codigos.js del backend, en origin/main (39b0251). El estado de cada uno coincide con el de la clase
+ * de error que lo lanza. El `message` por defecto de acá es una frase propia, no el texto de esa clase: el
+ * backend lo arma con datos del pedido (ids, códigos de habilidad), así que solo se parece. El front no lo
+ * muestra (muestra las frases de src/lib/errores.js, por código), y un handler que quiera el texto exacto del
+ * backend lo pasa a `fallar()`.
  */
 export const ERRORES = Object.freeze({
   // 400
@@ -120,6 +143,12 @@ export const ERRORES = Object.freeze({
   COLABORACION_MODIFICADA: {
     status: 409,
     message: 'Las colaboraciones cambiaron mientras se procesaba el pedido',
+  },
+  // Otro pedido guardó el proyecto mientras este lo leía (`ProyectoModificadoError`): en los perfiles, los logros
+  // y el cierre del proyecto. Antes de X-03 salía sin código
+  PROYECTO_MODIFICADO: {
+    status: 409,
+    message: 'El proyecto cambió mientras se procesaba el pedido: volvé a cargarlo y reintentá',
   },
   POSTULACION_EN_CURSO: {
     status: 409,

@@ -6,8 +6,9 @@ import { ICONOS } from './iconos.jsx';
  * y toma el color y el tamaño del texto que lo rodea: currentColor y 1,2 em.
  *
  * Props
- * - `nombre`  (obligatorio) uno de: abajo, actividad, check, codigo, desplegar, explorar, lista, luna, mapa,
- *             mensajes, menu, persona, personas, pin, proyectos, sitio, sol. Los ve /catalogo/icon con su nombre.
+ * - `nombre`  (obligatorio) uno de: abajo, actividad, check, codigo, desplegar, explorar, ingresar, lista, luna,
+ *             mapa, mensajes, menu, persona, personas, pin, proyectos, sitio, sol, sumarse. Los ve /catalogo/icon
+ *             con su nombre.
  *             «abajo» es una flecha con asta (ir hacia abajo); «desplegar» es el chevrón de un control que abre
  *             una lista o un panel; «menu» es la hamburguesa de tres líneas.
  *             Un nombre que no existe no dibuja nada y, en desarrollo, avisa por consola.

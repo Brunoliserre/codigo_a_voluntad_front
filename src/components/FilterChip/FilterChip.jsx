@@ -140,8 +140,11 @@ function rotuloDelChip(etiqueta, elegidas) {
  * mucho recalcular o que se confirma como un conjunto; ninguna pantalla lo usa hoy, y no se pide «Aplicar» en los
  * filtros de la lista (lineamientos U9).
  *
- * El chip NO toca la URL: la pantalla recibe `onAplicar` y sincroniza ?filtros (N-202). D11: el chip de provincia no
- * se dibuja hasta que exista X-05.
+ * Ayuda (`ayuda`): una línea de contexto sobre el filtro, dentro del panel. En la hoja es la descripción del
+ * BottomSheet (debajo del título); en el desplegable, un párrafo debajo de la leyenda, conectado con aria-describedby.
+ * Es para avisos que van con el filtro («Incluye a los colectivos de alcance nacional»), no para errores.
+ *
+ * El chip NO toca la URL: la pantalla recibe `onAplicar` y sincroniza ?filtros (N-202).
  *
  * Controlado o no: con `valores` manda la pantalla (lo aplicado, por ejemplo leído de la URL) y tiene que actualizarlo
  * en `onAplicar`; sin `valores` (o con null, como un parámetro de URL ausente), el chip guarda lo aplicado y arranca con
@@ -158,6 +161,7 @@ function rotuloDelChip(etiqueta, elegidas) {
  *   false: modo con borrador y botón «Aplicar» (excepción, ver arriba).
  * @param {'auto' | 'desplegable' | 'hoja'} [props.modo] Ver arriba.
  * @param {string} [props.leyenda] Título del panel y <legend> de las opciones. Por defecto, `etiqueta`.
+ * @param {string} [props.ayuda] Una línea de ayuda dentro del panel, debajo del título. Sin ella, el panel no la dibuja.
  * @param {string} [props.textoAplicar] Solo con `aplicarAlElegir={false}`. Por defecto, «Aplicar».
  * @param {string} [props.textoLimpiar] Por defecto, «Limpiar».
  * @param {string} [props.textoListo] Por defecto, «Listo» (el pie con `aplicarAlElegir`).
@@ -173,6 +177,7 @@ export default function FilterChip({
   aplicarAlElegir = true,
   modo = 'auto',
   leyenda,
+  ayuda,
   textoAplicar = 'Aplicar',
   textoLimpiar = 'Limpiar',
   textoListo = 'Listo',
@@ -186,6 +191,7 @@ export default function FilterChip({
   const modoPanel = useModoPanel(modo);
   const nombre = useId();
   const leyendaId = useId();
+  const ayudaId = useId();
   const chipRef = useRef(null);
   // Al salir con Tab el foco ya se movió: que Radix no lo devuelva al chip al cerrar.
   const salioConTab = useRef(false);
@@ -245,6 +251,11 @@ export default function FilterChip({
       <legend id={leyendaId} className={hoja ? 'visually-hidden' : styles.leyenda}>
         {titulo}
       </legend>
+      {!hoja && ayuda && (
+        <p id={ayudaId} className={styles.ayuda}>
+          {ayuda}
+        </p>
+      )}
       {lista.map((opcion) =>
         multiple ? (
           <Checkbox
@@ -296,6 +307,7 @@ export default function FilterChip({
         onAbiertaChange={cambiarAbierto}
         disparador={chip}
         titulo={titulo}
+        descripcion={ayuda}
         pie={pie}
       >
         {campos}
@@ -349,6 +361,7 @@ export default function FilterChip({
           className={styles.panel}
           align="start"
           aria-labelledby={leyendaId}
+          aria-describedby={ayuda ? ayudaId : undefined}
           onKeyDown={alTeclearEnPanel}
           onCloseAutoFocus={alCerrarFoco}
         >

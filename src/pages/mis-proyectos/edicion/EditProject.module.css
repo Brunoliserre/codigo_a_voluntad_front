@@ -1,0 +1,44 @@
+/* Editar un proyecto (ficha bruno-mis-proyectos.md). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.nota {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.notaChica {
+  margin: calc(var(--esp-2) * -1) 0 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

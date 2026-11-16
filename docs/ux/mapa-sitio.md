@@ -99,8 +99,8 @@ flowchart TB
     OK_MSG(["Aviso: mensaje enviado"])
     ORG["Mi organización<br/>/organizacion<br/>consultar y editar"]
   end
-  subgraph G_ADM["Administración (provisoria)"]
-    ADMIN["Administración<br/>/admin<br/>provisoria, sin pantallas en E3"]
+  subgraph G_ADM["Administración"]
+    ADMIN["Administración<br/>/admin"]
   end
   subgraph G_ERR["Errores y sesión vencida"]
     E404["No existe (404)<br/>*"]
@@ -110,7 +110,7 @@ flowchart TB
     ORIGEN["La pantalla donde estabas<br/>la ruta de origen"]
   end
   subgraph G_NAV["Navegación siempre a la vista"]
-    NAV_PUB{{"Navegación sin sesión<br/>cabecera con menú"}}
+    NAV_PUB{{"Navegación sin sesión<br/>barra inferior: Explorar · Ingresar · Crear cuenta"}}
     NAV_C{{"Navegación de persona colaboradora<br/>barra inferior: Explorar · Mi actividad · Mensajes · Cuenta"}}
     NAV_O{{"Navegación de colectivo<br/>barra inferior: Mis proyectos · Personas · Cuenta"}}
     SECC_G{{"Secciones de un proyecto<br/>SectionNav de la gestión"}}
@@ -218,7 +218,7 @@ flowchart TB
 
 ### Reglas de navegación que usa el diagrama
 
-1. **Sin sesión:** cabecera con menú (Explorar proyectos, Ingresar y Crear cuenta) y la marca, que lleva a la Portada.
+1. **Sin sesión** (decisión 61 de la maqueta): Explorar proyectos, Ingresar y Crear cuenta, en la barra inferior en el celular y en la cabecera en escritorio, y la marca, que lleva a la Portada.
 2. **Con sesión:** la barra está en todas las pantallas, también en la Portada. En el celular va abajo y en escritorio, arriba.
    - Persona colaboradora: Explorar, Mi actividad, Mensajes y Cuenta.
    - Colectivo: Mis proyectos, Personas y Cuenta. No lleva Mensajes hasta que exista el endpoint de enviados (extra P2).
@@ -263,11 +263,11 @@ Una ruta es **fijada** si la fija un documento, y **propuesta** si la propone es
 
 El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la URL. El 403 por rol lo resuelve RutaPrivada con ErrorPage `tipo="sin-permiso"` y «Ir al inicio» del rol. El 403 de un contacto restringido no va a la ErrorPage: falla solo el bloque de esa persona, en Equipo y contactos y en las tarjetas aceptadas de Postulaciones recibidas (decisión 53).
 
-### Administración (provisoria)
+### Administración
 
-| Ruta     | Pantalla       | Estado                   | Nota                                                                                                                          |
-| -------- | -------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `/admin` | Administración | **Fijada** (decisión 29) | Rol `ADMIN`. Inicio de la cuenta de administración después de ingresar. Sin pantallas en E3: la página dice que es provisoria |
+| Ruta     | Pantalla       | Estado                  | Nota                                                                                                                                                                                                                                          |
+| -------- | -------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin` | Administración | Propuesta (decisión 62) | Rol `ADMIN`. Inicio de la cuenta de administración después de ingresar. Panel con los colectivos y las personas colaboradoras registradas, y habilidades con listado y alta (N-404). Hasta que se construya, la página dice que es provisoria |
 
 ### Persona colaboradora
 
@@ -343,7 +343,7 @@ Cada paso del recorrido es una flecha continua del diagrama, o sale de un hexág
 | 5   | Crear una cuenta para colaborar | Portada                       | Portada → Registro (paso 1 de 3) → Registro (paso 2 de 3) → Registro (paso 3 de 3) → Mis postulaciones | 4     | 4 (P) | Sí     |
 | 6   | Crear una cuenta de colectivo   | Portada                       | Portada → Registro (paso 1 de 3) → Registro (paso 2 de 3) → Registro (paso 3 de 3) → Mis proyectos     | 4     | 4 (P) | Sí     |
 
-Por el menú «Crear cuenta» se suma el clic de elegir el rol (Elegir rol → Registro): son 5.
+Por «Crear cuenta» de la navegación se suma el clic de elegir el rol (Elegir rol → Registro): son 5.
 
 ### Persona colaboradora
 
