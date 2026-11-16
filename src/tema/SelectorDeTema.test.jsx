@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import SelectorDeTema from './SelectorDeTema.jsx';
@@ -93,5 +93,50 @@ describe('SelectorDeTema', () => {
       expect(grupo()).toBeInTheDocument();
       unmount();
     }
+  });
+});
+
+describe('SelectorDeTema con otra pestaña', () => {
+  const avisarCambio = (key) =>
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key })));
+
+  test('sigue el tema que guardó otra pestaña', () => {
+    render(<SelectorDeTema />);
+    localStorage.setItem(CLAVE_TEMA, 'oscuro');
+    avisarCambio(CLAVE_TEMA);
+    expect(opcion('Oscuro')).toBeChecked();
+    expect(document.documentElement.dataset.tema).toBe('oscuro');
+  });
+
+  test('ignora los cambios de otras claves', () => {
+    render(<SelectorDeTema />);
+    localStorage.setItem('otra', 'x');
+    localStorage.setItem(CLAVE_TEMA, 'claro');
+    avisarCambio('otra');
+    expect(opcion('Sistema')).toBeChecked();
+    expect(document.documentElement).not.toHaveAttribute('data-tema');
+    localStorage.clear();
+  });
+
+  test('con localStorage.clear() en otra pestaña vuelve a Sistema', () => {
+    guardarTema('oscuro');
+    render(<SelectorDeTema />);
+    localStorage.clear();
+    avisarCambio(null);
+    expect(opcion('Sistema')).toBeChecked();
+    expect(document.documentElement).not.toHaveAttribute('data-tema');
+  });
+
+  test('lo de la otra pestaña gana sobre una elección que esta no pudo guardar', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('Lleno', 'QuotaExceededError');
+    });
+    render(<SelectorDeTema />);
+    act(() => guardarTema('oscuro'));
+    expect(opcion('Oscuro')).toBeChecked();
+    localStorage.setItem(CLAVE_TEMA, 'claro');
+    avisarCambio(CLAVE_TEMA);
+    expect(opcion('Claro')).toBeChecked();
+    expect(document.documentElement.dataset.tema).toBe('claro');
   });
 });

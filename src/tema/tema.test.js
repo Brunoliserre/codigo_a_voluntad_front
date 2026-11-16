@@ -64,7 +64,17 @@ describe('script en línea de index.html', () => {
     expect(scriptEnLinea[0]).toContain(`'${CLAVE_TEMA}'`);
   });
 
-  test('pone data-tema con lo guardado antes de que arranque React', () => {
+  test('va en el <head>, antes de cualquier hoja de estilos y del script de React', () => {
+    const posicion = html.indexOf('<script>');
+    expect(posicion).toBeGreaterThan(-1);
+    expect(posicion).toBeLessThan(html.indexOf('</head>'));
+    for (const recurso of ['<link rel="stylesheet"', '<script type="module"']) {
+      const otro = html.indexOf(recurso);
+      if (otro !== -1) expect(posicion).toBeLessThan(otro);
+    }
+  });
+
+  test('pone data-tema con lo guardado', () => {
     localStorage.setItem(CLAVE_TEMA, 'oscuro');
     correrScript();
     expect(document.documentElement.dataset.tema).toBe('oscuro');

@@ -2,8 +2,8 @@
    Es el único archivo con valores sueltos: colores, tamaños, espaciados, radios, sombras, duraciones y capas.
    Los CSS Modules y base.css usan solo var(--…).
 
-   Tema: un solo juego de tokens con light-dark(claro, oscuro). Lo decide color-scheme en :root, que hoy sigue al
-   sistema (light dark). Ojo: en desarrollo light-dark() llega nativo, pero en el build de producción Vite lo baja
+   Tema: un solo juego de tokens con light-dark(claro, oscuro). Lo decide color-scheme en :root, que por defecto
+   sigue al sistema (light dark); el selector lo fija con data-tema (ver abajo). Ojo: en desarrollo light-dark() llega nativo, pero en el build de producción Vite lo baja
    con lightningcss a variables que siguen la media query prefers-color-scheme. Lo que se compila bien es una regla
    CSS con color-scheme (por ejemplo, [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas
    variables. Lo que no funciona en producción es cambiar color-scheme en línea desde JS (element.style): fuerza el

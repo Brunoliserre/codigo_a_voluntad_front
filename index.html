@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Código a Voluntad</title>
     <!-- Tema elegido (N-401): pone data-tema en <html> antes del CSS y de React, así no parpadea al cargar.
-         La clave es CLAVE_TEMA de src/tema/tema.js (este script no puede importarla; tema.test.js lo comprueba). -->
+         La clave es CLAVE_TEMA de src/tema/tema.js (este script no puede importarla; tema.test.js lo comprueba).
+         Si se activa una CSP, script-src tiene que llevar el hash sha256 de este script o vuelve el parpadeo. -->
     <script>
       try {
         const tema = localStorage.getItem('cav-tema');

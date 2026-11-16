@@ -38,10 +38,17 @@
   background: var(--color-superficie-fuerte);
 }
 
-/* El foco visible de base.css (3 px) cae en el radio; la fila lo acompaña para que se vea qué opción es. */
-.opcion:has(:focus-visible) {
-  outline: var(--foco);
-  outline-offset: var(--foco-separacion-chica);
+/* El foco visible de base.css (3 px) cae en el radio; donde hay :has la fila lo dibuja en su lugar para que se
+   vea qué opción es. Sin :has queda el contorno del radio. */
+@supports selector(:has(*)) {
+  .opcion:has(:focus-visible) {
+    outline: var(--foco);
+    outline-offset: var(--foco-separacion-chica);
+  }
+
+  .marca:focus-visible {
+    outline: none;
+  }
 }
 
 .marca {
@@ -51,11 +58,6 @@
   margin: 0;
   accent-color: var(--color-accion);
   cursor: inherit;
-}
-
-/* El contorno ya lo dibuja la fila: no se repite en el radio. */
-.marca:focus-visible {
-  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

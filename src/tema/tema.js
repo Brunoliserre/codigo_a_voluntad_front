@@ -66,6 +66,7 @@ export function guardarTema(tema) {
 // Otra pestaña cambió el tema: se sigue la elección nueva.
 function alCambiarEnOtraPestana(evento) {
   if (evento.key !== null && evento.key !== CLAVE_TEMA) return;
+  enMemoria = null; // lo guardado en la otra pestaña gana sobre lo que esta no pudo guardar
   aplicarTema(leerTema());
   avisar();
 }
