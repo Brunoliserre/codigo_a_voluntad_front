@@ -6,6 +6,7 @@ import {
   armarConsulta,
   errorSinSesion,
   PAGINACION_Y_ORDEN,
+  pedirTodasLasPaginas,
   useColaboradoraId,
 } from './consulta.js';
 
@@ -22,6 +23,15 @@ import {
  *   useDarseDeBaja()       mutate({ postulacionId, proyectoId, motivo })
  *                                                      el mismo PATCH con { estado: 'FINALIZADA', motivo? }: deja
  *                                                      una ACEPTADA y alcanza a todo el proyecto (libera el cupo)
+ *
+ *   useColaboracionesPropias()  todas las de la persona (todas las páginas), para Mis colaboraciones
+ *
+ * Del colectivo dueño de un proyecto (Postulaciones recibidas y Equipo y contactos):
+ *
+ *   usePostulacionesDelProyecto(proyectoId)   GET   /proyectos/:id/postulaciones, todas las páginas
+ *   useResolverPostulacion(proyectoId)        mutate({ postulacionId, estado, motivo? })
+ *                                             PATCH /proyectos/:id/postulaciones/:postulacionId: ACEPTADA, RECHAZADA o
+ *                                             FINALIZADA (desasociar, con motivo opcional)
  *
  * Contrato (backend origin/main 39b0251, src/schemas/colaboracion.schema.js):
  * - Postular: el body es solo `{ perfilId, anonima }` (`anonima` por defecto false). Quién se postula sale de la
@@ -119,3 +129,65 @@ export const useDarseDeBaja = () =>
       }
     )
   );
+
+/**
+ * Todas las postulaciones de la persona, sin paginar (todas las páginas, de la más vieja a la más nueva). Mis
+ * colaboraciones se queda con las ACEPTADA y FINALIZADA. Se invalida junto con el resto de las postulaciones de la
+ * persona (darse de baja, retirar, postular).
+ */
+export function useColaboracionesPropias(opciones = {}) {
+  const colaboradoraId = useColaboradoraId();
+  return useQuery({
+    queryKey: claves.postulaciones.todasDeColaboradora(colaboradoraId),
+    queryFn: ({ signal }) =>
+      pedirTodasLasPaginas(
+        api,
+        `/colaboradoras/${encodeURIComponent(colaboradoraId)}/postulaciones`,
+        { signal }
+      ),
+    enabled: Boolean(colaboradoraId),
+    ...opciones,
+  });
+}
+
+/**
+ * Las postulaciones que recibió un proyecto, todas las páginas, por orden de llegada. Solo el colectivo dueño: otro
+ * recibe 403. Postulaciones recibidas y Equipo y contactos agrupan, cuentan y numeran sobre esta misma lista (U6).
+ */
+export function usePostulacionesDelProyecto(proyectoId, opciones = {}) {
+  return useQuery({
+    queryKey: claves.postulaciones.delProyecto(proyectoId),
+    queryFn: ({ signal }) =>
+      pedirTodasLasPaginas(api, `/proyectos/${encodeURIComponent(proyectoId)}/postulaciones`, {
+        signal,
+      }),
+    enabled: Boolean(proyectoId),
+    ...opciones,
+  });
+}
+
+/**
+ * El colectivo dueño resuelve una postulación: `mutate({ postulacionId, estado, motivo? })` con `estado` ACEPTADA,
+ * RECHAZADA o FINALIZADA (desasociar; el motivo opcional lo lee la persona). Devuelve la colaboración ya cambiada.
+ * Después, tenga éxito o no (un 409 dice que lo que se veía ya cambió), invalida la lista del proyecto, el proyecto
+ * (cupos, pendientes, equipo), los listados de proyectos y el contacto de las personas (aceptar lo da, desasociar lo
+ * quita). La mutación termina cuando eso ya se volvió a pedir. No se reintenta nunca.
+ */
+export function useResolverPostulacion(proyectoId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ postulacionId, estado, motivo }) =>
+      (
+        await api.patch(
+          `/proyectos/${encodeURIComponent(proyectoId)}/postulaciones/${encodeURIComponent(postulacionId)}`,
+          { estado, ...(motivo?.trim() ? { motivo: motivo.trim() } : {}) }
+        )
+      ).data,
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: claves.postulaciones.delProyecto(proyectoId) }),
+        queryClient.invalidateQueries({ queryKey: claves.proyectos.todo() }),
+        queryClient.invalidateQueries({ queryKey: claves.colaboradoras.contactos() }),
+      ]),
+  });
+}
