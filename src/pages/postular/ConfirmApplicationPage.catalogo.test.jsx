@@ -73,7 +73,7 @@ describe('vista de estados de la confirmación de postulación', () => {
 
   test.each([
     ['Cupo completo', 'Este perfil tiene el cupo completo'],
-    ['Búsqueda cerrada', 'La búsqueda de este proyecto está cerrada'],
+    ['Búsqueda cerrada', 'La búsqueda de este perfil está cerrada'],
     ['Convocatoria vencida', /^La convocatoria cerró el /],
     ['Proyecto pausado', 'Este proyecto está pausado'],
     ['Proyecto cancelado', 'Este proyecto fue cancelado'],

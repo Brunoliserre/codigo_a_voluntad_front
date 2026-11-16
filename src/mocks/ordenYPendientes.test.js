@@ -61,18 +61,18 @@ describe('orden de los proyectos: titulo, avance y cierre', () => {
     ]);
   });
 
-  test('cierre: primero la convocatoria que vence, después sin fecha y al final las vencidas', async () => {
+  test('cierre: primero el que cierra antes la búsqueda de un perfil abierto, después los que buscan sin fecha y al final los que ya no buscan', async () => {
     const { cuerpo } = await obtener('/api/proyectos?orden=cierre');
 
     expect(titulos(cuerpo)).toEqual([
-      'Mapa de huertas comunitarias', // vence en 2030
-      'Tablero de la feria de la vendimia', // sin fecha, del más reciente al más antiguo
-      'Portal de la cooperativa',
+      'Mapa de huertas comunitarias', // un perfil cierra en 2030
+      'Tablero de la feria de la vendimia', // busca sin fecha, del más reciente al más antiguo
+      'Sistema de turnos para el comedor',
+      'Portal de la cooperativa', // ningún perfil busca (cerrada, vencida o finalizado), por alta
       'Reservas del salón vecinal',
       'Alertas de calidad del agua',
-      'Catálogo compartido de bibliotecas populares',
-      'Sistema de turnos para el comedor',
       'Registro de donaciones', // venció el 31/03/2026
+      'Catálogo compartido de bibliotecas populares',
     ]);
   });
 

@@ -136,17 +136,18 @@ describe('Alta de proyecto: el recorrido', () => {
       titulo: 'Sistema de turnos',
       descripcion: 'Para el comedor',
       enlaceSistema: 'https://turnos.example.org',
-      busquedaAbierta: true,
       perfiles: [
         {
           descripcion: 'Back-end',
           compromiso: { unidad: 'HORAS_SEMANALES', cantidad: 6 },
           modalidades: ['GRATUITA'],
           cupo: 2,
+          busquedaAbierta: true,
         },
       ],
     });
-    expect(cuerpos[0]).not.toHaveProperty('busquedaHasta');
+    expect(cuerpos[0]).not.toHaveProperty('busquedaAbierta');
+    expect(cuerpos[0].perfiles[0]).not.toHaveProperty('busquedaHasta');
     expect(cuerpos[0]).not.toHaveProperty('enlaceCodigoFuente');
     await verElToast('Publicaste «Sistema de turnos». Ya recibe postulaciones.');
   });
@@ -163,7 +164,7 @@ describe('Alta de proyecto: el recorrido', () => {
     await siguiente(user, 'Publicar proyecto');
 
     await verElToast(/La búsqueda está cerrada: abrila en Perfiles y búsquedas/);
-    expect(cuerpos[0].busquedaAbierta).toBe(false);
+    expect(cuerpos[0].perfiles[0].busquedaAbierta).toBe(false);
   });
 
   test('la fecha de cierre sale al final del día, hora de Argentina', async () => {
@@ -178,7 +179,7 @@ describe('Alta de proyecto: el recorrido', () => {
     await siguiente(user, 'Publicar proyecto');
 
     await waitFor(() => expect(cuerpos).toHaveLength(1));
-    expect(cuerpos[0].busquedaHasta).toBe('2099-12-31T23:59:59-03:00');
+    expect(cuerpos[0].perfiles[0].busquedaHasta).toBe('2099-12-31T23:59:59-03:00');
   });
 
   test('«Atrás» y «Cambiar» vuelven a un paso sin perder lo escrito', async () => {

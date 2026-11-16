@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { useActualizarProyecto } from '../../../api/proyectos.js';
+import { useActualizarPerfil } from '../../../api/proyectos.js';
 import Encabezado from '../../../catalogo/Encabezado.jsx';
 import Banner from '../../../components/Banner/Banner.jsx';
 import Button from '../../../components/Button/Button.jsx';
@@ -38,28 +38,30 @@ function descripcionDeLaBusqueda({ recibe, vencida, hasta }) {
 }
 
 /**
- * El bloque «Búsqueda» de Perfiles y búsquedas (ficha bruno-perfiles-y-cupo.md): si el proyecto recibe postulaciones y
- * hasta cuándo, y el botón para cerrar la búsqueda o para abrirla. Hoy la API tiene la búsqueda por proyecto y no por perfil
- * (decisión 37): el bloque va arriba y vale para todos los perfiles.
+ * La búsqueda de UN perfil, dentro de su tarjeta en Perfiles y búsquedas (ficha bruno-perfiles-y-cupo.md): si el perfil
+ * recibe postulaciones y hasta cuándo, y el botón para cerrar la búsqueda o para abrirla. La búsqueda es de cada perfil:
+ * un proyecto puede buscar Backend y tener cerrada la búsqueda de Diseño.
  *
- * - Cerrar es reversible, así que no lleva diálogo: «Cerrar la búsqueda» y un toast. Las postulaciones pendientes siguen
- *   esperando respuesta (`aceptar` no mira la búsqueda).
+ * - Cerrar es reversible, así que no lleva diálogo: «Cerrar la búsqueda de …» y un toast. Las postulaciones pendientes
+ *   siguen esperando respuesta (`aceptar` no mira la búsqueda).
  * - Abrir lleva una fecha de cierre opcional. Sin fecha se manda `busquedaHasta: null` explícito: el backend conserva la fecha
  *   anterior si no se manda, y si esa ya pasó responde 422. Con una fecha vieja cargada, el campo arranca vacío.
+ * - Los botones nombran el perfil («Cerrar la búsqueda de Diseño…»), como «Editar el perfil …».
  * - Un proyecto finalizado queda de solo lectura: se ve el estado, sin botones.
  * - Si algo falla, el aviso va dentro del bloque, con las mismas frases que los perfiles (avisosDePerfiles.js).
  *
- * Props: `proyecto`, `soloLectura`, `alRecargar` («Volver a cargar» de un conflicto) y, para /catalogo y los tests,
- * `avisoInicial`.
+ * Props: `proyecto`, `perfil`, `soloLectura`, `alRecargar` («Volver a cargar» de un conflicto) y, para /catalogo y los
+ * tests, `avisoInicial`.
  */
 export default function BloqueDeBusqueda({
   proyecto,
+  perfil,
   soloLectura = false,
   alRecargar,
   avisoInicial = null,
 }) {
   const { mostrar } = useToast();
-  const actualizar = useActualizarProyecto(proyecto.id);
+  const actualizar = useActualizarPerfil(proyecto.id);
   const idBase = useId();
   const idTitulo = `${idBase}-titulo`;
   const [hoy] = useState(() => hoyComoFecha());
@@ -68,14 +70,14 @@ export default function BloqueDeBusqueda({
   const [aviso, setAviso] = useState(avisoInicial);
   const [ocupado, setOcupado] = useState(null);
 
-  const estado = estadoDeBusqueda(proyecto);
+  const estado = estadoDeBusqueda(perfil);
   const { rotulo, tono, frase } = descripcionDeLaBusqueda(estado);
 
-  async function guardar(cuerpo, accion, textoDelToast) {
+  async function guardar(cambios, accion, textoDelToast) {
     setAviso(null);
     setOcupado(accion);
     try {
-      await actualizar.mutateAsync(cuerpo);
+      await actualizar.mutateAsync({ perfilId: perfil.id, cambios });
       mostrar(textoDelToast);
       setFecha('');
     } catch (error) {
@@ -90,7 +92,7 @@ export default function BloqueDeBusqueda({
     guardar(
       cuerpoParaCerrarLaBusqueda(),
       'cerrar',
-      'Cerraste la búsqueda. Ya no se reciben postulaciones nuevas; las pendientes siguen esperando tu respuesta.'
+      `Cerraste la búsqueda de ${perfil.descripcion}. Ya no recibe postulaciones nuevas; las pendientes siguen esperando tu respuesta.`
     );
 
   function abrir(evento) {
@@ -103,7 +105,7 @@ export default function BloqueDeBusqueda({
     guardar(
       cuerpoParaAbrirLaBusqueda(fecha),
       'abrir',
-      'Abriste la búsqueda. El proyecto recibe postulaciones.'
+      `Abriste la búsqueda de ${perfil.descripcion}. Ya recibe postulaciones.`
     );
   }
 
@@ -111,7 +113,7 @@ export default function BloqueDeBusqueda({
 
   return (
     <section className={styles.busqueda} aria-labelledby={idTitulo}>
-      <Encabezado nivel={2} id={idTitulo} className={styles.subtitulo}>
+      <Encabezado nivel={4} id={idTitulo} className={styles.subtituloDeBusqueda}>
         Búsqueda
       </Encabezado>
       <div className={styles.estadoDeBusqueda}>
@@ -135,11 +137,12 @@ export default function BloqueDeBusqueda({
         <div>
           <Button
             variante="contorno"
+            tamano="chico"
             cargando={ocupado === 'cerrar'}
             textoCargando="Cerrando la búsqueda…"
             onClick={cerrar}
           >
-            Cerrar la búsqueda
+            {`Cerrar la búsqueda de ${perfil.descripcion}`}
           </Button>
         </div>
       )}
@@ -163,10 +166,11 @@ export default function BloqueDeBusqueda({
             <Button
               type="submit"
               variante="principal"
+              tamano="chico"
               cargando={ocupado === 'abrir'}
               textoCargando="Abriendo la búsqueda…"
             >
-              Abrir la búsqueda
+              {`Abrir la búsqueda de ${perfil.descripcion}`}
             </Button>
           </div>
         </form>

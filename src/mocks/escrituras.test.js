@@ -336,15 +336,50 @@ describe('proyectos, perfiles y logros (colectivo dueño)', () => {
     });
   });
 
-  test('abrir la convocatoria con una fecha ya vencida responde 422 FECHA_DE_CIERRE_VENCIDA', async () => {
+  test('abrir la búsqueda de un perfil con una fecha ya vencida responde 422 FECHA_DE_CIERRE_VENCIDA', async () => {
     entrarComo({ rol: 'COLECTIVO', colectivoId: ID.colectivo.manosDelSur });
-    const { status, cuerpo } = await pedir('PATCH', proyecto(ID.proyecto.donaciones), {
-      busquedaAbierta: true,
-      busquedaHasta: '2026-01-01T00:00:00.000Z',
-    });
+    const { status, cuerpo } = await pedir(
+      'PATCH',
+      proyecto(ID.proyecto.donaciones, `/perfiles/${ID.perfil.donacionesFrontend}`),
+      { busquedaAbierta: true, busquedaHasta: '2026-01-01T00:00:00.000Z' }
+    );
 
     expect(status).toBe(422);
     expect(cuerpo.codigo).toBe('FECHA_DE_CIERRE_VENCIDA');
+  });
+
+  test('la búsqueda es de cada perfil: cerrar uno no cierra los demás y el proyecto no la acepta (400)', async () => {
+    entrarComo('colectivo');
+    const ruta = proyecto(ID.proyecto.turnos, `/perfiles/${ID.perfil.turnosDiseno}`);
+
+    const cierre = await pedir('PATCH', ruta, { busquedaAbierta: false });
+    const detalle = await obtener(proyecto(ID.proyecto.turnos));
+    const delProyecto = await pedir('PATCH', proyecto(ID.proyecto.turnos), {
+      busquedaAbierta: false,
+    });
+
+    expect(cierre.cuerpo).toMatchObject({ busquedaAbierta: false, aceptaPostulaciones: false });
+    const perfiles = Object.fromEntries(detalle.cuerpo.perfiles.map((p) => [p.id, p]));
+    expect(perfiles[ID.perfil.turnosFrontend].aceptaPostulaciones).toBe(true);
+    expect(perfiles[ID.perfil.turnosDiseno].aceptaPostulaciones).toBe(false);
+    expect(detalle.cuerpo).not.toHaveProperty('busquedaAbierta');
+    expect(detalle.cuerpo.aceptaPostulaciones).toBe(true);
+    expect(delProyecto.status).toBe(400);
+  });
+
+  test('postularse a un perfil con la búsqueda cerrada responde 409 aunque el proyecto busque en otros', async () => {
+    entrarComo('colectivo');
+    await pedir('PATCH', proyecto(ID.proyecto.turnos, `/perfiles/${ID.perfil.turnosDiseno}`), {
+      busquedaAbierta: false,
+    });
+    entrarComo('colaboradora');
+
+    const { status, cuerpo } = await pedir('POST', proyecto(ID.proyecto.turnos, '/postulaciones'), {
+      perfilId: ID.perfil.turnosDiseno,
+    });
+
+    expect(status).toBe(409);
+    expect(cuerpo.codigo).toBe('BUSQUEDA_CERRADA');
   });
 
   test('un perfil con colaboraciones no se quita (409) y el cupo no baja de las aceptadas (409)', async () => {

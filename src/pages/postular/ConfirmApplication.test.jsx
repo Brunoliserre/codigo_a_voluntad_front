@@ -199,7 +199,7 @@ describe('Confirmación de postulación: el perfil ya no recibe postulaciones', 
     {
       nombre: 'búsqueda cerrada',
       ids: { proyectoId: ID.proyecto.catalogoBibliotecas, perfilId: ID.perfil.bibliotecasBackend },
-      titulo: 'La búsqueda de este proyecto está cerrada',
+      titulo: 'La búsqueda de este perfil está cerrada',
     },
     {
       nombre: 'convocatoria vencida',

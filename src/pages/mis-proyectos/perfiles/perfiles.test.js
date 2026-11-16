@@ -216,9 +216,12 @@ describe('motivoParaNoQuitar', () => {
 
 describe('estadoDeBusqueda', () => {
   const AHORA = new Date('2026-11-15T12:00:00-03:00');
+  // La búsqueda es del perfil: el estado sale de sus campos
+  const conBusqueda = (cambios = {}) =>
+    perfil({ busquedaAbierta: true, busquedaHasta: null, ...cambios });
 
   test('abierta y sin fecha: recibe postulaciones', () => {
-    expect(estadoDeBusqueda(proyecto(), AHORA)).toEqual({
+    expect(estadoDeBusqueda(conBusqueda(), AHORA)).toEqual({
       recibe: true,
       vencida: false,
       hasta: null,
@@ -227,7 +230,7 @@ describe('estadoDeBusqueda', () => {
 
   test('abierta con una fecha por delante: recibe y dice hasta cuándo', () => {
     const hasta = '2026-11-30T23:59:59-03:00';
-    expect(estadoDeBusqueda(proyecto({ busquedaHasta: hasta }), AHORA)).toEqual({
+    expect(estadoDeBusqueda(conBusqueda({ busquedaHasta: hasta }), AHORA)).toEqual({
       recibe: true,
       vencida: false,
       hasta,
@@ -236,7 +239,7 @@ describe('estadoDeBusqueda', () => {
 
   test('abierta con la fecha ya pasada: está vencida y no recibe', () => {
     const hasta = '2026-11-10T23:59:59-03:00';
-    expect(estadoDeBusqueda(proyecto({ busquedaHasta: hasta }), AHORA)).toEqual({
+    expect(estadoDeBusqueda(conBusqueda({ busquedaHasta: hasta }), AHORA)).toEqual({
       recibe: false,
       vencida: true,
       hasta,
@@ -245,15 +248,15 @@ describe('estadoDeBusqueda', () => {
 
   test('cerrada a mano: no recibe y no está vencida, aunque la fecha haya pasado', () => {
     const estado = estadoDeBusqueda(
-      proyecto({ busquedaAbierta: false, busquedaHasta: '2026-11-10T23:59:59-03:00' }),
+      conBusqueda({ busquedaAbierta: false, busquedaHasta: '2026-11-10T23:59:59-03:00' }),
       AHORA
     );
     expect(estado.recibe).toBe(false);
     expect(estado.vencida).toBe(false);
   });
 
-  test('manda lo que dice `aceptaPostulaciones` del DTO si viene', () => {
-    expect(estadoDeBusqueda(proyecto({ aceptaPostulaciones: false }), AHORA).recibe).toBe(false);
+  test('manda lo que dice `aceptaPostulaciones` del perfil si viene', () => {
+    expect(estadoDeBusqueda(conBusqueda({ aceptaPostulaciones: false }), AHORA).recibe).toBe(false);
   });
 });
 

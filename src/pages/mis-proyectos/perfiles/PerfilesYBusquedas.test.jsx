@@ -83,20 +83,35 @@ const perfil = (nombre) => screen.getByRole('region', { name: nombre });
 const verElToast = async (texto) => expect(await screen.findAllByText(texto)).not.toHaveLength(0);
 // El <h1> también se ve mientras el proyecto carga: se espera al bloque «Perfiles», que solo existe con el proyecto cargado
 const cargado = () => screen.findByRole('heading', { level: 2, name: 'Perfiles' });
-const busqueda = () => screen.getByRole('region', { name: 'Búsqueda' });
+const busqueda = (nombre) => within(perfil(nombre)).getByRole('region', { name: 'Búsqueda' });
+
+/** Responde el detalle del proyecto con la búsqueda de ESE perfil cambiada, sin tocar los fixtures ni los otros perfiles. */
+const conBusquedaDe = (perfilId, cambios) => {
+  const dto = turnos();
+  server.use(
+    http.get(API, () =>
+      HttpResponse.json({
+        ...dto,
+        perfiles: dto.perfiles.map((p) => (p.id === perfilId ? { ...p, ...cambios } : p)),
+      })
+    )
+  );
+};
 
 /** Responde el detalle del proyecto con estos cambios, sin tocar los fixtures. */
 const conProyecto = (cambios) =>
   server.use(http.get(API, () => HttpResponse.json({ ...turnos(), ...cambios })));
 
 describe('Perfiles y búsquedas: con datos', () => {
-  test('muestra la búsqueda abierta y cada perfil con su cupo', async () => {
+  test('muestra la búsqueda de cada perfil y su cupo', async () => {
     montar();
 
     expect(await cargado()).toBeInTheDocument();
     expect(document.title).toBe('Perfiles y búsquedas · Código a Voluntad');
-    expect(within(busqueda()).getByText('Búsqueda abierta')).toBeInTheDocument();
-    expect(within(busqueda()).getByText('Sin fecha de cierre')).toBeInTheDocument();
+    for (const nombre of [FRONTEND, BACKEND, DISENO]) {
+      expect(within(busqueda(nombre)).getByText('Búsqueda abierta')).toBeInTheDocument();
+      expect(within(busqueda(nombre)).getByText('Sin fecha de cierre')).toBeInTheDocument();
+    }
 
     expect(within(perfil(FRONTEND)).getByText('1 de 2 lugares ocupados')).toBeInTheDocument();
     expect(within(perfil(FRONTEND)).getByText(/· 1 libre/)).toBeInTheDocument();
@@ -160,60 +175,65 @@ describe('Perfiles y búsquedas: con datos', () => {
   });
 });
 
-describe('Perfiles y búsquedas: la búsqueda', () => {
-  test('«Cerrar la búsqueda» manda solo busquedaAbierta: false, avisa con un toast y pasa a «Búsqueda cerrada»', async () => {
+describe('Perfiles y búsquedas: la búsqueda de cada perfil', () => {
+  const ID_FRONTEND = ID.perfil.turnosFrontend;
+  const RUTA_DEL_FRONTEND = `/api/proyectos/${ID_PROYECTO}/perfiles/${ID_FRONTEND}`;
+  const CERRADA = { busquedaAbierta: false, aceptaPostulaciones: false };
+
+  test('«Cerrar la búsqueda de …» cierra solo la de ese perfil: manda busquedaAbierta: false, avisa con un toast y los demás siguen buscando', async () => {
     const user = userEvent.setup();
     const escrituras = espiarEscrituras();
     montar();
     await cargado();
 
-    await user.click(boton('Cerrar la búsqueda'));
+    await user.click(boton(`Cerrar la búsqueda de ${FRONTEND}`));
 
     await verElToast(
-      'Cerraste la búsqueda. Ya no se reciben postulaciones nuevas; las pendientes siguen esperando tu respuesta.'
+      `Cerraste la búsqueda de ${FRONTEND}. Ya no recibe postulaciones nuevas; las pendientes siguen esperando tu respuesta.`
     );
     expect(escrituras).toEqual([
-      {
-        metodo: 'PATCH',
-        ruta: `/api/proyectos/${ID_PROYECTO}`,
-        cuerpo: { busquedaAbierta: false },
-      },
+      { metodo: 'PATCH', ruta: RUTA_DEL_FRONTEND, cuerpo: { busquedaAbierta: false } },
     ]);
-    expect(await within(busqueda()).findByText('Búsqueda cerrada')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Cerrar la búsqueda' })).not.toBeInTheDocument();
-    expect(boton('Abrir la búsqueda')).toBeInTheDocument();
+    expect(await within(busqueda(FRONTEND)).findByText('Búsqueda cerrada')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: `Cerrar la búsqueda de ${FRONTEND}` })
+    ).not.toBeInTheDocument();
+    expect(boton(`Abrir la búsqueda de ${FRONTEND}`)).toBeInTheDocument();
+    // Los otros perfiles no se tocan
+    expect(within(busqueda(BACKEND)).getByText('Búsqueda abierta')).toBeInTheDocument();
+    expect(within(busqueda(DISENO)).getByText('Búsqueda abierta')).toBeInTheDocument();
   });
 
-  test('«Abrir la búsqueda» con fecha la manda al final del día, hora de Argentina, y dice hasta cuándo', async () => {
+  test('«Abrir la búsqueda de …» con fecha la manda al final del día, hora de Argentina', async () => {
     const user = userEvent.setup();
-    conProyecto({ busquedaAbierta: false, aceptaPostulaciones: false });
+    conBusquedaDe(ID_FRONTEND, CERRADA);
     const escrituras = espiarEscrituras();
     montar();
     await cargado();
 
-    fireEvent.change(screen.getByLabelText(/^Fecha de cierre/), {
+    fireEvent.change(within(busqueda(FRONTEND)).getByLabelText(/^Fecha de cierre/), {
       target: { value: '2099-12-31' },
     });
-    await user.click(boton('Abrir la búsqueda'));
+    await user.click(boton(`Abrir la búsqueda de ${FRONTEND}`));
 
-    await verElToast('Abriste la búsqueda. El proyecto recibe postulaciones.');
+    await verElToast(`Abriste la búsqueda de ${FRONTEND}. Ya recibe postulaciones.`);
     expect(escrituras).toEqual([
       {
         metodo: 'PATCH',
-        ruta: `/api/proyectos/${ID_PROYECTO}`,
+        ruta: RUTA_DEL_FRONTEND,
         cuerpo: { busquedaAbierta: true, busquedaHasta: '2099-12-31T23:59:59-03:00' },
       },
     ]);
   });
 
-  test('«Abrir la búsqueda» sin fecha manda busquedaHasta: null explícito', async () => {
+  test('«Abrir la búsqueda de …» sin fecha manda busquedaHasta: null explícito', async () => {
     const user = userEvent.setup();
-    conProyecto({ busquedaAbierta: false, aceptaPostulaciones: false });
+    conBusquedaDe(ID_FRONTEND, CERRADA);
     const escrituras = espiarEscrituras();
     montar();
     await cargado();
 
-    await user.click(boton('Abrir la búsqueda'));
+    await user.click(boton(`Abrir la búsqueda de ${FRONTEND}`));
 
     await waitFor(() => expect(escrituras).toHaveLength(1));
     expect(escrituras[0].cuerpo).toEqual({ busquedaAbierta: true, busquedaHasta: null });
@@ -221,15 +241,15 @@ describe('Perfiles y búsquedas: la búsqueda', () => {
 
   test('una fecha de cierre pasada no se manda y dice cómo arreglarla', async () => {
     const user = userEvent.setup();
-    conProyecto({ busquedaAbierta: false, aceptaPostulaciones: false });
+    conBusquedaDe(ID_FRONTEND, CERRADA);
     const escrituras = espiarEscrituras();
     montar();
     await cargado();
 
-    fireEvent.change(screen.getByLabelText(/^Fecha de cierre/), {
+    fireEvent.change(within(busqueda(FRONTEND)).getByLabelText(/^Fecha de cierre/), {
       target: { value: '2020-01-01' },
     });
-    await user.click(boton('Abrir la búsqueda'));
+    await user.click(boton(`Abrir la búsqueda de ${FRONTEND}`));
 
     expect(
       await screen.findByText('La fecha de cierre tiene que ser hoy o después.')
@@ -238,52 +258,58 @@ describe('Perfiles y búsquedas: la búsqueda', () => {
   });
 
   test('con una fecha de cierre por delante dice hasta cuándo recibe postulaciones', async () => {
-    conProyecto({ busquedaHasta: '2099-12-31T23:59:59-03:00' });
+    conBusquedaDe(ID_FRONTEND, { busquedaHasta: '2099-12-31T23:59:59-03:00' });
     montar();
     await cargado();
 
     expect(
-      within(busqueda()).getByText('Recibe postulaciones hasta el 31 de diciembre de 2099')
+      within(busqueda(FRONTEND)).getByText('Recibe postulaciones hasta el 31 de diciembre de 2099')
     ).toBeInTheDocument();
+    expect(within(busqueda(BACKEND)).getByText('Sin fecha de cierre')).toBeInTheDocument();
   });
 
   test('con la fecha de cierre ya pasada se ve cerrada, dice cuándo pasó y el campo arranca vacío', async () => {
-    conProyecto({ busquedaHasta: '2026-11-10T23:59:59-03:00', aceptaPostulaciones: false });
+    conBusquedaDe(ID_FRONTEND, {
+      busquedaHasta: '2026-11-10T23:59:59-03:00',
+      aceptaPostulaciones: false,
+    });
     montar();
     await cargado();
 
-    expect(within(busqueda()).getByText('Búsqueda cerrada')).toBeInTheDocument();
+    const bloque = busqueda(FRONTEND);
+    expect(within(bloque).getByText('Búsqueda cerrada')).toBeInTheDocument();
     expect(
-      within(busqueda()).getByText('La fecha de cierre pasó el 10 de noviembre de 2026')
+      within(bloque).getByText('La fecha de cierre pasó el 10 de noviembre de 2026')
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Fecha de cierre/)).toHaveValue('');
+    expect(within(bloque).getByLabelText(/^Fecha de cierre/)).toHaveValue('');
   });
 
   test('un 422 de fecha vencida al abrir dice su frase', async () => {
     const user = userEvent.setup();
-    conProyecto({ busquedaAbierta: false, aceptaPostulaciones: false });
-    server.use(escenarios.conCodigo(API, 'FECHA_DE_CIERRE_VENCIDA', { metodo: 'patch' }));
+    conBusquedaDe(ID_FRONTEND, CERRADA);
+    server.use(escenarios.conCodigo(API_PERFIL, 'FECHA_DE_CIERRE_VENCIDA', { metodo: 'patch' }));
     montar();
     await cargado();
 
-    await user.click(boton('Abrir la búsqueda'));
+    await user.click(boton(`Abrir la búsqueda de ${FRONTEND}`));
 
     expect(
-      await within(busqueda()).findByText(FRASES_POR_CODIGO.FECHA_DE_CIERRE_VENCIDA)
+      await within(busqueda(FRONTEND)).findByText(FRASES_POR_CODIGO.FECHA_DE_CIERRE_VENCIDA)
     ).toBeInTheDocument();
   });
 
-  test('un error del servidor al cerrar queda dentro del bloque y no cambia el estado', async () => {
+  test('un error del servidor al cerrar queda dentro del bloque del perfil y no cambia el estado', async () => {
     const user = userEvent.setup();
-    server.use(escenarios.errorDelServidor(API, { metodo: 'patch' }));
+    server.use(escenarios.errorDelServidor(API_PERFIL, { metodo: 'patch' }));
     montar();
     await cargado();
 
-    await user.click(boton('Cerrar la búsqueda'));
+    await user.click(boton(`Cerrar la búsqueda de ${FRONTEND}`));
 
-    const aviso = await within(busqueda()).findByRole('alert');
+    const aviso = await within(busqueda(FRONTEND)).findByRole('alert');
     expect(within(aviso).getByText('No pudimos guardar el cambio.')).toBeInTheDocument();
-    expect(within(busqueda()).getByText('Búsqueda abierta')).toBeInTheDocument();
+    expect(within(busqueda(FRONTEND)).getByText('Búsqueda abierta')).toBeInTheDocument();
+    expect(within(busqueda(BACKEND)).queryByRole('alert')).not.toBeInTheDocument();
   });
 });
 

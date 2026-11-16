@@ -70,7 +70,7 @@ export const Bloqueo = Object.freeze({
   FINALIZADO: 'finalizado',
   CANCELADO: 'cancelado',
   PAUSADO: 'pausado',
-  /** El colectivo cerró la búsqueda (`busquedaAbierta: false`). */
+  /** El colectivo cerró la búsqueda de este perfil (`busquedaAbierta: false`). */
   BUSQUEDA_CERRADA: 'busqueda-cerrada',
   /** La búsqueda sigue abierta pero el backend dice que no acepta (`aceptaPostulaciones: false`) o pasó la fecha. */
   BUSQUEDA_VENCIDA: 'busqueda-vencida',
@@ -84,16 +84,16 @@ export const tieneCupo = (perfil) => perfil?.cupo !== null && perfil?.cupo !== u
 
 /**
  * La regla única de si un perfil recibe postulaciones (la usan la página de proyecto, N-203, y la confirmación,
- * N-204). La búsqueda es del proyecto (decisión 37: hasta que el backend la pase al perfil, todos los perfiles usan
- * la del proyecto) y manda `aceptaPostulaciones` del backend, que ya mira el estado, la convocatoria y la fecha de
- * cierre (sin el dato, no se ofrece postularse); igual se mira `busquedaHasta` contra `hoy`, por si el dato quedó
- * viejo en la caché. El cupo lo cuentan las
+ * N-204). La búsqueda es de cada perfil (`busquedaAbierta` y `busquedaHasta` del perfil) y manda su
+ * `aceptaPostulaciones`, que el backend calcula con el estado del proyecto, la búsqueda y la fecha de cierre (sin el
+ * dato, no se ofrece postularse); igual se mira `busquedaHasta` contra `hoy`, por si el dato quedó viejo en la caché. El cupo lo cuentan las
  * colaboraciones ACEPTADAS del perfil; un cupo 0 es un perfil sin lugares.
  *
  * @returns {{ bloqueo: string | null, ocupados: number }} `bloqueo`: un valor de `Bloqueo`, o `null` si acepta.
  */
 export function disponibilidadDelPerfil(proyecto, perfil, hoy = new Date()) {
-  const { estado, busquedaAbierta, busquedaHasta, aceptaPostulaciones } = proyecto ?? {};
+  const { estado } = proyecto ?? {};
+  const { busquedaAbierta, busquedaHasta, aceptaPostulaciones } = perfil ?? {};
   const ocupados = equipoDelPerfil(proyecto, perfil?.id).ocupantes.length;
   const con = (bloqueo) => ({ bloqueo, ocupados });
 
@@ -122,7 +122,7 @@ const CERRADA = { acepta: false, estado: 'Búsqueda cerrada', tono: Tono.NEUTRO 
  */
 export function estadoDelPerfil(proyecto, perfil, hoy = new Date()) {
   const { bloqueo } = disponibilidadDelPerfil(proyecto, perfil, hoy);
-  const cierre = fechaLarga(proyecto?.busquedaHasta);
+  const cierre = fechaLarga(perfil?.busquedaHasta);
 
   switch (bloqueo) {
     case Bloqueo.FINALIZADO:
@@ -157,7 +157,7 @@ export function estadoDelPerfil(proyecto, perfil, hoy = new Date()) {
         // La fecha solo se dice si ya pasó: con `aceptaPostulaciones: false` y una fecha futura, «cerró el ‹fecha›»
         // sería falso
         motivo:
-          cierre && pasoLaFecha(proyecto.busquedaHasta, hoy)
+          cierre && pasoLaFecha(perfil.busquedaHasta, hoy)
             ? `La búsqueda cerró el ${cierre}, así que este perfil no recibe postulaciones.`
             : 'La búsqueda está cerrada, así que este perfil no recibe postulaciones.',
       };

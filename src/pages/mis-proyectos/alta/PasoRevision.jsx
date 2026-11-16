@@ -38,7 +38,7 @@ export default function PasoRevision({ irAPaso }) {
       <div className={styles.convocatoria}>
         <Checkbox
           etiqueta="Recibir postulaciones apenas se publique"
-          ayuda="Si la desmarcás, el proyecto se publica con la búsqueda cerrada. La abrís después, en Perfiles y búsquedas."
+          ayuda="Vale para todos los perfiles. Si la desmarcás, se publica con la búsqueda cerrada y la abrís después, perfil por perfil, en Perfiles y búsquedas."
           {...register('busquedaAbierta')}
           error={errors.busquedaAbierta?.message}
         />
@@ -47,7 +47,7 @@ export default function PasoRevision({ irAPaso }) {
           opcional
           type="date"
           min={hoy}
-          ayuda="Después de esa fecha no se reciben postulaciones nuevas."
+          ayuda="Después de esa fecha no se reciben postulaciones nuevas en ningún perfil. Después podés cambiarla en cada uno."
           {...register('busquedaHasta')}
           error={errors.busquedaHasta?.message}
         />

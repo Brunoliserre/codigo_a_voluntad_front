@@ -220,10 +220,10 @@ describe('aCuerpo: el cuerpo de POST /proyectos', () => {
       titulo: 'Sistema de turnos',
       descripcion: 'Para el comedor',
       enlaceSistema: 'https://turnos.example.org',
-      busquedaAbierta: true,
-      busquedaHasta: '2026-12-31T23:59:59-03:00',
       perfiles: [
         {
+          busquedaAbierta: true,
+          busquedaHasta: '2026-12-31T23:59:59-03:00',
           descripcion: 'Diseño UX/UI',
           compromiso: { unidad: 'HORAS_MENSUALES', cantidad: 2.5 },
           modalidades: ['GRATUITA', 'CON_INCENTIVO'],
@@ -240,12 +240,27 @@ describe('aCuerpo: el cuerpo de POST /proyectos', () => {
 
     expect(cuerpo).not.toHaveProperty('enlaceSistema');
     expect(cuerpo).not.toHaveProperty('enlaceCodigoFuente');
+    expect(cuerpo).not.toHaveProperty('busquedaAbierta');
     expect(cuerpo).not.toHaveProperty('busquedaHasta');
+    expect(cuerpo.perfiles[0]).not.toHaveProperty('busquedaHasta');
     expect(cuerpo.perfiles[0]).not.toHaveProperty('cupo');
   });
 
-  test('la búsqueda cerrada se manda como false', () => {
-    expect(aCuerpo(valoresCompletos({ busquedaAbierta: false })).busquedaAbierta).toBe(false);
+  test('la búsqueda es de cada perfil: se manda en todos, no en el proyecto', () => {
+    const cuerpo = aCuerpo(
+      valoresCompletos({
+        busquedaAbierta: false,
+        busquedaHasta: '2026-12-31',
+        perfiles: [perfilCompleto(), perfilCompleto({ nombre: 'Back-end' })],
+      })
+    );
+
+    expect(cuerpo).not.toHaveProperty('busquedaAbierta');
+    expect(cuerpo.perfiles.map((p) => p.busquedaAbierta)).toEqual([false, false]);
+    expect(cuerpo.perfiles.map((p) => p.busquedaHasta)).toEqual([
+      '2026-12-31T23:59:59-03:00',
+      '2026-12-31T23:59:59-03:00',
+    ]);
   });
 });
 

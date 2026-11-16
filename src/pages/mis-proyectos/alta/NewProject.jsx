@@ -54,7 +54,7 @@ const PASOS_DEL_STEPPER = [
 const textoDeExito = (titulo, busquedaAbierta) =>
   busquedaAbierta
     ? `Publicaste «${titulo}». Ya recibe postulaciones.`
-    : `Publicaste «${titulo}». La búsqueda está cerrada: abrila en Perfiles y búsquedas cuando quieras recibir postulaciones.`;
+    : `Publicaste «${titulo}». La búsqueda está cerrada: abrila en Perfiles y búsquedas, perfil por perfil, cuando quieras recibir postulaciones.`;
 
 /**
  * Alta de un proyecto (/mis-proyectos/nuevo, ficha bruno-mis-proyectos.md): un formulario de tres pasos con revisión
