@@ -6,8 +6,8 @@ import { sesionColaboradora, sesionColectivo, sesionColectivoNombreLargo } from 
 // inferior en su lugar. Los enlaces navegan de verdad: para volver, «atrás» del navegador.
 const Contenido = () => (
   <p>
-    Acá va la página. Con sesión, en el celular la cabecera queda solo con la marca y los destinos
-    bajan a la barra; desde 48em, los destinos y la cuenta van arriba y la barra no está.
+    Acá va la página. En el celular, con y sin sesión, la cabecera queda con la marca y el
+    interruptor de tema y los destinos bajan a la barra; desde 48em van arriba y la barra no está.
   </p>
 );
 
@@ -15,11 +15,13 @@ export default {
   titulo: 'Layout',
   grupo: 'Componentes',
   descripcion:
-    'Marco de todas las páginas: enlace de salto, cabecera, contenido, pie y, con sesión, la barra inferior del celular. Lee la sesión con useSesion() y monta los avisos (Toast).',
+    'Marco de todas las páginas: enlace de salto, cabecera, contenido, pie y la barra inferior del celular, ' +
+    'con y sin sesión. Lee la sesión con useSesion() y monta los avisos (Toast).',
   variantes: [
     {
       nombre: 'Sin sesión',
-      descripcion: 'Cabecera de una línea con menú: Explorar proyectos, Ingresar y Crear cuenta.',
+      descripcion:
+        'Explorar, Ingresar y Crear cuenta: en la barra inferior en el celular y en la cabecera desde 48em.',
       render: () => (
         <SesionProvider usuario={null}>
           <Layout muestra rutaActual="/proyectos">
