@@ -3,14 +3,14 @@
    Los CSS Modules y base.css usan solo var(--…).
 
    Tema: un solo juego de tokens con light-dark(claro, oscuro). Lo decide color-scheme en :root, que por defecto
-   sigue al sistema (light dark); el selector lo fija con data-tema (ver abajo). Ojo: en desarrollo light-dark()
-   llega nativo, pero en el build de producción Vite lo baja con lightningcss a variables que siguen la media query
-   prefers-color-scheme. Lo que se compila bien es una regla CSS con color-scheme (por ejemplo,
-   [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas variables. Lo que no funciona en
+   sigue al sistema (light dark); el interruptor de la cabecera lo fija con data-tema (ver abajo). Ojo: en
+   desarrollo light-dark() llega nativo, pero en el build de producción Vite lo baja con lightningcss a variables
+   que siguen la media query prefers-color-scheme. Lo que se compila bien es una regla CSS con color-scheme (por
+   ejemplo, [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas variables. Lo que no funciona en
    producción es cambiar color-scheme en línea desde JS (element.style): fuerza el tema en desarrollo y no en el
    build.
 
-   Selector manual (N-401, D16): va por esa vía. El script en línea de index.html y src/tema/ ponen
+   El interruptor de la cabecera (N-401, D16) va por esa vía. El script en línea de index.html y src/tema/ ponen
    data-tema="claro" u "oscuro" en <html>, y las dos reglas de abajo fijan color-scheme; «Sistema» es sin atributo
    y queda el light dark de :root. Verificado en el build: lightningcss baja cada regla a
    :root[data-tema=…] { --lightningcss-light: …; --lightningcss-dark: … }, que por especificidad (0,2,0) le gana a la
@@ -173,6 +173,7 @@
   /* Medidas de piezas */
   --tam-oculto: 1px; /* caja de lo que queda solo para lectores de pantalla */
   --tam-icono: 1.2em; /* ícono al lado de un texto */
+  --tam-icono-solo: calc(1.2em + 2px); /* ícono solo en un botón sin texto (Button soloIcono) */
   --icono-trazo: 2px; /* grosor de los íconos de línea (viewBox de 24) y de los ✕ y ! dibujados */
   --casilla-tamano: 1.25rem; /* casilla de verificación nativa (Checkbox y opciones de FilterChip) */
   --salto-fuera: -100px; /* «Saltar al contenido» fuera de la vista hasta recibir el foco */
@@ -185,11 +186,11 @@
   --interruptor-ancho: 52px;
   --interruptor-alto: 28px;
   --interruptor-perilla: 20px; /* círculo que se arrastra */
-  --interruptor-icono: 14px;
+  --interruptor-icono: 16px;
   --interruptor-ancho-grande: 60px;
   --interruptor-alto-grande: 32px;
   --interruptor-perilla-grande: 24px;
-  --interruptor-icono-grande: 16px;
+  --interruptor-icono-grande: 18px;
   --select-flecha: 6px; /* flecha dibujada de un <select> */
   --alto-barra: 10px; /* barras de avance y de cupo */
   --alto-barra-grande: calc(var(--alto-barra) * 1.4);

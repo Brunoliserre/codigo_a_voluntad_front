@@ -36,6 +36,16 @@
   }
 }
 
+/* compactoHasta="tableta": compacta también entre 48em y 64em (la cabecera con sesión, para entrar en una fila). */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .interruptor[data-compacto-hasta='tableta'] {
+    --ancho: var(--interruptor-ancho);
+    --alto: var(--interruptor-alto);
+    --perilla: var(--interruptor-perilla);
+    --icono: var(--interruptor-icono);
+  }
+}
+
 /* El foco de 3 px va alrededor de la pastilla, no del área de toque. */
 .interruptor:focus-visible {
   outline: none;
@@ -51,7 +61,9 @@
   display: block;
   width: var(--ancho);
   height: var(--alto);
-  border: var(--borde-medio) solid var(--color-borde-control);
+  /* Sin reborde a la vista, solo el fondo: el borde queda transparente para no cambiar las medidas (y en colores
+     forzados el sistema le pone color, así la pastilla se sigue viendo). */
+  border: var(--borde-medio) solid transparent;
   border-radius: var(--radio-pildora);
   background: var(--color-superficie-alt);
   transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);

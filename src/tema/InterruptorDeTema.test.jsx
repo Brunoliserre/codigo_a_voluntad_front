@@ -34,9 +34,12 @@ function conMedidas() {
   vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockReturnValue(2.5);
 }
 
+// jsdom trae PointerEvent: si no se dice, isPrimary es false. El primer dedo o el mouse son el puntero principal.
+const PRIMARIO = { isPrimary: true };
+
 /** Aprieta en `desde`, pasa por cada x de `recorrido` y suelta en la última. */
 function arrastrar(elemento, desde, ...recorrido) {
-  fireEvent.pointerDown(elemento, { pointerId: 1, button: 0, clientX: desde });
+  fireEvent.pointerDown(elemento, { ...PRIMARIO, pointerId: 1, button: 0, clientX: desde });
   for (const x of recorrido) fireEvent.pointerMove(elemento, { pointerId: 1, clientX: x });
   fireEvent.pointerUp(elemento, { pointerId: 1, button: 0, clientX: recorrido.at(-1) ?? desde });
 }
@@ -156,7 +159,7 @@ describe('InterruptorDeTema', () => {
     expect(interruptor()).toHaveAttribute('aria-checked', 'true');
     expect(localStorage.getItem(CLAVE_TEMA)).toBe('oscuro');
     // el toque siguiente sí alterna
-    fireEvent.pointerDown(interruptor(), { pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerDown(interruptor(), { ...PRIMARIO, pointerId: 1, button: 0, clientX: 100 });
     fireEvent.pointerUp(interruptor(), { pointerId: 1, button: 0, clientX: 100 });
     fireEvent.click(interruptor(), { detail: 1 });
     expect(interruptor()).toHaveAttribute('aria-checked', 'false');
@@ -179,7 +182,7 @@ describe('InterruptorDeTema', () => {
     // la perilla es lo primero de la pastilla; en reposo no lleva posición en línea
     const x = () => boton.firstElementChild.firstElementChild.style.getPropertyValue('--perilla-x');
     expect(x()).toBe('');
-    fireEvent.pointerDown(boton, { pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerDown(boton, { ...PRIMARIO, pointerId: 1, button: 0, clientX: 100 });
     fireEvent.pointerMove(boton, { pointerId: 1, clientX: 110 });
     expect(boton).toHaveAttribute('data-arrastrando');
     expect(boton).toHaveAttribute('data-lado', 'claro');
@@ -195,7 +198,7 @@ describe('InterruptorDeTema', () => {
   test('si el navegador cancela el arrastre, no cambia nada', () => {
     conMedidas();
     render(<InterruptorDeTema />);
-    fireEvent.pointerDown(interruptor(), { pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerDown(interruptor(), { ...PRIMARIO, pointerId: 1, button: 0, clientX: 100 });
     fireEvent.pointerMove(interruptor(), { pointerId: 1, clientX: 130 });
     fireEvent.pointerCancel(interruptor(), { pointerId: 1 });
     expect(interruptor()).not.toHaveAttribute('data-arrastrando');
@@ -203,10 +206,84 @@ describe('InterruptorDeTema', () => {
     expect(localStorage.getItem(CLAVE_TEMA)).toBeNull();
   });
 
+  test('otro puntero no toma el arrastre en curso ni lo cancela', () => {
+    conMedidas();
+    render(<InterruptorDeTema />);
+    const boton = interruptor();
+    fireEvent.pointerDown(boton, { ...PRIMARIO, pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerMove(boton, { pointerId: 1, clientX: 110 });
+    // otro puntero mientras dura el arrastre (aunque el navegador lo marque principal): no lo reemplaza
+    fireEvent.pointerDown(boton, { ...PRIMARIO, pointerId: 2, button: 0, clientX: 300 });
+    fireEvent.pointerMove(boton, { pointerId: 2, clientX: 0 });
+    expect(boton).toHaveAttribute('data-lado', 'claro');
+    expect(boton.firstElementChild.firstElementChild.style.getPropertyValue('--perilla-x')).toBe(
+      '10px'
+    );
+    // que el navegador cancele el otro puntero no corta el arrastre del primero
+    fireEvent.pointerCancel(boton, { pointerId: 2 });
+    fireEvent.lostPointerCapture(boton, { pointerId: 2 });
+    expect(boton).toHaveAttribute('data-arrastrando');
+    fireEvent.pointerMove(boton, { pointerId: 1, clientX: 125 });
+    fireEvent.pointerUp(boton, { pointerId: 1, button: 0, clientX: 125 });
+    expect(boton).toHaveAttribute('aria-checked', 'true');
+    expect(localStorage.getItem(CLAVE_TEMA)).toBe('oscuro');
+  });
+
+  test('un puntero que no es el principal no arrastra', () => {
+    conMedidas();
+    render(<InterruptorDeTema />);
+    fireEvent.pointerDown(interruptor(), { pointerId: 3, button: 0, clientX: 100 });
+    fireEvent.pointerMove(interruptor(), { pointerId: 3, clientX: 130 });
+    expect(interruptor()).not.toHaveAttribute('data-arrastrando');
+  });
+
+  test('si se pierde la captura del puntero, el arrastre se corta sin cambiar nada', () => {
+    conMedidas();
+    render(<InterruptorDeTema />);
+    fireEvent.pointerDown(interruptor(), { ...PRIMARIO, pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerMove(interruptor(), { pointerId: 1, clientX: 130 });
+    expect(interruptor()).toHaveAttribute('data-arrastrando');
+    fireEvent.lostPointerCapture(interruptor(), { pointerId: 1 });
+    expect(interruptor()).not.toHaveAttribute('data-arrastrando');
+    expect(interruptor()).toHaveAttribute('aria-checked', 'false');
+    expect(localStorage.getItem(CLAVE_TEMA)).toBeNull();
+  });
+
+  test('el click tras un arrastre solo se ignora si llega enseguida; Enter y Espacio no se afectan', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      conMedidas();
+      render(<InterruptorDeTema />);
+      // un click que llega 1 s después del arrastre es otro toque: alterna
+      arrastrar(interruptor(), 100, 125);
+      expect(interruptor()).toHaveAttribute('aria-checked', 'true');
+      vi.advanceTimersByTime(1000);
+      fireEvent.click(interruptor(), { detail: 1 });
+      expect(interruptor()).toHaveAttribute('aria-checked', 'false');
+      // Enter o Espacio (click con detail 0) justo después de un arrastre alternan
+      arrastrar(interruptor(), 100, 125);
+      expect(interruptor()).toHaveAttribute('aria-checked', 'true');
+      fireEvent.click(interruptor(), { detail: 0 });
+      expect(interruptor()).toHaveAttribute('aria-checked', 'false');
+      // y el click del navegador dentro de los 300 ms se sigue ignorando
+      arrastrar(interruptor(), 100, 125);
+      vi.advanceTimersByTime(100);
+      fireEvent.click(interruptor(), { detail: 1 });
+      expect(interruptor()).toHaveAttribute('aria-checked', 'true');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('compactoHasta="tableta" llega al botón para el estilo', () => {
+    render(<InterruptorDeTema compactoHasta="tableta" />);
+    expect(interruptor()).toHaveAttribute('data-compacto-hasta', 'tableta');
+  });
+
   test('el botón derecho del mouse no arrastra', () => {
     conMedidas();
     render(<InterruptorDeTema />);
-    fireEvent.pointerDown(interruptor(), { pointerId: 1, button: 2, clientX: 100 });
+    fireEvent.pointerDown(interruptor(), { ...PRIMARIO, pointerId: 1, button: 2, clientX: 100 });
     fireEvent.pointerMove(interruptor(), { pointerId: 1, clientX: 130 });
     expect(interruptor()).not.toHaveAttribute('data-arrastrando');
   });

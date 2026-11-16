@@ -4,6 +4,9 @@ import { useTema, useTemaOscuro } from './tema.js';
 
 // Un arrastre de menos que esto (en px) es un toque: lo resuelve el click.
 const UMBRAL_ARRASTRE = 4;
+// El click que manda el navegador al soltar un arrastre llega enseguida: solo se ignora si llega dentro de este
+// plazo (en ms). Uno que llega después es otro toque.
+const PLAZO_CLICK_TRAS_ARRASTRE = 300;
 
 function Sol() {
   return (
@@ -34,20 +37,24 @@ const entre = (minimo, valor, maximo) => Math.min(maximo, Math.max(minimo, valor
  *   tema del sistema» en el pie (UsarTemaDelSistema.jsx).
  * - Click, Enter y Espacio alternan. La perilla también se arrastra con el dedo o el mouse: sigue al puntero dentro
  *   de la pastilla y al soltar va al lado más cercano. Un arrastre de menos de 4 px cuenta como toque; uno que
- *   vuelve a su lado no cambia nada, y el click que manda el navegador después de un arrastre se ignora.
+ *   vuelve a su lado no cambia nada, y el click que manda el navegador al soltar un arrastre se ignora
+ *   (solo si llega dentro de 300 ms). Un segundo dedo o un botón del mouse que no es el principal no arrastran.
  * - El botón mide 44 px de alto o más (el área de toque); la pastilla, 52×28 en el celular y 60×32 desde 48em.
  *
  * Props
+ * - `compactoHasta` 'celular' (por defecto: la pastilla compacta por debajo de 48em) | 'tableta' (compacta también
+ *                entre 48em y 64em; la usa la cabecera con sesión para que entre en una fila desde ~853 px).
  * - `className` va al <button>.
  */
-export default function InterruptorDeTema({ className }) {
+export default function InterruptorDeTema({ compactoHasta = 'celular', className }) {
   const [, cambiarTema] = useTema();
   const oscuro = useTemaOscuro();
   const pistaRef = useRef(null);
   const perillaRef = useRef(null);
   // { id, inicioX, desde, recorrido, movio } mientras hay un puntero apretado.
   const puntero = useRef(null);
-  const ignorarClick = useRef(false);
+  // timeStamp del pointerup que terminó un arrastre: el click que llega enseguida no alterna otra vez.
+  const finDeArrastre = useRef(null);
   // { x, recorrido } mientras la perilla sigue al puntero; null en reposo.
   const [arrastre, setArrastre] = useState(null);
 
@@ -60,8 +67,9 @@ export default function InterruptorDeTema({ className }) {
   }
 
   function alApretar(evento) {
-    if (evento.button !== 0) return;
-    ignorarClick.current = false;
+    // Solo el botón principal y el primer dedo; mientras dura un arrastre, otro puntero no lo reemplaza.
+    if (evento.button !== 0 || !evento.isPrimary || puntero.current) return;
+    finDeArrastre.current = null;
     const recorrido = medirRecorrido();
     puntero.current = {
       id: evento.pointerId,
@@ -87,22 +95,27 @@ export default function InterruptorDeTema({ className }) {
     if (!p || evento.pointerId !== p.id) return;
     puntero.current = null;
     if (!p.movio) return; // fue un toque: lo resuelve el click
-    ignorarClick.current = true;
+    finDeArrastre.current = evento.timeStamp;
     setArrastre(null);
     const x = entre(0, p.desde + evento.clientX - p.inicioX, p.recorrido);
     const aOscuro = x > p.recorrido / 2;
     if (aOscuro !== oscuro) cambiarTema(aOscuro ? 'oscuro' : 'claro');
   }
 
-  function alCancelar() {
+  function alCancelar(evento) {
+    const p = puntero.current;
+    if (!p || evento.pointerId !== p.id) return;
     puntero.current = null;
     setArrastre(null);
   }
 
   function alTocar(evento) {
-    // Después de un arrastre el navegador manda un click: no se alterna otra vez. Enter y Espacio (detail 0) sí.
-    const trasArrastre = ignorarClick.current && evento.detail !== 0;
-    ignorarClick.current = false;
+    // Al soltar un arrastre el navegador manda un click enseguida: no se alterna otra vez. Enter y Espacio (detail 0)
+    // siempre alternan, y un click que llega pasado el plazo es otro toque.
+    const fin = finDeArrastre.current;
+    const trasArrastre =
+      fin !== null && evento.detail !== 0 && evento.timeStamp - fin <= PLAZO_CLICK_TRAS_ARRASTRE;
+    finDeArrastre.current = null;
     if (trasArrastre) return;
     cambiarTema(oscuro ? 'claro' : 'oscuro');
   }
@@ -116,6 +129,7 @@ export default function InterruptorDeTema({ className }) {
       aria-checked={oscuro}
       aria-label="Modo oscuro"
       className={[styles.interruptor, className].filter(Boolean).join(' ')}
+      data-compacto-hasta={compactoHasta === 'tableta' ? 'tableta' : undefined}
       data-lado={ladoOscuro ? 'oscuro' : 'claro'}
       data-arrastrando={arrastre ? true : undefined}
       onClick={alTocar}

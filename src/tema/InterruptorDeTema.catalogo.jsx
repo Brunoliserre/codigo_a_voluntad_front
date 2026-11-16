@@ -14,6 +14,12 @@ export default {
       render: () => <InterruptorDeTema />,
     },
     {
+      nombre: 'Compacta hasta 64em',
+      descripcion:
+        'Con `compactoHasta="tableta"` la pastilla sigue en 52×28 px entre 48em y 64em (en el celular siempre lo es). La usa la cabecera con sesión para que destinos, pastilla y cuenta entren en una fila.',
+      render: () => <InterruptorDeTema compactoHasta="tableta" />,
+    },
+    {
       nombre: 'Con la vuelta al sistema',
       descripcion:
         'Con un tema fijado aparece «Usar el tema del sistema» (en la página va en el pie). Al tocarlo se borra la elección y el foco pasa a la línea que lo confirma.',
