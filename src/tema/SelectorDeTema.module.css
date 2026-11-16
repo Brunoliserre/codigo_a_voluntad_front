@@ -1,0 +1,65 @@
+/* Selector de tema del pie. Solo tokens; las filas son las mismas que las opciones de FilterChip y Checkbox. */
+
+.grupo {
+  min-width: 0;
+  margin: var(--esp-4) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.leyenda {
+  padding: 0;
+  margin-bottom: var(--esp-1);
+  color: var(--color-texto);
+  font-weight: var(--peso-fuerte);
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-2);
+}
+
+/* La fila entera es la etiqueta: se toca en cualquier parte y mide 44 px o más de alto. */
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+/* El pie ya es superficie-alt: el hover va un paso más fuerte para que se note. */
+.opcion:hover {
+  background: var(--color-superficie-fuerte);
+}
+
+/* El foco visible de base.css (3 px) cae en el radio; la fila lo acompaña para que se vea qué opción es. */
+.opcion:has(:focus-visible) {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion-chica);
+}
+
+.marca {
+  flex: none;
+  width: var(--casilla-tamano);
+  height: var(--casilla-tamano);
+  margin: 0;
+  accent-color: var(--color-accion);
+  cursor: inherit;
+}
+
+/* El contorno ya lo dibuja la fila: no se repite en el radio. */
+.marca:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opcion {
+    transition: none;
+  }
+}
