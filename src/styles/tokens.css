@@ -175,7 +175,9 @@
   --tam-icono: 1.2em; /* ícono al lado de un texto */
   --icono-trazo: 2px; /* grosor de los íconos de línea (viewBox de 24) y de los ✕ y ! dibujados */
   --casilla-tamano: 1.25rem; /* casilla de verificación nativa (Checkbox y opciones de FilterChip) */
-  --salto-fuera: -100px; /* «Saltar al contenido» fuera de la vista hasta recibir el foco */
+  /* «Saltar al contenido» fuera de la vista hasta recibir el foco: desplazamiento en % de su propio alto (translateY),
+     no en px. Con texto al 200 % el enlace crece más de 100 px y un -100px fijo lo dejaba asomando sobre la cabecera. */
+  --salto-fuera: -100%;
   --icono-alineacion: -2px; /* ícono en línea con el texto */
   --marca-tamano: 36px; /* círculo del logo */
   --marca-relleno: 5px;
@@ -227,7 +229,9 @@
   );
 
   /* Postularme (N-008) */
-  --postularme-barra-alto: 4.25rem; /* alto de la barra fija con el botón principal en el celular */
+  /* alto de la barra fija con el botón principal en el celular. Se usa solo para el margen de scroll del foco; en rem
+     para que crezca con el texto (al 200 % el botón se parte en dos líneas y la barra mide ~146 px). */
+  --postularme-barra-alto: 4.75rem;
   --postularme-rotulo-ancho: 10rem; /* columna de rótulos de las fichas desde 30em */
   --postularme-ancho-texto: 40rem; /* largo de línea de los textos del aviso y del éxito */
 
@@ -264,10 +268,17 @@
        @media (min-width: 48em)  { … }   tableta y escritorio: 768 px (cambia la navegación)
        @media (min-width: 64em)  { … }   escritorio ancho: 1024 px
      Cuando haga falta lo contrario se usa el valor menos una centésima (max-width: 47.99em), como en la maqueta.
-     En em porque siguen al tamaño de letra que elige la persona en el navegador (16 px por defecto). */
+     En em porque siguen al tamaño de letra que elige la persona en el navegador (16 px por defecto).
+     Además hay uno de texto grande, solo con max-width:
+       @media (max-width: 19.99em) { … }   menos de 20em: con el texto al 100 % el mínimo es 320 px = 20em, así que
+                                           por debajo solo se llega con texto más grande o zoom (375 px con el texto
+                                           al 200 % son ~11,7em). Ahí los rótulos de la barra inferior se parten en
+                                           varias líneas, la barra crece más allá de --nav-inferior-alto y deja de ser
+                                           fija: pasa al final de la página y no reserva nada. */
   --medida-quiebre-chico: 30em;
   --medida-quiebre-medio: 48em;
   --medida-quiebre-ancho: 64em;
+  --medida-quiebre-texto-grande: 20em;
 }
 
 /* En pantallas angostas el texto chico sube a 16 px, como en la maqueta. 29.99em y no 30em: a exactamente 30em ya

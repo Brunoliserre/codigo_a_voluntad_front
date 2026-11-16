@@ -17,6 +17,16 @@
   }
 }
 
+/* Texto grande en pantalla angosta (menos de 20em, ver --medida-quiebre-texto-grande en tokens.css): los rótulos se
+   parten en 2 o 3 líneas y la barra crece más allá de --nav-inferior-alto (a 375 px con el texto al 200 % mide ~183 px
+   en vez de 129), así que lo que se pega abajo no puede apoyarse en una reserva fija. En vez de fija, la barra va al
+   final de la página, después del pie, y el Layout deja la reserva en 0. */
+@media (max-width: 19.99em) {
+  .barra {
+    position: static;
+  }
+}
+
 /* /catalogo: en su lugar y visible en cualquier ancho. */
 .barra.muestra {
   position: static;

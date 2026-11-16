@@ -50,20 +50,28 @@
   min-width: 0;
 }
 
-/* En el celular el botón principal queda fijo sobre la barra inferior, así se ve sin bajar hasta el final. */
+/* En el celular el botón principal queda fijo sobre la barra inferior, así se ve sin bajar hasta el final. Se apoya
+   en --reserva-nav-inferior (la que deja el Layout: alto de la barra, su borde y el área segura; 0px si la barra no
+   es fija, con texto grande en pantalla angosta), no en un alto escrito acá. El relleno de abajo suma el área segura
+   solo si la barra inferior no la cubre (max(r, s) − r es max(0, s − r)). */
 .fijas {
   position: sticky;
-  bottom: calc(var(--nav-inferior-alto) + env(safe-area-inset-bottom));
+  bottom: var(--reserva-nav-inferior);
   z-index: var(--capa-pegajosa);
   padding-block: var(--esp-2);
+  padding-bottom: calc(
+    var(--esp-2) + max(var(--reserva-nav-inferior), env(safe-area-inset-bottom)) -
+      var(--reserva-nav-inferior)
+  );
   background: var(--color-fondo);
 }
 
-/* El foco que el navegador lleva a un campo no queda tapado por la barra del botón ni por la barra inferior. */
+/* El foco que el navegador lleva a un campo no queda tapado por la barra del botón ni por la barra inferior. :root
+   en vez de html le gana en especificidad al scroll-padding del Layout, que solo cuenta la barra inferior. */
 @media (max-width: 47.99em) {
-  :global(html):has(.fijas) {
+  :global(:root):has(.fijas) {
     scroll-padding-bottom: calc(
-      var(--nav-inferior-alto) + var(--postularme-barra-alto) + env(safe-area-inset-bottom) +
+      var(--postularme-barra-alto) + max(var(--reserva-nav-inferior), env(safe-area-inset-bottom)) +
         var(--esp-4)
     );
   }
