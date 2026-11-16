@@ -1,0 +1,50 @@
+/* Estado: píldora con contorno y sin relleno (decisión 5). Sin hover, sin sombra, sin cursor: no es un botón. */
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  max-width: 100%; /* con un texto largo se parte en líneas en vez de desbordar a 320 px */
+  padding: var(--pildora-relleno-bloque) var(--esp-3);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--borde-medio) currentColor;
+  color: var(--color-texto-suave);
+  font-weight: var(--peso-fuerte);
+  font-size: var(--texto-chico);
+  line-height: var(--interlineado);
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+
+.icono {
+  display: inline-flex;
+  flex: none;
+  width: var(--tam-icono);
+  height: var(--tam-icono);
+}
+
+.icono > svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.neutro {
+  color: var(--color-texto-suave);
+}
+
+.positivo {
+  color: var(--color-exito);
+}
+
+.atencion {
+  color: var(--color-advertencia);
+}
+
+.negativo {
+  color: var(--color-error);
+}
+
+.informativo {
+  color: var(--color-informativo);
+}

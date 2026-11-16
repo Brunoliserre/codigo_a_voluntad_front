@@ -1,0 +1,149 @@
+/* Mensaje de la bandeja (maqueta: .mensaje). Solo tokens.
+   Sin leer: fondo suave, punto, asunto en negrita y «Sin leer» en texto. Leído: superficie normal. */
+
+.mensaje {
+  list-style: none;
+  min-width: 0;
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+  overflow-wrap: anywhere;
+}
+
+.sinLeer {
+  background: var(--color-superficie-alt);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-normal);
+  line-height: var(--interlineado);
+  letter-spacing: normal;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-3);
+  width: 100%;
+  min-height: var(--mensaje-alto-min);
+  padding: var(--esp-3) var(--esp-4);
+  border: 0;
+  border-radius: var(--radio);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.de {
+  grid-column: 1 / -1;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.asunto {
+  grid-column: 1 / -1;
+}
+
+.sinLeer .asunto {
+  font-weight: var(--peso-fuerte);
+}
+
+.lado {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-3);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  font-size: var(--texto-mini);
+  font-weight: var(--peso-fuerte);
+  color: var(--color-accion);
+  white-space: nowrap;
+}
+
+.punto {
+  width: var(--esp-2);
+  height: var(--esp-2);
+  border-radius: var(--radio-circulo);
+  background: currentColor;
+}
+
+.cuando {
+  font-size: var(--texto-chico);
+  color: var(--color-texto-suave);
+  white-space: nowrap;
+}
+
+.flecha {
+  grid-column: 2;
+  color: var(--color-texto-suave);
+  transition: transform var(--motion-duracion-media) var(--motion-curva);
+}
+
+.fila[aria-expanded='true'] .flecha {
+  transform: rotate(180deg);
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--esp-3);
+  padding: 0 var(--esp-4) var(--esp-4);
+}
+
+.perfil {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.contenido {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.acciones:empty {
+  display: none;
+}
+
+/* Celular: remitente y título usan todo el ancho; «Sin leer» y la fecha van debajo, con la flecha a la derecha.
+   Desde 48em la fecha y la flecha vuelven a una columna al costado. */
+@media (min-width: 48em) {
+  .fila {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .de,
+  .asunto {
+    grid-column: 1;
+  }
+
+  .lado {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    justify-items: end;
+    gap: var(--esp-1);
+  }
+
+  .flecha {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}

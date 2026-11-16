@@ -1,0 +1,31 @@
+/* Marco de la página. Solo tokens. */
+
+.contenido {
+  padding-block: var(--esp-5);
+}
+
+/* /catalogo: el marco no ocupa toda la pantalla y se ve como una muestra. */
+.marco[data-muestra] {
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.marco[data-muestra] .contenido {
+  width: auto;
+  margin-inline: var(--margen-lateral);
+}
+
+/* Con barra inferior en el celular (decisión 22): al tabular, el navegador deja libre el alto de la barra para que
+   no tape el foco. Desde 48em no hay barra. */
+:global(html):has(.conBarra) {
+  scroll-padding-bottom: calc(
+    var(--nav-inferior-alto) + env(safe-area-inset-bottom) + var(--esp-4)
+  );
+}
+
+@media (min-width: 48em) {
+  :global(html):has(.conBarra) {
+    scroll-padding-bottom: 0;
+  }
+}

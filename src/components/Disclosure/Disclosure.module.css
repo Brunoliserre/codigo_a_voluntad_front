@@ -1,0 +1,56 @@
+/* Portado de .proyecto-mas > summary de la maqueta Huerta (estilos.css), sin la regla de escritorio que lo oculta. */
+.disclosure {
+  display: block;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  min-height: var(--toque-objetivo);
+  padding: var(--esp-2) var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-borde-control);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-compacto);
+  cursor: pointer;
+  list-style: none;
+}
+
+.titulo::-webkit-details-marker {
+  display: none;
+}
+
+/* Ícono de estado: flecha hacia abajo cerrado y hacia arriba abierto. Cambia de forma, no solo de color.
+   El segundo valor de content es su texto alternativo, vacío: el estado ya lo da <details>. */
+.titulo::after {
+  content: '▾';
+  content: '▾' / '';
+  flex: none;
+  line-height: 1;
+  transition: transform var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.disclosure[open] > .titulo::after {
+  transform: rotate(180deg);
+}
+
+.titulo:hover {
+  background: var(--color-superficie-alt);
+}
+
+.titulo:focus-visible {
+  border-radius: var(--radio-pildora);
+}
+
+.texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  padding-top: var(--esp-3);
+}

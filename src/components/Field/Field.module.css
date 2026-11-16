@@ -1,0 +1,33 @@
+/* Contenedor del campo: etiqueta, control, ayuda y error en una columna. Solo tokens. */
+
+.campo {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+/* Contraseña: el campo y el botón «Mostrar» en una fila; el botón no se achica y el campo toma el resto. */
+.fila {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: start;
+}
+
+.fila > input {
+  flex: 1 1 auto;
+}
+
+.fila .mostrar {
+  flex: none;
+  padding-inline: var(--esp-4);
+}
+
+/* Con la contraseña visible el botón lo dice con el tilde y con el relleno, no solo con el color. */
+.fila .mostrar[aria-pressed='true'] {
+  --boton-fondo: var(--color-exito-fondo);
+  --boton-texto: var(--color-accion);
+  --boton-sombra: inset 0 0 0 var(--borde-fino) var(--color-accion);
+  --boton-fondo-hover: var(--color-exito-fondo);
+  --boton-texto-hover: var(--color-accion);
+  --boton-sombra-hover: inset 0 0 0 var(--borde-fino) var(--color-accion);
+}

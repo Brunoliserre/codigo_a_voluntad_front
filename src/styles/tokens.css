@@ -1,0 +1,265 @@
+/* Tokens de Código a Voluntad, portados de la maqueta A2 Huerta (estilos.css, iteración 2).
+   Es el único archivo con valores sueltos: colores, tamaños, espaciados, radios, sombras, duraciones y capas.
+   Los CSS Modules y base.css usan solo var(--…).
+
+   Tema: un solo juego de tokens con light-dark(claro, oscuro). Lo decide color-scheme en :root, que hoy sigue al
+   sistema (light dark). Ojo: en desarrollo light-dark() llega nativo, pero en el build de producción Vite lo baja
+   con lightningcss a variables que siguen la media query prefers-color-scheme. Lo que se compila bien es una regla
+   CSS con color-scheme (por ejemplo, [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas
+   variables. Lo que no funciona en producción es cambiar color-scheme en línea desde JS (element.style): fuerza el
+   tema en desarrollo y no en el build. El selector manual (N-401) tiene que ir por una regla CSS, o fijar
+   build.cssTarget en navegadores con light-dark() nativo, antes de apoyarse en color-scheme. */
+
+:root {
+  color-scheme: light dark;
+
+  /* Paleta base */
+  --crema: #f3f5ee;
+  --blanco: #ffffff;
+  --cantero: #e6ecdd;
+  --cantero-fuerte: #d6dfcb;
+  --tinta: #17211c;
+  --tinta-suave: #4f5d55;
+  --verde: #176b5c;
+  --verde-oscuro: #115447;
+  --miel: #8a5b00;
+  --mostaza: #e5b544;
+
+  /* Colores semánticos: light-dark(claro, oscuro) */
+  --color-fondo: light-dark(var(--crema), #121a16);
+  --color-superficie: light-dark(var(--blanco), #1b2520);
+  --color-superficie-alt: light-dark(var(--cantero), #253129);
+  --color-superficie-fuerte: light-dark(var(--cantero-fuerte), #324038);
+  --color-texto: light-dark(var(--tinta), #eaf0ea);
+  --color-texto-suave: light-dark(var(--tinta-suave), #b5c3b9);
+  --color-placeholder: var(--color-texto-suave); /* decisión 14: pasa AA en los dos temas (U10) */
+  --color-accion: light-dark(var(--verde), #6fcbb6);
+  --color-accion-hover: light-dark(var(--verde-oscuro), #8edbc9);
+  --color-accion-texto: light-dark(#ffffff, #121a16);
+  --color-apoyo: light-dark(var(--miel), var(--mostaza));
+  --color-apoyo-texto: light-dark(#ffffff, #121a16);
+  --color-resalte: var(--mostaza);
+  --color-resalte-texto: light-dark(var(--tinta), #121a16);
+  --color-borde: light-dark(#cfd8c8, #34423a);
+  --color-borde-control: light-dark(#6f7e74, #8c9a91);
+  --color-foco: light-dark(#176b5c, var(--mostaza));
+  --color-exito: light-dark(#176b5c, #6fcbb6);
+  --color-exito-fondo: light-dark(#dcefe8, #1d3a32);
+  /* decisión 42: tono «informativo» de StatusPill, azul para no confundirse con el verde de positivo ni con
+     el amarillo de atención. 6,84:1 sobre blanco y 8,37:1 sobre la superficie oscura. */
+  --color-informativo: light-dark(#1f5f8b, #8ec3ea);
+  --color-advertencia: light-dark(#8a5b00, var(--mostaza));
+  --color-advertencia-fondo: light-dark(#fbf0cf, #3a3012);
+  --color-error: light-dark(#b3261e, #ff8a7a);
+  --color-error-fondo: light-dark(#f9e1de, #3c1d18);
+  --color-peligro-fondo: light-dark(
+    #b3261e,
+    #c43a30
+  ); /* oscuro: 5,26:1 con el texto, 3:1 con la superficie */
+  --color-peligro-texto: #ffffff;
+  --color-velo: rgb(23 33 28 / 0.5); /* fondo detrás de diálogos y hojas inferiores */
+  --color-mapa-tierra: light-dark(var(--cantero), #253129);
+  --color-mapa-borde: light-dark(var(--tinta-suave), #b5c3b9);
+
+  /* Sombras. En la maqueta eran el único par repetido con @media (prefers-color-scheme: dark), porque en oscuro
+     cambian las capas. Acá cada capa lleva su color con light-dark() y la que no corresponde a un tema es
+     transparente: mismo resultado visual, un solo juego de tokens y nada que dependa de la media query. */
+  --sombra:
+    0 1px 2px light-dark(rgb(23 33 28 / 0.06), rgb(0 0 0 / 0.2)),
+    0 8px 24px light-dark(rgb(23 33 28 / 0.08), transparent);
+  --sombra-alta:
+    0 2px 4px light-dark(rgb(23 33 28 / 0.08), transparent),
+    0 2px 6px light-dark(transparent, rgb(0 0 0 / 0.35)),
+    0 16px 40px light-dark(rgb(23 33 28 / 0.14), transparent);
+
+  /* Tipografía: Bricolage Grotesque para títulos; Figtree para el texto (decisión 1, fuentes.css) */
+  --fuente-titulos: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --fuente-texto: 'Figtree', system-ui, sans-serif;
+  --fuente-codigo:
+    ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; /* solo en /catalogo */
+  /* Escala 1,125 sobre 17 px (decisión 4): 13 · 15 · 17 · 19 · 21 · 24 · 27 px.
+     Los títulos fluidos (titulo-1, titulo-2) y la cifra quedan aparte. */
+  --escala-1: 0.8125rem;
+  --escala-2: 0.9375rem;
+  --escala-3: 1.0625rem;
+  --escala-4: 1.1875rem;
+  --escala-5: 1.3125rem;
+  --escala-6: 1.5rem;
+  --escala-7: 1.6875rem;
+  --texto-mini: var(--escala-1);
+  --texto-chico: var(--escala-2);
+  --texto-base: var(--escala-3);
+  --texto-grande: var(--escala-4);
+  --titulo-3: var(--escala-5);
+  --titulo-2: clamp(1.6rem, 3.8vw, 2.2rem);
+  --titulo-1: clamp(2.1rem, 6.5vw, 3.6rem);
+  --cifra: clamp(2rem, 6vw, 2.8rem);
+  --interlineado: 1.6;
+  --interlineado-titulos: 1.1;
+  --interlineado-compacto: 1.2; /* botones y rótulos de la barra inferior */
+  --espaciado-letras-titulos: -0.01em;
+  --espaciado-letras-titulo-1: -0.02em;
+  --optico-titulo-1: 96; /* eje opsz de Bricolage Grotesque */
+  --optico-titulo-2: 48;
+  --peso-normal: 400;
+  --peso-medio: 600;
+  --peso-fuerte: 700;
+  --mapa-pin-texto: 14px; /* número dentro de un marcador del mapa */
+  --mapa-pin-texto-resalte: 16px; /* el mismo número con el marcador resaltado */
+
+  /* Espaciado */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+  --esp-8: 4.5rem;
+  --pildora-relleno-bloque: 2px; /* aire arriba y abajo de una píldora de estado o un chip */
+  --selector-vista-relleno: 4px; /* aire y separación dentro del selector Lista/Mapa */
+  --sangria-lista: 1.25rem; /* sangría de ul y ol */
+  --margen-lateral: var(--esp-4); /* aire a cada lado del contenedor: 16 px en el celular */
+
+  /* Formas: radios grandes, píldoras, sin bordes */
+  --radio-chico: 10px;
+  --radio: 16px;
+  --radio-grande: 20px;
+  --radio-pildora: 999px;
+  --radio-circulo: 50%;
+  --borde-fino: 1px; /* línea fina: separaciones, contornos de pistas, segmentos y campos */
+  --borde-medio: 1.5px; /* contorno de botones, chips y píldoras */
+  --borde-pestana: 3px; /* subrayado de la pestaña actual */
+  --subrayado-grosor: 1.5px; /* grosor del subrayado de los enlaces */
+  --subrayado-separacion: 0.2em;
+  --anillo-resalte: 3px; /* anillo de una tarjeta resaltada desde el mapa */
+  --foco-ancho: 3px; /* lineamientos 6.1: foco visible de 3 px */
+  --foco: var(--foco-ancho) solid var(--color-foco);
+  --foco-separacion: 3px; /* separación del contorno de foco */
+  --foco-separacion-chica: 2px; /* … en campos y chips */
+  --foco-separacion-grande: 6px; /* … en paneles de pestañas */
+
+  /* Anchos de lectura y de página */
+  --ancho-max: 70rem;
+  --ancho-parrafo: 36rem;
+  --ancho-medidor: 28rem; /* bloque de texto + barra */
+  --ancho-cifras: 36rem; /* landing: con solo dos cifras (D23) el bloque no se estira a todo el ancho */
+  --ancho-tarjeta-min: 18rem;
+  --dialogo-ancho-max: 32rem; /* ConfirmDialog: una columna de lectura cómoda para título, texto y botones */
+  --toast-ancho-max: 30rem; /* aviso breve: entra una línea de mensaje con su botón de cerrar */
+  --menu-ancho-min: 18rem; /* desplegable del menú de la cuenta: las opciones no se parten en dos líneas */
+  --ancho-logros: 48rem;
+
+  /* Controles: alturas de toque de los lineamientos (6.1) */
+  --toque-minimo: 44px; /* piso para un control */
+  --toque-objetivo: 48px; /* objetivo; mismo alto que los campos */
+  --mensaje-alto-min: 56px; /* fila de un mensaje de la bandeja */
+  --logro-alto-min: 52px; /* fila de un logro con casilla */
+
+  /* Medidas de piezas */
+  --tam-oculto: 1px; /* caja de lo que queda solo para lectores de pantalla */
+  --tam-icono: 1.2em; /* ícono al lado de un texto */
+  --icono-trazo: 2px; /* grosor de los íconos de línea (viewBox de 24) y de los ✕ y ! dibujados */
+  --casilla-tamano: 1.25rem; /* casilla de verificación nativa (Checkbox y opciones de FilterChip) */
+  --salto-fuera: -100px; /* «Saltar al contenido» fuera de la vista hasta recibir el foco */
+  --icono-alineacion: -2px; /* ícono en línea con el texto */
+  --marca-tamano: 36px; /* círculo del logo */
+  --marca-relleno: 5px;
+  --avatar-tamano: 40px;
+  --select-flecha: 6px; /* flecha dibujada de un <select> */
+  --alto-barra: 10px; /* barras de avance y de cupo */
+  --alto-barra-grande: calc(var(--alto-barra) * 1.4);
+  --indice-alto: calc(
+    var(--toque-minimo) + 2 * var(--esp-2)
+  ); /* índice de anclas de la página de proyecto */
+
+  /* Barra inferior con sesión en el celular (N-002, D13) */
+  --nav-inferior-alto: 4rem; /* alto de la barra inferior, sin el área segura del sistema */
+  --nav-icono-tamano: 1.5rem; /* íconos de la barra */
+  --nav-indicador-ancho: 3.5rem; /* píldora detrás del ícono del destino actual */
+  --nav-indicador-alto: 2rem;
+  --nav-avatar-tamano: 1.75rem; /* avatar dentro de la barra */
+  --nav-inferior-ancho-max: 32rem; /* la barra no se estira de más en pantallas anchas */
+  --insignia-tamano: 1.25rem; /* contador de no leídos */
+  --insignia-anillo: 2px; /* separación de la insignia con lo que tiene debajo */
+
+  /* Acceso y registro (N-006) */
+  --acceso-ancho-max: 34rem; /* ancho de la tarjeta de ingreso: una columna cómoda de leer */
+  --banner-marca-ancho: 4px; /* franja a la izquierda de un banner, refuerzo del título */
+  --spinner-tamano: 1em; /* indicador del botón ocupado: acompaña al texto */
+  --spinner-trazo: 2px;
+  --area-texto-alto: 7rem; /* alto inicial de un campo de texto largo */
+  --registro-ancho-max: 42rem; /* columna del registro: el formulario no se estira en pantallas anchas */
+  --paso-num-tamano: 2rem; /* círculo con el número de cada paso */
+  --paso-trazo: 2px; /* contorno del círculo de un paso pendiente */
+  --opcion-col-min: 12rem; /* columnas de las casillas (pronombres, habilidades, tipo) */
+  /* alto máximo de la barra fija de Atrás/Siguiente (dos filas si los botones se parten a 320 px): margen que deja
+     el navegador al desplazar hacia el foco, para que la barra no lo tape */
+  --stepper-acciones-alto: calc(
+    2 * var(--toque-objetivo) + var(--esp-2) + var(--esp-4) + var(--esp-3)
+  );
+
+  /* Postularme (N-008) */
+  --postularme-barra-alto: 4.25rem; /* alto de la barra fija con el botón principal en el celular */
+  --postularme-rotulo-ancho: 10rem; /* columna de rótulos de las fichas desde 30em */
+  --postularme-ancho-texto: 40rem; /* largo de línea de los textos del aviso y del éxito */
+
+  /* Capas (z-index). Los mismos niveles que usa la maqueta, con nombre. Radix monta Dialog, DropdownMenu y Popover
+     en un portal al final del body: van con --capa-velo (fondo) y --capa-hoja (contenido). */
+  --capa-pegada: 1; /* barra fija de Atrás/Siguiente dentro de su tarjeta */
+  --capa-encabezado: 2;
+  --capa-pegajosa: 5; /* índice de anclas y barra de Postularme */
+  --capa-nav-inferior: 10;
+  --capa-velo: 20; /* fondo velado de diálogos y hojas; también un desplegable de escritorio */
+  --capa-hoja: 21; /* hoja inferior o diálogo encima de su velo */
+  --capa-aviso: 50; /* toasts */
+  --capa-salto: 100; /* «Saltar al contenido» con foco, por encima de todo */
+
+  /* Movimiento: blando sin rebote. Escala leve + fundido en entradas, fundido en salidas. */
+  --motion-duracion-corta: 120ms;
+  --motion-duracion-media: 200ms;
+  --motion-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-curva-salida: cubic-bezier(0.4, 0, 1, 1);
+  --motion-curva-estado: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-escalon: 30ms;
+  --motion-desplazamiento: 0px;
+  --motion-duracion-brillo: 1.6s;
+  --motion-curva-brillo: cubic-bezier(0.4, 0, 0.6, 1);
+  --motion-retraso-brillo: 100ms; /* desfase del brillo entre las líneas de un esqueleto */
+  --motion-desplazamiento-toast: 12px;
+  --motion-duracion-giro: 0.8s; /* vuelta del indicador del botón ocupado; con «reducir movimiento» no gira */
+  --motion-escala-entrada: 0.98;
+
+  /* Quiebres (D17). Las media queries no aceptan custom properties: estos tokens no se pueden usar en
+     @media (var(--…)) y existen para que los valores estén escritos en un solo lugar. Cada media query del
+     proyecto escribe el mismo valor literal, siempre uno de estos tres, con min-width (mobile first):
+       @media (min-width: 30em)  { … }   celular grande: 480 px
+       @media (min-width: 48em)  { … }   tableta y escritorio: 768 px (cambia la navegación)
+       @media (min-width: 64em)  { … }   escritorio ancho: 1024 px
+     Cuando haga falta lo contrario se usa el valor menos una centésima (max-width: 47.99em), como en la maqueta.
+     En em porque siguen al tamaño de letra que elige la persona en el navegador (16 px por defecto). */
+  --medida-quiebre-chico: 30em;
+  --medida-quiebre-medio: 48em;
+  --medida-quiebre-ancho: 64em;
+}
+
+/* En pantallas angostas el texto chico sube a 16 px, como en la maqueta. 29.99em y no 30em: a exactamente 30em ya
+   valen las reglas min-width: 30em de EmptyState y ErrorPage, y no tienen que cumplirse las dos a la vez. */
+@media (max-width: 29.99em) {
+  :root {
+    --texto-chico: 1rem;
+  }
+}
+
+/* «Reducir movimiento»: las duraciones y curvas van a cero; lo que gira o brilla se apaga en su módulo. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duracion-corta: 0ms;
+    --motion-duracion-media: 0ms;
+    --motion-escalon: 0ms;
+    --motion-desplazamiento: 0px;
+    --motion-curva: linear;
+    --motion-curva-salida: linear;
+    --motion-curva-estado: linear;
+  }
+}

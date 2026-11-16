@@ -35,7 +35,9 @@ Fuentes: las decisiones D1 a D30 del [backlog](../backlog-nico.md#2-decisiones-d
 - **Flecha punteada:** cero clics. Pasa sola: una redirección o una página de error.
 - **Colores:** azul, público. Verde, persona colaboradora. Naranja, colectivo. Violeta, compartido con sesión. Gris, errores. Amarillo, navegación. El color acompaña: el título de cada recuadro dice lo mismo.
 
-No se dibujan el «Atrás» de los pasos ni los filtros (viajan en la query string, U9). Tampoco se dibujan los extras de varios usuarios por colectivo y mapa. Si entran, se agregan acá con su ruta. Los mensajes enviados del colectivo tampoco se dibujan: son un extra P2 y, si entran, se agregan acá.
+En el diagrama, «Título del proyecto» de Mis proyectos lleva a Postulaciones recibidas; cuando exista el campo `pendientes` (decisión 32, dependencia nueva), la tarjeta suma «N pendientes» con el mismo destino. «Eliminar el proyecto» no está: no hay `DELETE /proyectos/:id` y queda fuera de alcance hasta que exista el endpoint ([ficha de logros](flujos/bruno-logros.md#3-endpoints)).
+
+No se dibujan las flechas de «Atrás» entre los pasos del registro (cada paso va en `?paso=N`) ni los filtros, que viajan en la query string (U9). Tampoco se dibujan los extras de varios usuarios por colectivo y mapa. Si entran, se agregan acá con su ruta. Los mensajes enviados del colectivo tampoco se dibujan: son un extra P2 y, si entran, se agregan acá.
 
 ## Diagrama
 
@@ -77,18 +79,18 @@ flowchart TB
     MISPROY["Mis proyectos<br/>/mis-proyectos<br/>inicio del colectivo"]
     ALTA1["Nuevo proyecto (paso 1 de 3)<br/>/mis-proyectos/nuevo"]
     ALTA2["Nuevo proyecto (paso 2 de 3)"]
-    ALTA3["Nuevo proyecto (paso 3 de 3)<br/>revisión"]
+    ALTA3["Nuevo proyecto (paso 3 de 3)<br/>convocatoria y revisión"]
     GP_POST["Postulaciones recibidas<br/>/mis-proyectos/:id/postulaciones"]
     GP_PERF["Perfiles y búsquedas<br/>/mis-proyectos/:id/perfiles"]
     GP_EQUIPO["Equipo y contactos<br/>/mis-proyectos/:id/equipo"]
     GP_AVANCE["Avance y logros<br/>/mis-proyectos/:id/avance"]
-    EDITAR["Editar proyecto<br/>/mis-proyectos/:id/editar<br/>hasta 3 pasos"]
+    EDITAR["Editar proyecto<br/>/mis-proyectos/:id/editar<br/>una sola pantalla"]
     OK_ACEPTAR(["Aviso: postulación aceptada"])
     DLG_RECHAZAR[["Diálogo: rechazar postulación"]]
     OK_RECHAZAR(["Aviso: postulación rechazada"])
     DLG_DESAS[["Diálogo: desasociar del proyecto"]]
     OK_DESAS(["Aviso: persona desasociada"])
-    DLG_CIERRE[["Diálogos: finalizar o eliminar el proyecto"]]
+    DLG_CIERRE[["Diálogo: finalizar el proyecto"]]
     COLABS["Buscar colaboradoras<br/>/colaboradoras"]
     CHIP["Chip Habilidades abierto"]
     COLABS_FILT["Colaboradoras filtradas<br/>/colaboradoras?habilidad=…"]
@@ -96,6 +98,9 @@ flowchart TB
     MSG["Enviar mensaje<br/>/colaboradoras/:id/mensaje"]
     OK_MSG(["Aviso: mensaje enviado"])
     ORG["Mi organización<br/>/organizacion<br/>consultar y editar"]
+  end
+  subgraph G_ADM["Administración (provisoria)"]
+    ADMIN["Administración<br/>/admin<br/>provisoria, sin pantallas en E3"]
   end
   subgraph G_ERR["Errores y sesión vencida"]
     E404["No existe (404)<br/>*"]
@@ -133,6 +138,7 @@ flowchart TB
   REG3 -->|"Crear mi cuenta (colectivo)"| MISPROY
   LOGIN -->|"Ingresar (colaboradora)"| MA_POST
   LOGIN -->|"Ingresar (colectivo)"| MISPROY
+  LOGIN -->|"Ingresar (administración)"| ADMIN
   LOGIN -->|"Ingresar (venía de postularse)"| CONF
   LOGIN -->|"Ingresar (venía de una ruta privada o de una sesión vencida)"| ORIGEN
   %% Navegación con sesión
@@ -163,14 +169,15 @@ flowchart TB
   ALTA1 -->|"Siguiente"| ALTA2
   ALTA2 -->|"Siguiente"| ALTA3
   ALTA3 -->|"Publicar proyecto"| MISPROY
-  MISPROY -->|"Proyecto o «N pendientes»"| GP_POST
+  MISPROY -->|"Título del proyecto"| GP_POST
   SECC_G -->|"Postulaciones"| GP_POST
   SECC_G -->|"Perfiles y búsquedas"| GP_PERF
   SECC_G -->|"Equipo y contactos"| GP_EQUIPO
   SECC_G -->|"Avance y logros"| GP_AVANCE
   SECC_G -->|"Editar proyecto"| EDITAR
   SECC_G -->|"Ver página pública"| PROYECTO
-  EDITAR -->|"Guardar cambios"| GP_POST
+  EDITAR -->|"Guardar cambios (vuelve a la sección de donde vino)"| SECC_G
+  EDITAR -->|"Perfiles y búsquedas"| GP_PERF
   GP_POST -->|"Aceptar a ‹persona›"| OK_ACEPTAR
   GP_POST -->|"Rechazar"| DLG_RECHAZAR
   DLG_RECHAZAR -->|"Rechazar postulación"| OK_RECHAZAR
@@ -178,28 +185,30 @@ flowchart TB
   GP_EQUIPO -->|"Nombre de la persona"| PERFIL_PUB
   GP_EQUIPO -->|"Desasociar"| DLG_DESAS
   DLG_DESAS -->|"Desasociar de este proyecto"| OK_DESAS
-  GP_AVANCE -->|"Finalizar o eliminar proyecto"| DLG_CIERRE
+  SECC_G -->|"Finalizar proyecto (botón de la cabecera de la gestión)"| DLG_CIERRE
   %% Buscar colaboradoras y enviar un mensaje
   COLABS -->|"Chip Habilidades"| CHIP
   CHIP -->|"Elegir una habilidad"| COLABS_FILT
-  COLABS -->|"Tarjeta de la persona"| PERFIL_PUB
-  COLABS_FILT -->|"Tarjeta de la persona"| PERFIL_PUB
+  COLABS -->|"Ver perfil"| PERFIL_PUB
+  COLABS_FILT -->|"Ver perfil"| PERFIL_PUB
+  COLABS -->|"Enviar mensaje (decisión 45)"| MSG
+  COLABS_FILT -->|"Enviar mensaje (decisión 45)"| MSG
   PERFIL_PUB -->|"Enviar mensaje"| MSG
   MSG -->|"Enviar mensaje"| OK_MSG
   %% Errores y sesión vencida
   ORIGEN -.->|"ruta o id inexistente"| E404
-  ORIGEN -.->|"el rol no puede ver esto, o contacto sin acceso"| E403
+  ORIGEN -.->|"el rol no puede ver esto"| E403
   ORIGEN -.->|"falla la red o el servidor"| ERED
   ORIGEN -.->|"la API responde 401"| SV
   ORIGEN -.->|"ruta privada sin sesión"| LOGIN
   E404 -->|"Explorar proyectos"| EXPLORAR
   E404 -->|"Ir al inicio"| PORTADA
-  E403 -->|"Volver a mi inicio (colaboradora)"| MA_POST
-  E403 -->|"Volver a mi inicio (colectivo)"| MISPROY
+  E403 -->|"Ir al inicio (colaboradora)"| MA_POST
+  E403 -->|"Ir al inicio (colectivo)"| MISPROY
   ERED -->|"Reintentar"| ORIGEN
   SV -->|"Ingresar de nuevo"| LOGIN
   class PORTADA,EXPLORAR,PROYECTO,LOGIN,REGISTRO,REG1,REG2,REG3 pub
-  class MENS,MENS_AB,MENU com
+  class MENS,MENS_AB,MENU,ADMIN com
   class MA_POST,MA_COLAB,CONF,DLG_RETIRO,OK_RETIRO,DLG_BAJA,OK_BAJA,PERFIL_C col
   class MISPROY,ALTA1,ALTA2,ALTA3,GP_POST,GP_PERF,GP_EQUIPO,GP_AVANCE,EDITAR,OK_ACEPTAR,DLG_RECHAZAR,OK_RECHAZAR,DLG_DESAS,OK_DESAS,DLG_CIERRE,COLABS,CHIP,COLABS_FILT,PERFIL_PUB,MSG,OK_MSG,ORG org
   class E404,E403,ERED,SV,ORIGEN err
@@ -219,7 +228,7 @@ flowchart TB
 3. **Inicio de cada rol (D28):** «Mi actividad» lleva a Mis postulaciones y el inicio del colectivo es Mis proyectos. Después de ingresar o de crear la cuenta se llega ahí.
 4. **Secciones:** Mi actividad tiene dos, con una ruta cada una (N-205). La gestión de un proyecto tiene cuatro, más Editar, con una ruta cada una.
 5. **Página de proyecto:** una sola ruta. En escritorio, un índice de anclas. En el celular, pestañas con hash. La sección de entrada es Perfiles, así que postularse no pide un clic extra.
-6. **Rutas privadas:** sin sesión llevan a Ingresar y, al ingresar, vuelven a la ruta de origen. Con el rol equivocado, o sin acceso a un contacto restringido, se ve «Sin permiso (403)».
+6. **Rutas privadas:** sin sesión llevan a Ingresar y, al ingresar, vuelven a la ruta de origen. Con el rol equivocado se ve «Sin permiso (403)». Sin acceso a un contacto restringido, falla solo el bloque de contacto de esa persona (no la pantalla): ver la ficha de contacto.
 7. **Cupo lleno o búsqueda cerrada:** no hay flecha.
    - Con el cupo lleno, «Aceptar» se ve deshabilitado (con `aria-disabled`, sigue en el orden de Tab) y dice por qué.
    - Con la búsqueda cerrada, el botón «Postularme a ‹perfil›» no existe: lo reemplaza el estado en palabras («Búsqueda cerrada») con el motivo (N-203).
@@ -246,13 +255,19 @@ Una ruta es **fijada** si la fija un documento, y **propuesta** si la propone es
 | `/proyectos`      | Explorar proyectos      | Propuesta                       | Filtros, orden y página en la query string                                                                                                             |
 | `/proyectos/:id`  | Página de proyecto      | **Fijada** (decisión 23, N-003) | Una sola ruta. Secciones por hash: `#perfiles` (la de entrada), `#equipo` y `#avance`. La decisión 23 nombra `#equipo`; los otros dos siguen el boceto |
 | `/ingresar`       | Ingresar                | Propuesta                       | Un solo formulario para los dos roles: la cuenta ya sabe cuál es el suyo                                                                               |
-| `/registro`       | Elegir rol              | Propuesta                       | Se elige «Quiero colaborar» o «Sumar mi colectivo» (D20)                                                                                               |
-| `/registro/:rol`  | Registro con Stepper    | Propuesta                       | `:rol` vale `colaboradora` o `colectivo`. Hasta 3 pasos; los pasos no cambian la URL                                                                   |
+| `/registro`       | Elegir rol              | Propuesta                       | Se elige «Sumarme para colaborar» o «Sumar mi colectivo», los textos de la portada (decisión 15, D20)                                                  |
+| `/registro/:rol`  | Registro con Stepper    | Propuesta                       | `:rol` vale `colaboradora` o `colectivo`. Hasta 3 pasos; cada paso va en la URL (`?paso=N`, decisión del 14/11)                                        |
 | `/sesion-vencida` | Sesión vencida          | Propuesta                       | D9, N-208: aviso, ingreso y regreso a la ruta de origen. Lo escrito se conserva en `sessionStorage`                                                    |
 | `*`               | No existe (404)         | Propuesta                       | N-208. Lleva a Explorar y a la Portada                                                                                                                 |
 | `/catalogo`       | Catálogo de componentes | **Fijada** (D19)                | Solo en desarrollo. Ningún enlace del sitio lleva ahí y en producción cae en la 404                                                                    |
 
-El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la URL.
+El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la URL. El 403 por rol lo resuelve RutaPrivada con ErrorPage `tipo="sin-permiso"` y «Ir al inicio» del rol. El 403 de un contacto restringido no va a la ErrorPage: falla solo el bloque de esa persona, en Equipo y contactos y en las tarjetas aceptadas de Postulaciones recibidas (decisión 53).
+
+### Administración (provisoria)
+
+| Ruta     | Pantalla       | Estado                   | Nota                                                                                                                          |
+| -------- | -------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `/admin` | Administración | **Fijada** (decisión 29) | Rol `ADMIN`. Inicio de la cuenta de administración después de ingresar. Sin pantallas en E3: la página dice que es provisoria |
 
 ### Persona colaboradora
 
@@ -266,20 +281,20 @@ El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la
 
 ### Colectivo
 
-| Ruta                               | Pantalla                | Estado    | Nota                                                                                                          |
-| ---------------------------------- | ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------- |
-| `/mis-proyectos`                   | Mis proyectos           | Propuesta | Inicio del rol (D28). Cada proyecto muestra sus pendientes                                                    |
-| `/mis-proyectos/nuevo`             | Nuevo proyecto          | Propuesta | Stepper de 3 pasos: datos, perfiles y cupo, revisión                                                          |
-| `/mis-proyectos/:id`               | (redirige)              | Propuesta | Redirige a `/mis-proyectos/:id/postulaciones`: se llega a lo que tiene pendientes (D28)                       |
-| `/mis-proyectos/:id/postulaciones` | Postulaciones recibidas | Propuesta | Nombre visible con enlace al perfil público, o «Postulación anónima N» (D6)                                   |
-| `/mis-proyectos/:id/perfiles`      | Perfiles y búsquedas    | Propuesta | Perfiles, cupo y búsqueda abierta o cerrada                                                                   |
-| `/mis-proyectos/:id/equipo`        | Equipo y contactos      | Propuesta | Sin acceso a un contacto, la pantalla falla con «Sin permiso (403)»                                           |
-| `/mis-proyectos/:id/avance`        | Avance y logros         | Propuesta | Logros y cierre del proyecto. El texto de «finalizar» espera a que Tomás confirme X-07                        |
-| `/mis-proyectos/:id/editar`        | Editar proyecto         | Propuesta | Los mismos pasos que Nuevo proyecto                                                                           |
-| `/colaboradoras`                   | Buscar colaboradoras    | Propuesta | Mismo componente que Explorar, con filtro por habilidad (`?habilidad=`, propuesto). Solo colectivo con sesión |
-| `/colaboradoras/:id`               | Perfil público          | Propuesta | Solo colectivo con sesión                                                                                     |
-| `/colaboradoras/:id/mensaje`       | Enviar mensaje          | Propuesta | Podría ser un diálogo. Lo define la ficha para Bruno (N-115); el recorrido cuenta lo mismo                    |
-| `/organizacion`                    | Mi organización         | Propuesta | Datos del colectivo: se consultan y se editan en la misma pantalla                                            |
+| Ruta                               | Pantalla                | Estado    | Nota                                                                                                                                                                                                                                                   |
+| ---------------------------------- | ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/mis-proyectos`                   | Mis proyectos           | Propuesta | Inicio del rol (D28). Con el campo `pendientes` (decisión 32, dependencia nueva), cada proyecto muestra sus pendientes; hasta entonces, no                                                                                                             |
+| `/mis-proyectos/nuevo`             | Nuevo proyecto          | Propuesta | Stepper de 3 pasos: datos, perfiles y cupo, convocatoria y revisión                                                                                                                                                                                    |
+| `/mis-proyectos/:id`               | (redirige)              | Propuesta | Redirige a `/mis-proyectos/:id/postulaciones`: se llega a lo que tiene pendientes (D28)                                                                                                                                                                |
+| `/mis-proyectos/:id/postulaciones` | Postulaciones recibidas | Propuesta | Nombre visible con enlace al perfil público o, sin nombre, «Postulación anónima N» o «Postulación N» (D6, decisión 27)                                                                                                                                 |
+| `/mis-proyectos/:id/perfiles`      | Perfiles y búsquedas    | Propuesta | Perfiles, cupo y búsqueda abierta o cerrada                                                                                                                                                                                                            |
+| `/mis-proyectos/:id/equipo`        | Equipo y contactos      | Propuesta | Sin acceso a un contacto, falla solo el bloque de esa persona; el resto del equipo se sigue viendo (decisión 53)                                                                                                                                       |
+| `/mis-proyectos/:id/avance`        | Avance y logros         | Propuesta | Logros y avance del proyecto. «Finalizar proyecto» no es de esta sección: es un botón de la cabecera de la gestión, común a todas las secciones (decisión 50); no hay endpoint para eliminar. El texto de «finalizar» espera a que Tomás confirme X-07 |
+| `/mis-proyectos/:id/editar`        | Editar proyecto         | Propuesta | Una sola pantalla con los datos del proyecto y un enlace a Perfiles y búsquedas; no repite los pasos del alta (decisión 51)                                                                                                                            |
+| `/colaboradoras`                   | Buscar colaboradoras    | Propuesta | Mismo componente que Explorar, con filtro por habilidad (`?habilidad=`, propuesto). Solo colectivo con sesión                                                                                                                                          |
+| `/colaboradoras/:id`               | Perfil público          | Propuesta | Solo colectivo con sesión                                                                                                                                                                                                                              |
+| `/colaboradoras/:id/mensaje`       | Enviar mensaje          | Propuesta | Podría ser un diálogo. Lo define la ficha para Bruno (N-115); el recorrido cuenta lo mismo                                                                                                                                                             |
+| `/organizacion`                    | Mi organización         | Propuesta | Datos del colectivo: se consultan y se editan en la misma pantalla                                                                                                                                                                                     |
 
 ### Compartida con sesión
 
@@ -352,7 +367,7 @@ Por el menú «Crear cuenta» se suma el clic de elegir el rol (Elegir rol → R
 | 17  | Rechazar una postulación             | Inicio del colectivo          | Mis proyectos → Postulaciones recibidas → Diálogo: rechazar postulación → Aviso: postulación rechazada                       | 3     | 3 (L) | Sí     |
 | 18  | Crear y publicar un proyecto         | Inicio del colectivo          | Mis proyectos → Nuevo proyecto (paso 1 de 3) → Nuevo proyecto (paso 2 de 3) → Nuevo proyecto (paso 3 de 3) → Mis proyectos   | 4     | 4 (L) | Sí     |
 | 19  | Buscar colaboradoras por habilidad   | Inicio del colectivo          | Mis proyectos → Buscar colaboradoras → Chip Habilidades abierto → Colaboradoras filtradas                                    | 3     | 3 (L) | Sí     |
-| 20  | Enviar un mensaje a una colaboradora | Inicio del colectivo          | Mis proyectos → Buscar colaboradoras → Perfil público de colaboradora → Enviar mensaje → Aviso: mensaje enviado              | 4     | 4 (P) | Sí     |
+| 20  | Enviar un mensaje a una colaboradora | Inicio del colectivo          | Mis proyectos → Buscar colaboradoras → Enviar mensaje (desde la tarjeta, decisión 45) → Aviso: mensaje enviado               | 3     | 3 (G) | Sí     |
 | 21  | Ver los contactos del equipo         | Inicio del colectivo          | Mis proyectos → Postulaciones recibidas → Equipo y contactos                                                                 | 2     | 3 (G) | Sí     |
 | 22  | Desasociar a una persona del equipo  | Inicio del colectivo          | Mis proyectos → Postulaciones recibidas → Equipo y contactos → Diálogo: desasociar del proyecto → Aviso: persona desasociada | 4     | 4 (P) | Sí     |
 | 23  | Editar los datos de mi organización  | Cualquier pantalla con sesión | Mis proyectos → Menú de cuenta → Mi organización                                                                             | 2     | 3 (G) | Sí     |
@@ -368,15 +383,15 @@ Por el menú «Crear cuenta» se suma el clic de elegir el rol (Elegir rol → R
 
 La sección 7 de los [lineamientos](lineamientos-maqueta-iteracion-2.md#7-arquitectura-de-la-información) ya tiene estos topes (decisión de Nico del 14/11).
 
-Las otras tareas con tope P no están en los lineamientos. Crear una cuenta y postularse sin haber ingresado se hacen una sola vez. Enviar un mensaje y desasociar a una persona son secundarias y suman un clic de llegada o de confirmación.
+Las otras tareas con tope P no están en los lineamientos. Crear una cuenta y postularse sin haber ingresado se hacen una sola vez. Desasociar a una persona es secundaria y suma un clic de confirmación. Enviar un mensaje dejó de tener tope P: desde la tarjeta (decisión 45) llega a la pantalla del mensaje en 2 clics y el envío es el tercero, así que entra en el tope general de 3 (G).
 
 ### Profundidad
 
 Los lineamientos piden 3 niveles como máximo. Se midió como los clics mínimos desde el inicio de cada rol hasta cada pantalla, y los pasos de un Stepper y los estados de un filtro cuentan como un nivel más.
 
 - Persona colaboradora: la pantalla más honda está a 2 clics (Mi perfil y Confirmación de postulación).
-- Colectivo: la más honda está a 4 clics: Editar proyecto, paso 3 de 3 (Mis proyectos → Postulaciones recibidas → Editar proyecto → paso 2 → paso 3). Las demás llegan a 3 (Nuevo proyecto, paso 3 de 3; Colaboradoras filtradas; Enviar mensaje).
-- **Editar proyecto supera el tope de 3.** Se entra desde las secciones de un proyecto, un nivel más hondo que Nuevo proyecto. Queda como pendiente para la ficha N-115: que la edición abra en el paso que se quiere cambiar, para que cada cambio quede a 3 o menos. No se toca el diseño de la pantalla.
+- Colectivo: la más honda está a 3 clics (Nuevo proyecto, paso 3 de 3; Colaboradoras filtradas). Enviar mensaje, desde la tarjeta, queda a 2. Editar proyecto, ahora una sola pantalla, queda a 2 (Mis proyectos → Postulaciones recibidas → Editar proyecto).
+- **Editar proyecto cumple el tope de 3.** Decidido el 15/11/2026 (decisión 51): la edición es una sola pantalla, sin pasos, así que no supera el tope.
 
 ## Pendientes de validar con el grupo
 
@@ -384,6 +399,5 @@ Los lineamientos piden 3 niveles como máximo. Se midió como los clics mínimos
 - **Buscar colaboradoras y perfil público.** Quedan solo para el colectivo con sesión. En la Entrega 3 eran públicos.
 - **Al postular se vuelve a Mis postulaciones**, con un aviso de postulación enviada. D8 no lo dice.
 - **Barra en escritorio.** La decisión 22 fija la barra del celular. Se asume que en escritorio los mismos destinos van arriba.
-- **Editar proyecto a 4 clics.** Ver «Profundidad». Pendiente para la ficha N-115 (la de flujo para Bruno): que la edición abra en el paso que se quiere cambiar.
 - **Sesión vencida con ruta propia** (`/sesion-vencida`). D9 describe el recorrido, no la ruta.
 - **Mensajes del colectivo.** Queda fuera de la barra y del diagrama hasta que entre el extra de mensajes enviados (P2, endpoint nuevo `GET /colectivos/:id/mensajes`). Si entra, se agrega a la barra, al diagrama y a la tabla de clics.

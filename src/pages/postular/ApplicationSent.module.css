@@ -1,0 +1,49 @@
+/* Postulación enviada (maqueta: .exito). Solo tokens. El estado va en palabras (StatusPill) y con la tilde del título:
+   el fondo verde acompaña. */
+
+.exito {
+  display: grid;
+  gap: var(--esp-3);
+  justify-items: start;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-exito-fondo);
+}
+
+.exito:focus-visible {
+  outline-offset: var(--esp-1);
+  border-radius: var(--radio-grande);
+}
+
+.exito p {
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.titulo > span {
+  color: var(--color-exito);
+}
+
+.subtitulo {
+  margin: var(--esp-2) 0 0;
+  font-size: var(--texto-grande);
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
+}

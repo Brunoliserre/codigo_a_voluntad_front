@@ -1,0 +1,508 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
+import { FRASES } from '../../lib/errores.js';
+import { escenarios } from '../../mocks';
+import { db } from '../../mocks/estado.js';
+import { paginar } from '../../mocks/respuestas.js';
+import { proyectoDTO } from '../../mocks/serializadores.js';
+import { server } from '../../mocks/server.js';
+import { renderConQuery } from '../../test/conQuery.jsx';
+import ExploreProjects, { ESPERA_BUSQUEDA_MS } from './ExploreProjects.jsx';
+import entrada from './ExploreProjects.catalogo.jsx';
+
+beforeAll(() => {
+  window.scrollTo = vi.fn();
+});
+
+/**
+ * La pantalla en /proyectos con un router de memoria: `router.state.location` es la URL. Con una lista de URL, el
+ * historial empieza en la última.
+ */
+function montar(url = '/proyectos') {
+  const entradas = Array.isArray(url) ? url : [url];
+  const router = createMemoryRouter(
+    [
+      { path: '/proyectos', element: <ExploreProjects /> },
+      { path: '/proyectos/:id', element: <p>Página del proyecto</p> },
+    ],
+    { initialEntries: entradas, initialIndex: entradas.length - 1 }
+  );
+  renderConQuery(<RouterProvider router={router} />);
+  return router;
+}
+
+const parametros = (router) => new URLSearchParams(router.state.location.search);
+const tarjetas = () =>
+  within(screen.getByRole('region', { name: 'Proyectos' }))
+    .queryAllByRole('article')
+    .map((tarjeta) => within(tarjeta).getByRole('heading', { level: 3 }).textContent);
+
+/** GET /api/proyectos con `cantidad` proyectos (copias de los fixtures), paginados como el backend. */
+function conMuchosProyectos(cantidad) {
+  const base = db.proyectos.map(proyectoDTO);
+  const lista = Array.from({ length: cantidad }, (_, i) => ({
+    ...base[i % base.length],
+    id: `copia-${i + 1}`,
+    titulo: `Proyecto número ${i + 1}`,
+  }));
+  const pedidos = [];
+  server.use(
+    http.get('/api/proyectos', ({ request }) => {
+      const url = new URL(request.url);
+      pedidos.push(url.searchParams);
+      const pagina = Number(url.searchParams.get('pagina') ?? 1);
+      const limite = Number(url.searchParams.get('limite') ?? 10);
+      return HttpResponse.json(paginar(lista, { pagina, limite }));
+    })
+  );
+  return pedidos;
+}
+
+describe('Explorar proyectos: camino feliz', () => {
+  test('muestra el título, el contador de tramo con el sustantivo y una tarjeta por proyecto', async () => {
+    montar();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Explorar proyectos' })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Explorar proyectos · Código a Voluntad');
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+    expect(tarjetas()).toHaveLength(8);
+    // 8 proyectos con 12 por página: no hay paginador ni «Limpiar filtros»
+    expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Limpiar/ })).not.toBeInTheDocument();
+  });
+
+  test('la búsqueda se aplica sola al dejar de escribir, queda en la URL y vuelve a la página 1', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?pagina=1');
+    await screen.findByText('Mostrando 1 a 8 de 8 proyectos');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar proyectos' }), 'huertas');
+    await waitFor(() => expect(parametros(router).get('q')).toBe('huertas'));
+    expect(parametros(router).has('pagina')).toBe(false);
+    expect(await screen.findByText('Mostrando 1 a 1 de 1 proyecto')).toBeInTheDocument();
+    expect(tarjetas()).toEqual(['Mapa de huertas comunitarias']);
+  });
+
+  test('un chip aplica su filtro al elegir, sin «Aplicar», y «Limpiar filtros» lo quita', async () => {
+    const user = userEvent.setup();
+    const router = montar();
+    await screen.findByText('Mostrando 1 a 8 de 8 proyectos');
+
+    await user.click(screen.getByRole('button', { name: 'Estado' }));
+    const hoja = await screen.findByRole('dialog', { name: 'Estado del proyecto' });
+    await user.click(within(hoja).getByRole('radio', { name: 'Pausado' }));
+    expect(parametros(router).get('estado')).toBe('PAUSADO');
+    expect(within(hoja).queryByRole('button', { name: 'Aplicar' })).not.toBeInTheDocument();
+    await user.click(within(hoja).getByRole('button', { name: 'Listo' }));
+
+    expect(await screen.findByText('Mostrando 1 a 1 de 1 proyecto')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Estado: Pausado' })).toBeInTheDocument();
+
+    // Dos «Limpiar filtros» en el HTML, uno por ancho (decisión 10): el de la fila de chips solo desde 48em
+    // (data-solo-escritorio, limpiarEnCelular={false}) y el del contador solo en el celular. jsdom no aplica el CSS.
+    const limpiar = screen.getAllByRole('button', { name: 'Limpiar filtros' });
+    expect(limpiar).toHaveLength(2);
+    expect(limpiar.filter((boton) => boton.hasAttribute('data-solo-escritorio'))).toHaveLength(1);
+    await user.click(limpiar[0]);
+    expect(parametros(router).has('estado')).toBe(false);
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+  });
+
+  test('recargar con filtros en la URL los conserva: chips, casilla, orden y provincia', async () => {
+    const user = userEvent.setup();
+    const pedidos = conMuchosProyectos(3);
+    montar(
+      '/proyectos?habilidades=diseno_ux_ui&aceptaPostulaciones=true&provincia=14&orden=antiguos&q=mapa'
+    );
+    await screen.findByText('Mostrando 1 a 3 de 3 proyectos');
+
+    expect(screen.getByRole('searchbox', { name: 'Buscar proyectos' })).toHaveValue('mapa');
+    expect(screen.getByRole('button', { name: 'Habilidades: Diseño UX/UI' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Provincia: Córdoba' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'Solo los que reciben postulaciones' })
+    ).toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Ordenar por' })).toHaveValue('antiguos');
+
+    // La aclaración de la provincia va como ayuda dentro del panel del chip (la descripción de la hoja)
+    await user.click(screen.getByRole('button', { name: 'Provincia: Córdoba' }));
+    const hoja = await screen.findByRole('dialog', {
+      name: 'Provincia donde trabaja el colectivo',
+    });
+    expect(hoja).toHaveAccessibleDescription(
+      'Incluye los proyectos de colectivos que trabajan en todo el país.'
+    );
+
+    // Lo que viaja al backend: la forma de src/api/consulta.js
+    const ultimo = pedidos.at(-1);
+    expect(ultimo.get('habilidades')).toBe('["diseno_ux_ui"]');
+    expect(ultimo.get('aceptaPostulaciones')).toBe('true');
+    expect(ultimo.get('provincia')).toBe('14');
+    expect(ultimo.get('orden')).toBe('antiguos');
+    expect(ultimo.get('limite')).toBe('12');
+  });
+
+  test('el paginador conserva los filtros y cambiar el orden vuelve a la página 1', async () => {
+    const user = userEvent.setup();
+    conMuchosProyectos(30);
+    const router = montar('/proyectos?estado=ACTIVO&pagina=2');
+    expect(await screen.findByText('Mostrando 13 a 24 de 30 proyectos')).toBeInTheDocument();
+
+    const paginacion = screen.getByRole('navigation', { name: 'Paginación' });
+    expect(within(paginacion).getByRole('link', { name: 'Página 3' })).toHaveAttribute(
+      'href',
+      '/proyectos?estado=ACTIVO&pagina=3'
+    );
+    await user.click(within(paginacion).getByRole('link', { name: 'Página 3' }));
+    expect(await screen.findByText('Mostrando 25 a 30 de 30 proyectos')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toHaveFocus();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ordenar por' }), 'antiguos');
+    expect(parametros(router).get('orden')).toBe('antiguos');
+    expect(parametros(router).has('pagina')).toBe(false);
+    expect(parametros(router).get('estado')).toBe('ACTIVO');
+  });
+
+  test('una página más allá de la última muestra la última y corrige la URL sin sumar historial', async () => {
+    conMuchosProyectos(30);
+    const router = montar('/proyectos?pagina=9');
+    expect(await screen.findByText('Mostrando 25 a 30 de 30 proyectos')).toBeInTheDocument();
+    expect(parametros(router).get('pagina')).toBe('3');
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  test('?pagina=9 con 3 páginas: mientras corrige nunca se ve una lista vacía con paginación', async () => {
+    const base = db.proyectos.map(proyectoDTO);
+    const lista = Array.from({ length: 30 }, (_, i) => ({
+      ...base[i % base.length],
+      id: `copia-${i + 1}`,
+      titulo: `Proyecto número ${i + 1}`,
+    }));
+    // La página corregida tarda: mientras tanto la caché muestra el sobre de la 9 como placeholder
+    let soltar;
+    const espera = new Promise((resolver) => (soltar = resolver));
+    server.use(
+      http.get('/api/proyectos', async ({ request }) => {
+        const url = new URL(request.url);
+        const pagina = Number(url.searchParams.get('pagina') ?? 1);
+        if (pagina === 3) await espera;
+        return HttpResponse.json(paginar(lista, { pagina, limite: 12 }));
+      })
+    );
+    let listaVaciaConPaginacion = false;
+    let seVioElVacio = false;
+    const observador = new MutationObserver(() => {
+      const region = document.querySelector('nav[aria-label="Paginación"]');
+      if (region && document.querySelectorAll('article').length === 0) {
+        listaVaciaConPaginacion = true;
+      }
+      // Tampoco el vacío: hay proyectos, solo que no en la página 9
+      if (document.body.textContent.includes('Todavía no hay proyectos publicados')) {
+        seVioElVacio = true;
+      }
+    });
+    observador.observe(document.body, { childList: true, subtree: true });
+    try {
+      const router = montar('/proyectos?pagina=9');
+      await waitFor(() => expect(parametros(router).get('pagina')).toBe('3'));
+      // Corrigiendo: el esqueleto, sin paginador ni contador
+      expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+      // El esqueleto ocupa la lista (su región está ocupada)
+      expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+      expect(screen.queryByText(/^Mostrando/)).not.toBeInTheDocument();
+
+      soltar();
+      expect(await screen.findByText('Mostrando 25 a 30 de 30 proyectos')).toBeInTheDocument();
+      expect(tarjetas()).toHaveLength(6);
+      expect(listaVaciaConPaginacion).toBe(false);
+      expect(seVioElVacio).toBe(false);
+    } finally {
+      observador.disconnect();
+    }
+  });
+});
+
+describe('Explorar proyectos: vacíos', () => {
+  test('sin resultados con filtros ofrece quitarlos', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?q=nada-que-coincida');
+    expect(
+      await screen.findByRole('heading', {
+        name: 'No hay proyectos con esta búsqueda y estos filtros',
+      })
+    ).toBeInTheDocument();
+    const region = screen.getByRole('region', {
+      name: 'No hay proyectos con esta búsqueda y estos filtros',
+    });
+    await user.click(within(region).getByRole('button', { name: 'Limpiar búsqueda y filtros' }));
+    expect(parametros(router).has('q')).toBe(false);
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Buscar proyectos' })).toHaveValue('');
+    // El botón del vacío desapareció: el foco quedó en el título de la lista, no en el <body>
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toHaveFocus();
+  });
+
+  test('con 0 resultados y ?pagina=5 muestra el vacío y borra la página de la URL con replace', async () => {
+    server.use(escenarios.vacio('/api/proyectos'));
+    const router = montar('/proyectos?orden=antiguos&pagina=5');
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no hay proyectos publicados' })
+    ).toBeInTheDocument();
+    await waitFor(() => expect(parametros(router).has('pagina')).toBe(false));
+    expect(parametros(router).get('orden')).toBe('antiguos');
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
+  test('sin proyectos publicados lo dice y, sin sesión, invita a sumar un colectivo', async () => {
+    server.use(escenarios.vacio('/api/proyectos'));
+    montar();
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no hay proyectos publicados' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sumar mi colectivo' })).toHaveAttribute(
+      'href',
+      '/registro/colectivo'
+    );
+  });
+});
+
+describe('Explorar proyectos: un sobre de la página pedida sin resultados', () => {
+  test('con total > 0 y resultados [] muestra el vacío, no se queda cargando', async () => {
+    server.use(
+      http.get('/api/proyectos', () =>
+        HttpResponse.json({ resultados: [], pagina: 1, limite: 12, total: 5, totalPaginas: 1 })
+      )
+    );
+    montar();
+    expect(
+      await screen.findByRole('heading', { name: 'Todavía no hay proyectos publicados' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+});
+
+describe('Explorar proyectos: foco, búsqueda y habilidades desconocidas', () => {
+  test('«Limpiar filtros» del contador deja el foco en el título de la lista', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?estado=PAUSADO');
+    await screen.findByText('Mostrando 1 a 1 de 1 proyecto');
+
+    const delContador = screen
+      .getAllByRole('button', { name: 'Limpiar filtros' })
+      .find((boton) => !boton.hasAttribute('data-solo-escritorio'));
+    await user.click(delContador);
+    expect(parametros(router).has('estado')).toBe(false);
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+    expect(delContador).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toHaveFocus();
+  });
+
+  test('una búsqueda pendiente no pisa un «atrás»', async () => {
+    const user = userEvent.setup();
+    const router = montar(['/proyectos?q=huertas', '/proyectos?q=turnos']);
+    const campo = screen.getByRole('searchbox', { name: 'Buscar proyectos' });
+    expect(campo).toHaveValue('turnos');
+
+    await user.type(campo, ' y más');
+    await act(() => router.navigate(-1));
+    expect(parametros(router).get('q')).toBe('huertas');
+    expect(campo).toHaveValue('huertas');
+
+    // Pasado el tiempo de espera, la búsqueda que había quedado pendiente no se aplica
+    await act(() => new Promise((listo) => setTimeout(listo, ESPERA_BUSQUEDA_MS + 200)));
+    expect(parametros(router).get('q')).toBe('huertas');
+    expect(campo).toHaveValue('huertas');
+  });
+
+  test('un código de habilidad que no está en el catálogo no cuenta como filtro ni viaja a la API', async () => {
+    const pedidos = conMuchosProyectos(3);
+    montar('/proyectos?habilidades=no_existe');
+    expect(await screen.findByText('Mostrando 1 a 3 de 3 proyectos')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Habilidades' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Limpiar/ })).not.toBeInTheDocument();
+    expect(pedidos.length).toBeGreaterThan(0);
+    for (const pedido of pedidos) expect(pedido.has('habilidades')).toBe(false);
+  });
+
+  test('con habilidades en la URL, la lista espera al catálogo y manda solo los códigos conocidos', async () => {
+    const pedidos = conMuchosProyectos(3);
+    server.use(escenarios.cargando('/api/habilidades', { ms: 150 }));
+    montar('/proyectos?habilidades=no_existe&habilidades=diseno_ux_ui');
+    expect(await screen.findByText('Mostrando 1 a 3 de 3 proyectos')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Habilidades: Diseño UX/UI' })).toBeInTheDocument();
+    expect(pedidos.map((pedido) => pedido.get('habilidades'))).toEqual(['["diseno_ux_ui"]']);
+  });
+
+  test('si el catálogo de habilidades falla, las de la URL no se mandan ni cuentan como filtro', async () => {
+    const pedidos = conMuchosProyectos(3);
+    server.use(escenarios.errorDeRed('/api/habilidades'));
+    montar('/proyectos?habilidades=diseno_ux_ui');
+    expect(await screen.findByText('Mostrando 1 a 3 de 3 proyectos')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('status', {
+        name: 'No pudimos cargar todas las opciones de los filtros',
+      })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Limpiar/ })).not.toBeInTheDocument();
+    for (const pedido of pedidos) expect(pedido.has('habilidades')).toBe(false);
+  });
+});
+
+describe('Explorar proyectos: errores', () => {
+  test('con la red caída muestra un banner con la frase y «Reintentar», sin perder el título ni los filtros', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDeRed('/api/proyectos'));
+    montar('/proyectos?estado=ACTIVO');
+
+    const banner = await screen.findByRole('alert', { name: 'No pudimos cargar los proyectos' });
+    expect(within(banner).getByText(FRASES.RED)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Explorar proyectos' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Estado: Activo' })).toBeInTheDocument();
+
+    // Vuelve la red: «Reintentar» trae la lista
+    server.resetHandlers();
+    await user.click(within(banner).getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText(/^Mostrando 1 a \d+ de \d+ proyectos?$/)).toBeInTheDocument();
+  });
+
+  test('un 404 muestra la página de «no existe» con su camino de vuelta', async () => {
+    server.use(escenarios.noEncontrado('/api/proyectos'));
+    montar();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'No encontramos esta página' })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/');
+  });
+
+  test('un 403 muestra la página de «sin permiso»', async () => {
+    server.use(escenarios.sinPermiso('/api/proyectos'));
+    montar();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'No tenés permiso para ver esta página',
+      })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Sin permiso · Código a Voluntad');
+  });
+
+  test('un 401 muestra «Tu sesión venció» y el ingreso vuelve a la misma URL, con su página', async () => {
+    conMuchosProyectos(30);
+    server.use(escenarios.sinSesion('/api/proyectos'));
+    montar('/proyectos?estado=ACTIVO&pagina=2');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tu sesión venció' })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Ingresar de nuevo' })).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/proyectos?estado=ACTIVO&pagina=2')}`
+    );
+    expect(document.title).toBe('Sesión vencida · Código a Voluntad');
+  });
+
+  test('un 500 va en el aviso de la lista, no reemplaza la pantalla', async () => {
+    server.use(escenarios.errorDelServidor('/api/proyectos'));
+    montar();
+    expect(
+      await screen.findByRole('alert', { name: 'No pudimos cargar los proyectos' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Explorar proyectos' })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Explorar proyectos · Código a Voluntad');
+  });
+
+  test('si fallan las opciones de los filtros, la lista sigue y se puede reintentar', async () => {
+    server.use(escenarios.errorDeRed('/api/habilidades'));
+    montar();
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('status', {
+        name: 'No pudimos cargar todas las opciones de los filtros',
+      })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Habilidades' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Estado' })).toBeInTheDocument();
+  });
+});
+
+describe('vista de estados en /catalogo', () => {
+  // Lo que tiene que verse en cada variante. Todas juntas en la misma página, como en /catalogo, dentro del router
+  // de la app: cada una con su URL y su caché, sin pedir nada a la red.
+  const ESPERADO = {
+    'Con datos': 'Mostrando 1 a 8 de 8 proyectos',
+    'Con filtros en la URL': 'Mostrando 1 a 1 de 1 proyecto',
+    'Varias páginas': 'Mostrando 13 a 24 de 30 proyectos',
+    'Más allá de la última página': 'Mostrando 25 a 30 de 30 proyectos',
+    'Sin resultados con filtros': 'No hay proyectos con esta búsqueda y estos filtros',
+    'Sin proyectos publicados': 'Todavía no hay proyectos publicados',
+    'Sin proyectos publicados, con sesión': 'Todavía no hay proyectos publicados',
+    Cargando: 'Explorar proyectos',
+    'Error de red': FRASES.RED,
+    'Sin permiso (403)': 'No tenés permiso para ver esta página',
+    'No existe (404)': 'No encontramos esta página',
+    'Opciones de filtros sin cargar': 'No pudimos cargar todas las opciones de los filtros',
+  };
+
+  test('es una entrada de «Pantallas» con una variante por estado', () => {
+    expect(entrada.grupo).toBe('Pantallas');
+    expect(entrada.variantes.map((v) => v.nombre)).toEqual(Object.keys(ESPERADO));
+  });
+
+  test('todas las variantes a la vez muestran su estado, sin red y sin tocar la URL del catálogo', async () => {
+    const pedidos = [];
+    const anotar = ({ request }) => pedidos.push(request.url);
+    server.events.on('request:start', anotar);
+    const catalogo = createMemoryRouter(
+      [
+        {
+          path: '/catalogo/:id',
+          element: (
+            <main>
+              {entrada.variantes.map(({ nombre, render: Render }) => (
+                <section key={nombre} aria-label={nombre}>
+                  <Render />
+                </section>
+              ))}
+            </main>
+          ),
+        },
+      ],
+      { initialEntries: ['/catalogo/explore-projects'] }
+    );
+    render(<RouterProvider router={catalogo} />);
+
+    for (const [nombre, texto] of Object.entries(ESPERADO)) {
+      const seccion = screen.getByRole('region', { name: nombre });
+      expect(await within(seccion).findAllByText(texto)).not.toHaveLength(0);
+    }
+    // «Más allá de la última página» corrigió su propia URL, no la del catálogo
+    expect(catalogo.state.location.pathname).toBe('/catalogo/explore-projects');
+    expect(catalogo.state.location.search).toBe('');
+    // Convención común (enMuestra.js): cada muestra baja dos niveles, así que empieza en <h3>
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0);
+    expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
+    const conDatos = screen.getByRole('region', { name: 'Con datos' });
+    expect(
+      within(conDatos).getByRole('heading', { level: 3, name: 'Explorar proyectos' })
+    ).toBeInTheDocument();
+    expect(
+      within(conDatos).getByRole('heading', { level: 4, name: 'Proyectos' })
+    ).toBeInTheDocument();
+    // Las tarjetas quedan en <h4> (ProjectCard acepta del 2 al 4)
+    const tarjeta = within(conDatos).getAllByRole('article')[0];
+    expect(within(tarjeta).getByRole('heading', { level: 4 })).toBeInTheDocument();
+    expect(pedidos).toEqual([]);
+    server.events.removeListener('request:start', anotar);
+  });
+});

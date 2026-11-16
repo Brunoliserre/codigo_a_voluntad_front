@@ -1,0 +1,30 @@
+/* «Saltar al contenido»: portado de .salto de la maqueta A2 Huerta. Solo tokens. */
+
+.salto {
+  position: absolute;
+  left: var(--esp-4);
+  top: var(--salto-fuera);
+  z-index: var(--capa-salto);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+  font-weight: var(--peso-fuerte);
+  text-decoration: none;
+}
+
+.salto:hover {
+  color: var(--color-accion-texto);
+}
+
+.salto:focus {
+  top: var(--esp-2);
+}
+
+/* En /catalogo se ve siempre, para mostrarlo sin tabular. */
+.salto[data-muestra] {
+  position: static;
+}

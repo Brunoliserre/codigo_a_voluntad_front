@@ -1,0 +1,73 @@
+/* Aspecto común de input, textarea y select. Lo usan Field y Select. Solo tokens. */
+
+.control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--toque-objetivo);
+  padding: var(--esp-2) var(--esp-4);
+  font: inherit;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border: var(--borde-fino) solid var(--color-borde-control);
+  border-radius: var(--radio-pildora);
+}
+
+/* U10: el placeholder tiene su propio token y pasa AA en los dos temas. No reemplaza a la etiqueta. */
+.control::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+
+/* El contorno de 3 px es el de base.css; acá solo se acerca al campo y se redondea como él. */
+.control:focus-visible {
+  outline-offset: var(--foco-separacion-chica);
+  border-color: var(--color-accion);
+  border-radius: var(--radio-pildora);
+}
+
+/* Con error: borde y fondo de error, y el mensaje con «✕» debajo. El color acompaña, no es la única señal. */
+.control[aria-invalid='true'] {
+  border-color: var(--color-error);
+  background-color: var(--color-error-fondo);
+}
+
+.control:disabled {
+  background: var(--color-superficie-alt);
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+
+.control[readonly] {
+  color: var(--color-texto-suave);
+}
+
+/* Texto largo: radio de tarjeta, alto inicial propio y se puede estirar hacia abajo. */
+.multilinea,
+.multilinea:focus-visible {
+  border-radius: var(--radio);
+}
+
+.multilinea {
+  min-height: var(--area-texto-alto);
+  resize: vertical;
+}
+
+/* Select nativo: la flecha se dibuja con dos degradados, del color del texto. */
+.select {
+  appearance: none;
+  padding-right: calc(var(--esp-4) + 2 * var(--select-flecha) + var(--esp-2));
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - var(--esp-4) - var(--select-flecha)) center,
+    calc(100% - var(--esp-4)) center;
+  background-size: var(--select-flecha) var(--select-flecha);
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.select:disabled {
+  cursor: not-allowed;
+}

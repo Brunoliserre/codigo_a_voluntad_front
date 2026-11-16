@@ -1,0 +1,14 @@
+/* Ancho de una columna de Explorar: prueba el desborde de una tarjeta angosta. */
+.columna {
+  max-width: var(--ancho-tarjeta-min);
+}
+
+/* Grilla como la de Explorar: una <ul> con un <li> por tarjeta. */
+.grilla {
+  display: grid;
+  gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,0 +1,66 @@
+/* Mis postulaciones. Solo tokens. */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+.bajada {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.cabeceraLista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-5);
+}
+
+.conteo {
+  min-width: 0;
+}
+
+.tituloLista {
+  margin: 0 0 var(--esp-1);
+  font-size: var(--titulo-3);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al cambiar de página: el contorno lo pone :focus-visible de la base. */
+.tituloLista:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.resumen {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.orden {
+  flex: 0 1 var(--opcion-col-min);
+  min-width: 0;
+}
+
+.postulaciones {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,0 +1,171 @@
+/* Chip de filtro y su desplegable: portados de `.filtro-chip` y `.filtro-panel` de la maqueta A2 Huerta
+   (estilos.css). La hoja del celular es BottomSheet. Solo tokens. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  max-width: 100%;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-4);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-borde-control);
+  font: inherit;
+  font-weight: var(--peso-medio);
+  line-height: var(--interlineado-compacto);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duracion-corta) var(--motion-curva-estado),
+    box-shadow var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.chip:hover {
+  background: var(--color-superficie-alt);
+}
+
+.chip:focus-visible {
+  outline-offset: var(--foco-separacion-chica);
+  border-radius: var(--radio-pildora);
+}
+
+/* Abierto: contorno de acción y la flecha da vuelta. */
+.chip[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-accion);
+}
+
+/* Activo (con algo aplicado): fondo de éxito, contorno y texto de acción. El texto del chip ya cambió. */
+.chip[data-activo] {
+  background: var(--color-exito-fondo);
+  color: var(--color-accion);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-accion);
+}
+
+.flecha {
+  flex: none;
+  transition: rotate var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.chip[aria-expanded='true'] .flecha {
+  rotate: 0.5turn;
+}
+
+/* Desplegable de escritorio: debajo del chip, en el portal de Radix con --capa-velo. Si la lista es larga, se
+   desplaza dentro del alto que deja la ventana. */
+.panel {
+  z-index: var(--capa-velo);
+  display: grid;
+  gap: var(--esp-3);
+  box-sizing: border-box;
+  min-width: var(--ancho-tarjeta-min);
+  max-width: min(var(--ancho-parrafo), 100vw - 2 * var(--margen-lateral));
+  max-height: calc(var(--radix-popover-content-available-height) - var(--esp-4));
+  overflow-y: auto;
+  margin-block: var(--esp-2);
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-alta);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.grupo {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ayuda {
+  margin: 0;
+  padding-inline: var(--esp-3);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.leyenda {
+  margin-bottom: var(--esp-1);
+  padding: 0;
+  font-weight: var(--peso-fuerte);
+}
+
+/* Botón de opción (una sola): la misma fila que Checkbox, para que las dos listas se vean iguales. */
+.opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  min-height: var(--toque-minimo);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.opcion:hover {
+  background: var(--color-superficie-alt);
+}
+
+.marca {
+  flex: none;
+  width: var(--casilla-tamano);
+  height: var(--casilla-tamano);
+  margin: calc((1lh - var(--casilla-tamano)) / 2) 0 0;
+  accent-color: var(--color-accion);
+  cursor: inherit;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  padding-top: var(--esp-3);
+  border-top: var(--borde-fino) solid var(--color-borde);
+}
+
+/* Movimiento: el desplegable aparece con fundido y escala leve desde el chip; con «reducir movimiento», sin
+   animación. */
+.panel[data-state='open'] {
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: panel-entrar var(--motion-duracion-media) var(--motion-curva) both;
+}
+
+.panel[data-state='closed'] {
+  animation: fundido-salir var(--motion-duracion-corta) var(--motion-curva-salida) forwards;
+}
+
+@keyframes panel-entrar {
+  from {
+    opacity: 0;
+    scale: var(--motion-escala-entrada);
+  }
+}
+
+@keyframes fundido-salir {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .flecha,
+  .opcion {
+    transition: none;
+  }
+
+  .panel[data-state] {
+    animation: none;
+  }
+}
