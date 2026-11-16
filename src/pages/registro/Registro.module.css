@@ -91,3 +91,11 @@
   font-size: var(--texto-chico);
   font-weight: 600;
 }
+
+/* Enlace suelto, que no está dentro de un texto (como «Ingresar con ese email»): no cuenta como enlace en línea, así
+   que lleva el alto de toque, igual que los enlaces del Banner. */
+.enlaceSuelto {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}

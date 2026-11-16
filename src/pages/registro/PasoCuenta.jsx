@@ -28,7 +28,9 @@ export default function PasoCuenta() {
       />
       {errors.email?.type === 'enUso' && (
         <p>
-          <Link to="/ingresar">Ingresar con ese email</Link>
+          <Link to="/ingresar" className={styles.enlaceSuelto}>
+            Ingresar con ese email
+          </Link>
         </p>
       )}
       <Field

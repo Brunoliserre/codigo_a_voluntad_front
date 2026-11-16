@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import ProveedorDeConsultas from '../api/ProveedorDeConsultas.jsx';
 import { FRASES_POR_CODIGO } from '../lib/errores.js';
 import { escenarios } from '../mocks';
 import { server } from '../mocks/server.js';
@@ -19,13 +20,16 @@ beforeAll(() => {
 // El borrador vive en sessionStorage: cada test arranca sin borrador
 afterEach(() => sessionStorage.clear());
 
-// Con la sesión real: el registro, /auth/yo, las habilidades y las provincias los responde MSW
+// Con la sesión real: el registro, /auth/yo, las habilidades y las provincias los responde MSW. La sesión real vacía
+// la caché de consultas al salir, así que va dentro de <ProveedorDeConsultas> (como en App.jsx y LoginPage.test.jsx)
 function montar(ruta) {
   const router = createMemoryRouter(rutas, { initialEntries: [ruta] });
   const vista = render(
-    <SesionProvider>
-      <RouterProvider router={router} />
-    </SesionProvider>
+    <ProveedorDeConsultas>
+      <SesionProvider>
+        <RouterProvider router={router} />
+      </SesionProvider>
+    </ProveedorDeConsultas>
   );
   return { router, vista };
 }
