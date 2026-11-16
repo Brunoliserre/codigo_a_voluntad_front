@@ -173,6 +173,12 @@ describe('AccountMenu', () => {
     expect(screen.getByRole('button', { name: 'Cuenta de anadev' })).toHaveTextContent(/Cuenta/);
   });
 
+  test('en la barra el ícono lleva la clase que lo limita al ancho de su columna (texto grande, N-302)', () => {
+    montar({ usuario: colaboradora, variante: 'barra' });
+    const icono = screen.getByText('A').parentElement;
+    expect(icono.className).toMatch(/iconoBarra/);
+  });
+
   test('sin nombre muestra el email', () => {
     montar({ usuario: { ...colaboradora, nombre: undefined } });
     expect(
