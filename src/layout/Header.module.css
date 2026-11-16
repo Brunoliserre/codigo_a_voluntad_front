@@ -101,9 +101,45 @@
   }
 }
 
-/* Celular: la marca un escalón más chica y menos aire entre la marca y «Menú», para que entren en una fila desde
-   360 px (lineamientos 2: «sin sesión, cabecera de una línea con menú»). Antes medía 112 px en dos filas; en una, 60.
-   Si no entran (320 px, texto agrandado), la fila se parte como antes: no hay nowrap ni desborde. */
+/* El interruptor de tema y la cuenta van juntos: si la fila se parte, bajan los dos alineados a la derecha (en la
+   primera fila el margen automático de la marca se lleva el espacio libre; en la segunda manda el flex-end). */
+.conSesion {
+  justify-content: flex-end;
+}
+
+.extremo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+/* Entre 48em y 64em la pastilla compacta (compactoHasta="tableta"), menos aire entre las piezas, la marca un escalón
+   más chica y los enlaces con menos relleno: así destinos, interruptor y cuenta entran en una fila desde 853 px
+   (colaboradora con contador), como antes del interruptor. Con la pastilla grande y el aire de siempre la fila
+   recién entraba desde 930 px. Por debajo de 853 px el interruptor y la cuenta bajan juntos a una segunda fila. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .conSesion {
+    column-gap: var(--esp-2);
+  }
+
+  .conSesion .marca {
+    font-size: var(--escala-4);
+  }
+
+  .conSesion .enlace {
+    padding-inline: var(--esp-3);
+  }
+
+  .conSesion .extremo {
+    gap: var(--esp-1);
+  }
+}
+
+/* Celular: la marca un escalón más chica y menos aire entre la marca, el interruptor y «Menú» (que es solo el ícono,
+   44×44), para que entren en una fila desde 360 px (lineamientos 2: «sin sesión, cabecera de una línea con menú»):
+   60 px de alto. Si no entran (320 px, texto agrandado), la fila se parte en dos (112 px): no hay nowrap ni
+   desborde. */
 @media (max-width: 47.99em) {
   .fila {
     column-gap: var(--esp-2);
@@ -115,15 +151,6 @@
 }
 
 /* ---------- Sin sesión: menú del celular ---------- */
-
-/* Con el interruptor de tema (N-401), la marca en una línea, el interruptor y «Menú» suman 383 px y no entran en una
-   fila hasta 430 px. Por debajo de 30em la marca va en dos líneas: mide 132 px de ancho y 42 de alto (entra en los
-   44 del enlace), así la cabecera sigue de una fila (60 px) desde 360 px. A 320 se parte en dos filas, como antes. */
-@media (max-width: 29.99em) {
-  .marcaPartible .segundaLinea {
-    display: block;
-  }
-}
 
 .menu {
   display: contents;

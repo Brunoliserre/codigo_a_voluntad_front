@@ -284,6 +284,35 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Guardando…' })).toBeInTheDocument();
   });
 
+  test('soloIcono: se ve solo el ícono y el texto queda como nombre accesible', () => {
+    render(
+      <Button
+        variante="plano"
+        tamano="chico"
+        soloIcono
+        icono={<Icon nombre="menu" />}
+        aria-expanded={false}
+      >
+        Menú
+      </Button>
+    );
+
+    const boton = screen.getByRole('button', { name: 'Menú' });
+    expect(boton.querySelector('svg[data-icono="menu"]')).toBeInTheDocument();
+    // El texto sigue en el botón, visualmente oculto (no aria-hidden: es el nombre)
+    const texto = screen.getByText('Menú');
+    expect(texto).toHaveClass('visually-hidden');
+    expect(texto.closest('[aria-hidden]')).toBeNull();
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+    expect(boton).toHaveAttribute('data-variante', 'plano');
+  });
+
+  test('sin soloIcono el texto se ve', () => {
+    render(<Button icono={<Icon nombre="menu" />}>Menú</Button>);
+
+    expect(screen.getByText('Menú')).not.toHaveClass('visually-hidden');
+  });
+
   test('anchoCompleto, className y el resto de las props llegan al botón', () => {
     render(
       <Button anchoCompleto className="extra" data-prueba="x" aria-label="Cerrar aviso">

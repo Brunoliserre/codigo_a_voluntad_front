@@ -86,6 +86,16 @@ export default {
       render: () => <Button variante="peligro">Finalizar proyecto</Button>,
     },
     {
+      nombre: 'Plano',
+      descripcion:
+        'Sin fondo ni contorno; al pasar el puntero cambia el color. Para un botón de solo ícono donde un círculo sobraría (el menú de la cabecera en el celular).',
+      render: () => (
+        <Button variante="plano" tamano="chico" soloIcono icono={<Icon nombre="menu" />}>
+          Menú
+        </Button>
+      ),
+    },
+    {
       nombre: 'Peligro lleno',
       descripcion: 'La confirmación definitiva, dentro del diálogo, al lado de la opción segura.',
       render: () => (
@@ -120,6 +130,21 @@ export default {
           </Button>
           <Button variante="contorno" icono={<Icon nombre="sitio" />} href="/sitio" onClick={sinIr}>
             Ver el sitio
+          </Button>
+        </div>
+      ),
+    },
+    {
+      nombre: 'Solo ícono',
+      descripcion:
+        'Con `soloIcono` se ve solo el ícono (2 px más grande), en un botón redondo de 44×44 (chico) o 48×48 px. El texto sigue siendo el nombre accesible: «Menú» se lee y se anuncia igual. Con la variante plano no lleva fondo ni contorno, como el menú de la cabecera.',
+      render: () => (
+        <div className={styles.fila}>
+          <Button variante="plano" tamano="chico" soloIcono icono={<Icon nombre="menu" />}>
+            Menú
+          </Button>
+          <Button variante="contorno" soloIcono icono={<Icon nombre="mapa" />}>
+            Ver en el mapa
           </Button>
         </div>
       ),

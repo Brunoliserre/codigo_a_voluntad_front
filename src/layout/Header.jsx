@@ -54,9 +54,11 @@ function Destino({ destino, ruta, sinLeer, alElegir }) {
  *   también en la portada y en las páginas de error). En el celular quedan la marca y el interruptor de tema: los
  *   destinos y la cuenta están en la barra inferior (MobileNav).
  * - **Interruptor de tema** (N-401, decisión 60): siempre a la vista, con y sin sesión. Sin sesión va entre la marca
- *   y «Menú» (desde 48em, antes de los enlaces); con sesión, entre los destinos y la cuenta. Sin sesión y por debajo
- *   de 30em la marca se parte en dos líneas («Código a / Voluntad») para que marca, interruptor y «Menú» entren en
- *   una fila desde 360 px.
+ *   y «Menú» (desde 48em, antes de los enlaces). En el celular «Menú» es solo el ícono de tres líneas, sin círculo
+ *   ni fondo, en un área de toque de 44×44 (el texto sigue siendo su nombre accesible), para que marca, interruptor y menú entren en una fila desde
+ *   360 px. Con sesión, el interruptor y la cuenta van juntos al final: entre 48em y 64em la pastilla es la compacta
+ *   y la fila se aprieta un poco, así entra en una fila desde ~853 px como antes del interruptor; si no entra, los
+ *   dos bajan juntos alineados a la derecha.
  *
  * Lee la sesión con useSesion(). Va dentro de un Router.
  *
@@ -91,16 +93,14 @@ export default function Header({ sinLeer, rutaActual }) {
 
   return (
     <header className={styles.cabecera}>
-      <div className={`contenedor ${styles.fila}`}>
-        <Link
-          to="/"
-          className={usuario ? styles.marca : `${styles.marca} ${styles.marcaPartible}`}
-          aria-label="Código a Voluntad, inicio"
-        >
+      <div
+        className={['contenedor', styles.fila, usuario && styles.conSesion]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <Link to="/" className={styles.marca} aria-label="Código a Voluntad, inicio">
           <Logo />
-          <span>
-            Código a <span className={styles.segundaLinea}>Voluntad</span>
-          </span>
+          <span>Código a Voluntad</span>
         </Link>
 
         {usuario ? (
@@ -112,9 +112,11 @@ export default function Header({ sinLeer, rutaActual }) {
                 ))}
               </ul>
             </nav>
-            <InterruptorDeTema />
-            <div className={styles.soloEscritorio}>
-              <AccountMenu />
+            <div className={styles.extremo}>
+              <InterruptorDeTema compactoHasta="tableta" />
+              <div className={styles.soloEscritorio}>
+                <AccountMenu />
+              </div>
             </div>
           </>
         ) : (
@@ -123,8 +125,9 @@ export default function Header({ sinLeer, rutaActual }) {
             <div className={styles.menu} onKeyDown={alTeclear}>
               <Button
                 ref={botonRef}
-                variante="sutil"
+                variante="plano"
                 tamano="chico"
+                soloIcono
                 className={styles.botonMenu}
                 aria-expanded={abierto}
                 aria-controls={idMenu}

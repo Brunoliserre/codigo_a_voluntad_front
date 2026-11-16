@@ -54,6 +54,29 @@ describe('Header', () => {
     expect(boton).toHaveFocus();
   });
 
+  test('sin sesión «Menú» es solo el ícono, sin contorno, y su texto sigue siendo el nombre', () => {
+    montar();
+    const boton = screen.getByRole('button', { name: 'Menú' });
+    expect(boton).toHaveAttribute('data-variante', 'plano');
+    expect(boton.querySelector('svg[data-icono="menu"]')).toBeInTheDocument();
+    expect(within(boton).getByText('Menú')).toHaveClass('visually-hidden');
+  });
+
+  test('la marca va en una sola línea, con y sin sesión', () => {
+    for (const usuario of [null, colaboradora]) {
+      const router = createMemoryRouter([{ path: '*', element: <Header /> }]);
+      const { unmount } = render(
+        <SesionProvider usuario={usuario}>
+          <RouterProvider router={router} />
+        </SesionProvider>
+      );
+      const marca = screen.getByRole('link', { name: 'Código a Voluntad, inicio' });
+      expect(marca.querySelector('span')).toHaveTextContent(/^Código a Voluntad$/);
+      expect(marca.querySelectorAll('span span')).toHaveLength(0);
+      unmount();
+    }
+  });
+
   test('sin sesión ofrece Explorar proyectos, Ingresar y Crear cuenta', () => {
     montar({ ruta: '/ingresar' });
     const nav = screen.getByRole('navigation', { name: 'Principal' });
@@ -112,6 +135,14 @@ describe('Header', () => {
     expect(within(nav).getByRole('link', { name: 'Mensajes, 2 sin leer' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cuenta de anadev' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument();
+  });
+
+  test('con sesión el interruptor y la cuenta van juntos, con la pastilla compacta hasta 64em', () => {
+    montar({ usuario: colaboradora });
+    const interruptor = screen.getByRole('switch', { name: 'Modo oscuro' });
+    const cuenta = screen.getByRole('button', { name: 'Cuenta de anadev' });
+    expect(interruptor).toHaveAttribute('data-compacto-hasta', 'tableta');
+    expect(interruptor.parentElement).toContainElement(cuenta);
   });
 
   test('el interruptor de tema está con y sin sesión (N-401)', () => {

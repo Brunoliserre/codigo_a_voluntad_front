@@ -8,6 +8,7 @@ const VARIANTES = [
   'apoyo',
   'peligro',
   'peligro-lleno',
+  'plano',
 ];
 
 function estaInactivo(valor) {
@@ -22,7 +23,7 @@ function estaInactivo(valor) {
  *
  * Props
  * - `variante`   'principal' | 'secundario' (por defecto) | 'sutil' | 'contorno' | 'apoyo' | 'peligro' |
- *                'peligro-lleno'.
+ *                'peligro-lleno' | 'plano'.
  *                · principal: la acción que la pantalla espera (verde lleno).
  *                · secundario: la alternativa («Cancelar», «Volver al inicio»), relleno neutro.
  *                · sutil: la acción liviana junto a un dato («Ver y postularme»), contorno verde (el «tonal»
@@ -31,9 +32,15 @@ function estaInactivo(valor) {
  *                · apoyo: acento miel o mostaza, solo para el segundo botón de rol de la portada y del registro.
  *                · peligro: lo que abre una confirmación («Finalizar proyecto»), rojo suave.
  *                · peligro-lleno: la confirmación definitiva dentro del diálogo («Sí, eliminar»), rojo lleno.
+ *                · plano: sin fondo, sin borde ni contorno; al pasar el puntero cambia el color. Para un botón de
+ *                  solo ícono en la cabecera (el menú del celular), donde un círculo sobraría.
  * - `tamano`     'normal' (por defecto, 48 px de alto) | 'chico' (44 px, el mínimo; para tarjetas y filas).
  * - `icono`      nodo React que va antes del texto, p. ej. `icono={<Icon nombre="pin" />}`. Es decorativo: el
  *                botón se entiende por su texto.
+ * - `soloIcono`  el botón muestra solo el `icono` (va con él): redondo, de 44×44 (chico) o 48×48 px, sin relleno a
+ *                los lados, con el ícono 2 px más grande que al lado de un texto. El texto sigue siendo el nombre accesible (queda visualmente oculto), así que dice lo
+ *                mismo que diría a la vista («Menú»). Para cuando no entra el texto, como el menú de la cabecera en
+ *                el celular.
  * - `cargando`   la acción está en curso. El botón sigue en su lugar, con el foco y el mismo ancho, no hace nada
  *                al tocarlo y se marca aria-busy y aria-disabled. Va junto con `textoCargando`.
  * - `textoCargando` lo que se ve y se anuncia mientras dura («Enviando postulación…»). Siempre en gerundio y
@@ -60,6 +67,7 @@ export default function Button({
   variante = 'secundario',
   tamano = 'normal',
   icono,
+  soloIcono = false,
   cargando = false,
   textoCargando,
   anchoCompleto = false,
@@ -94,17 +102,20 @@ export default function Button({
     styles.boton,
     cargando && styles.cargando,
     anchoCompleto && styles.completo,
+    soloIcono && styles.soloIcono,
     className,
   ]
     .filter(Boolean)
     .join(' ');
 
-  // Se reservan los dos textos en la misma celda: el botón mide lo mismo ocupado que en reposo.
+  // Se reservan los dos textos en la misma celda: el botón mide lo mismo ocupado que en reposo. Con soloIcono el
+  // texto queda visualmente oculto pero sigue dando el nombre.
+  const oculto = soloIcono ? 'visually-hidden' : undefined;
   const texto =
     textoCargando === undefined ? (
-      <span>{children}</span>
+      <span className={oculto}>{children}</span>
     ) : (
-      <span className={styles.texto}>
+      <span className={[styles.texto, oculto].filter(Boolean).join(' ')}>
         <span className={cargando ? styles.reserva : undefined} aria-hidden={cargando || undefined}>
           {children}
         </span>
