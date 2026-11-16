@@ -110,7 +110,7 @@ flowchart TB
     ORIGEN["La pantalla donde estabas<br/>la ruta de origen"]
   end
   subgraph G_NAV["Navegación siempre a la vista"]
-    NAV_PUB{{"Navegación sin sesión<br/>cabecera con menú"}}
+    NAV_PUB{{"Navegación sin sesión<br/>barra inferior: Explorar · Ingresar · Crear cuenta"}}
     NAV_C{{"Navegación de persona colaboradora<br/>barra inferior: Explorar · Mi actividad · Mensajes · Cuenta"}}
     NAV_O{{"Navegación de colectivo<br/>barra inferior: Mis proyectos · Personas · Cuenta"}}
     SECC_G{{"Secciones de un proyecto<br/>SectionNav de la gestión"}}
@@ -218,7 +218,7 @@ flowchart TB
 
 ### Reglas de navegación que usa el diagrama
 
-1. **Sin sesión:** cabecera con menú (Explorar proyectos, Ingresar y Crear cuenta) y la marca, que lleva a la Portada.
+1. **Sin sesión** (decisión 61 de la maqueta): Explorar proyectos, Ingresar y Crear cuenta, en la barra inferior en el celular y en la cabecera en escritorio, y la marca, que lleva a la Portada.
 2. **Con sesión:** la barra está en todas las pantallas, también en la Portada. En el celular va abajo y en escritorio, arriba.
    - Persona colaboradora: Explorar, Mi actividad, Mensajes y Cuenta.
    - Colectivo: Mis proyectos, Personas y Cuenta. No lleva Mensajes hasta que exista el endpoint de enviados (extra P2).
@@ -343,7 +343,7 @@ Cada paso del recorrido es una flecha continua del diagrama, o sale de un hexág
 | 5   | Crear una cuenta para colaborar | Portada                       | Portada → Registro (paso 1 de 3) → Registro (paso 2 de 3) → Registro (paso 3 de 3) → Mis postulaciones | 4     | 4 (P) | Sí     |
 | 6   | Crear una cuenta de colectivo   | Portada                       | Portada → Registro (paso 1 de 3) → Registro (paso 2 de 3) → Registro (paso 3 de 3) → Mis proyectos     | 4     | 4 (P) | Sí     |
 
-Por el menú «Crear cuenta» se suma el clic de elegir el rol (Elegir rol → Registro): son 5.
+Por «Crear cuenta» de la navegación se suma el clic de elegir el rol (Elegir rol → Registro): son 5.
 
 ### Persona colaboradora
 

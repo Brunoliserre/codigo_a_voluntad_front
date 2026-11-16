@@ -39,13 +39,15 @@ function useFocoAlNavegar(contenidoRef, conSesion) {
 }
 
 /**
- * Marco de todas las páginas (N-106): enlace de salto, cabecera, contenido, pie y, con sesión, la barra inferior del
- * celular. Monta el ToastProvider (los avisos suben arriba de la barra cuando está). Va como `element` del grupo de
- * rutas en src/rutas.jsx y dibuja la página en el <Outlet />.
+ * Marco de todas las páginas (N-106): enlace de salto, cabecera, contenido, pie y la barra inferior del celular, con
+ * y sin sesión (decisión 61). Monta el ToastProvider (los avisos suben arriba de la barra). Va como `element` del
+ * grupo de rutas en src/rutas.jsx y dibuja la página en el <Outlet />.
  *
- * - Lee la sesión con useSesion(): sin sesión, cabecera con menú; con sesión, la cuenta se ve siempre.
- * - Con barra inferior reserva su alto: scroll-padding-bottom en <html> (el foco no queda tapado al tabular) y aire
- *   al final del pie.
+ * - Lee la sesión con useSesion(): sin sesión, la barra lleva Explorar, Ingresar y Crear cuenta; con sesión, los
+ *   destinos del rol y la cuenta, que se ve siempre.
+ * - En el celular reserva el alto de la barra: scroll-padding-bottom en <html> (el foco no queda tapado al tabular),
+ *   aire al final del pie y la variable --reserva-nav-inferior, para que lo que se pega abajo (la barra
+ *   Atrás/Siguiente del Stepper) quede arriba de ella.
  * - Al navegar, el foco va al <h1> de la página nueva (o al <main>) y ScrollRestoration lleva la vista arriba o
  *   al ancla del hash. El <h1> tiene que estar en el primer dibujo de la página, también mientras carga (ver
  *   useFocoAlNavegar). Cada página pone su título de pestaña con useTituloDocumento (src/layout/useTituloDocumento.js).
@@ -63,13 +65,13 @@ export default function Layout({ children, sinLeer, muestra = false, rutaActual 
   const idMuestra = useId();
   useFocoAlNavegar(contenidoRef, Boolean(usuario));
 
-  const conBarra = Boolean(usuario);
+  const conBarra = !muestra;
   const idContenido = muestra ? `contenido-${idMuestra}` : 'contenido';
   const Contenido = muestra ? 'div' : 'main';
 
   const marco = (
     <div
-      className={`${styles.marco} ${conBarra && !muestra ? styles.conBarra : ''}`}
+      className={`${styles.marco} ${conBarra ? styles.conBarra : ''}`}
       data-muestra={muestra || undefined}
     >
       <SkipLink destino={idContenido} muestra={muestra} />
@@ -82,7 +84,7 @@ export default function Layout({ children, sinLeer, muestra = false, rutaActual 
       >
         {children ?? <Outlet />}
       </Contenido>
-      <Footer conBarraInferior={conBarra && !muestra} />
+      <Footer conBarraInferior={conBarra} />
       <MobileNav sinLeer={sinLeer} fija={!muestra} rutaActual={rutaActual} />
     </div>
   );

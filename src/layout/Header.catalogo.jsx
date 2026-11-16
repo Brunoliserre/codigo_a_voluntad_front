@@ -6,12 +6,16 @@ export default {
   titulo: 'Header',
   grupo: 'Componentes',
   descripcion:
-    'Cabecera del sitio. Sin sesión, la marca y un menú; con sesión, los destinos del rol y la cuenta desde 48em (en el celular, solo la marca: el resto está en la barra inferior).',
+    'Cabecera del sitio. En el celular, con y sin sesión, la marca y el interruptor de tema: los destinos ' +
+    'están en la barra inferior (decisión 61). Desde 48em, sin sesión, el interruptor, Explorar proyectos, ' +
+    'Ingresar y Crear cuenta; con sesión, los destinos del rol, el interruptor y la cuenta.',
   variantes: [
     {
       nombre: 'Sin sesión',
       descripcion:
-        'En el celular, «Menú» abre Explorar proyectos, Ingresar y Crear cuenta; Esc lo cierra y el foco vuelve al botón. Desde 48em todo queda a la vista.',
+        'En el celular, la marca y la pastilla de sol y luna en una fila: Explorar, Ingresar y Crear cuenta ' +
+        'van en la barra inferior. Desde 48em, Explorar proyectos, Ingresar y el botón «Crear cuenta» ' +
+        'después de la pastilla.',
       render: () => (
         <SesionProvider usuario={null}>
           <Header rutaActual="/proyectos" />
@@ -20,7 +24,8 @@ export default {
     },
     {
       nombre: 'Persona colaboradora',
-      descripcion: 'Mensajes con 12 sin leer: el número se ve y se lee. Se está en Mensajes.',
+      descripcion:
+        'Mensajes con 12 sin leer: el número se ve y se lee. Se está en Mensajes. El interruptor de tema va entre los destinos y la cuenta; en el celular, al lado de la marca.',
       render: () => (
         <SesionProvider usuario={sesionColaboradora}>
           <Header sinLeer={12} rutaActual="/mensajes" />

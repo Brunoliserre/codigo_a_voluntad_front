@@ -16,12 +16,23 @@
   margin-inline: var(--margen-lateral);
 }
 
-/* Con barra inferior en el celular (decisión 22): al tabular, el navegador deja libre el alto de la barra para que
-   no tape el foco. Desde 48em no hay barra. */
+/* Con barra inferior en el celular (decisiones 22 y 61): al tabular, el navegador deja libre el alto de la barra
+   para que no tape el foco. Desde 48em no hay barra. */
 :global(html):has(.conBarra) {
   scroll-padding-bottom: calc(
     var(--nav-inferior-alto) + env(safe-area-inset-bottom) + var(--esp-4)
   );
+}
+
+/* Lo que tapa la barra en el celular: su alto y su borde superior, más el área segura del sistema, que la barra ya
+   cubre. Lo que se pega abajo (la barra Atrás/Siguiente del Stepper) se apoya en --reserva-nav-inferior; desde 48em
+   queda en el 0px de tokens.css. */
+@media (max-width: 47.99em) {
+  :global(html):has(.conBarra) {
+    --reserva-nav-inferior: calc(
+      var(--nav-inferior-alto) + var(--borde-fino) + env(safe-area-inset-bottom)
+    );
+  }
 }
 
 @media (min-width: 48em) {

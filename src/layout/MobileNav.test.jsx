@@ -23,9 +23,53 @@ function montar({ usuario = null, ruta = '/', sinLeer } = {}) {
 }
 
 describe('MobileNav', () => {
-  test('sin sesión no hay barra', () => {
-    montar();
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  test('sin sesión: Explorar, Ingresar y Crear cuenta, sin Cuenta (decisión 61)', () => {
+    montar({ ruta: '/ingresar' });
+    const barra = screen.getByRole('navigation', { name: 'Principal' });
+
+    expect(
+      within(barra)
+        .getAllByRole('link')
+        .map((a) => a.textContent)
+    ).toEqual(['Explorar', 'Ingresar', 'Crear cuenta']);
+    expect(within(barra).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(barra).getByRole('link', { name: 'Explorar' })).toHaveAttribute(
+      'href',
+      '/proyectos'
+    );
+    expect(within(barra).getByRole('link', { name: 'Ingresar' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(within(barra).getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute(
+      'href',
+      '/registro'
+    );
+    expect(within(barra).getByRole('link', { name: 'Crear cuenta' })).not.toHaveAttribute(
+      'aria-current'
+    );
+  });
+
+  test('sin sesión, en el registro, Crear cuenta queda marcado', () => {
+    montar({ ruta: '/registro' });
+    const barra = screen.getByRole('navigation', { name: 'Principal' });
+    expect(within(barra).getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(within(barra).getByRole('link', { name: 'Ingresar' })).not.toHaveAttribute(
+      'aria-current'
+    );
+    expect(
+      within(barra)
+        .getByRole('link', { name: 'Ingresar' })
+        .querySelector('svg[data-icono="ingresar"]')
+    ).toBeInTheDocument();
+    expect(
+      within(barra)
+        .getByRole('link', { name: 'Crear cuenta' })
+        .querySelector('svg[data-icono="sumarse"]')
+    ).toBeInTheDocument();
   });
 
   test('persona colaboradora: Explorar, Mi actividad, Mensajes y Cuenta, con enlaces reales', () => {

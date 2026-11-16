@@ -2,13 +2,15 @@ import { numero } from '../lib/formato.js';
 import { Rol, rotulo } from '../lib/enums.js';
 
 /**
- * Destinos de la navegación principal por rol (mapa del sitio, reglas 1 a 3; decisión 22 de la maqueta).
- * Los usan la cabecera (escritorio) y la barra inferior (celular): los mismos destinos en los dos lugares.
+ * Destinos de la navegación principal por rol (mapa del sitio, reglas 1 a 3; decisiones 22 y 61 de la maqueta).
+ * Los usan la cabecera (escritorio) y la barra inferior (celular): los mismos destinos en los dos lugares, con y
+ * sin sesión.
  *
- * Cada destino: `{ clave, texto, corto, ruta, seccion, icono, conContador }`
+ * Cada destino: `{ clave, texto, corto, ruta, seccion, icono, conContador, principal }`
  * - `texto`: rótulo en la cabecera. `corto`: rótulo en la barra inferior, donde el lugar es poco.
  * - `ruta`: adónde lleva. `seccion`: prefijo de las rutas que cuentan como «estar ahí» (aria-current).
  * - `conContador`: lleva el contador de no leídos (solo Mensajes de la persona colaboradora).
+ * - `principal`: en la cabecera va como botón principal en vez de enlace (solo Crear cuenta, sin sesión).
  */
 const EXPLORAR = {
   clave: 'explorar',
@@ -61,9 +63,38 @@ const POR_ROL = {
   ],
 };
 
-/** Destinos de la navegación principal. Sin sesión, o con un rol sin pantallas propias, solo Explorar. */
+// Sin sesión (decisión 61): además de Explorar, las dos puertas de entrada, a la vista también en el celular.
+const SIN_SESION = [
+  EXPLORAR,
+  {
+    clave: 'ingresar',
+    texto: 'Ingresar',
+    corto: 'Ingresar',
+    ruta: '/ingresar',
+    icono: 'ingresar',
+  },
+  {
+    clave: 'crear-cuenta',
+    texto: 'Crear cuenta',
+    corto: 'Crear cuenta',
+    ruta: '/registro',
+    seccion: '/registro',
+    icono: 'sumarse',
+    principal: true,
+  },
+];
+
+/** Destinos de la navegación principal del rol. Sin sesión, o con un rol sin pantallas propias, solo Explorar. */
 export function destinosDe(usuario) {
   return (usuario && POR_ROL[usuario.rol]) || [EXPLORAR];
+}
+
+/**
+ * Navegación principal sin sesión (decisión 61): Explorar, Ingresar y Crear cuenta. La misma lista en la cabecera
+ * (desde 48em) y en la barra inferior (celular).
+ */
+export function destinosSinSesion() {
+  return SIN_SESION;
 }
 
 /** Inicio de cada rol (D28): adonde se llega después de ingresar y adonde vuelve un 403. */
