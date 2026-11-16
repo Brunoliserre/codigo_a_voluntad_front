@@ -60,6 +60,14 @@
   color: var(--color-texto);
 }
 
+/* Texto grande (N-302): la píldora del ícono (--nav-indicador-ancho, en rem) crece con el texto y, en la última
+   columna de la barra, se salía del viewport (a 320 y 375 px con el texto al 200 %). Nunca más ancha que su columna;
+   con el texto normal la columna es más ancha que la píldora y no cambia nada. El selector doble gana, en
+   especificidad, a la clase .icono que pasa MobileNav, sin depender del orden de las hojas. */
+.disparadorBarra .iconoBarra {
+  max-width: 100%;
+}
+
 .disparadorBarra[data-state='open'] {
   color: var(--color-texto);
 }

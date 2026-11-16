@@ -86,7 +86,7 @@ export default function AccountMenu({ variante = 'cabecera', clases = {} }) {
       >
         {enBarra ? (
           <>
-            <span className={clases.icono}>
+            <span className={[clases.icono, styles.iconoBarra].filter(Boolean).join(' ')}>
               <Avatar nombre={nombre} chico />
             </span>
             <span aria-hidden="true">Cuenta</span>
