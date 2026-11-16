@@ -24,6 +24,14 @@
   }
 }
 
+/* Texto grande en pantalla angosta (decisión 63): la barra va estática al final de la página y ya no está fija, así
+   que el aviso vuelve al pie de la pantalla. Mismo corte que --reserva-nav-inferior en 0 (Layout.module.css). */
+@media (max-width: 19.99em) {
+  .sobreBarra {
+    bottom: var(--esp-4);
+  }
+}
+
 .toast {
   pointer-events: auto;
   display: flex;

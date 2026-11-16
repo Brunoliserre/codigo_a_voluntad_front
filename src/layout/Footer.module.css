@@ -36,3 +36,11 @@
     padding-bottom: var(--esp-6);
   }
 }
+
+/* Texto grande en pantalla angosta (decisión 63): la barra va estática, después del pie, y no tapa nada; no hay alto
+   que reservar. Es el mismo corte que pone --reserva-nav-inferior en 0 en Layout.module.css. */
+@media (max-width: 19.99em) {
+  .conBarra {
+    padding-bottom: var(--esp-6);
+  }
+}
