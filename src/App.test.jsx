@@ -8,6 +8,7 @@ import { crearQueryClientDePrueba } from './api/queryClient.js';
 import App from './App.jsx';
 import { FRASES } from './lib/errores.js';
 import { Rol } from './lib/enums.js';
+import { entrarComo } from './mocks';
 import { ID } from './mocks/fixtures/ids.js';
 import { usuarios } from './mocks/fixtures/usuarios.js';
 import { rutas } from './rutas.jsx';
@@ -237,6 +238,8 @@ function montarConSalida(ruta, usuarioInicial) {
 describe('foco al navegar desde el menú de cuenta', () => {
   test('«Mi perfil» deja el foco en el h1 «Mi perfil», no en el disparador', async () => {
     const user = userEvent.setup();
+    // Mi perfil pide el contacto de la persona, que es privado: los mocks necesitan la misma sesión
+    entrarComo('colaboradora');
     const router = montar('/proyectos', colaboradora);
     const disparador = within(screen.getByRole('banner')).getByRole('button', {
       name: 'Cuenta de anadev',

@@ -1,12 +1,2 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function MyProfilePage() {
-  return (
-    <PlaceholderPage
-      titulo="Mi perfil"
-      descripcion="Datos, habilidades y contactos de la persona que colabora: se consultan y se editan en esta pantalla."
-      responsable="Tomás"
-      item="ficha de N-114"
-    />
-  );
-}
+// Ruta /perfil (src/rutas.jsx): la pantalla vive en src/pages/mi-cuenta/ (ficha tomas-mi-perfil.md).
+export { default } from './mi-cuenta/MyProfile.jsx';
