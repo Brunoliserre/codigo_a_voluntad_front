@@ -190,8 +190,10 @@ describe('Registro: crear la cuenta', () => {
       await screen.findByRole('heading', { level: 1, name: 'Mis postulaciones' })
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/mi-actividad/postulaciones');
-    // El toast se anuncia por su región viva (role="status"); el texto visible va aria-hidden
-    expect(screen.getByRole('status')).toHaveTextContent('Creaste tu cuenta.');
+    // El toast se anuncia por su región viva (role="status"); el texto visible va aria-hidden. Mis postulaciones
+    // tiene otra región viva, la de su carga, así que se busca la que trae el aviso
+    const regiones = screen.getAllByRole('status');
+    expect(regiones.some((region) => region.textContent.includes('Creaste tu cuenta.'))).toBe(true);
     expect(sessionStorage.length).toBe(0);
   });
 
