@@ -1,0 +1,55 @@
+/* Avance y logros (ficha bruno-logros.md). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código (al navegar o al borrar un logro): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+/* El formulario para corregir un logro vive dentro de su ítem de la línea de hitos: una tarjeta suave. */
+.formularioDeLogro {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  margin-top: var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie-alt);
+}
+
+.campos {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.avisoDePorcentaje {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.notaChica {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

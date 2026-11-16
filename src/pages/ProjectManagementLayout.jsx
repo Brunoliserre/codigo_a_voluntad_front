@@ -1,5 +1,6 @@
 import { Link, Outlet, useParams } from 'react-router-dom';
 import SectionNav from '../layout/SectionNav.jsx';
+import CabeceraDeGestion from './mis-proyectos/CabeceraDeGestion.jsx';
 import styles from './PlaceholderPage.module.css';
 
 /**
@@ -18,6 +19,7 @@ export default function ProjectManagementLayout() {
   ];
   return (
     <>
+      <CabeceraDeGestion />
       <SectionNav etiqueta="Secciones del proyecto" items={secciones} />
       <Outlet />
       <p className={styles.nota}>

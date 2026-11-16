@@ -15,6 +15,9 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *   useAgregarPerfil(id)         POST /proyectos/:id/perfiles               suma un perfil (Perfiles y búsquedas)
  *   useActualizarPerfil(id)      PATCH /proyectos/:id/perfiles/:perfilId    cambia un perfil o su cupo
  *   useQuitarPerfil(id)          DELETE /proyectos/:id/perfiles/:perfilId   quita un perfil que nadie usó
+ *   useAgregarLogro(id)          POST /proyectos/:id/logros                 carga un logro (Avance y logros)
+ *   useActualizarLogro(id)       PATCH /proyectos/:id/logros/:logroId       corrige un logro
+ *   useQuitarLogro(id)           DELETE /proyectos/:id/logros/:logroId      borra un logro
  *
  * Filtros de useProyectos (todos opcionales; los vacíos no se mandan):
  *   q                    texto en el título o la descripción (hasta 100 caracteres)
@@ -135,12 +138,12 @@ export function useActualizarProyecto(id) {
 }
 
 /**
- * Los tres cambios de los perfiles de un proyecto comparten lo mismo: después de cada uno, tenga éxito o no, se invalida
- * todo lo de proyectos (el detalle trae los perfiles y el cupo ocupado; Mis proyectos y Explorar muestran los cupos) y
- * el pedido termina cuando eso ya se volvió a pedir. Ninguno se reintenta (queryClient.js): si se corta la conexión al
- * enviar no se sabe si se guardó.
+ * Los cambios de los perfiles y de los logros de un proyecto comparten lo mismo: después de cada uno, tenga éxito o no,
+ * se invalida todo lo de proyectos (el detalle trae los perfiles, el cupo ocupado, los logros y el avance; Mis proyectos y
+ * Explorar muestran cupos y avance) y el pedido termina cuando eso ya se volvió a pedir. Ninguno se reintenta
+ * (queryClient.js): si se corta la conexión al enviar no se sabe si se guardó.
  */
-function useMutacionDePerfiles(pedir) {
+function useMutacionDelProyecto(pedir) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (variables) => (await pedir(variables)).data,
@@ -156,7 +159,7 @@ const rutaDePerfiles = (proyectoId) => `/proyectos/${encodeURIComponent(proyecto
  * Responde 409 si el proyecto está finalizado (PROYECTO_FINALIZADO).
  */
 export const useAgregarPerfil = (proyectoId) =>
-  useMutacionDePerfiles((perfil) => api.post(rutaDePerfiles(proyectoId), perfil));
+  useMutacionDelProyecto((perfil) => api.post(rutaDePerfiles(proyectoId), perfil));
 
 /**
  * `mutate({ perfilId, cambios })`: cambia un perfil con solo lo que cambió (`cupo: null` quita el límite). Devuelve el
@@ -164,7 +167,7 @@ export const useAgregarPerfil = (proyectoId) =>
  * el proyecto está finalizado, y 404 si el perfil ya no existe.
  */
 export const useActualizarPerfil = (proyectoId) =>
-  useMutacionDePerfiles(({ perfilId, cambios }) =>
+  useMutacionDelProyecto(({ perfilId, cambios }) =>
     api.patch(`${rutaDePerfiles(proyectoId)}/${encodeURIComponent(perfilId)}`, cambios)
   );
 
@@ -173,8 +176,33 @@ export const useActualizarPerfil = (proyectoId) =>
  * (PERFIL_CON_COLABORACIONES), o si el proyecto está finalizado.
  */
 export const useQuitarPerfil = (proyectoId) =>
-  useMutacionDePerfiles((perfilId) =>
+  useMutacionDelProyecto((perfilId) =>
     api.delete(`${rutaDePerfiles(proyectoId)}/${encodeURIComponent(perfilId)}`)
+  );
+
+const rutaDeLogros = (proyectoId) => `/proyectos/${encodeURIComponent(proyectoId)}/logros`;
+
+/**
+ * `mutate(logro)`: carga un logro con `{ descripcion, porcentajeConcrecion (0 a 100), fecha? }`; la fecha va como
+ * fecha y hora ISO con zona, y sin ella se toma la de hoy. Devuelve el logro creado (201). El avance del proyecto pasa
+ * a ser el porcentaje del último logro cargado.
+ */
+export const useAgregarLogro = (proyectoId) =>
+  useMutacionDelProyecto((logro) => api.post(rutaDeLogros(proyectoId), logro));
+
+/**
+ * `mutate({ logroId, cambios })`: corrige un logro con solo lo que cambió. Devuelve el logro ya cambiado (200). Responde
+ * 404 si el logro ya no existe.
+ */
+export const useActualizarLogro = (proyectoId) =>
+  useMutacionDelProyecto(({ logroId, cambios }) =>
+    api.patch(`${rutaDeLogros(proyectoId)}/${encodeURIComponent(logroId)}`, cambios)
+  );
+
+/** `mutate(logroId)`: borra un logro (204). El avance pasa a ser el del logro anterior, o 0 si era el único. */
+export const useQuitarLogro = (proyectoId) =>
+  useMutacionDelProyecto((logroId) =>
+    api.delete(`${rutaDeLogros(proyectoId)}/${encodeURIComponent(logroId)}`)
   );
 
 /** Detalle. Sin `id` (todavía no se leyó de la ruta) queda deshabilitado. */

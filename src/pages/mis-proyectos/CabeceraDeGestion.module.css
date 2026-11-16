@@ -1,0 +1,32 @@
+/* Cabecera de la gestión de un proyecto. Solo tokens. */
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.nombre {
+  margin: 0;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nombre:focus {
+  outline: none;
+}
+
+.rotulo {
+  color: var(--color-texto-suave);
+  font-weight: 400;
+  font-size: var(--texto-chico);
+}
+
+.consecuencias {
+  margin: 0 0 var(--esp-3);
+  padding-left: var(--esp-5);
+}
