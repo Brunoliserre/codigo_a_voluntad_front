@@ -133,7 +133,7 @@ Usar un patrón conocido aplica la heurística 2 de Nielsen (relación entre el 
 
 ### Evidencia
 
-- El código nombra el patrón en los comentarios de cabecera: «catálogo con filtros» en `src/pages/explorar/ExploreProjects.jsx:48`, «portada de tienda» en `src/pages/inicio/Landing.jsx:11`, «ficha de producto» en `src/pages/proyecto/ProjectView.jsx:443`, y el perfil como «variante» en `src/pages/proyecto/ProfileCard.jsx:15`. Las demás pantallas lo nombran en la tabla de los lineamientos y en las fichas de flujo de `docs/ux/flujos/`, no en el código: esa comprobación es documental.
+- El código nombra el patrón en los comentarios de cabecera: «catálogo con filtros» en `src/pages/explorar/ExploreProjects.jsx:49`, «portada de tienda» en `src/pages/inicio/Landing.jsx:11`, «ficha de producto» en `src/pages/proyecto/ProjectView.jsx:443`, y el perfil como «variante» en `src/pages/proyecto/ProfileCard.jsx:15`. Las demás pantallas lo nombran en la tabla de los lineamientos y en las fichas de flujo de `docs/ux/flujos/`, no en el código: esa comprobación es documental.
 - Test `src/pages/postular/ConfirmApplication.test.jsx:51`: la confirmación resume el perfil y dice qué se comparte y cuándo.
 - Test `src/components/Button/Button.test.jsx:106`: un botón inactivo con `aria-disabled` sigue alcanzable con Tab y explica por qué.
 - **No se midió** si los textos realmente guían: no hubo prueba con personas (ver «Lo que quedó sin cubrir»).
@@ -180,7 +180,7 @@ Es la heurística 1 de Nielsen, visibilidad del estado del sistema: la persona s
 - **Página de proyecto:** en escritorio todo a la vista; en el celular, una sección por vez.
 - **Pestañas de la gestión en una fila con scroll horizontal**, nunca apiladas.
 - **Con el texto muy grande** (por debajo de 20em de ancho, a lo que solo se llega con el texto agrandado o con zoom), la barra inferior deja de estar fija y pasa al final de la página (`src/layout/MobileNav.module.css:24-26`, token `--medida-quiebre-texto-grande` en `src/styles/tokens.css:281`). El pie y los avisos tampoco reservan lugar para esa barra en ese caso. El costo: con el texto muy grande, la navegación no siempre queda a la vista.
-- **Los chips de filtro se parten en líneas desde 30em** en vez de deslizarse de costado (`src/components/FilterChip/FilterBar.module.css:39`). Al enfocar un chip con el teclado, la fila lo trae entero a la vista (`src/components/FilterChip/FilterBar.jsx:58`); la fila solo se desliza con el foco de teclado, no con el clic.
+- **Los chips de filtro se parten en líneas desde 30em** en vez de deslizarse de costado (`src/components/FilterChip/FilterBar.module.css:39`). Al enfocar un chip con el teclado, la fila lo trae entero a la vista (`src/components/FilterChip/FilterBar.jsx:69`); la fila solo se desliza con el foco de teclado, no con el clic.
 
 ### Por qué
 
