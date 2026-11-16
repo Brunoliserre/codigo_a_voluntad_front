@@ -528,4 +528,62 @@ describe('FilterBar', () => {
       'data-solo-escritorio'
     );
   });
+  describe('con la fila que se desliza', () => {
+    afterEach(() => {
+      delete Element.prototype.scrollIntoView;
+    });
+
+    function conBarra() {
+      render(
+        <FilterBar>
+          <FilterChip etiqueta="Habilidades" opciones={HABILIDADES} modo="desplegable" />
+          <FilterChip etiqueta="Estado" opciones={HABILIDADES} modo="desplegable" />
+          <label>
+            <input type="checkbox" />
+            Solo los que reciben postulaciones
+          </label>
+        </FilterBar>
+      );
+    }
+
+    test('al llegar con Tab, cada control se trae a la vista entero', async () => {
+      const user = userEvent.setup();
+      const traer = vi.fn(function traer() {});
+      Element.prototype.scrollIntoView = traer;
+      conBarra();
+
+      await user.tab();
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Estado' })).toHaveFocus();
+      expect(traer.mock.contexts.at(-1)).toBe(screen.getByRole('button', { name: 'Estado' }));
+      expect(traer).toHaveBeenLastCalledWith({ block: 'nearest', inline: 'nearest' });
+    });
+
+    test('la casilla se trae con su etiqueta, no solo el cuadrito', async () => {
+      const user = userEvent.setup();
+      const traer = vi.fn(function traer() {});
+      Element.prototype.scrollIntoView = traer;
+      conBarra();
+
+      await user.tab();
+      await user.tab();
+      await user.tab();
+      const casilla = screen.getByRole('checkbox');
+      expect(casilla).toHaveFocus();
+      expect(traer.mock.contexts.at(-1)).toBe(casilla.closest('label'));
+    });
+
+    test('el foco dentro del desplegable no mueve la fila', async () => {
+      const user = userEvent.setup();
+      const traer = vi.fn(function traer() {});
+      Element.prototype.scrollIntoView = traer;
+      conBarra();
+
+      await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+      expect(await screen.findByRole('checkbox', { name: /React/ })).toHaveFocus();
+      expect(
+        traer.mock.contexts.every((c) => c.closest('[role="group"][aria-label="Filtros"]'))
+      ).toBe(true);
+    });
+  });
 });
