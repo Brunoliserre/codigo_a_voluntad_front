@@ -76,7 +76,7 @@ function armarInforme(tema, problemas) {
   );
 }
 
-describe('Catálogo: reglas de UI (N-110)', () => {
+describe('Catálogo: reglas de UI', () => {
   let ids = [];
   // axe-core se lee del disco una sola vez. cy.injectAxe() lo relee en cada entrada (unas 60 veces por corrida)
   // y en el CI alguna de esas lecturas llegó a pasar los 10 s del timeout y cortaba el chequeo.

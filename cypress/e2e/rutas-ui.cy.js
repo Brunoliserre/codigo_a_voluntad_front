@@ -26,6 +26,8 @@
  * La base de datos es compartida: este spec NO escribe. Cada it() instala un guardia que corta cualquier POST, PUT,
  * PATCH o DELETE del navegador a /api (salvo login y logout) y lo anota como problema; la pantalla se abre pero no se
  * confirma nada. La sesión se inicia con cy.request (POST /api/auth/login).
+ * Las rutas sin cuenta se miden sin sesión: se borran las cookies y se exige que GET /api/auth/yo dé 401.
+ * El RESUMEN anota la fuente raíz medida (16px con el texto normal, 32px con texto-200.config.js) y el navegador.
  *
  * NO va al CI: necesita el backend con la seed de demo y el job ui del CI no lo tiene (por eso no está en .github/).
  *
@@ -67,14 +69,13 @@ const datos = {};
  */
 const RUTAS = [
   // ---------- Sin sesión ----------
-  { id: 'inicio', ruta: '/', path: () => '/', duenio: 'Nico' },
-  { id: 'explorar', ruta: '/proyectos', path: () => '/proyectos', duenio: 'Nico' },
+  { id: 'inicio', ruta: '/', path: () => '/' },
+  { id: 'explorar', ruta: '/proyectos', path: () => '/proyectos' },
   {
     id: 'explorar-error-de-red',
     ruta: '/proyectos',
     variante: 'error de red',
     path: () => '/proyectos',
-    duenio: 'Nico',
     preparar: () => cy.intercept('GET', /\/api\/proyectos(\?.*)?$/, { forceNetworkError: true }),
   },
   {
@@ -82,28 +83,24 @@ const RUTAS = [
     ruta: '/proyectos/:id',
     variante: 'activo, sin sesión',
     path: (d) => `/proyectos/${d.activo.id}`,
-    duenio: 'Nico',
   },
   {
     id: 'proyecto-finalizado',
     ruta: '/proyectos/:id',
     variante: 'finalizado, sin sesión',
     path: (d) => `/proyectos/${d.finalizado.id}`,
-    duenio: 'Nico',
   },
   {
     id: 'proyecto-no-existe',
     ruta: '/proyectos/:id',
     variante: 'no existe',
     path: () => `/proyectos/${ID_INEXISTENTE}`,
-    duenio: 'Nico',
   },
-  { id: 'ingresar', ruta: '/ingresar', path: () => '/ingresar', duenio: 'Tomás' },
+  { id: 'ingresar', ruta: '/ingresar', path: () => '/ingresar' },
   {
     id: 'registro',
     ruta: '/registro',
     path: () => '/registro',
-    duenio: 'Tomás',
     provisoria: true,
   },
   {
@@ -111,7 +108,6 @@ const RUTAS = [
     ruta: '/registro/:rol',
     variante: 'colaboradora',
     path: () => '/registro/colaboradora',
-    duenio: 'Tomás',
     provisoria: true,
   },
   {
@@ -119,16 +115,14 @@ const RUTAS = [
     ruta: '/registro/:rol',
     variante: 'colectivo',
     path: () => '/registro/colectivo',
-    duenio: 'Tomás',
     provisoria: true,
   },
-  { id: 'sesion-vencida', ruta: '/sesion-vencida', path: () => '/sesion-vencida', duenio: 'Nico' },
+  { id: 'sesion-vencida', ruta: '/sesion-vencida', path: () => '/sesion-vencida' },
   {
     id: '404',
     ruta: '* (404)',
     variante: 'sin sesión',
     path: () => '/esta-pagina-no-existe',
-    duenio: 'Nico',
   },
 
   // ---------- Persona colaboradora ----------
@@ -138,7 +132,6 @@ const RUTAS = [
     variante: 'con sesión de colaboradora',
     path: () => '/',
     cuenta: 'colaboradora',
-    duenio: 'Nico',
   },
   {
     id: 'proyecto-colaboradora',
@@ -146,7 +139,6 @@ const RUTAS = [
     variante: 'activo, colaboradora',
     path: (d) => `/proyectos/${d.activo.id}`,
     cuenta: 'colaboradora',
-    duenio: 'Nico',
   },
   {
     id: '404-colaboradora',
@@ -154,21 +146,18 @@ const RUTAS = [
     variante: 'con sesión de colaboradora',
     path: () => '/esta-pagina-no-existe',
     cuenta: 'colaboradora',
-    duenio: 'Nico',
   },
   {
     id: 'mis-postulaciones',
     ruta: '/mi-actividad/postulaciones',
     path: () => '/mi-actividad/postulaciones',
     cuenta: 'colaboradora',
-    duenio: 'Nico',
   },
   {
     id: 'mis-colaboraciones',
     ruta: '/mi-actividad/colaboraciones',
     path: () => '/mi-actividad/colaboraciones',
     cuenta: 'colaboradora',
-    duenio: 'Tomás',
     provisoria: true,
   },
   {
@@ -177,7 +166,6 @@ const RUTAS = [
     variante: 'con mensajes',
     path: () => '/mensajes',
     cuenta: 'conMensajes',
-    duenio: 'Nico',
   },
   {
     id: 'mensajes-vacia',
@@ -185,14 +173,12 @@ const RUTAS = [
     variante: 'sin mensajes',
     path: () => '/mensajes',
     cuenta: 'colaboradora',
-    duenio: 'Nico',
   },
   {
     id: 'perfil',
     ruta: '/perfil',
     path: () => '/perfil',
     cuenta: 'colaboradora',
-    duenio: 'Tomás',
     provisoria: true,
   },
   {
@@ -201,7 +187,6 @@ const RUTAS = [
     variante: 'formulario',
     path: (d) => `/proyectos/${d.postularLibre.proyectoId}/postular/${d.postularLibre.perfilId}`,
     cuenta: 'conMensajes',
-    duenio: 'Nico',
   },
   {
     id: 'postular-ya-postulada',
@@ -209,7 +194,6 @@ const RUTAS = [
     variante: 'ya postulada',
     path: (d) => `/proyectos/${d.postularYa.proyectoId}/postular/${d.postularYa.perfilId}`,
     cuenta: 'colaboradora',
-    duenio: 'Nico',
   },
   {
     id: 'postular-cerrado',
@@ -217,7 +201,6 @@ const RUTAS = [
     variante: 'proyecto finalizado',
     path: (d) => `/proyectos/${d.finalizado.id}/postular/${d.finalizado.perfiles[0].id}`,
     cuenta: 'conMensajes',
-    duenio: 'Nico',
   },
   {
     id: 'sin-permiso-colaboradora',
@@ -225,7 +208,6 @@ const RUTAS = [
     variante: 'sin permiso (colaboradora)',
     path: () => '/mis-proyectos',
     cuenta: 'colaboradora',
-    duenio: 'Nico',
   },
 
   // ---------- Colectivo ----------
@@ -235,7 +217,6 @@ const RUTAS = [
     variante: 'con sesión de colectivo',
     path: () => '/',
     cuenta: 'colectivo',
-    duenio: 'Nico',
   },
   {
     id: 'proyecto-colectivo',
@@ -243,28 +224,24 @@ const RUTAS = [
     variante: 'propio, colectivo',
     path: (d) => `/proyectos/${d.propioActivo.id}`,
     cuenta: 'colectivo',
-    duenio: 'Nico',
   },
   {
     id: 'mis-proyectos',
     ruta: '/mis-proyectos',
     path: () => '/mis-proyectos',
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'proyecto-nuevo',
     ruta: '/mis-proyectos/nuevo',
     path: () => '/mis-proyectos/nuevo',
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'postulaciones-recibidas',
     ruta: '/mis-proyectos/:id/postulaciones',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/postulaciones`,
     cuenta: 'colectivo',
-    duenio: 'Tomás',
     provisoria: true,
   },
   {
@@ -273,14 +250,12 @@ const RUTAS = [
     variante: 'activo',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/perfiles`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'equipo',
     ruta: '/mis-proyectos/:id/equipo',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/equipo`,
     cuenta: 'colectivo',
-    duenio: 'Tomás',
     provisoria: true,
   },
   {
@@ -289,7 +264,6 @@ const RUTAS = [
     variante: 'activo',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/avance`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'editar',
@@ -297,7 +271,6 @@ const RUTAS = [
     variante: 'activo',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/editar`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'perfiles-finalizado',
@@ -305,7 +278,6 @@ const RUTAS = [
     variante: 'finalizado',
     path: (d) => `/mis-proyectos/${d.propioFinalizado.id}/perfiles`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'avance-finalizado',
@@ -313,7 +285,6 @@ const RUTAS = [
     variante: 'finalizado',
     path: (d) => `/mis-proyectos/${d.propioFinalizado.id}/avance`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'editar-finalizado',
@@ -321,35 +292,30 @@ const RUTAS = [
     variante: 'finalizado',
     path: (d) => `/mis-proyectos/${d.propioFinalizado.id}/editar`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'colaboradoras',
     ruta: '/colaboradoras',
     path: () => '/colaboradoras',
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'colaboradora',
     ruta: '/colaboradoras/:id',
     path: (d) => `/colaboradoras/${d.colaboradoraId}`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'colaboradora-mensaje',
     ruta: '/colaboradoras/:id/mensaje',
     path: (d) => `/colaboradoras/${d.colaboradoraId}/mensaje`,
     cuenta: 'colectivo',
-    duenio: 'Bruno',
   },
   {
     id: 'organizacion',
     ruta: '/organizacion',
     path: () => '/organizacion',
     cuenta: 'colectivo',
-    duenio: 'Tomás',
     provisoria: true,
   },
   {
@@ -358,7 +324,6 @@ const RUTAS = [
     variante: 'sin permiso (colectivo)',
     path: () => '/mensajes',
     cuenta: 'colectivo',
-    duenio: 'Nico',
   },
 
   // ---------- Administración ----------
@@ -367,7 +332,6 @@ const RUTAS = [
     ruta: '/admin',
     path: () => '/admin',
     cuenta: 'admin',
-    duenio: 'provisoria',
     provisoria: true,
   },
   {
@@ -376,13 +340,12 @@ const RUTAS = [
     variante: 'sin permiso (administración)',
     path: () => '/mis-proyectos',
     cuenta: 'admin',
-    duenio: 'Nico',
   },
 ];
 
-const duenioDe = (r) =>
-  r.duenio === 'provisoria' ? 'provisoria' : `${r.duenio}${r.provisoria ? ', provisoria' : ''}`;
 const nombreDe = (r) => `${r.ruta}${r.variante ? ` (${r.variante})` : ''}`;
+/** Marca de las pantallas que todavía son un PlaceholderPage; va en los informes en lugar de cualquier dato de autoría. */
+const marcaDe = (r) => (r.provisoria ? ' [pantalla en construcción]' : '');
 
 // Los errores de JavaScript de la página no cortan el chequeo: se anotan como problema de la ruta que los tiró.
 let erroresDePagina = [];
@@ -399,6 +362,13 @@ const resultados = [];
 let combinacionesMedidas = 0;
 const combinacionesConProblemas = new Set();
 
+// Fuente raíz medida en cada página (getComputedStyle(document.documentElement).fontSize): 16px con el texto normal y
+// 32px con cypress/texto-200.config.js. Así cada log dice con qué tamaño de texto corrió.
+const fuentesRaiz = new Set();
+let fuenteRaizDeEstaRuta = '';
+const navegador = () =>
+  `${Cypress.browser.displayName} ${Cypress.browser.version}${Cypress.browser.isHeadless ? ' (sin ventana)' : ''}`;
+
 /** Agrupa los problemas de una ruta y junta los anchos de los que se repiten, para un informe corto. */
 function armarInforme(ruta, tema, problemas) {
   const grupos = new Map();
@@ -412,7 +382,7 @@ function armarInforme(ruta, tema, problemas) {
     const donde = problema.anchos.length ? `${problema.anchos.join(', ')} px` : 'al cargar';
     return `  - [${tema} · ${donde}] ${problema.regla}: ${problema.detalle}`;
   });
-  return `${nombreDe(ruta)} [${duenioDe(ruta)}] en tema ${tema}: ${problemas.length} problema${problemas.length === 1 ? '' : 's'}\n${lineas.join('\n')}`;
+  return `${nombreDe(ruta)}${marcaDe(ruta)} en tema ${tema} (fuente raíz ${fuenteRaizDeEstaRuta || 'sin medir'}): ${problemas.length} problema${problemas.length === 1 ? '' : 's'}\n${lineas.join('\n')}`;
 }
 
 /** Resumen ruta × regla de toda la corrida. */
@@ -445,17 +415,17 @@ function armarResumen() {
         const que = [...detalles].filter(Boolean).join(', ');
         return `${c}${que ? ` (${que})` : ''} en ${combinaciones.size} comb.`;
       });
-    lineas.push(`${nombreDe(ruta)} [${duenioDe(ruta)}]: ${partes.join(' | ')}`);
+    lineas.push(`${nombreDe(ruta)}${marcaDe(ruta)}: ${partes.join(' | ')}`);
   }
-  const limpias = RUTAS.filter((r) => !porRuta.has(r.id)).map(
-    (r) => `${nombreDe(r)} [${duenioDe(r)}]`
-  );
+  const limpias = RUTAS.filter((r) => !porRuta.has(r.id)).map((r) => `${nombreDe(r)}${marcaDe(r)}`);
   if (combinacionesMedidas === 0)
     return 'RESUMEN rutas-ui: no se llegó a medir nada (mirar el primer error).';
   return [
     `RESUMEN rutas-ui: ${RUTAS.length} rutas x ${ANCHOS.length} anchos x ${TEMAS.length} temas = ` +
       `${RUTAS.length * ANCHOS.length * TEMAS.length} combinaciones; medidas ${combinacionesMedidas}, ` +
       `con problemas ${combinacionesConProblemas.size}.`,
+    `Fuente raíz medida en la página: ${[...fuentesRaiz].sort().join(' y ') || 'sin medir'} ` +
+      `(16px = texto normal, 32px = texto al 200 %). Navegador: ${navegador()}.`,
     `Rutas con problemas (${porRuta.size}):`,
     ...lineas.map((l) => `  ${l}`),
     `Rutas sin problemas (${limpias.length}):`,
@@ -484,6 +454,22 @@ function iniciarSesion(clave) {
   );
 }
 
+/**
+ * Garantiza que la ruta se mide sin sesión. before() inicia sesión con cy.request y esa cookie sobrevive hasta el primer
+ * it() (testIsolation solo limpia antes de cada test, no antes del before), así que se borra a mano y se comprueba que
+ * el backend ya no reconoce a nadie: si GET /api/auth/yo no da 401, el test falla.
+ */
+function visitarSinSesion() {
+  cy.clearAllCookies();
+  cy.request({ url: '/api/auth/yo', failOnStatusCode: false })
+    .its('status')
+    .then((estado) => {
+      expect(estado, 'GET /api/auth/yo antes de medir una ruta sin cuenta (debe dar 401)').to.eq(
+        401
+      );
+    });
+}
+
 /** Corta toda escritura del navegador a /api (la base es compartida), salvo login y logout. */
 function instalarGuardiaDeEscritura() {
   cy.intercept({ url: '**/api/**', method: /^(POST|PUT|PATCH|DELETE)$/ }, (req) => {
@@ -504,7 +490,7 @@ function entrar(clave) {
     .then(({ body }) => body);
 }
 
-describe('Todas las rutas: reglas de UI (N-302)', () => {
+describe('Todas las rutas: reglas de UI', () => {
   // axe-core se lee del disco una sola vez (ver el spec del catálogo).
   let fuenteAxe = '';
 
@@ -574,6 +560,9 @@ describe('Todas las rutas: reglas de UI (N-302)', () => {
       datos.colaboradoraId = body.resultados[0]?.id;
       expect(datos.colaboradoraId, 'una persona colaboradora en la seed').to.exist;
     });
+
+    // Las sesiones de arriba no tienen que llegar al primer it().
+    cy.clearAllCookies();
   });
 
   after(() => {
@@ -593,15 +582,19 @@ describe('Todas las rutas: reglas de UI (N-302)', () => {
         const path = ruta.path(datos);
 
         if (ruta.cuenta) iniciarSesion(ruta.cuenta);
+        else visitarSinSesion();
         instalarGuardiaDeEscritura();
         ruta.preparar?.();
         emularPreferencias(tema.valor, 'reduce');
 
         erroresDePagina = [];
         escriturasCortadas = [];
+        fuenteRaizDeEstaRuta = '';
         cy.visit(path);
         cy.window({ log: false }).then((win) =>
           esperarPagina(win).then((estado) => {
+            fuenteRaizDeEstaRuta = win.getComputedStyle(win.document.documentElement).fontSize;
+            fuentesRaiz.add(fuenteRaizDeEstaRuta);
             titulo = win.document.querySelector('main h1')?.textContent.trim() ?? '';
             if (estado === 'sin-main') {
               anotar(null, [
@@ -700,7 +693,8 @@ describe('Todas las rutas: reglas de UI (N-302)', () => {
             cy.task(
               'informe',
               `OK ${nombreDe(ruta)} · tema ${tema.nombre} · h1 «${titulo}»: ${ANCHOS.length} anchos ` +
-                `(${ANCHOS.map(({ ancho: a }) => a).join(', ')} px) sin problemas.`,
+                `(${ANCHOS.map(({ ancho: a }) => a).join(', ')} px) sin problemas. ` +
+                `Fuente raíz ${fuenteRaizDeEstaRuta}.`,
               { log: false }
             );
             return;
