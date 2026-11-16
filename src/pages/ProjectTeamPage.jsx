@@ -1,12 +1,3 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function ProjectTeamPage() {
-  return (
-    <PlaceholderPage
-      titulo="Equipo y contactos"
-      descripcion="Quiénes forman el equipo y sus contactos. Se puede desasociar a una persona, con confirmación."
-      responsable="Tomás"
-      item="ficha de N-114"
-    />
-  );
-}
+// Ruta /mis-proyectos/:id/equipo (src/rutas.jsx): la pantalla vive en src/pages/mis-proyectos/equipo/
+// (ficha tomas-equipo-y-bajas.md).
+export { default } from './mis-proyectos/equipo/ProjectTeam.jsx';

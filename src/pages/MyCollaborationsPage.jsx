@@ -1,12 +1,3 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function MyCollaborationsPage() {
-  return (
-    <PlaceholderPage
-      titulo="Mis colaboraciones"
-      descripcion="Los proyectos donde la persona colabora. Se puede dar de baja, con confirmación."
-      responsable="Tomás"
-      item="N-205, ficha de N-114"
-    />
-  );
-}
+// Ruta /mi-actividad/colaboraciones (src/rutas.jsx): la pantalla vive en src/pages/mi-actividad/colaboraciones/
+// (ficha tomas-equipo-y-bajas.md).
+export { default } from './mi-actividad/colaboraciones/MyCollaborations.jsx';
