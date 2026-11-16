@@ -36,6 +36,11 @@ export const claves = Object.freeze({
     listados: () => ['colaboradoras', 'listado'],
     listado: (consulta = {}) => ['colaboradoras', 'listado', consulta],
     detalle: (id) => ['colaboradoras', 'detalle', id],
+    contacto: (id) => ['colaboradoras', 'contacto', id],
+  }),
+  colectivos: Object.freeze({
+    todo: () => ['colectivos'],
+    detalle: (id) => ['colectivos', 'detalle', id],
   }),
   postulaciones: Object.freeze({
     todo: () => ['postulaciones'],
@@ -50,6 +55,7 @@ export const claves = Object.freeze({
   catalogos: Object.freeze({
     habilidades: () => ['catalogos', 'habilidades'],
     provincias: () => ['catalogos', 'provincias'],
+    localidades: (provinciaId) => ['catalogos', 'localidades', provinciaId],
   }),
   mensajes: Object.freeze({
     todo: () => ['mensajes'],
