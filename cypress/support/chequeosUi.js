@@ -1,5 +1,5 @@
 /**
- * Chequeos de UI sobre /catalogo (N-110, D27). Cada función recibe la `window` de la página bajo prueba, mide el DOM
+ * Chequeos de UI sobre /catalogo (N-110, D27) y sobre todas las rutas (N-302). Cada función recibe la `window` de la página bajo prueba, mide el DOM
  * real y devuelve una lista de problemas { regla, detalle }; no lanza nada, para que el spec junte todos los problemas
  * de una entrada antes de fallar. No usa globals del runner: todo sale de `win`.
  */
@@ -206,6 +206,38 @@ export function esperarHasta(condicion, limite = 15000, paso = 100) {
       if (condicion()) resolver(true);
       else if (Date.now() - inicio >= limite) resolver(false);
       else setTimeout(revisar, paso);
+    };
+    revisar();
+  });
+}
+
+/**
+ * Espera a que una página de la app (dentro del Layout) termine de dibujarse: hay un <main>, tiene su <h1>, no queda
+ * ninguna región con aria-busy="true" y el contenido del <main> no cambia durante `quieto` ms. Devuelve cómo terminó:
+ * 'lista', 'sin-main', 'sin-h1' (hay <main> pero nunca apareció el <h1>) o 'cargando' (el <h1> está pero una región
+ * seguía ocupada al llegar al límite). En los tres últimos casos la página igual se puede medir.
+ */
+export function esperarPagina(win, limite = 15000, quieto = 500, paso = 100) {
+  return new Promise((resolver) => {
+    const inicio = Date.now();
+    let huella = '';
+    let desde = Date.now();
+    const revisar = () => {
+      const main = win.document.querySelector('main');
+      const hayH1 = Boolean(main?.querySelector('h1'));
+      const ocupada = Boolean(win.document.querySelector('[aria-busy="true"]'));
+      const actual = main ? `${main.innerHTML.length}|${main.querySelectorAll('*').length}` : '';
+      if (actual !== huella) {
+        huella = actual;
+        desde = Date.now();
+      }
+      if (hayH1 && !ocupada && Date.now() - desde >= quieto) {
+        resolver('lista');
+      } else if (Date.now() - inicio >= limite) {
+        resolver(!main ? 'sin-main' : !hayH1 ? 'sin-h1' : 'cargando');
+      } else {
+        setTimeout(revisar, paso);
+      }
     };
     revisar();
   });

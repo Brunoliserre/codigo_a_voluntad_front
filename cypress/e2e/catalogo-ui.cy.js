@@ -39,24 +39,10 @@ import {
   medirDesborde,
   ocultarBarrasDeScroll,
 } from '../support/chequeosUi.js';
-
-const ANCHOS = [
-  { ancho: 320, alto: 700 },
-  { ancho: 375, alto: 812 },
-  { ancho: 768, alto: 1024 },
-  { ancho: 1280, alto: 800 },
-  { ancho: 1920, alto: 1080 },
-];
-
-const TEMAS = [
-  { nombre: 'claro', valor: 'light' },
-  { nombre: 'oscuro', valor: 'dark' },
-];
+import { ANCHOS, emularPreferencias, IMPACTOS_QUE_FALLAN, TEMAS } from '../support/emulacion.js';
 
 // true: visita de nuevo la entrada en cada ancho (unas 5 veces más cargas, más lento).
 const RECARGAR_POR_ANCHO = false;
-
-const IMPACTOS_QUE_FALLAN = ['serious', 'critical'];
 
 // Los errores de JavaScript de la página no cortan el chequeo: se anotan como problema de la entrada que los tiró.
 let erroresDePagina = [];
@@ -64,26 +50,6 @@ Cypress.on('uncaught:exception', (error) => {
   if (!/ResizeObserver loop/.test(error.message)) erroresDePagina.push(error.message);
   return false;
 });
-
-/** Emula (o, con '', suelta) el tema y el movimiento del navegador. Solo Chromium. */
-function emularPreferencias(esquema, movimiento) {
-  return cy.wrap(null, { log: false }).then(() =>
-    Cypress.automation('remote:debugger:protocol', {
-      command: 'Emulation.setEmulatedMedia',
-      params: {
-        features: [
-          { name: 'prefers-color-scheme', value: esquema },
-          { name: 'prefers-reduced-motion', value: movimiento },
-        ],
-      },
-    }).catch((error) => {
-      throw new Error(
-        `No se pudo emular el tema con el protocolo de depuración de Chrome (${error.message}). ` +
-          'Este chequeo necesita un navegador Chromium: Electron, Chrome o Edge.'
-      );
-    })
-  );
-}
 
 /** Agrupa los problemas por entrada y junta los anchos de los que se repiten, para un informe corto. */
 function armarInforme(tema, problemas) {
