@@ -8,8 +8,18 @@ export default {
   titulo: 'MobileNav',
   grupo: 'Componentes',
   descripcion:
-    'Barra inferior con sesión en el celular (decisión 22): los destinos del rol y «Cuenta». El destino actual lleva aria-current, píldora detrás del ícono y negrita.',
+    'Barra inferior del celular (decisiones 22 y 61): sin sesión, Explorar, Ingresar y Crear cuenta; con sesión, los destinos del rol y «Cuenta». El destino actual lleva aria-current, píldora detrás del ícono y negrita.',
   variantes: [
+    {
+      nombre: 'Sin sesión',
+      descripcion:
+        'Explorar, Ingresar y Crear cuenta, sin «Cuenta»: «Ingresar» queda a la vista (decisión 61). Se está en Ingresar.',
+      render: () => (
+        <SesionProvider usuario={null}>
+          <MobileNav fija={false} rutaActual="/ingresar" />
+        </SesionProvider>
+      ),
+    },
     {
       nombre: 'Persona colaboradora',
       descripcion:

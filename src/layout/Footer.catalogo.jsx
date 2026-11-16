@@ -15,7 +15,7 @@ export default {
     {
       nombre: 'Con barra inferior',
       descripcion:
-        'Con sesión, en el celular, el pie deja abajo el alto de la barra para que no tape su final.',
+        'En el celular, con y sin sesión, el pie deja abajo el alto de la barra para que no tape su final.',
       render: () => <Footer conBarraInferior />,
     },
   ],

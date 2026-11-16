@@ -148,7 +148,8 @@ describe('navegación', () => {
     const user = userEvent.setup();
     const router = montar('/proyectos');
 
-    await user.click(screen.getByRole('link', { name: 'Ingresar' }));
+    // Sin sesión «Ingresar» está en la cabecera y en la barra inferior (decisión 61): va el de la cabecera.
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Ingresar' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Ingresar' })).toBeInTheDocument();
 
     await act(() => router.navigate(-1));

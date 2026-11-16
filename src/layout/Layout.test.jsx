@@ -71,10 +71,19 @@ describe('Layout', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Código a Voluntad');
   });
 
-  test('sin sesión no hay barra inferior ni menú de cuenta', () => {
+  test('sin sesión también hay barra inferior, sin menú de cuenta (decisión 61)', () => {
     montar();
-    expect(screen.getAllByRole('navigation', { name: 'Principal' })).toHaveLength(1);
+    const cabecera = screen.getByRole('banner');
+    const navegaciones = screen.getAllByRole('navigation', { name: 'Principal' });
+    expect(navegaciones).toHaveLength(2);
+    const barra = navegaciones.find((nav) => !cabecera.contains(nav));
+    expect(
+      within(barra)
+        .getAllByRole('link')
+        .map((enlace) => enlace.textContent)
+    ).toEqual(['Explorar', 'Ingresar', 'Crear cuenta']);
     expect(screen.queryByRole('button', { name: /^Cuenta de/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument();
   });
 
   test('con sesión la cuenta se ve en la cabecera y en la barra inferior', () => {

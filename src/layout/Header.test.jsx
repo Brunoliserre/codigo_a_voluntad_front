@@ -31,35 +31,22 @@ describe('Header', () => {
     );
   });
 
-  test('sin sesión: «Menú» abre y cierra con teclado y Esc devuelve el foco', async () => {
+  test('sin sesión no hay botón «Menú»: los destinos van en la barra inferior (decisión 61)', () => {
+    montar();
+    expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Cuenta de/ })).not.toBeInTheDocument();
+  });
+
+  test('sin sesión el tabulador va de la marca al interruptor y después a los destinos', async () => {
     const user = userEvent.setup();
     montar();
 
-    const boton = screen.getByRole('button', { name: 'Menú' });
-    expect(boton).toHaveAttribute('aria-expanded', 'false');
-    const menu = document.getElementById(boton.getAttribute('aria-controls'));
-    expect(menu).toHaveAccessibleName('Principal');
-
-    await user.tab(); // marca
-    await user.tab(); // interruptor de tema
     await user.tab();
-    expect(boton).toHaveFocus();
-    await user.keyboard('{Enter}');
-    expect(boton).toHaveAttribute('aria-expanded', 'true');
-
+    expect(screen.getByRole('link', { name: 'Código a Voluntad, inicio' })).toHaveFocus();
     await user.tab();
-    expect(within(menu).getByRole('link', { name: 'Explorar proyectos' })).toHaveFocus();
-    await user.keyboard('{Escape}');
-    expect(boton).toHaveAttribute('aria-expanded', 'false');
-    expect(boton).toHaveFocus();
-  });
-
-  test('sin sesión «Menú» es solo el ícono, sin contorno, y su texto sigue siendo el nombre', () => {
-    montar();
-    const boton = screen.getByRole('button', { name: 'Menú' });
-    expect(boton).toHaveAttribute('data-variante', 'plano');
-    expect(boton.querySelector('svg[data-icono="menu"]')).toBeInTheDocument();
-    expect(within(boton).getByText('Menú')).toHaveClass('visually-hidden');
+    expect(screen.getByRole('switch', { name: 'Modo oscuro' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Explorar proyectos' })).toHaveFocus();
   });
 
   test('la marca va en una sola línea, con y sin sesión', () => {
@@ -77,9 +64,14 @@ describe('Header', () => {
     }
   });
 
-  test('sin sesión ofrece Explorar proyectos, Ingresar y Crear cuenta', () => {
+  test('sin sesión el nav de la cabecera ofrece Explorar proyectos, Ingresar y Crear cuenta', () => {
     montar({ ruta: '/ingresar' });
-    const nav = screen.getByRole('navigation', { name: 'Principal' });
+    const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Principal' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent)
+    ).toEqual(['Explorar proyectos', 'Ingresar', 'Crear cuenta']);
     expect(within(nav).getByRole('link', { name: 'Explorar proyectos' })).toHaveAttribute(
       'href',
       '/proyectos'
@@ -94,30 +86,12 @@ describe('Header', () => {
     );
   });
 
-  test('elegir un destino cierra el menú', async () => {
-    const user = userEvent.setup();
-    const router = montar();
-
-    await user.click(screen.getByRole('button', { name: 'Menú' }));
-    await user.click(screen.getByRole('link', { name: 'Ingresar' }));
-    expect(router.state.location.pathname).toBe('/ingresar');
-    expect(screen.getByRole('button', { name: 'Menú' })).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('elegir el destino donde ya se está cierra el menú y deja el foco en «Menú»', async () => {
-    const user = userEvent.setup();
-    const router = montar({ ruta: '/proyectos' });
-    const boton = screen.getByRole('button', { name: 'Menú' });
-
-    boton.focus();
-    await user.keyboard('{Enter}');
-    await user.tab();
-    expect(screen.getByRole('link', { name: 'Explorar proyectos' })).toHaveFocus();
-    await user.keyboard('{Enter}');
-
-    expect(router.state.location.pathname).toBe('/proyectos');
-    expect(boton).toHaveAttribute('aria-expanded', 'false');
-    expect(boton).toHaveFocus();
+  test('sin sesión «Crear cuenta» es el botón principal y queda marcado en el registro', () => {
+    montar({ ruta: '/registro' });
+    const crear = screen.getByRole('link', { name: 'Crear cuenta' });
+    expect(crear).toHaveAttribute('data-variante', 'principal');
+    expect(crear).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Ingresar' })).not.toHaveAttribute('aria-current');
   });
 
   test('con sesión: destinos del rol, contador y cuenta', () => {

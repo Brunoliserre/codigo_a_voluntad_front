@@ -173,7 +173,6 @@
   /* Medidas de piezas */
   --tam-oculto: 1px; /* caja de lo que queda solo para lectores de pantalla */
   --tam-icono: 1.2em; /* ícono al lado de un texto */
-  --tam-icono-solo: calc(1.2em + 2px); /* ícono solo en un botón sin texto (Button soloIcono) */
   --icono-trazo: 2px; /* grosor de los íconos de línea (viewBox de 24) y de los ✕ y ! dibujados */
   --casilla-tamano: 1.25rem; /* casilla de verificación nativa (Checkbox y opciones de FilterChip) */
   --salto-fuera: -100px; /* «Saltar al contenido» fuera de la vista hasta recibir el foco */
@@ -198,8 +197,11 @@
     var(--toque-minimo) + 2 * var(--esp-2)
   ); /* índice de anclas de la página de proyecto */
 
-  /* Barra inferior con sesión en el celular (N-002, D13) */
+  /* Barra inferior del celular, con y sin sesión (N-002, D13, decisión 61) */
   --nav-inferior-alto: 4rem; /* alto de la barra inferior, sin el área segura del sistema */
+  /* lo que la barra inferior tapa abajo, con el área segura. 0px sin barra (desde 48em); el Layout lo sube en el
+     celular. Lo usa lo que se pega abajo (barra Atrás/Siguiente del Stepper) */
+  --reserva-nav-inferior: 0px;
   --nav-icono-tamano: 1.5rem; /* íconos de la barra */
   --nav-indicador-ancho: 3.5rem; /* píldora detrás del ícono del destino actual */
   --nav-indicador-alto: 2rem;

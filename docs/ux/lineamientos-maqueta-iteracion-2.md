@@ -78,7 +78,7 @@ El enunciado pide patrones de ecommerce. DonaTrack agrega una regla: **se nombra
 **Navegación** (patrones del material de UX):
 
 - Escritorio: barra superior con marca, secciones del rol y menú de cuenta con el **nombre de la cuenta**, no el rol.
-- Móvil con sesión (D13): barra inferior fija con los destinos del rol, «Mensajes» con contador (número y nombre accesible, no solo color; solo en la barra de la persona colaboradora: la del colectivo no lleva «Mensajes» hasta que exista el endpoint de enviados, extra P2) y «Cuenta». Si son más de 5, se muestran 4 y «Más». Sin sesión, cabecera de una línea con menú.
+- Móvil con sesión (D13): barra inferior fija con los destinos del rol, «Mensajes» con contador (número y nombre accesible, no solo color; solo en la barra de la persona colaboradora: la del colectivo no lleva «Mensajes» hasta que exista el endpoint de enviados, extra P2) y «Cuenta». Si son más de 5, se muestran 4 y «Más». Sin sesión, cabecera de una línea con menú (reemplazada por la decisión 61 de la maqueta: sin sesión también va la barra inferior, con Explorar, Ingresar y Crear cuenta, y la cabecera del celular queda con la marca y el interruptor de tema).
 - **Una ruta por sección** (decisión de la review, resuelve U1): las pestañas pasan a ser enlaces con `aria-current="page"`. En móvil van en una fila con scroll horizontal, nunca apiladas. **Excepción: la página de proyecto** (D14), que es una sola ruta `/proyectos/:id`: en escritorio, una página con índice de anclas; en el celular, pestañas que muestran una sección por vez, con el hash en la URL (`#equipo`).
 - Migas de pan en todo lo que esté a 2 niveles o más. El «atrás» del navegador tiene que funcionar siempre.
 

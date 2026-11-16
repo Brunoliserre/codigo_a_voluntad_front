@@ -7,7 +7,7 @@ import styles from './Footer.module.css';
  * existen.
  *
  * Props
- * - `conBarraInferior` hay barra inferior fija en el celular (con sesión): el pie deja abajo el alto de la barra
+ * - `conBarraInferior` hay barra inferior fija en el celular (con y sin sesión): el pie deja abajo su alto
  *                      para que no tape su final. Desde 48em la barra no está y el aire vuelve a lo normal.
  */
 export default function Footer({ conBarraInferior = false }) {

@@ -104,15 +104,6 @@
   --boton-sombra-hover: inset 0 0 0 var(--borde-medio) var(--color-error);
 }
 
-/* plano: sin fondo ni contorno; al pasar el puntero, un fondo suave y el color de acción (el foco de 3 px de base.css
-   sigue igual) */
-.boton[data-variante='plano'] {
-  --boton-fondo: transparent;
-  --boton-texto: var(--color-texto);
-  --boton-fondo-hover: var(--color-superficie-alt);
-  --boton-texto-hover: var(--color-accion);
-}
-
 .boton[data-variante='peligro-lleno'] {
   --boton-fondo: var(--color-peligro-fondo);
   --boton-texto: var(--color-peligro-texto);
@@ -131,25 +122,6 @@
 .completo {
   display: flex;
   width: 100%;
-}
-
-/* Solo el ícono: redondo y cuadrado, del alto del tamaño, sin relleno a los lados, y el ícono 2 px más grande. El
-   texto queda visualmente oculto (es el nombre accesible) y, como va con position absolute, no ocupa lugar ni suma
-   el gap. */
-.boton.soloIcono {
-  --tam-icono: var(--tam-icono-solo);
-  width: var(--toque-objetivo);
-  padding: 0;
-}
-
-.boton.soloIcono[data-tamano='chico'] {
-  width: var(--toque-minimo);
-}
-
-/* Sin texto al lado, el ícono va centrado de verdad: en una caja de grilla el <svg> no deja el hueco de la línea de
-   texto debajo (si no, queda 1,5 px más arriba del centro del botón). */
-.boton.soloIcono .marca > * {
-  display: grid;
 }
 
 /* ---------- Estados ---------- */
