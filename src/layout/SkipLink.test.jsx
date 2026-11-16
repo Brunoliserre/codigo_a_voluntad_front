@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import SkipLink from './SkipLink.jsx';
 import entrada from './SkipLink.catalogo.jsx';
 
+const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8');
 describe('SkipLink', () => {
   test('lleva el foco al contenido sin cambiar el hash', async () => {
     const user = userEvent.setup();
@@ -47,5 +49,15 @@ describe('SkipLink', () => {
     const Render = entrada.variantes[0].render;
     render(<Render />);
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toBeInTheDocument();
+  });
+
+  // Con texto al 200 % el enlace mide más de 100 px: oculto con un top en px asomaba sobre la cabecera (N-302).
+  test('se oculta con un desplazamiento relativo a su propio alto, no con px fijos', () => {
+    const tokens = leer('../styles/tokens.css');
+    const estilos = leer('./SkipLink.module.css');
+    expect(tokens).toMatch(/--salto-fuera:\s*-100%/);
+    expect(estilos).toMatch(/transform:\s*translateY\(var\(--salto-fuera\)\)/);
+    expect(estilos).not.toMatch(/top:\s*var\(--salto-fuera\)/);
+    expect(estilos).toMatch(/\.salto:focus\s*\{[^}]*transform:\s*none/);
   });
 });

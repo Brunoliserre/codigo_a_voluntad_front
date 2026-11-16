@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -151,5 +152,18 @@ describe('Layout', () => {
       expect(screen.getByRole('link', { name: 'Código a Voluntad, inicio' })).toBeInTheDocument();
       unmount();
     }
+  });
+
+  // Con texto grande en pantalla angosta (menos de 20em) los rótulos de la barra se parten y esta crece más allá de
+  // 4rem: lo que se pega abajo no puede apoyarse en una reserva fija (N-302).
+  test('con texto grande en pantalla angosta la barra deja de ser fija y no deja reserva', () => {
+    const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8');
+    const estilosNav = leer('./MobileNav.module.css');
+    const estilosLayout = leer('./Layout.module.css');
+    const nav = estilosNav.match(/@media \(max-width: 19\.99em\)\s*\{([^@]*?\n\})/);
+    expect(nav?.[1]).toMatch(/\.barra\s*\{\s*position:\s*static/);
+    const marco = estilosLayout.match(/@media \(max-width: 19\.99em\)\s*\{([^@]*?\n\})/);
+    expect(marco?.[1]).toMatch(/--reserva-nav-inferior:\s*0px/);
+    expect(marco?.[1]).toMatch(/scroll-padding-bottom:\s*0/);
   });
 });
