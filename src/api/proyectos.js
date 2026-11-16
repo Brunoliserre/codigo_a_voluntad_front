@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { claves } from './claves.js';
 import { api } from './cliente.js';
 import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
@@ -10,6 +10,7 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *   useTotalDeProyectos(filtros) GET /proyectos?limite=1  solo `total` (cifras de la landing, D23)
  *   useProyecto(id)              GET /proyectos/:id       el proyecto, con perfiles, logros y colaboraciones
  *   useProyectosDelColectivo(id, filtros)  GET /colectivos/:id/proyectos   el sobre de sus proyectos (Mis proyectos)
+ *   useCrearProyecto()           POST /proyectos          publica un proyecto con sus perfiles (alta, colectivo con sesión)
  *
  * Filtros de useProyectos (todos opcionales; los vacíos no se mandan):
  *   q                    texto en el título o la descripción (hasta 100 caracteres)
@@ -92,6 +93,22 @@ export function useProyectosDelColectivo(colectivoId, filtros = {}, opciones = {
     placeholderData: keepPreviousData,
     enabled: Boolean(colectivoId),
     ...opciones,
+  });
+}
+
+/**
+ * Publica un proyecto. `mutate(datos)` manda el cuerpo de POST /proyectos tal cual (src/pages/mis-proyectos/alta/
+ * esquemaDeAlta.js lo arma desde el formulario) y devuelve el proyecto creado (201). El colectivo dueño sale de la
+ * sesión: no se manda. Después, tenga éxito o no, invalida todo lo de proyectos (listados, los del colectivo y los
+ * detalles), así Mis proyectos ya lo trae, y el pedido termina cuando esas listas se volvieron a pedir. Si se
+ * corta la conexión al enviar no se sabe si se guardó: por eso no se reintenta nunca (queryClient.js) y se
+ * invalida igual, para que la lista diga la verdad.
+ */
+export function useCrearProyecto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (datos) => (await api.post('/proyectos', datos)).data,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: claves.proyectos.todo() }),
   });
 }
 
