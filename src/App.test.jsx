@@ -36,7 +36,7 @@ const MAPA = [
   ['/proyectos', 'Explorar proyectos', null],
   ['/proyectos/7', 'Página de proyecto', null],
   ['/ingresar', 'Ingresar', null],
-  ['/registro', 'Elegir rol', null],
+  ['/registro', 'Crear tu cuenta', null],
   ['/registro/colaboradora', 'Crear mi cuenta para colaborar', null],
   ['/registro/colectivo', 'Sumar mi colectivo', null],
   // El <h1> es el de ErrorPage; la pestaña dice «Sesión vencida» (nombre del mapa del sitio).
@@ -150,32 +150,26 @@ describe('navegación', () => {
     ).toBeInTheDocument();
   });
 
-  test('el registro lee el paso de la URL (?paso=N) y sin paso, o con uno inválido, es el 1', () => {
-    for (const [ruta, texto] of [
-      ['/registro/colaboradora', 'Paso 1 de 3'],
-      ['/registro/colaboradora?paso=2', 'Paso 2 de 3'],
-      ['/registro/colectivo?paso=3', 'Paso 3 de 3'],
-      ['/registro/colectivo?paso=9', 'Paso 1 de 3'],
-      ['/registro/colectivo?paso=dos', 'Paso 1 de 3'],
+  // El registro en sí (pasos, validación, «atrás» del navegador) se prueba en src/pages/RegisterPage.test.jsx
+  test('el registro lee el paso de la URL (?paso=N) y sin paso, o con uno inválido, es el 1', async () => {
+    for (const ruta of [
+      '/registro/colaboradora',
+      '/registro/colectivo?paso=9',
+      '/registro/colectivo?paso=dos',
     ]) {
       const vista = render(
         <SesionProvider usuario={null}>
           <RouterProvider router={createMemoryRouter(rutas, { initialEntries: [ruta] })} />
         </SesionProvider>
       );
-      expect(within(screen.getByRole('main')).getByText(texto)).toBeInTheDocument();
+      expect(
+        await within(screen.getByRole('main')).findByRole('heading', {
+          level: 2,
+          name: 'Paso 1 de 3: Tu cuenta',
+        })
+      ).toBeInTheDocument();
       vista.unmount();
     }
-  });
-
-  test('en el registro, «atrás» vuelve al paso anterior', async () => {
-    const router = montar('/registro/colaboradora?paso=1');
-    await act(() => router.navigate('/registro/colaboradora?paso=2'));
-    expect(screen.getByText('Paso 2 de 3')).toBeInTheDocument();
-
-    await act(() => router.navigate(-1));
-    expect(router.state.location.search).toBe('?paso=1');
-    expect(screen.getByText('Paso 1 de 3')).toBeInTheDocument();
   });
 
   test('«atrás» funciona entre las secciones de Mi actividad, que son rutas', async () => {
