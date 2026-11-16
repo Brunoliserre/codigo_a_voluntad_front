@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aceptar, variante A</title>
+<meta name="description" content="Boceto N-004: botón «Aceptar» con el verde primario, junto a la píldora «Pendiente» y a «Rechazar».">
+<link rel="stylesheet" href="../../fuentes/fuentes.css">
+<link rel="stylesheet" href="../estilos-ronda-2.css">
+<link rel="stylesheet" href="boceto.css">
+</head>
+<body>
+<header class="boceto-franja">
+  <div class="contenedor">
+    <p>Boceto N-004 · «Aceptar», variante A</p>
+    <a href="index.html">Volver a las variantes</a>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="boceto-intro">
+    <h1>Variante A: «Aceptar» con el verde primario</h1>
+    <p>Como hoy en Gestionar proyecto: «Aceptar» usa --color-accion, el mismo verde de «Postularme», «Agregar logro» y la píldora «Aceptada».</p>
+  </div>
+
+  <div class="muestras">
+    <section aria-labelledby="t-esquema-pagina">
+      <h2 id="t-esquema-pagina">Con el esquema de la página</h2>
+      <div class="perfiles">
+        <section class="papel perfil-col" aria-labelledby="ap-g-back">
+          <h3 id="ap-g-back">Back-end</h3>
+          <div class="cupo">
+            <p class="cupo-texto">1 de 2 lugares ocupados · 1 libre</p>
+          </div>
+          <h4 class="sub">Postulaciones</h4>
+          <ul class="postulantes">
+            <li class="postulante" data-estado="pendiente">
+              <div class="postulacion-cabeza"><h5>Postulación 1</h5><span class="estado estado--pendiente">Pendiente</span></div>
+              <p class="meta">Node, MongoDB · enviada el 2/11</p>
+              <p>«Trabajo con Node y MongoDB; puedo dedicar 6 h por semana.»</p>
+              <div class="acciones">
+                <button type="button" class="btn btn--primario btn--chico">Aceptar<span class="visually-hidden"> la postulación 1 de Back-end</span></button>
+                <button type="button" class="btn btn--contorno btn--chico">Rechazar<span class="visually-hidden"> la postulación 1 de Back-end</span></button>
+              </div>
+            </li>
+            <li class="postulante" data-estado="pendiente">
+              <div class="postulacion-cabeza"><h5>Postulación 2</h5><span class="estado estado--pendiente">Pendiente</span></div>
+              <p class="meta">Sistemas de turnos · enviada el 5/11</p>
+              <p>«Hice el sistema de turnos de un club de barrio.»</p>
+              <div class="acciones">
+                <button type="button" class="btn btn--primario btn--chico">Aceptar<span class="visually-hidden"> la postulación 2 de Back-end</span></button>
+                <button type="button" class="btn btn--contorno btn--chico">Rechazar<span class="visually-hidden"> la postulación 2 de Back-end</span></button>
+              </div>
+            </li>
+          </ul>
+          <h4 class="sub">En el equipo</h4>
+          <ul class="postulantes">
+            <li class="postulante" data-estado="aceptada">
+              <div class="postulacion-cabeza"><h5>Federico Paz</h5><span class="estado estado--aceptada">Aceptada</span></div>
+              <p class="meta">En el equipo desde el 15/10</p>
+              <p class="contacto">Contacto: federico.paz@ejemplo.org</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="papel perfil-col is-lleno" aria-labelledby="ap-g-front">
+          <h3 id="ap-g-front">Front-end</h3>
+          <div class="cupo">
+            <p class="cupo-texto">1 de 1 lugar ocupado · cupo completo</p>
+          </div>
+          <p class="nota-cupo" id="ap-nota-front"><strong>Cupo completo (1 de 1).</strong> Para aceptar a alguien más, ampliá el cupo en Perfiles y búsquedas.</p>
+          <h4 class="sub">Postulaciones</h4>
+          <ul class="postulantes">
+            <li class="postulante" data-estado="pendiente">
+              <div class="postulacion-cabeza"><h5>Postulación 1</h5><span class="estado estado--pendiente">Pendiente</span></div>
+              <p class="meta">React · enviada el 3/11</p>
+              <div class="acciones">
+                <button type="button" class="btn btn--primario btn--chico" aria-disabled="true" aria-describedby="ap-nota-front">Aceptar<span class="visually-hidden"> la postulación 1 de Front-end</span></button>
+                <button type="button" class="btn btn--contorno btn--chico">Rechazar<span class="visually-hidden"> la postulación 1 de Front-end</span></button>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+    <section class="otro-esquema" aria-labelledby="t-esquema-otro">
+      <h2 id="t-esquema-otro">Con el otro esquema (claro u oscuro)</h2>
+      <div class="perfiles">
+        <section class="papel perfil-col" aria-labelledby="ao-g-back">
+          <h3 id="ao-g-back">Back-end</h3>
+          <div class="cupo">
+            <p class="cupo-texto">1 de 2 lugares ocupados · 1 libre</p>
+          </div>
+          <h4 class="sub">Postulaciones</h4>
+          <ul class="postulantes">
+            <li class="postulante" data-estado="pendiente">
+              <div class="postulacion-cabeza"><h5>Postulación 1</h5><span class="estado estado--pendiente">Pendiente</span></div>
+              <p class="meta">Node, MongoDB · enviada el 2/11</p>
+              <p>«Trabajo con Node y MongoDB; puedo dedicar 6 h por semana.»</p>
+              <div class="acciones">
+                <button type="button" class="btn btn--primario btn--chico">Aceptar<span class="visually-hidden"> la postulación 1 de Back-end</span></button>
+                <button type="button" class="btn btn--contorno btn--chico">Rechazar<span class="visually-hidden"> la postulación 1 de Back-end</span></button>
+              </div>
+            </li>
+            <li class="postulante" data-estado="pendiente">
+              <div class="postulacion-cabeza"><h5>Postulación 2</h5><span class="estado estado--pendiente">Pendiente</span></div>
+              <p class="meta">Sistemas de turnos · enviada el 5/11</p>
+              <p>«Hice el sistema de turnos de un club de barrio.»</p>
+              <div class="acciones">
+                <button type="button" class="btn btn--primario btn--chico">Aceptar<span class="visually-hidden"> la postulación 2 de Back-end</span></button>
+                <button type="button" class="btn btn--contorno btn--chico">Rechazar<span class="visually-hidden"> la postulación 2 de Back-end</span></button>
+              </div>
+            </li>
+          </ul>
+          <h4 class="sub">En el equipo</h4>
+          <ul class="postulantes">
+            <li class="postulante" data-estado="aceptada">
+              <div class="postulacion-cabeza"><h5>Federico Paz</h5><span class="estado estado--aceptada">Aceptada</span></div>
+              <p class="meta">En el equipo desde el 15/10</p>
+              <p class="contacto">Contacto: federico.paz@ejemplo.org</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="papel perfil-col is-lleno" aria-labelledby="ao-g-front">
+          <h3 id="ao-g-front">Front-end</h3>
+          <div class="cupo">
+            <p class="cupo-texto">1 de 1 lugar ocupado · cupo completo</p>
+          </div>
+          <p class="nota-cupo" id="ao-nota-front"><strong>Cupo completo (1 de 1).</strong> Para aceptar a alguien más, ampliá el cupo en Perfiles y búsquedas.</p>
+          <h4 class="sub">Postulaciones</h4>
+          <ul class="postulantes">
+            <li class="postulante" data-estado="pendiente">
+              <div class="postulacion-cabeza"><h5>Postulación 1</h5><span class="estado estado--pendiente">Pendiente</span></div>
+              <p class="meta">React · enviada el 3/11</p>
+              <div class="acciones">
+                <button type="button" class="btn btn--primario btn--chico" aria-disabled="true" aria-describedby="ao-nota-front">Aceptar<span class="visually-hidden"> la postulación 1 de Front-end</span></button>
+                <button type="button" class="btn btn--contorno btn--chico">Rechazar<span class="visually-hidden"> la postulación 1 de Front-end</span></button>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="boceto-pie">
+  <div class="contenedor">
+    <p>Datos de ejemplo. Lo único que cambia entre A y B es el color del botón «Aceptar»; la tarjeta, los textos y «Rechazar» son los mismos.</p>
+  </div>
+</footer>
+</body>
+</html>

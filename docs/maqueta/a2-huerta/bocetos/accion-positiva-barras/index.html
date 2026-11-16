@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acción positiva y barras</title>
+<meta name="description" content="Boceto N-004 (D15): dos comparaciones independientes. «Aceptar» con el verde primario o con un token propio, y AvanceProyecto / CupoPerfil con una barra o con dos formas.">
+<link rel="stylesheet" href="../../fuentes/fuentes.css">
+<link rel="stylesheet" href="../estilos-ronda-2.css">
+<link rel="stylesheet" href="boceto.css">
+</head>
+<body>
+<header class="boceto-franja">
+  <div class="contenedor">
+    <p>Boceto N-004 · Huerta</p>
+    <a href="../../gestionar-proyecto.html">Ver Gestionar proyecto</a>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="boceto-intro">
+    <h1>Acción positiva y barras</h1>
+    <p>Dos comparaciones independientes para decidir D15 viendo la diferencia. Se elige una variante de cada una; el token nuevo se crea solo si gana la B de «Aceptar».</p>
+  </div>
+
+  <div class="indice">
+    <section aria-labelledby="t-aceptar">
+      <h2 id="t-aceptar">1. «Aceptar»: verde primario o token propio</h2>
+      <ul class="variantes">
+        <li class="papel">
+          <h3><a href="aceptar-a.html">Variante A: verde primario</a></h3>
+          <p><span class="muestra-color muestra-color--primario" aria-hidden="true"></span> Como hoy: «Aceptar» es <code>btn--primario</code> (<code>--color-accion</code>). Comparte color con «Postularme», con la cabecera del perfil y con la píldora «Aceptada». No suma ningún token.</p>
+        </li>
+        <li class="papel">
+          <h3><a href="aceptar-b.html">Variante B: verde propio</a></h3>
+          <p><span class="muestra-color muestra-color--positivo" aria-hidden="true"></span> «Aceptar» usa el token candidato <code>--color-accion-positiva</code>: un verde hoja (tono ~110°) distinto del verde azulado del primario (~169°). Separa la decisión «sumar al equipo» del resto de las acciones de marca.</p>
+        </li>
+      </ul>
+      <p>En las dos, la tarjeta es la de Gestionar proyecto: píldora «Pendiente» con contorno y sin relleno (decisión 5 de la maqueta), «Aceptar» lleno, «Rechazar» con contorno neutro y un «Aceptar» deshabilitado por cupo completo, que se ve igual en A y en B. Cada página muestra la tarjeta también con el otro esquema (claro u oscuro).</p>
+      <div class="tabla-contraste-marco">
+        <table class="tabla-contraste">
+          <caption class="visually-hidden">Contraste del texto del botón «Aceptar»</caption>
+          <thead>
+            <tr><th scope="col">Token</th><th scope="col">Esquema</th><th scope="col">Fondo del botón</th><th scope="col">Texto</th><th scope="col">Contraste</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>--color-accion</code> (A)</td><td>Claro</td><td>#176B5C</td><td>#FFFFFF</td><td>6,38:1 · AA</td></tr>
+            <tr><td><code>--color-accion</code> (A)</td><td>Oscuro</td><td>#6FCBB6</td><td>#121A16</td><td>9,19:1 · AA</td></tr>
+            <tr><td><code>--color-accion-positiva</code> (B)</td><td>Claro</td><td>#2B6620</td><td>#FFFFFF</td><td>6,94:1 · AA</td></tr>
+            <tr><td><code>--color-accion-positiva</code> (B)</td><td>Oscuro</td><td>#8FCF6E</td><td>#121A16</td><td>9,55:1 · AA</td></tr>
+            <tr><td><code>--color-accion-positiva-hover</code> (B)</td><td>Claro</td><td>#245418</td><td>#FFFFFF</td><td>8,91:1 · AA</td></tr>
+            <tr><td><code>--color-accion-positiva-hover</code> (B)</td><td>Oscuro</td><td>#A6DC8A</td><td>#121A16</td><td>11,16:1 · AA</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ayuda">Contraste calculado con la fórmula de luminancia relativa de WCAG 2.1. El botón de B contra la superficie de la tarjeta: 6,94:1 en claro (#FFFFFF) y 8,50:1 en oscuro (#1B2520), por encima del 3:1 para componentes.</p>
+    </section>
+
+    <section aria-labelledby="t-barras">
+      <h2 id="t-barras">2. AvanceProyecto y CupoPerfil: una barra o dos formas</h2>
+      <ul class="variantes">
+        <li class="papel">
+          <h3><a href="barras-a.html">Variante A: una sola barra con rótulo</a></h3>
+          <p>El avance del proyecto y el cupo de cada perfil son el mismo componente: rótulo arriba («3 de 5 logros cumplidos · 60 %», «2 de 3 lugares ocupados · 1 libre») y barra continua abajo. Un componente menos que mantener; lo que distingue a uno del otro es solo el texto.</p>
+        </li>
+        <li class="papel">
+          <h3><a href="barras-b.html">Variante B: dos formas distintas</a></h3>
+          <p>El avance sigue siendo una barra continua; el cupo pasa a una barra de segmentos, un segmento por lugar (lleno = ocupado, con contorno = libre). Se cuentan los lugares de un vistazo, pero con cupos grandes (8 lugares) los segmentos se achican.</p>
+        </li>
+      </ul>
+      <p>En las dos: mismo rótulo, mismo alto (<code>--alto-barra</code>, 10 px como hoy), mismos colores y la pista con contorno, porque sobre el fondo pálido de la lista de perfiles la pista actual se pierde. Casos borde en las dos páginas: avance 0, 3 y 5 de 5; cupo 0 de 1, 2 de 3, 2 de 2 completo, 0 de 4, 3 de 8 y 8 de 8. El valor siempre está en el texto; la barra queda oculta para lectores de pantalla.</p>
+    </section>
+
+    <section aria-labelledby="t-eleccion">
+      <h2 id="t-eleccion">Elección</h2>
+      <p>Pendiente: Nico elige una variante de cada comparación y se anota con su porqué en las decisiones de la maqueta (N-004).</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

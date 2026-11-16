@@ -1,0 +1,95 @@
+/* Boceto N-004 (D15): «Aceptar» con el verde primario o con un token propio, y AvanceProyecto / CupoPerfil.
+   Se carga después de ../../estilos.css y no lo modifica. Solo usa sus tokens; los valores nuevos van acá abajo
+   como custom properties con nombre de token. */
+
+:root {
+  /* Token candidato (solo lo usa aceptar-b.html). Verde hoja, tono ~110°, separado del verde azulado del
+     primario (~169°). Contraste del texto: claro #FFFFFF sobre #2B6620 = 6,94:1; oscuro #121A16 sobre #8FCF6E = 9,55:1.
+     Hover: claro #245418 (8,91:1 con blanco); oscuro #A6DC8A (11,16:1 con #121A16). */
+  --color-accion-positiva: light-dark(#2B6620, #8FCF6E);
+  --color-accion-positiva-hover: light-dark(#245418, #A6DC8A);
+  --color-accion-positiva-texto: light-dark(#FFFFFF, #121A16);
+
+  /* Alto de las barras: el mismo 10 px de .barra en estilos.css, ahora con nombre para compartirlo con los segmentos. */
+  --alto-barra: 10px;
+
+  /* Medidas del marco del boceto (estilos.css las usa sueltas; acá van con nombre). */
+  --alto-control-min: 44px;
+  --borde-fino: 1px;
+  --ancho-medidor: 28rem;
+  --ancho-medidor-lista: 20rem;
+  --ancho-perfil-texto: 14rem;
+  --ancho-variante: 22rem;
+}
+
+/* ---------- Marco del boceto (idéntico en todas las variantes) ---------- */
+.boceto-franja { background: var(--color-superficie); box-shadow: var(--sombra); }
+.boceto-franja .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-1) var(--esp-4); min-height: var(--alto-control-min); padding-block: var(--esp-2); }
+.boceto-franja p { margin: 0; font-weight: 700; }
+.boceto-franja a { display: inline-flex; align-items: center; min-height: var(--alto-control-min); font-weight: 700; }
+.boceto-intro { padding-block: var(--esp-5) var(--esp-4); }
+.boceto-intro h1 { font-size: var(--titulo-2); }
+.boceto-intro p { color: var(--color-texto-suave); margin: 0; }
+.boceto-pie { padding-block: var(--esp-6); font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.boceto-pie p { margin: 0; }
+
+/* Muestra con el otro esquema: si la página está en claro, esta caja va en oscuro, y al revés.
+   light-dark() se resuelve en cada elemento, así que los mismos tokens cambian dentro de la caja. No fija el tema de la página. */
+.otro-esquema { color-scheme: dark; background: var(--color-fondo); color: var(--color-texto); border-radius: var(--radio-grande); padding: var(--esp-4); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .otro-esquema { color-scheme: light; } }
+:root[data-theme="dark"] .otro-esquema { color-scheme: light; }
+.otro-esquema > h2 { font-size: var(--titulo-3); }
+.muestras { display: grid; gap: var(--esp-5); align-items: start; padding-bottom: var(--esp-5); }
+.muestras > section > h2 { font-size: var(--titulo-3); }
+@media (min-width: 64em) { .muestras { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- 1) «Aceptar» con token propio (solo variante B) ---------- */
+.btn--positivo { background: var(--color-accion-positiva); color: var(--color-accion-positiva-texto); }
+.btn--positivo:hover { background: var(--color-accion-positiva-hover); color: var(--color-accion-positiva-texto); }
+/* Deshabilitado: el mismo de .btn en las dos variantes (estilos.css ya lo resuelve con :disabled / aria-disabled). */
+.btn--positivo[aria-disabled="true"] { background: var(--color-superficie-alt); color: var(--color-texto-suave); box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde-control); }
+
+/* ---------- 2) Barras (pista y alto idénticos en A y B; solo cambia la forma) ---------- */
+/* La pista lleva contorno: sobre el fondo pálido de .perfil-item la pista de .barra se perdía. */
+.medidor { display: grid; gap: var(--esp-1); }
+.medidor-texto { margin: 0; font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.medidor-texto b { color: var(--color-texto); }
+.pista { height: var(--alto-barra); border-radius: var(--radio-pildora); background: var(--color-superficie); box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde-control); overflow: hidden; }
+.pista > span { display: block; height: 100%; width: var(--avance, 0%); background: var(--color-accion); border-radius: var(--radio-pildora); }
+/* Segmentos: un tramo por lugar; ocupado = lleno, libre = solo contorno. */
+.segmentos { display: flex; gap: var(--esp-1); height: var(--alto-barra); list-style: none; margin: 0; padding: 0; }
+.segmentos > span { flex: 1 1 0; border-radius: var(--radio-pildora); background: var(--color-superficie); box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde-control); }
+.segmentos > span.is-ocupado { background: var(--color-accion); box-shadow: none; }
+
+/* Contexto: cabecera de proyecto y lista de perfiles (como proyecto.html). */
+.cabeza-boceto { display: grid; gap: var(--esp-3); }
+.cabeza-boceto h2 { margin: 0; }
+.cabeza-boceto .datos { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-4); align-items: center; color: var(--color-texto-suave); }
+.cabeza-boceto .datos p { margin: 0; }
+.cabeza-boceto .medidor { max-width: var(--ancho-medidor); }
+.perfiles-lista .perfil-item > div:first-child { flex: 1 1 var(--ancho-perfil-texto); display: grid; gap: var(--esp-2); }
+.perfiles-lista .medidor { max-width: var(--ancho-medidor-lista); }
+.perfil-item .habilidades { margin: 0; font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.casos { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--esp-3); }
+.casos li { display: grid; gap: var(--esp-2); padding: var(--esp-4); border-radius: var(--radio); background: var(--color-superficie-alt); }
+.casos h3 { margin: 0; font-size: var(--texto-grande); }
+.casos .medidor { max-width: var(--ancho-medidor); }
+.columna { display: grid; gap: var(--esp-5); align-content: start; }
+.barras-grid { display: grid; gap: var(--esp-5); align-items: start; padding-bottom: var(--esp-5); }
+@media (min-width: 64em) { .barras-grid { grid-template-columns: 1.3fr 1fr; } }
+
+/* ---------- Índice ---------- */
+.indice { display: grid; gap: var(--esp-5); padding-bottom: var(--esp-6); }
+.indice section { display: grid; gap: var(--esp-3); }
+.indice h2 { margin: 0; font-size: var(--titulo-3); }
+.variantes { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--esp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-variante)), 1fr)); }
+.variantes li { display: grid; gap: var(--esp-2); }
+.variantes h3 { margin: 0; font-size: var(--texto-grande); }
+.variantes h3 a { display: inline-flex; align-items: center; min-height: var(--alto-control-min); }
+.variantes p { margin: 0; }
+.tabla-contraste { width: 100%; border-collapse: collapse; font-size: var(--texto-chico); }
+.tabla-contraste th, .tabla-contraste td { text-align: left; padding: var(--esp-2) var(--esp-3); border-bottom: var(--borde-fino) solid var(--color-borde); vertical-align: top; }
+.tabla-contraste-marco { overflow-x: auto; }
+.muestra-color { display: inline-block; width: 1em; height: 1em; border-radius: var(--radio-pildora); vertical-align: middle; box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde-control); }
+.muestra-color--primario { background: var(--color-accion); }
+.muestra-color--positivo { background: var(--color-accion-positiva); }

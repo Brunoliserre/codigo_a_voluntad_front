@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de raciones y donaciones · Código a Voluntad</title>
+<meta name="description" content="Página pública de un proyecto de ejemplo: qué necesita el colectivo, qué perfiles busca y cuántos lugares quedan, quiénes forman el equipo y cómo avanza.">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="estilos.css">
+<script src="../shared/app.js"></script>
+<script src="huerta.js" defer></script>
+</head>
+<body class="una-pagina">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 0 1 10.5 3a7.5 7.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.5a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2.5a1 1 0 0 1-2 0V19.5a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.5a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0L7.8 6.4A1 1 0 0 1 6.4 7.8L4.6 6a1 1 0 0 1 0-1.4zm11.6 11.6a1 1 0 0 1 1.4 0l1.8 1.8a1 1 0 0 1-1.4 1.4l-1.8-1.8a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.8-1.8a1 1 0 0 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.2 7.8a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.8 1.8a1 1 0 0 1-1.4 0z"/></symbol>
+  <symbol id="i-codigo" viewBox="0 0 24 24"><path d="M8.7 6.3a1 1 0 0 1 0 1.4L4.4 12l4.3 4.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0zm6.6 0a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4l4.3-4.3-4.3-4.3a1 1 0 0 1 0-1.4z"/></symbol>
+  <symbol id="i-sitio" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 9h-3a15.6 15.6 0 0 0-1.3-5.6A8 8 0 0 1 18.9 11zM12 4.1c.9 1.2 1.8 3.5 2 6.9h-4c.2-3.4 1.1-5.7 2-6.9zM9.4 5.4A15.6 15.6 0 0 0 8.1 11h-3a8 8 0 0 1 4.3-5.6zM5.1 13h3a15.6 15.6 0 0 0 1.3 5.6A8 8 0 0 1 5.1 13zm6.9 6.9c-.9-1.2-1.8-3.5-2-6.9h4c-.2 3.4-1.1 5.7-2 6.9zm2.6-1.3a15.6 15.6 0 0 0 1.3-5.6h3a8 8 0 0 1-4.3 5.6z"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.8-3.6-5-8-5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.7 5.3a1 1 0 0 1 0 1.4l-11 11a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L9 15.6 19.3 5.3a1 1 0 0 1 1.4 0z"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M12 3a1 1 0 0 1 1 1v13.6l5.3-5.3a1 1 0 0 1 1.4 1.4l-7 7a1 1 0 0 1-1.4 0l-7-7a1 1 0 1 1 1.4-1.4l5.3 5.3V4a1 1 0 0 1 1-1z"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Maqueta con datos de ejemplo<span class="franja-extra"> · Página de proyecto</span></span>
+    <a href="../index.html">Volver al comparador</a>
+  </div>
+</div>
+<header class="encabezado">
+  <div class="contenedor">
+    <a class="marca" href="landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <details class="menu-movil" data-menu-movil>
+      <summary><span class="visually-hidden">Menú</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+      <div class="menu-panel">
+        <nav aria-label="Principal">
+          <ul class="nav">
+            <li><a href="explorar.html">Explorar proyectos</a></li>
+            <li><a href="ingresar.html">Ingresar</a></li>
+          </ul>
+        </nav>
+        <div class="acciones-cuenta">
+          <a class="btn btn--primario btn--chico" href="crear-cuenta.html">Crear cuenta</a>
+          <button type="button" class="btn btn--sutil btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+            <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+            <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="contenido" tabindex="-1">
+
+<!-- Con datos (sin parámetro), con la búsqueda cerrada (?estado=cerrada) y sin perfiles ni logros (?estado=vacio). -->
+<div data-vista="datos">
+  <div class="contenedor">
+    <div class="proyecto-cabecera">
+      <div class="proyecto-titulo">
+        <nav aria-label="Migas de pan">
+          <ol class="migas">
+            <li><a href="explorar.html">Explorar proyectos</a></li>
+            <li><span aria-current="page">Registro de raciones y donaciones</span></li>
+          </ol>
+        </nav>
+        <h1>Registro de raciones y donaciones</h1>
+        <div class="proyecto-datos">
+          <p><strong>Comedor Los Pibes del Sur</strong></p>
+          <p><svg class="icono-inline" aria-hidden="true" width="16" height="16"><use href="#i-pin"/></svg> Villa Lugano, Ciudad de Buenos Aires</p>
+          <span class="estado estado--abierta" data-ocultar-en="cerrada">Búsqueda abierta</span>
+          <span class="estado estado--cerrada" data-mostrar-en="cerrada" hidden>Búsqueda cerrada</span>
+        </div>
+      </div>
+      <details class="proyecto-mas" data-proyecto-mas open>
+        <summary>De qué se trata, horarios y enlaces</summary>
+        <div class="proyecto-mas-panel">
+          <div class="proyecto-descripcion">
+            <p>Hoy las raciones se anotan en un cuaderno. El comedor quiere saber cuántas porciones sirve por día y qué donaciones entran, para pedir mejor y rendir cuentas al barrio.</p>
+            <p>El equipo se reúne por videollamada los jueves a las 19 h. Se espera una dedicación de 4 a 6 horas por semana.</p>
+          </div>
+          <aside class="papel ficha" aria-labelledby="t-ficha">
+            <h2 id="t-ficha">El proyecto en marcha</h2>
+            <div class="medidor" data-ocultar-en="vacio">
+              <p class="medidor-texto"><b>3 de 7 logros cumplidos</b> · 43 %</p>
+              <div class="pista" aria-hidden="true"><span style="--avance: 43%"></span></div>
+            </div>
+            <p class="medidor-texto" data-mostrar-en="vacio" hidden><b>Todavía no hay logros cargados.</b></p>
+            <ul class="enlaces-proyecto">
+              <li><a class="btn btn--contorno btn--chico" href="https://example.com/comedor-los-pibes/registro-raciones"><svg aria-hidden="true"><use href="#i-codigo"/></svg><span>Repositorio del código</span></a></li>
+              <li data-ocultar-en="vacio"><a class="btn btn--contorno btn--chico" href="https://example.com/raciones"><svg aria-hidden="true"><use href="#i-sitio"/></svg><span>Sitio en producción</span></a></li>
+              <li data-mostrar-en="vacio" hidden><p class="sin-enlace"><svg aria-hidden="true"><use href="#i-sitio"/></svg><span>Todavía no hay sitio en producción.</span></p></li>
+            </ul>
+            <p class="ayuda">Tu contacto lo ve el colectivo recién cuando acepta tu postulación.</p>
+          </aside>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <nav class="indice" aria-label="En esta página">
+    <div class="contenedor">
+      <ul>
+        <li class="indice-rotulo" aria-hidden="true">Ir a</li>
+        <li><a href="#perfiles"><svg aria-hidden="true"><use href="#i-abajo"/></svg>Perfiles</a></li>
+        <li><a href="#equipo"><svg aria-hidden="true"><use href="#i-abajo"/></svg>Equipo</a></li>
+        <li><a href="#avance"><svg aria-hidden="true"><use href="#i-abajo"/></svg>Avance y logros</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="contenedor">
+    <nav class="seccion-nav" aria-label="Secciones del proyecto">
+      <ul>
+        <li><a href="#perfiles">Perfiles</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a href="#avance">Avance y logros</a></li>
+      </ul>
+    </nav>
+
+    <section class="bloque" id="perfiles" data-seccion aria-labelledby="t-perfiles">
+      <div class="bloque-cabeza">
+        <h2 id="t-perfiles">Perfiles</h2>
+      </div>
+      <ul class="perfiles-grilla" data-ocultar-en="vacio">
+        <li class="papel perfil-tarjeta" id="perfil-back-end">
+          <h3>Back-end</h3>
+          <div class="medidor">
+            <p class="medidor-texto"><b>1 de 2 lugares ocupados</b> · 1 libre</p>
+            <div class="segmentos" aria-hidden="true"><span class="is-ocupado"></span><span></span></div>
+          </div>
+          <a class="btn btn--primario" href="postularme.html?perfil=back-end" data-ocultar-en="cerrada">Postularme a Back-end</a>
+          <p class="perfil-motivo" data-mostrar-en="cerrada" hidden><strong>El colectivo cerró la búsqueda.</strong> Este perfil no recibe postulaciones.</p>
+          <ul class="chips" aria-label="Habilidades de Back-end"><li class="chip">Node</li><li class="chip">MongoDB</li><li class="chip">API REST</li></ul>
+        </li>
+        <li class="papel perfil-tarjeta perfil-tarjeta--lleno" id="perfil-front-end">
+          <h3>Front-end</h3>
+          <div class="medidor">
+            <p class="medidor-texto"><b>1 de 1 lugar ocupado</b> · cupo completo</p>
+            <div class="segmentos" aria-hidden="true"><span class="is-ocupado"></span></div>
+          </div>
+          <p class="perfil-motivo" data-ocultar-en="cerrada"><strong>Cupo completo: 1 de 1 lugar ocupado.</strong> Este perfil no recibe postulaciones mientras no haya un lugar libre.</p>
+          <p class="perfil-motivo" data-mostrar-en="cerrada" hidden><strong>El colectivo cerró la búsqueda.</strong> Este perfil no recibe postulaciones.</p>
+          <ul class="chips" aria-label="Habilidades de Front-end"><li class="chip">React</li><li class="chip">Accesibilidad</li></ul>
+        </li>
+        <li class="papel perfil-tarjeta" id="perfil-diseno">
+          <h3>Diseño UX/UI</h3>
+          <div class="medidor">
+            <p class="medidor-texto"><b>0 de 1 lugar ocupado</b> · 1 libre</p>
+            <div class="segmentos" aria-hidden="true"><span></span></div>
+          </div>
+          <a class="btn btn--primario" href="postularme.html?perfil=diseno" data-ocultar-en="cerrada">Postularme a Diseño UX/UI</a>
+          <p class="perfil-motivo" data-mostrar-en="cerrada" hidden><strong>El colectivo cerró la búsqueda.</strong> Este perfil no recibe postulaciones.</p>
+          <ul class="chips" aria-label="Habilidades de Diseño UX/UI"><li class="chip">Figma</li><li class="chip">Entrevistas a personas usuarias</li></ul>
+        </li>
+      </ul>
+      <p class="ayuda bloque-pie" data-ocultar-en="vacio cerrada">Para postularte hace falta una cuenta.</p>
+      <div class="vacio papel" data-mostrar-en="vacio" hidden>
+        <h3>Este proyecto todavía no tiene perfiles</h3>
+        <p>El colectivo todavía no cargó qué perfiles busca, así que por ahora no hay dónde postularse.</p>
+        <div class="botones">
+          <a class="btn btn--primario" href="explorar.html">Explorar otros proyectos</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloque" id="equipo" data-seccion aria-labelledby="t-equipo">
+      <div class="bloque-cabeza">
+        <h2 id="t-equipo">Equipo</h2>
+        <p data-ocultar-en="vacio">2 de 4 lugares ocupados. Quién ocupa cada lugar, por perfil.</p>
+      </div>
+      <div class="equipo-grupos" data-ocultar-en="vacio">
+        <div class="equipo-grupo">
+          <h3>Back-end</h3>
+          <ul class="lugares">
+            <li class="lugar">
+              <span class="avatar" aria-hidden="true">FP</span>
+              <div><p class="nombre">Federico Paz</p><p class="meta">En el equipo desde el 15 de octubre de 2026</p></div>
+            </li>
+            <li class="lugar lugar--libre">
+              <span class="avatar" aria-hidden="true"><svg class="icono-inline" width="20" height="20"><use href="#i-persona"/></svg></span>
+              <div>
+                <p class="nombre">Lugar libre</p>
+                <a href="#perfil-back-end" data-ocultar-en="cerrada">Ver el perfil para postularte<span class="visually-hidden"> a Back-end</span></a>
+                <p class="meta" data-mostrar-en="cerrada" hidden>La búsqueda está cerrada.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="equipo-grupo">
+          <h3>Front-end</h3>
+          <ul class="lugares">
+            <li class="lugar">
+              <span class="avatar avatar--anonima" aria-hidden="true"><svg><use href="#i-persona"/></svg></span>
+              <div><p class="nombre">Persona anónima</p><p class="meta">En el equipo desde el 10 de octubre de 2026</p></div>
+            </li>
+          </ul>
+        </div>
+        <div class="equipo-grupo">
+          <h3>Diseño UX/UI</h3>
+          <ul class="lugares">
+            <li class="lugar lugar--libre">
+              <span class="avatar" aria-hidden="true"><svg class="icono-inline" width="20" height="20"><use href="#i-persona"/></svg></span>
+              <div>
+                <p class="nombre">Lugar libre</p>
+                <a href="#perfil-diseno" data-ocultar-en="cerrada">Ver el perfil para postularte<span class="visually-hidden"> a Diseño UX/UI</span></a>
+                <p class="meta" data-mostrar-en="cerrada" hidden>La búsqueda está cerrada.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p class="ayuda nota-equipo" data-ocultar-en="vacio">«Persona anónima»: eligió no mostrar su nombre en la página pública. El colectivo sí lo ve.</p>
+      <div class="vacio papel" data-mostrar-en="vacio" hidden>
+        <h3>Todavía no hay nadie en el equipo</h3>
+        <p>Cada persona aparece acá cuando el colectivo acepta su postulación.</p>
+      </div>
+    </section>
+
+    <section class="bloque" id="avance" data-seccion aria-labelledby="t-avance">
+      <div class="bloque-cabeza">
+        <h2 id="t-avance">Avance y logros</h2>
+        <p>Los logros los marca el colectivo a medida que el equipo los termina.</p>
+      </div>
+      <div class="medidor medidor--grande" data-ocultar-en="vacio">
+        <p class="medidor-texto"><b>3 de 7 logros cumplidos</b> · 43 %</p>
+        <div class="pista" aria-hidden="true"><span style="--avance: 43%"></span></div>
+      </div>
+      <ol class="logros-lista" data-ocultar-en="vacio">
+        <li class="logro logro--cumplido"><p>Relevar las planillas y cuadernos actuales</p><span class="estado estado--aceptada"><svg aria-hidden="true"><use href="#i-check"/></svg>Cumplido el 12 de septiembre de 2026</span></li>
+        <li class="logro logro--cumplido"><p>Definir qué datos guarda cada ración</p><span class="estado estado--aceptada"><svg aria-hidden="true"><use href="#i-check"/></svg>Cumplido el 26 de septiembre de 2026</span></li>
+        <li class="logro logro--cumplido"><p>Alta de familias y personas que retiran</p><span class="estado estado--aceptada"><svg aria-hidden="true"><use href="#i-check"/></svg>Cumplido el 17 de octubre de 2026</span></li>
+        <li class="logro"><p>Carga de donaciones recibidas</p><span class="estado">Pendiente</span></li>
+        <li class="logro"><p>Reporte mensual para presentar en el municipio</p><span class="estado">Pendiente</span></li>
+        <li class="logro"><p>Que quienes cocinan puedan cargar desde el celular</p><span class="estado">Pendiente</span></li>
+        <li class="logro"><p>Capacitación al equipo del comedor</p><span class="estado">Pendiente</span></li>
+      </ol>
+      <div class="vacio papel" data-mostrar-en="vacio" hidden>
+        <h3>Todavía no hay logros cargados</h3>
+        <p>Cuando el colectivo cargue los logros del proyecto, se ven acá con su avance.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ?estado=cargando: esqueletos mientras llega el proyecto. -->
+<div class="contenedor estado-pagina" data-vista="cargando" hidden>
+  <h1 class="visually-hidden">Cargando el proyecto</h1>
+  <div class="cargando" aria-busy="true">
+    <div class="cargando-aviso" role="status">
+      <p><strong>Cargando el proyecto…</strong>Si es la primera visita del día, puede tardar cerca de un minuto porque el servidor gratuito arranca en frío. No hace falta recargar.</p>
+    </div>
+    <ul class="esqueletos" aria-hidden="true">
+      <li class="papel esqueleto"><span></span><span></span><span></span><span></span></li>
+      <li class="papel esqueleto"><span></span><span></span><span></span><span></span></li>
+      <li class="papel esqueleto"><span></span><span></span><span></span><span></span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ?estado=error: falló la conexión o el servidor (Banner con «Reintentar»). -->
+<div class="contenedor estado-pagina" data-vista="error" hidden>
+  <h1 class="visually-hidden">Página del proyecto</h1>
+  <div class="banner banner--error" role="alert" aria-labelledby="t-error">
+    <p class="banner-titulo" id="t-error">No pudimos cargar el proyecto</p>
+    <p>Puede ser un problema de conexión o del servidor. Revisá tu conexión y probá de nuevo.</p>
+    <div class="botones">
+      <button type="button" class="btn btn--primario" data-reintentar>Reintentar</button>
+      <a class="btn btn--contorno" href="explorar.html">Volver a Explorar proyectos</a>
+    </div>
+  </div>
+</div>
+
+<!-- ?estado=no-existe: el proyecto no existe o se eliminó (404), con camino de vuelta. -->
+<div class="contenedor estado-pagina" data-vista="no-existe" hidden>
+  <div class="vacio papel">
+    <h1>No encontramos este proyecto</h1>
+    <p>Puede que el colectivo lo haya eliminado o que el enlace esté incompleto.</p>
+    <div class="botones">
+      <a class="btn btn--primario" href="explorar.html">Explorar proyectos</a>
+    </div>
+  </div>
+</div>
+
+<div class="contenedor">
+  <p class="demos">Estados de la maqueta:
+    <a href="proyecto.html" data-demo="">con datos</a>
+    <a href="proyecto.html?estado=cerrada" data-demo="cerrada">búsqueda cerrada</a>
+    <a href="proyecto.html?estado=vacio" data-demo="vacio">sin perfiles ni logros</a>
+    <a href="proyecto.html?estado=cargando" data-demo="cargando">cargando</a>
+    <a href="proyecto.html?estado=error" data-demo="error">error de conexión</a>
+    <a href="proyecto.html?estado=no-existe" data-demo="no-existe">proyecto que no existe</a>
+  </p>
+</div>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Código a Voluntad</strong> · TP de Desarrollo de Software, UTN FRBA, grupo 7.</p>
+    <p>Página pública de un proyecto, con datos de ejemplo. Los proyectos de Explorar llevan a este mismo ejemplo.</p>
+    <p><a href="../index.html">Volver al comparador</a></p>
+  </div>
+</footer>
+<div id="anuncio" role="status" class="visually-hidden"></div>
+</body>
+</html>

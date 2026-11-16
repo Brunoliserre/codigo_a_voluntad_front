@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barras, variante A</title>
+<meta name="description" content="Boceto N-004: AvanceProyecto y CupoPerfil con el mismo componente de barra con rótulo, en la cabecera del proyecto, en la lista de perfiles y en los casos borde.">
+<link rel="stylesheet" href="../../fuentes/fuentes.css">
+<link rel="stylesheet" href="../estilos-ronda-2.css">
+<link rel="stylesheet" href="boceto.css">
+</head>
+<body>
+<header class="boceto-franja">
+  <div class="contenedor">
+    <p>Boceto N-004 · Barras, variante A</p>
+    <a href="index.html">Volver a las variantes</a>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="boceto-intro">
+    <h1>Variante A: una sola barra con rótulo</h1>
+    <p>AvanceProyecto y CupoPerfil son el mismo componente: rótulo arriba y barra continua abajo. Solo cambia el texto.</p>
+  </div>
+
+  <div class="barras-grid">
+    <div class="columna">
+      <section class="cabeza-boceto" aria-labelledby="t-proyecto">
+        <h2 id="t-proyecto">Registro de raciones y donaciones</h2>
+        <div class="datos">
+          <p><strong>Comedor Los Pibes del Sur</strong> · Villa Lugano, Ciudad de Buenos Aires</p>
+          <span class="estado estado--abierta">Convocatoria abierta</span>
+        </div>
+        <div class="medidor">
+          <p class="medidor-texto"><b>3 de 5 logros cumplidos</b> · 60 %</p>
+          <div class="pista" aria-hidden="true"><span style="--avance: 60%"></span></div>
+        </div>
+      </section>
+
+      <section class="papel" aria-labelledby="t-perfiles" id="perfiles">
+        <h2 id="t-perfiles" class="u-texto-escala-6">Perfiles que busca</h2>
+        <ul class="perfiles-lista">
+          <li class="perfil-item">
+            <div>
+              <h3>Back-end</h3>
+              <p class="habilidades">Node y MongoDB</p>
+              <div class="medidor">
+                <p class="medidor-texto"><b>2 de 3 lugares ocupados</b> · 1 libre</p>
+                <div class="pista" aria-hidden="true"><span style="--avance: 67%"></span></div>
+              </div>
+            </div>
+            <a class="btn btn--primario btn--chico" href="#t-perfiles">Postularme<span class="visually-hidden"> a Back-end</span></a>
+          </li>
+          <li class="perfil-item perfil-item--lleno">
+            <div>
+              <h3>Front-end</h3>
+              <p class="habilidades">React</p>
+              <div class="medidor">
+                <p class="medidor-texto"><b>2 de 2 lugares ocupados</b> · cupo completo</p>
+                <div class="pista" aria-hidden="true"><span style="--avance: 100%"></span></div>
+              </div>
+            </div>
+            <p class="postular-nota">Si se libera un lugar, el colectivo reabre el perfil.</p>
+          </li>
+          <li class="perfil-item">
+            <div>
+              <h3>Diseño UX/UI</h3>
+              <p class="habilidades">Figma, prototipos</p>
+              <div class="medidor">
+                <p class="medidor-texto"><b>0 de 1 lugar ocupado</b> · 1 libre</p>
+                <div class="pista" aria-hidden="true"><span style="--avance: 0%"></span></div>
+              </div>
+            </div>
+            <a class="btn btn--primario btn--chico" href="#t-perfiles">Postularme<span class="visually-hidden"> a Diseño UX/UI</span></a>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="columna">
+      <section aria-labelledby="t-casos-avance">
+        <h2 id="t-casos-avance">Avance: 0, parcial y lleno</h2>
+        <ul class="casos">
+          <li>
+            <h3>Recién publicado</h3>
+            <div class="medidor">
+              <p class="medidor-texto"><b>0 de 5 logros cumplidos</b> · 0 %</p>
+              <div class="pista" aria-hidden="true"><span style="--avance: 0%"></span></div>
+            </div>
+          </li>
+          <li>
+            <h3>En curso</h3>
+            <div class="medidor">
+              <p class="medidor-texto"><b>3 de 5 logros cumplidos</b> · 60 %</p>
+              <div class="pista" aria-hidden="true"><span style="--avance: 60%"></span></div>
+            </div>
+          </li>
+          <li>
+            <h3>Todos los logros cumplidos</h3>
+            <div class="medidor">
+              <p class="medidor-texto"><b>5 de 5 logros cumplidos</b> · 100 %</p>
+              <div class="pista" aria-hidden="true"><span style="--avance: 100%"></span></div>
+            </div>
+          </li>
+        </ul>
+      </section>
+      <section aria-labelledby="t-casos-cupo">
+        <h2 id="t-casos-cupo">Cupo: vacío y con muchos lugares</h2>
+        <ul class="casos">
+          <li>
+            <h3>Nadie todavía</h3>
+            <div class="medidor">
+              <p class="medidor-texto"><b>0 de 4 lugares ocupados</b> · 4 libres</p>
+              <div class="pista" aria-hidden="true"><span style="--avance: 0%"></span></div>
+            </div>
+          </li>
+          <li>
+            <h3>Cupo grande, parcial</h3>
+            <div class="medidor">
+              <p class="medidor-texto"><b>3 de 8 lugares ocupados</b> · 5 libres</p>
+              <div class="pista" aria-hidden="true"><span style="--avance: 38%"></span></div>
+            </div>
+          </li>
+          <li>
+            <h3>Cupo grande, completo</h3>
+            <div class="medidor">
+              <p class="medidor-texto"><b>8 de 8 lugares ocupados</b> · cupo completo</p>
+              <div class="pista" aria-hidden="true"><span style="--avance: 100%"></span></div>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="boceto-pie">
+  <div class="contenedor">
+    <p>Datos de ejemplo. Entre A y B solo cambia la forma de la barra de CupoPerfil; los textos, el alto de la barra y los colores son los mismos. El valor siempre está en el texto; la barra es apoyo visual y los lectores de pantalla la saltean.</p>
+  </div>
+</footer>
+</body>
+</html>
