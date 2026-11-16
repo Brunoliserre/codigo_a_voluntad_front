@@ -1,31 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useEffectEvent, useId, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useActualizarProyecto, useProyecto } from '../../../api/proyectos.js';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useActualizarProyecto } from '../../../api/proyectos.js';
 import Encabezado from '../../../catalogo/Encabezado.jsx';
-import { useNivelDeTitulo } from '../../../catalogo/enMuestra.js';
 import Banner from '../../../components/Banner/Banner.jsx';
 import Button from '../../../components/Button/Button.jsx';
 import ConfirmDialog from '../../../components/ConfirmDialog/ConfirmDialog.jsx';
-import ErrorPage from '../../../components/ErrorPage/ErrorPage.jsx';
-import Skeleton from '../../../components/Skeleton/Skeleton.jsx';
 import useToast from '../../../components/Toast/useToast.js';
 import { EstadoProyecto } from '../../../lib/enums.js';
 import { FRASES } from '../../../lib/errores.js';
-import useSesion from '../../../sesion/useSesion.js';
-import ErrorDePantalla from '../../errores/ErrorDePantalla.jsx';
 import TituloDePestana from '../../errores/TituloDePestana.jsx';
 import { clasificarErrorDeEnvio } from '../alta/erroresDelAlta.js';
 import { esquemaDeDatos } from '../alta/esquemaDeAlta.js';
 import PasoDatos from '../alta/PasoDatos.jsx';
 import { avisoDeConflicto, avisoDeCorte, avisoDeServidor, avisoSimple } from './avisosDeEdicion.js';
 import { aCambios, hayCambios, valoresDeProyecto } from './cuerpoDeEdicion.js';
+import CargaDelProyecto from '../CargaDelProyecto.jsx';
 import styles from './EditProject.module.css';
 
 const TITULO_DE_PESTANA = 'Editar proyecto';
 const CAMPOS = ['titulo', 'descripcion', 'enlaceSistema', 'enlaceCodigoFuente'];
-const IR_A_MIS_PROYECTOS = [{ texto: 'Volver a Mis proyectos', href: '/mis-proyectos' }];
 
 /**
  * Editar un proyecto (/mis-proyectos/:id/editar, ficha bruno-mis-proyectos.md): una sola pantalla con los cuatro
@@ -56,81 +51,30 @@ const IR_A_MIS_PROYECTOS = [{ texto: 'Volver a Mis proyectos', href: '/mis-proye
  * - `enfocar` (por defecto sí): con false no mueve el foco; en /catalogo no hay que robárselo a la página.
  */
 export default function EditProject(props) {
-  const { id } = useParams();
-  const proyecto = useProyecto(id);
-  const { usuario } = useSesion();
-  const nivelDePagina = useNivelDeTitulo(1);
-  const [version, setVersion] = useState(0);
   const enfocar = props.enfocar ?? true;
-
-  // «Volver a cargar»: trae el proyecto como quedó y vuelve a armar el formulario con eso
-  async function recargar() {
-    await proyecto.refetch();
-    setVersion((n) => n + 1);
-  }
-
-  // 401, 403 y 404 de la carga reemplazan la pantalla; la página de error pone su <h1> y su pestaña
-  if (proyecto.isError) {
-    return (
-      <ErrorDePantalla
-        error={proyecto.error}
-        recurso="este proyecto"
-        tratar400ComoNoExiste
-        onReintentar={() => proyecto.refetch()}
-        reintentando={proyecto.isFetching}
-        noExiste={{ titulo: 'No encontramos este proyecto', acciones: IR_A_MIS_PROYECTOS }}
-        enfocar={enfocar}
-      />
-    );
-  }
-
-  if (proyecto.isPending) {
-    return (
-      <div className={styles.pantalla}>
-        <TituloDePestana titulo={TITULO_DE_PESTANA} />
-        <Encabezado nivel={1} className={styles.titulo}>
-          Editar proyecto
-        </Encabezado>
-        <Skeleton etiqueta="Cargando el proyecto…" forma="lineas" cantidad={6} />
-      </div>
-    );
-  }
-
-  const datos = proyecto.data;
-
-  if (usuario?.colectivoId && datos.colectivoId !== usuario.colectivoId) {
-    return (
-      <>
-        <TituloDePestana titulo="Este proyecto es de otro colectivo" />
-        <ErrorPage
-          tipo="sin-permiso"
-          titulo="Este proyecto es de otro colectivo"
-          descripcion="Solo el colectivo que lo publicó puede editarlo."
-          acciones={IR_A_MIS_PROYECTOS}
-          nivelTitulo={nivelDePagina}
-          enfocar={enfocar}
-        />
-      </>
-    );
-  }
-
-  if (datos.estado === EstadoProyecto.FINALIZADO) {
-    return (
-      <div className={styles.pantalla}>
-        <TituloDePestana titulo={TITULO_DE_PESTANA} />
-        <Encabezado nivel={1} className={styles.titulo}>
-          {`Editar «${datos.titulo}»`}
-        </Encabezado>
-        <Banner tipo="aviso" titulo="Este proyecto está finalizado. Ya no se puede editar.">
-          <p>
-            <Link to={`/proyectos/${encodeURIComponent(datos.id)}`}>Ver la página pública</Link>
-          </p>
-        </Banner>
-      </div>
-    );
-  }
-
-  return <FormularioDeEdicion key={version} proyecto={datos} alRecargar={recargar} {...props} />;
+  return (
+    <CargaDelProyecto tituloMientrasCarga={TITULO_DE_PESTANA} enfocar={enfocar}>
+      {(proyecto, recargar) =>
+        proyecto.estado === EstadoProyecto.FINALIZADO ? (
+          <div className={styles.pantalla}>
+            <TituloDePestana titulo={TITULO_DE_PESTANA} />
+            <Encabezado nivel={1} className={styles.titulo}>
+              {`Editar «${proyecto.titulo}»`}
+            </Encabezado>
+            <Banner tipo="aviso" titulo="Este proyecto está finalizado. Ya no se puede editar.">
+              <p>
+                <Link to={`/proyectos/${encodeURIComponent(proyecto.id)}`}>
+                  Ver la página pública
+                </Link>
+              </p>
+            </Banner>
+          </div>
+        ) : (
+          <FormularioDeEdicion proyecto={proyecto} alRecargar={recargar} {...props} />
+        )
+      }
+    </CargaDelProyecto>
+  );
 }
 
 function FormularioDeEdicion({

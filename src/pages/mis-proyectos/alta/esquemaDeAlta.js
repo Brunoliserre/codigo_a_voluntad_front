@@ -84,7 +84,7 @@ export const MENSAJES = Object.freeze({
   generico: 'Revisá este dato.',
 });
 
-const esquemaDePerfil = z.object({
+export const esquemaDePerfil = z.object({
   nombre: textoRequerido(MENSAJES.nombre),
   cantidad: z.string().refine((valor) => esNumero(valor) && Number(valor) > 0, MENSAJES.cantidad),
   unidad: z.enum(Object.values(UnidadCompromiso)),
@@ -155,6 +155,19 @@ export function erroresDelPaso(valores, paso, hoy = hoyComoFecha()) {
  * dedicación en `compromiso` y la fecha de cierre al final del día, hora de Argentina (`-03:00`). Lo vacío (los
  * enlaces, el cupo, la fecha) no se manda: el backend lo toma como «sin ese dato».
  */
+/**
+ * El cuerpo de un perfil para la API (`descripcion`, `compromiso`, `modalidades`, las habilidades y el cupo si lo hay)
+ * desde los valores del formulario. Lo usa el alta dentro de `perfiles` y «Agregar un perfil» en POST /proyectos/:id/perfiles.
+ */
+export const perfilACuerpo = (perfil) => ({
+  descripcion: perfil.nombre.trim(),
+  compromiso: { unidad: perfil.unidad, cantidad: Number(perfil.cantidad) },
+  modalidades: perfil.modalidades,
+  habilidadesRequeridasIds: perfil.habilidadesRequeridasIds,
+  habilidadesOpcionalesIds: perfil.habilidadesOpcionalesIds,
+  ...(perfil.cupo.trim() !== '' && { cupo: Number(perfil.cupo) }),
+});
+
 export function aCuerpo(valores) {
   const enlaceSistema = valores.enlaceSistema.trim();
   const enlaceCodigoFuente = valores.enlaceCodigoFuente.trim();
@@ -165,14 +178,7 @@ export function aCuerpo(valores) {
     ...(enlaceCodigoFuente && { enlaceCodigoFuente }),
     busquedaAbierta: valores.busquedaAbierta,
     ...(valores.busquedaHasta && { busquedaHasta: `${valores.busquedaHasta}T23:59:59-03:00` }),
-    perfiles: valores.perfiles.map((perfil) => ({
-      descripcion: perfil.nombre.trim(),
-      compromiso: { unidad: perfil.unidad, cantidad: Number(perfil.cantidad) },
-      modalidades: perfil.modalidades,
-      habilidadesRequeridasIds: perfil.habilidadesRequeridasIds,
-      habilidadesOpcionalesIds: perfil.habilidadesOpcionalesIds,
-      ...(perfil.cupo.trim() !== '' && { cupo: Number(perfil.cupo) }),
-    })),
+    perfiles: valores.perfiles.map(perfilACuerpo),
   };
 }
 

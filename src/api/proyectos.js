@@ -12,6 +12,9 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *   useProyectosDelColectivo(id, filtros)  GET /colectivos/:id/proyectos   el sobre de sus proyectos (Mis proyectos)
  *   useCrearProyecto()           POST /proyectos          publica un proyecto con sus perfiles (alta, colectivo con sesión)
  *   useActualizarProyecto(id)    PATCH /proyectos/:id     cambia el título, la descripción o los enlaces (edición)
+ *   useAgregarPerfil(id)         POST /proyectos/:id/perfiles               suma un perfil (Perfiles y búsquedas)
+ *   useActualizarPerfil(id)      PATCH /proyectos/:id/perfiles/:perfilId    cambia un perfil o su cupo
+ *   useQuitarPerfil(id)          DELETE /proyectos/:id/perfiles/:perfilId   quita un perfil que nadie usó
  *
  * Filtros de useProyectos (todos opcionales; los vacíos no se mandan):
  *   q                    texto en el título o la descripción (hasta 100 caracteres)
@@ -130,6 +133,49 @@ export function useActualizarProyecto(id) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: claves.proyectos.todo() }),
   });
 }
+
+/**
+ * Los tres cambios de los perfiles de un proyecto comparten lo mismo: después de cada uno, tenga éxito o no, se invalida
+ * todo lo de proyectos (el detalle trae los perfiles y el cupo ocupado; Mis proyectos y Explorar muestran los cupos) y
+ * el pedido termina cuando eso ya se volvió a pedir. Ninguno se reintenta (queryClient.js): si se corta la conexión al
+ * enviar no se sabe si se guardó.
+ */
+function useMutacionDePerfiles(pedir) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (variables) => (await pedir(variables)).data,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: claves.proyectos.todo() }),
+  });
+}
+
+const rutaDePerfiles = (proyectoId) => `/proyectos/${encodeURIComponent(proyectoId)}/perfiles`;
+
+/**
+ * `mutate(perfil)`: suma un perfil al proyecto con el cuerpo del alta (`descripcion`, `compromiso`, `modalidades`,
+ * `habilidadesRequeridasIds`, `habilidadesOpcionalesIds` y `cupo` si lo hay). Devuelve el perfil creado (201).
+ * Responde 409 si el proyecto está finalizado (PROYECTO_FINALIZADO).
+ */
+export const useAgregarPerfil = (proyectoId) =>
+  useMutacionDePerfiles((perfil) => api.post(rutaDePerfiles(proyectoId), perfil));
+
+/**
+ * `mutate({ perfilId, cambios })`: cambia un perfil con solo lo que cambió (`cupo: null` quita el límite). Devuelve el
+ * perfil ya cambiado (200). Responde 409 si el cupo es menor que las personas aceptadas (CUPO_MENOR_QUE_ACEPTADAS) o si
+ * el proyecto está finalizado, y 404 si el perfil ya no existe.
+ */
+export const useActualizarPerfil = (proyectoId) =>
+  useMutacionDePerfiles(({ perfilId, cambios }) =>
+    api.patch(`${rutaDePerfiles(proyectoId)}/${encodeURIComponent(perfilId)}`, cambios)
+  );
+
+/**
+ * `mutate(perfilId)`: quita un perfil (204). Responde 409 si tiene colaboraciones, sea cual sea su estado
+ * (PERFIL_CON_COLABORACIONES), o si el proyecto está finalizado.
+ */
+export const useQuitarPerfil = (proyectoId) =>
+  useMutacionDePerfiles((perfilId) =>
+    api.delete(`${rutaDePerfiles(proyectoId)}/${encodeURIComponent(perfilId)}`)
+  );
 
 /** Detalle. Sin `id` (todavía no se leyó de la ruta) queda deshabilitado. */
 export function useProyecto(id, opciones = {}) {
