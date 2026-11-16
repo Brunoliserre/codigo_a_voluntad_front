@@ -321,19 +321,19 @@ OK /colaboradoras · tema oscuro · h1 «Buscar personas»: 5 anchos (320, 375, 
 
     ✓ /colaboradoras · oscuro (2697ms)
 
-OK /colaboradoras/:id · tema claro · h1 «Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+OK /colaboradoras/:id · tema claro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
 
     ✓ /colaboradoras/:id · claro (2630ms)
 
-OK /colaboradoras/:id · tema oscuro · h1 «Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+OK /colaboradoras/:id · tema oscuro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
 
     ✓ /colaboradoras/:id · oscuro (2671ms)
 
-OK /colaboradoras/:id/mensaje · tema claro · h1 «Escribirle a Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+OK /colaboradoras/:id/mensaje · tema claro · h1 «Escribirle a [nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
 
     ✓ /colaboradoras/:id/mensaje · claro (2687ms)
 
-OK /colaboradoras/:id/mensaje · tema oscuro · h1 «Escribirle a Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+OK /colaboradoras/:id/mensaje · tema oscuro · h1 «Escribirle a [nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
 
     ✓ /colaboradoras/:id/mensaje · oscuro (2664ms)
 

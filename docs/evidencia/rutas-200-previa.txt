@@ -208,17 +208,17 @@ OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5
 
 /mensajes (con mensajes) en tema claro: 4 problemas
   - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
-  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
 
     12) /mensajes (con mensajes) · claro
 
 /mensajes (con mensajes) en tema oscuro: 4 problemas
   - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
-  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
 
     13) /mensajes (con mensajes) · oscuro
 
@@ -259,9 +259,9 @@ OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
-  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
 
     18) /proyectos/:id/postular/:perfilId (formulario) · claro
 
@@ -270,9 +270,9 @@ OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
-  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
 
     19) /proyectos/:id/postular/:perfilId (formulario) · oscuro
 
@@ -303,9 +303,9 @@ OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
-  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
 
     22) /proyectos/:id/postular/:perfilId (proyecto finalizado) · claro
 
@@ -314,9 +314,9 @@ OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
-  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
 
     23) /proyectos/:id/postular/:perfilId (proyecto finalizado) · oscuro
 
@@ -440,19 +440,19 @@ OK /colaboradoras · tema oscuro · h1 «Buscar personas»: 5 anchos (320, 375, 
 
     ✓ /colaboradoras · oscuro (2705ms)
 
-OK /colaboradoras/:id · tema claro · h1 «Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+OK /colaboradoras/:id · tema claro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
 
     ✓ /colaboradoras/:id · claro (2666ms)
 
-OK /colaboradoras/:id · tema oscuro · h1 «Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+OK /colaboradoras/:id · tema oscuro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
 
     ✓ /colaboradoras/:id · oscuro (2672ms)
 
-OK /colaboradoras/:id/mensaje · tema claro · h1 «Escribirle a Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+OK /colaboradoras/:id/mensaje · tema claro · h1 «Escribirle a [nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
 
     ✓ /colaboradoras/:id/mensaje · claro (2743ms)
 
-OK /colaboradoras/:id/mensaje · tema oscuro · h1 «Escribirle a Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+OK /colaboradoras/:id/mensaje · tema oscuro · h1 «Escribirle a [nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
 
     ✓ /colaboradoras/:id/mensaje · oscuro (2692ms)
 
@@ -731,9 +731,9 @@ Rutas sin problemas (30):
        /mensajes (con mensajes) · claro:
      Error: /mensajes (con mensajes) en tema claro: 4 problemas
   - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
-  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
       at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
       at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
       at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
@@ -748,9 +748,9 @@ Rutas sin problemas (30):
        /mensajes (con mensajes) · oscuro:
      Error: /mensajes (con mensajes) en tema oscuro: 4 problemas
   - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
-  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
       at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
       at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
       at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
@@ -836,9 +836,9 @@ Rutas sin problemas (30):
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
-  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
       at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
       at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
       at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
@@ -856,9 +856,9 @@ Rutas sin problemas (30):
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
-  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
       at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
       at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
       at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
@@ -916,9 +916,9 @@ Rutas sin problemas (30):
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
   - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
-  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
       at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
       at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
       at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
@@ -936,9 +936,9 @@ Rutas sin problemas (30):
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
   - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
-  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
   - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
-  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
       at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
       at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
       at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)

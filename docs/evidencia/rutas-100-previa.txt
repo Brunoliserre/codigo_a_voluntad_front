@@ -1,0 +1,1033 @@
+# Primera corrida con el texto normal (fuente del navegador en 16px), antes de los arreglos. El spec de entonces no anotaba la fuente raíz. Se sacaron del log nombres, iniciales, ids internos y rutas locales.
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.3.0                                                                         │
+  │ Browser:        Electron 150 (headless) (deprecated)                                           │
+  │ Node Version:   v26.8.2 (node)                            │
+  │ Specs:          1 found (rutas-ui.cy.js)                                                       │
+  │ Searched:       cypress/e2e/rutas-ui.cy.js                                                     │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  rutas-ui.cy.js                                                                  (1 of 1)
+
+
+  Todas las rutas: reglas de UI
+
+OK / · tema claro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / · claro (3491ms)
+
+OK / · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / · oscuro (2807ms)
+
+OK /proyectos · tema claro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos · claro (2788ms)
+
+OK /proyectos · tema oscuro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos · oscuro (2719ms)
+
+OK /proyectos (error de red) · tema claro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos (error de red) · claro (3613ms)
+
+OK /proyectos (error de red) · tema oscuro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos (error de red) · oscuro (3678ms)
+
+OK /proyectos/:id (activo, sin sesión) · tema claro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (activo, sin sesión) · claro (2960ms)
+
+OK /proyectos/:id (activo, sin sesión) · tema oscuro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (activo, sin sesión) · oscuro (2922ms)
+
+OK /proyectos/:id (finalizado, sin sesión) · tema claro · h1 «App de inscripciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (finalizado, sin sesión) · claro (2907ms)
+
+OK /proyectos/:id (finalizado, sin sesión) · tema oscuro · h1 «App de inscripciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (finalizado, sin sesión) · oscuro (2895ms)
+
+OK /proyectos/:id (no existe) · tema claro · h1 «No encontramos este proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (no existe) · claro (2673ms)
+
+OK /proyectos/:id (no existe) · tema oscuro · h1 «No encontramos este proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (no existe) · oscuro (2637ms)
+
+OK /ingresar · tema claro · h1 «Ingresar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /ingresar · claro (2720ms)
+
+OK /ingresar · tema oscuro · h1 «Ingresar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /ingresar · oscuro (2671ms)
+
+OK /registro · tema claro · h1 «Elegir rol»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro · claro (2630ms)
+
+OK /registro · tema oscuro · h1 «Elegir rol»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro · oscuro (2604ms)
+
+OK /registro/:rol (colaboradora) · tema claro · h1 «Crear mi cuenta para colaborar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colaboradora) · claro (2698ms)
+
+OK /registro/:rol (colaboradora) · tema oscuro · h1 «Crear mi cuenta para colaborar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colaboradora) · oscuro (2666ms)
+
+OK /registro/:rol (colectivo) · tema claro · h1 «Sumar mi colectivo»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colectivo) · claro (2609ms)
+
+OK /registro/:rol (colectivo) · tema oscuro · h1 «Sumar mi colectivo»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colectivo) · oscuro (2594ms)
+
+OK /sesion-vencida · tema claro · h1 «Tu sesión venció»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /sesion-vencida · claro (2618ms)
+
+OK /sesion-vencida · tema oscuro · h1 «Tu sesión venció»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /sesion-vencida · oscuro (2590ms)
+
+OK * (404) (sin sesión) · tema claro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ * (404) (sin sesión) · claro (2607ms)
+
+OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ * (404) (sin sesión) · oscuro (2617ms)
+
+OK / (con sesión de colaboradora) · tema claro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / (con sesión de colaboradora) · claro (2782ms)
+
+OK / (con sesión de colaboradora) · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / (con sesión de colaboradora) · oscuro (2701ms)
+
+OK /proyectos/:id (activo, colaboradora) · tema claro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (activo, colaboradora) · claro (2917ms)
+
+OK /proyectos/:id (activo, colaboradora) · tema oscuro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (activo, colaboradora) · oscuro (2945ms)
+
+OK * (404) (con sesión de colaboradora) · tema claro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ * (404) (con sesión de colaboradora) · claro (2733ms)
+
+OK * (404) (con sesión de colaboradora) · tema oscuro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ * (404) (con sesión de colaboradora) · oscuro (2634ms)
+
+OK /mi-actividad/postulaciones · tema claro · h1 «Mis postulaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mi-actividad/postulaciones · claro (2803ms)
+
+OK /mi-actividad/postulaciones · tema oscuro · h1 «Mis postulaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mi-actividad/postulaciones · oscuro (2741ms)
+
+OK /mi-actividad/colaboraciones · tema claro · h1 «Mis colaboraciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mi-actividad/colaboraciones · claro (2714ms)
+
+OK /mi-actividad/colaboraciones · tema oscuro · h1 «Mis colaboraciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mi-actividad/colaboraciones · oscuro (2726ms)
+
+OK /mensajes (con mensajes) · tema claro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (con mensajes) · claro (2777ms)
+
+OK /mensajes (con mensajes) · tema oscuro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (con mensajes) · oscuro (2735ms)
+
+OK /mensajes (sin mensajes) · tema claro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (sin mensajes) · claro (2723ms)
+
+OK /mensajes (sin mensajes) · tema oscuro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (sin mensajes) · oscuro (2750ms)
+
+OK /perfil · tema claro · h1 «Mi perfil»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /perfil · claro (2733ms)
+
+OK /perfil · tema oscuro · h1 «Mi perfil»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /perfil · oscuro (2673ms)
+
+OK /proyectos/:id/postular/:perfilId (formulario) · tema claro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id/postular/:perfilId (formulario) · claro (2693ms)
+
+OK /proyectos/:id/postular/:perfilId (formulario) · tema oscuro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id/postular/:perfilId (formulario) · oscuro (2685ms)
+
+OK /proyectos/:id/postular/:perfilId (ya postulada) · tema claro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id/postular/:perfilId (ya postulada) · claro (2707ms)
+
+OK /proyectos/:id/postular/:perfilId (ya postulada) · tema oscuro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id/postular/:perfilId (ya postulada) · oscuro (2662ms)
+
+OK /proyectos/:id/postular/:perfilId (proyecto finalizado) · tema claro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id/postular/:perfilId (proyecto finalizado) · claro (2641ms)
+
+OK /proyectos/:id/postular/:perfilId (proyecto finalizado) · tema oscuro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id/postular/:perfilId (proyecto finalizado) · oscuro (2673ms)
+
+OK /mis-proyectos (sin permiso (colaboradora)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos (sin permiso (colaboradora)) · claro (2618ms)
+
+OK /mis-proyectos (sin permiso (colaboradora)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos (sin permiso (colaboradora)) · oscuro (2643ms)
+
+OK / (con sesión de colectivo) · tema claro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / (con sesión de colectivo) · claro (2775ms)
+
+OK / (con sesión de colectivo) · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / (con sesión de colectivo) · oscuro (2839ms)
+
+OK /proyectos/:id (propio, colectivo) · tema claro · h1 «Sitio web institucional»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (propio, colectivo) · claro (2952ms)
+
+OK /proyectos/:id (propio, colectivo) · tema oscuro · h1 «Sitio web institucional»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (propio, colectivo) · oscuro (2909ms)
+
+OK /mis-proyectos · tema claro · h1 «Mis proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos · claro (2674ms)
+
+OK /mis-proyectos · tema oscuro · h1 «Mis proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos · oscuro (2740ms)
+
+OK /mis-proyectos/nuevo · tema claro · h1 «Nuevo proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/nuevo · claro (2727ms)
+
+OK /mis-proyectos/nuevo · tema oscuro · h1 «Nuevo proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/nuevo · oscuro (2699ms)
+
+/mis-proyectos/:id/postulaciones [provisoria] en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    1) /mis-proyectos/:id/postulaciones · claro
+
+/mis-proyectos/:id/postulaciones [provisoria] en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    2) /mis-proyectos/:id/postulaciones · oscuro
+
+/mis-proyectos/:id/perfiles (activo) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    3) /mis-proyectos/:id/perfiles (activo) · claro
+
+/mis-proyectos/:id/perfiles (activo) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    4) /mis-proyectos/:id/perfiles (activo) · oscuro
+
+/mis-proyectos/:id/equipo [provisoria] en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    5) /mis-proyectos/:id/equipo · claro
+
+/mis-proyectos/:id/equipo [provisoria] en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    6) /mis-proyectos/:id/equipo · oscuro
+
+/mis-proyectos/:id/avance (activo) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    7) /mis-proyectos/:id/avance (activo) · claro
+
+/mis-proyectos/:id/avance (activo) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    8) /mis-proyectos/:id/avance (activo) · oscuro
+
+/mis-proyectos/:id/editar (activo) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    9) /mis-proyectos/:id/editar (activo) · claro
+
+/mis-proyectos/:id/editar (activo) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    10) /mis-proyectos/:id/editar (activo) · oscuro
+
+/mis-proyectos/:id/perfiles (finalizado) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    11) /mis-proyectos/:id/perfiles (finalizado) · claro
+
+/mis-proyectos/:id/perfiles (finalizado) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    12) /mis-proyectos/:id/perfiles (finalizado) · oscuro
+
+/mis-proyectos/:id/avance (finalizado) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    13) /mis-proyectos/:id/avance (finalizado) · claro
+
+/mis-proyectos/:id/avance (finalizado) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    14) /mis-proyectos/:id/avance (finalizado) · oscuro
+
+/mis-proyectos/:id/editar (finalizado) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    15) /mis-proyectos/:id/editar (finalizado) · claro
+
+/mis-proyectos/:id/editar (finalizado) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+
+    16) /mis-proyectos/:id/editar (finalizado) · oscuro
+
+OK /colaboradoras · tema claro · h1 «Buscar personas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras · claro (2719ms)
+
+OK /colaboradoras · tema oscuro · h1 «Buscar personas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras · oscuro (2720ms)
+
+OK /colaboradoras/:id · tema claro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id · claro (2670ms)
+
+OK /colaboradoras/:id · tema oscuro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id · oscuro (2677ms)
+
+OK /colaboradoras/:id/mensaje · tema claro · h1 «Escribirle a [nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id/mensaje · claro (2691ms)
+
+OK /colaboradoras/:id/mensaje · tema oscuro · h1 «Escribirle a [nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id/mensaje · oscuro (2709ms)
+
+OK /organizacion · tema claro · h1 «Mi organización»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /organizacion · claro (2634ms)
+
+OK /organizacion · tema oscuro · h1 «Mi organización»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /organizacion · oscuro (2633ms)
+
+OK /mensajes (sin permiso (colectivo)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (sin permiso (colectivo)) · claro (2664ms)
+
+OK /mensajes (sin permiso (colectivo)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (sin permiso (colectivo)) · oscuro (2630ms)
+
+OK /admin · tema claro · h1 «Administración»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /admin · claro (2859ms)
+
+OK /admin · tema oscuro · h1 «Administración»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /admin · oscuro (2774ms)
+
+OK /mis-proyectos (sin permiso (administración)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos (sin permiso (administración)) · claro (2740ms)
+
+OK /mis-proyectos (sin permiso (administración)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+
+RESUMEN rutas-ui: 43 rutas x 5 anchos x 2 temas = 430 combinaciones; medidas 430, con problemas 80.
+Rutas con problemas (8):
+  /mis-proyectos/:id/postulaciones [provisoria]: control chico (control chico) en 10 comb.
+  /mis-proyectos/:id/perfiles (activo): control chico (control chico) en 10 comb.
+  /mis-proyectos/:id/equipo [provisoria]: control chico (control chico) en 10 comb.
+  /mis-proyectos/:id/avance (activo): control chico (control chico) en 10 comb.
+  /mis-proyectos/:id/editar (activo): control chico (control chico) en 10 comb.
+  /mis-proyectos/:id/perfiles (finalizado): control chico (control chico) en 10 comb.
+  /mis-proyectos/:id/avance (finalizado): control chico (control chico) en 10 comb.
+  /mis-proyectos/:id/editar (finalizado): control chico (control chico) en 10 comb.
+Rutas sin problemas (35):
+  /
+  /proyectos
+  /proyectos (error de red)
+  /proyectos/:id (activo, sin sesión)
+  /proyectos/:id (finalizado, sin sesión)
+  /proyectos/:id (no existe)
+  /ingresar
+  /registro [provisoria]
+  /registro/:rol (colaboradora) [provisoria]
+  /registro/:rol (colectivo) [provisoria]
+  /sesion-vencida
+  * (404) (sin sesión)
+  / (con sesión de colaboradora)
+  /proyectos/:id (activo, colaboradora)
+  * (404) (con sesión de colaboradora)
+  /mi-actividad/postulaciones
+  /mi-actividad/colaboraciones [provisoria]
+  /mensajes (con mensajes)
+  /mensajes (sin mensajes)
+  /perfil [provisoria]
+  /proyectos/:id/postular/:perfilId (formulario)
+  /proyectos/:id/postular/:perfilId (ya postulada)
+  /proyectos/:id/postular/:perfilId (proyecto finalizado)
+  /mis-proyectos (sin permiso (colaboradora))
+  / (con sesión de colectivo)
+  /proyectos/:id (propio, colectivo)
+  /mis-proyectos
+  /mis-proyectos/nuevo
+  /colaboradoras
+  /colaboradoras/:id
+  /colaboradoras/:id/mensaje
+  /organizacion [provisoria]
+  /mensajes (sin permiso (colectivo))
+  /admin [provisoria]
+  /mis-proyectos (sin permiso (administración))
+
+    ✓ /mis-proyectos (sin permiso (administración)) · oscuro (2661ms)
+
+
+  70 passing (4m)
+  16 failing
+
+  1) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/postulaciones · claro:
+     Error: /mis-proyectos/:id/postulaciones [provisoria] en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  2) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/postulaciones · oscuro:
+     Error: /mis-proyectos/:id/postulaciones [provisoria] en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  3) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/perfiles (activo) · claro:
+     Error: /mis-proyectos/:id/perfiles (activo) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  4) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/perfiles (activo) · oscuro:
+     Error: /mis-proyectos/:id/perfiles (activo) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  5) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/equipo · claro:
+     Error: /mis-proyectos/:id/equipo [provisoria] en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  6) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/equipo · oscuro:
+     Error: /mis-proyectos/:id/equipo [provisoria] en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  7) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/avance (activo) · claro:
+     Error: /mis-proyectos/:id/avance (activo) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  8) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/avance (activo) · oscuro:
+     Error: /mis-proyectos/:id/avance (activo) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  9) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/editar (activo) · claro:
+     Error: /mis-proyectos/:id/editar (activo) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  10) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/editar (activo) · oscuro:
+     Error: /mis-proyectos/:id/editar (activo) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  11) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/perfiles (finalizado) · claro:
+     Error: /mis-proyectos/:id/perfiles (finalizado) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  12) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/perfiles (finalizado) · oscuro:
+     Error: /mis-proyectos/:id/perfiles (finalizado) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  13) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/avance (finalizado) · claro:
+     Error: /mis-proyectos/:id/avance (finalizado) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  14) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/avance (finalizado) · oscuro:
+     Error: /mis-proyectos/:id/avance (finalizado) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  15) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/editar (finalizado) · claro:
+     Error: /mis-proyectos/:id/editar (finalizado) en tema claro: 5 problemas
+  - [claro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [claro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  16) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/editar (finalizado) · oscuro:
+     Error: /mis-proyectos/:id/editar (finalizado) en tema oscuro: 5 problemas
+  - [oscuro · 320, 375 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 242 × 19 px y el mínimo es 44 × 44 px
+  - [oscuro · 768, 1280, 1920 px] control chico: main#contenido > p._nota_1cou2_14 > a («Ver la página pública del proyecto») mide 226.9 × 18 px y el mínimo es 44 × 44 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        86                                                                               │
+  │ Passing:      70                                                                               │
+  │ Failing:      16                                                                               │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  96                                                                               │
+  │ Video:        false                                                                            │
+  │ Duration:     4 minutes, 29 seconds                                                            │
+  │ Spec Ran:     rutas-ui.cy.js                                                                   │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <repo>     (640x1646)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/postulaciones-recibidas-320.png
+  -  <repo>     (750x1590)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/postulaciones-recibidas-375.png
+  -  <repo>    (1536x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/postulaciones-recibidas-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/postulaciones-recibidas-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/postulaciones-recibidas-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidpostulaciones · cl
+     aro (failed).png
+  -  <repo>     (640x1646)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/postulaciones-recibidas-320.png
+  -  <repo>     (750x1590)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/postulaciones-recibidas-375.png
+  -  <repo>    (1536x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/postulaciones-recibidas-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/postulaciones-recibidas-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/postulaciones-recibidas-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidpostulaciones · os
+     curo (failed).png
+  -  <repo>     (640x2924)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-320.png
+  -  <repo>     (750x2874)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-375.png
+  -  <repo>    (1536x2376)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-768.png
+  -  <repo>    (2560x2284)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-1280.png
+  -  <repo>    (2560x2284)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidperfiles (activo)
+     · claro (failed).png
+  -  <repo>     (640x2924)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-320.png
+  -  <repo>     (750x2874)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-375.png
+  -  <repo>    (1536x2376)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-768.png
+  -  <repo>    (2560x2284)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-1280.png
+  -  <repo>    (2560x2284)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidperfiles (activo)
+     · oscuro (failed).png
+  -  <repo>     (640x1646)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/equipo-320.png
+  -  <repo>     (750x1646)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/equipo-375.png
+  -  <repo>    (1536x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/equipo-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/equipo-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/equipo-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidequipo · claro (fa
+     iled).png
+  -  <repo>     (640x1646)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/equipo-320.png
+  -  <repo>     (750x1646)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/equipo-375.png
+  -  <repo>    (1536x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/equipo-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/equipo-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/equipo-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidequipo · oscuro (f
+     ailed).png
+  -  <repo>     (640x3106)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-320.png
+  -  <repo>     (750x3006)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-375.png
+  -  <repo>    (1536x2672)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-768.png
+  -  <repo>    (2560x2596)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-1280.png
+  -  <repo>    (2560x2596)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidavance (activo) ·
+     claro (failed).png
+  -  <repo>     (640x3106)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-320.png
+  -  <repo>     (750x3006)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-375.png
+  -  <repo>    (1536x2672)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-768.png
+  -  <repo>    (2560x2596)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-1280.png
+  -  <repo>    (2560x2596)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidavance (activo) ·
+     oscuro (failed).png
+  -  <repo>     (640x3220)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-320.png
+  -  <repo>     (750x3220)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-375.png
+  -  <repo>    (1536x2614)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-768.png
+  -  <repo>    (2560x2524)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-1280.png
+  -  <repo>    (2560x2524)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosideditar (activo) ·
+     claro (failed).png
+  -  <repo>     (640x3220)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-320.png
+  -  <repo>     (750x3220)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-375.png
+  -  <repo>    (1536x2614)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-768.png
+  -  <repo>    (2560x2524)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-1280.png
+  -  <repo>    (2560x2524)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosideditar (activo) ·
+     oscuro (failed).png
+  -  <repo>     (640x2448)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-finalizado-320.png
+  -  <repo>     (750x2448)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-finalizado-375.png
+  -  <repo>    (1536x2064)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-finalizado-768.png
+  -  <repo>    (2560x1902)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-finalizado-1280.png
+  -  <repo>    (2560x1902)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/perfiles-finalizado-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidperfiles (finaliza
+     do) · claro (failed).png
+  -  <repo>     (640x2448)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-finalizado-320.png
+  -  <repo>     (750x2448)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-finalizado-375.png
+  -  <repo>    (1536x2064)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-finalizado-768.png
+  -  <repo>    (2560x1902)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-finalizado-1280.png
+  -  <repo>    (2560x1902)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/perfiles-finalizado-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidperfiles (finaliza
+     do) · oscuro (failed).png
+  -  <repo>     (640x1704)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-finalizado-320.png
+  -  <repo>     (750x1620)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-finalizado-375.png
+  -  <repo>    (1536x1444)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-finalizado-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-finalizado-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/avance-finalizado-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidavance (finalizado
+     ) · claro (failed).png
+  -  <repo>     (640x1704)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-finalizado-320.png
+  -  <repo>     (750x1620)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-finalizado-375.png
+  -  <repo>    (1536x1444)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-finalizado-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-finalizado-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/avance-finalizado-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosidavance (finalizado
+     ) · oscuro (failed).png
+  -  <repo>     (640x1578)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-finalizado-320.png
+  -  <repo>     (750x1480)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-finalizado-375.png
+  -  <repo>    (1536x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-finalizado-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-finalizado-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/claro/editar-finalizado-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosideditar (finalizado
+     ) · claro (failed).png
+  -  <repo>     (640x1578)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-finalizado-320.png
+  -  <repo>     (750x1480)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-finalizado-375.png
+  -  <repo>    (1536x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-finalizado-768.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-finalizado-1280.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/oscuro/editar-finalizado-1920.png
+  -  <repo>    (2560x1440)
+     rontend-group-7/.claude/worktrees/wf_0d3686ac-c49-1/cypress/screenshots/rutas-ui
+     .cy.js/Todas las rutas reglas de UI -- mis-proyectosideditar (finalizado
+     ) · oscuro (failed).png
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✖  rutas-ui.cy.js                           04:29       86       70       16        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✖  1 of 1 failed (100%)                     04:29       86       70       16        -        -
+
