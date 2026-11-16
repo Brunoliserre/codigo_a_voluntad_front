@@ -4,7 +4,7 @@ import { SesionContext, VALOR_SIN_SESION } from './SesionContext.js';
 
 /**
  * Provee la sesión a toda la app (va en App.jsx, por fuera del router). La forma del valor está en
- * SesionContext.js: `{ usuario, cargando, entrar, salir }`.
+ * SesionContext.js: `{ usuario, cargando, vencida, entrar, registrar, salir }`.
  *
  * Dos modos:
  * - **Real** (sin la prop `usuario`, como en App.jsx): al montar pide GET /api/auth/yo. Mientras tanto
@@ -22,6 +22,7 @@ import { SesionContext, VALOR_SIN_SESION } from './SesionContext.js';
  * @param {object} props
  * @param {object | null} [props.usuario] Modo de muestra: el usuario con sesión o null.
  * @param {(credenciales: { email: string, password: string }) => Promise<object>} [props.entrar] Modo de muestra.
+ * @param {(datos: object) => Promise<object>} [props.registrar] Modo de muestra.
  * @param {() => (void | Promise<void>)} [props.salir] Modo de muestra: qué hacer al tocar «Salir».
  * @param {import('react').ReactNode} props.children
  */
@@ -29,16 +30,17 @@ export default function SesionProvider(props) {
   return props.usuario === undefined ? <SesionReal {...props} /> : <SesionDeMuestra {...props} />;
 }
 
-function SesionDeMuestra({ usuario, entrar, salir, children }) {
+function SesionDeMuestra({ usuario, entrar, registrar, salir, children }) {
   const valor = useMemo(
     () => ({
       usuario,
       cargando: false,
       vencida: false,
       entrar: entrar ?? VALOR_SIN_SESION.entrar,
+      registrar: registrar ?? VALOR_SIN_SESION.registrar,
       salir: salir ?? VALOR_SIN_SESION.salir,
     }),
-    [usuario, entrar, salir]
+    [usuario, entrar, registrar, salir]
   );
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
 }
@@ -84,6 +86,15 @@ function SesionReal({ children }) {
     return data;
   }, []);
 
+  // Crea la cuenta con su perfil (POST /auth/registro) y la deja con la sesión iniciada: el backend responde 201
+  // con el usuario y la cookie. Rechaza con un ErrorDeApi (409 email en uso, 400 validación…): Registro decide
+  // qué mostrar.
+  const registrar = useCallback(async (datos) => {
+    const { data } = await api.post('/auth/registro', datos);
+    setEstado({ ...SIN_SESION, usuario: data });
+    return data;
+  }, []);
+
   // `usuario` pasa a null recién cuando el backend respondió. Si falla, rechaza y la sesión sigue: el menú de
   // cuenta avisa con un Toast.
   const salir = useCallback(async () => {
@@ -91,6 +102,9 @@ function SesionReal({ children }) {
     setEstado(SIN_SESION);
   }, []);
 
-  const valor = useMemo(() => ({ ...estado, entrar, salir }), [estado, entrar, salir]);
+  const valor = useMemo(
+    () => ({ ...estado, entrar, registrar, salir }),
+    [estado, entrar, registrar, salir]
+  );
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
 }

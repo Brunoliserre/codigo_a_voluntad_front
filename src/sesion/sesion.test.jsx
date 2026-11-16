@@ -100,6 +100,37 @@ describe('SesionProvider real (GET /api/auth/yo)', () => {
     expect(screen.getByText('Sin sesión')).toBeInTheDocument();
   });
 
+  test('registrar() crea la cuenta y deja la sesión iniciada', async () => {
+    const sesion = montarSesion();
+    await screen.findByText('Sin sesión');
+
+    await act(() =>
+      sesion.current.registrar({
+        tipo: Rol.COLECTIVO,
+        email: 'nuevo@colectivo.org',
+        password: CLAVE_DE_PRUEBA,
+        colectivo: { nombre: 'Huerta Sur', descripcion: 'Una huerta', tipoColectivo: 'ONG' },
+      })
+    );
+
+    expect(screen.getByText('Con sesión: COLECTIVO')).toBeInTheDocument();
+  });
+
+  test('registrar() con un email en uso rechaza con 409 y no inicia sesión', async () => {
+    const sesion = montarSesion();
+    await screen.findByText('Sin sesión');
+
+    await expect(
+      sesion.current.registrar({
+        tipo: Rol.COLABORADORA,
+        email: 'ana@mail.com',
+        password: CLAVE_DE_PRUEBA,
+        colaboradora: { nickname: 'otra' },
+      })
+    ).rejects.toMatchObject({ status: 409 });
+    expect(screen.getByText('Sin sesión')).toBeInTheDocument();
+  });
+
   test('salir() cierra la sesión recién cuando el backend respondió', async () => {
     entrarComo('colaboradora');
     const sesion = montarSesion();
