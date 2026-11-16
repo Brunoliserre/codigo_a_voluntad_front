@@ -84,6 +84,9 @@ describe('Layout', () => {
     ).toEqual(['Explorar', 'Ingresar', 'Crear cuenta']);
     expect(screen.queryByRole('button', { name: /^Cuenta de/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument();
+    // La reserva de la barra (aire al final del pie y --reserva-nav-inferior en el marco) también va sin sesión.
+    expect(screen.getByRole('contentinfo').className).toMatch(/conBarra/);
+    expect(screen.getByRole('main').parentElement.className).toMatch(/conBarra/);
   });
 
   test('con sesión la cuenta se ve en la cabecera y en la barra inferior', () => {

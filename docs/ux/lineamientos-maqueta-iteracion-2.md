@@ -234,16 +234,16 @@ Degradados de adorno, grillas de tarjetas idénticas con la misma sombra, hover 
 
 Los 8 principios de Dan Brown se aplican así:
 
-| Principio              | Aplicación                                                                                         |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| Objetos                | Proyecto, perfil, postulación, colaboración y mensaje, cada uno con su página y sus estados        |
-| Elecciones             | Pocas opciones a la vez: chips de filtro que se aplican solos y un botón principal por pantalla    |
-| Divulgación progresiva | La ficha del proyecto muestra primero estado, avance y perfiles. Logros e historia, a pedido       |
-| Ejemplos               | Las tarjetas muestran habilidades y cupo, no solo el título                                        |
-| Puertas delanteras     | Se entra a un proyecto por URL directa (desde un mensaje, por ejemplo) y la página dice dónde está |
-| Clasificación múltiple | Proyectos por provincia, habilidad, estado y colectivo                                             |
-| Navegación enfocada    | El menú principal lleva solo los destinos del rol                                                  |
-| Crecimiento            | La estructura deja lugar a los extras: mapa, cifras, varios usuarios por colectivo                 |
+| Principio              | Aplicación                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| Objetos                | Proyecto, perfil, postulación, colaboración y mensaje, cada uno con su página y sus estados             |
+| Elecciones             | Pocas opciones a la vez: chips de filtro que se aplican solos y un botón principal por pantalla         |
+| Divulgación progresiva | La ficha del proyecto muestra primero estado, avance y perfiles. Logros e historia, a pedido            |
+| Ejemplos               | Las tarjetas muestran habilidades y cupo, no solo el título                                             |
+| Puertas delanteras     | Se entra a un proyecto por URL directa (desde un mensaje, por ejemplo) y la página dice dónde está      |
+| Clasificación múltiple | Proyectos por provincia, habilidad, estado y colectivo                                                  |
+| Navegación enfocada    | La navegación principal lleva solo los destinos del rol (sin sesión, Explorar, Ingresar y Crear cuenta) |
+| Crecimiento            | La estructura deja lugar a los extras: mapa, cifras, varios usuarios por colectivo                      |
 
 **Mapa del sitio.** Se actualiza en [`mapa-sitio.md`](mapa-sitio.md), con las pantallas nuevas y una tabla de **clics por tarea**. El [`mapa-sitio-entrega-3.jpg`](mapa-sitio-entrega-3.jpg) queda como versión anterior:
 

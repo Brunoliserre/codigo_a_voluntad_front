@@ -37,7 +37,7 @@ describe('Header', () => {
     expect(screen.queryByRole('button', { name: /^Cuenta de/ })).not.toBeInTheDocument();
   });
 
-  test('sin sesión el tabulador va de la marca al interruptor y después a los destinos', async () => {
+  test('sin sesión, desde 48em, el tabulador va de la marca al interruptor y después a los destinos', async () => {
     const user = userEvent.setup();
     montar();
 

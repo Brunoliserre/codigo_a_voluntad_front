@@ -59,7 +59,7 @@ function Destino({ destino, ruta, sinLeer }) {
  *
  * - **En el celular** (decisiones 22 y 61), con y sin sesión: la marca y el interruptor de tema, en una fila desde
  *   320 px. Los destinos (y, con sesión, la cuenta) están en la barra inferior (MobileNav).
- * - **Sin sesión, desde 48em** (decisión 7, mapa del sitio regla 1): el interruptor y, después, Explorar proyectos,
+ * - **Sin sesión, desde 48em** (decisión 61, mapa del sitio regla 1): el interruptor y, después, Explorar proyectos,
  *   Ingresar y el botón «Crear cuenta».
  * - **Con sesión, desde 48em** (decisión 22): los destinos del rol y, al final, el interruptor y el AccountMenu (la
  *   cuenta se ve siempre, también en la portada y en las páginas de error). Entre 48em y 64em la pastilla es la
