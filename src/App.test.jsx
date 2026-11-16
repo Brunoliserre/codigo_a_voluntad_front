@@ -62,7 +62,7 @@ const MAPA = [
   ['/colaboradoras', 'Buscar personas', colectivo],
   // El perfil público pide la persona: se usa una de los fixtures y se espera a que llegue.
   [`/colaboradoras/${ID.colaboradora.ana}`, 'anadev', colectivo],
-  ['/colaboradoras/4/mensaje', 'Enviar mensaje', colectivo],
+  [`/colaboradoras/${ID.colaboradora.ana}/mensaje`, 'Escribirle a anadev', colectivo],
   ['/organizacion', 'Mi organización', colectivo],
   ['/admin', 'Administración', admin],
 ];

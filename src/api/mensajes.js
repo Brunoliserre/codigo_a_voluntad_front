@@ -93,3 +93,34 @@ export function useMarcarLeido() {
         : undefined,
   });
 }
+
+/**
+ * Un colectivo le escribe a una persona (Enviar mensaje, ficha bruno-enviar-mensaje.md). A diferencia de los hooks de
+ * arriba, `colaboradoraId` es el de la DESTINATARIA, no el de la sesión: el remitente sale de la cookie.
+ *
+ *   const enviar = useEnviarMensaje(persona.id);
+ *   await enviar.mutateAsync({ proyectoId, perfilId, contenido });   // POST /colaboradoras/:id/mensajes → 201
+ *
+ * `perfilId` es opcional: sin perfil no se manda la clave. No se reintenta nunca (queryClient.js): si se corta la
+ * conexión no se sabe si el mensaje llegó, y reintentar solo podría duplicarlo.
+ *
+ * Errores (ErrorDeApi, con `frase` ya traducida): 403 SIN_PERMISO (el proyecto es de otro colectivo), 404 (la persona
+ * no existe), 409 PROYECTO_FINALIZADO, 422 REFERENCIA_INEXISTENTE, MENSAJERIA_NO_ACEPTADA o SIN_MEDIOS_DE_CONTACTO,
+ * 400 DATOS_INVALIDOS.
+ */
+export function useEnviarMensaje(colaboradoraId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ proyectoId, perfilId, contenido }) =>
+      (
+        await api.post(`/colaboradoras/${encodeURIComponent(colaboradoraId)}/mensajes`, {
+          proyectoId,
+          ...(perfilId ? { perfilId } : {}),
+          contenido,
+        })
+      ).data,
+    // La bandeja de la destinataria cambió (solo importa si esta pestaña la tenía en caché)
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: claves.mensajes.deColaboradora(colaboradoraId) }),
+  });
+}
