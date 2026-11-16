@@ -106,15 +106,16 @@ export function motivoParaNoQuitar(proyecto, perfil) {
 }
 
 /**
- * La búsqueda del proyecto (hoy la API la tiene por proyecto y no por perfil: decisión 37 de la ficha).
- * - `recibe`: el proyecto hoy recibe postulaciones (`aceptaPostulaciones` del DTO).
+ * La búsqueda de un perfil (la API la tiene por perfil: cada uno se abre y se cierra por separado).
+ * - `recibe`: el perfil hoy recibe postulaciones (`aceptaPostulaciones` del DTO del perfil, que mira también el estado
+ *   del proyecto).
  * - `vencida`: la búsqueda está abierta pero la fecha de cierre ya pasó.
  * - `hasta`: la fecha de cierre (ISO) o null si no tiene.
  */
-export function estadoDeBusqueda(proyecto, ahora = new Date()) {
-  const hasta = proyecto.busquedaHasta ?? null;
-  const vencida = Boolean(proyecto.busquedaAbierta && hasta && new Date(hasta) < ahora);
-  const recibe = proyecto.aceptaPostulaciones ?? Boolean(proyecto.busquedaAbierta && !vencida);
+export function estadoDeBusqueda(perfil, ahora = new Date()) {
+  const hasta = perfil.busquedaHasta ?? null;
+  const vencida = Boolean(perfil.busquedaAbierta && hasta && new Date(hasta) < ahora);
+  const recibe = perfil.aceptaPostulaciones ?? Boolean(perfil.busquedaAbierta && !vencida);
   return { recibe, vencida, hasta };
 }
 

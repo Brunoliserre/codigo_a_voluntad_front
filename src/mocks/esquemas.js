@@ -270,6 +270,8 @@ export const crearPerfil = z.strictObject({
   habilidadesRequeridasIds: listaDeIds().min(1, 'Debe indicar al menos una'),
   habilidadesOpcionalesIds: listaDeIds().default([]),
   cupo: cupo().optional(),
+  busquedaAbierta: z.boolean().default(true),
+  busquedaHasta: fecha().optional(),
 });
 
 export const actualizarPerfil = z
@@ -280,6 +282,8 @@ export const actualizarPerfil = z
     habilidadesRequeridasIds: listaDeIds().min(1, 'Debe indicar al menos una').optional(),
     habilidadesOpcionalesIds: listaDeIds().optional(),
     cupo: cupo().nullable().optional(),
+    busquedaAbierta: z.boolean().optional(),
+    busquedaHasta: fecha().nullable().optional(),
   })
   .refine(algunCampo, MENSAJE_ALGUN_CAMPO);
 
@@ -289,8 +293,6 @@ export const crearProyecto = z.strictObject({
   perfiles: z.array(crearPerfil).min(1, 'Debe indicar al menos uno'),
   enlaceSistema: z.url('Debe ser una URL válida').optional(),
   enlaceCodigoFuente: z.url('Debe ser una URL válida').optional(),
-  busquedaAbierta: z.boolean().default(true),
-  busquedaHasta: fecha().optional(),
 });
 
 export const actualizarProyecto = z
@@ -300,8 +302,6 @@ export const actualizarProyecto = z
     enlaceSistema: z.url('Debe ser una URL válida').nullable().optional(),
     enlaceCodigoFuente: z.url('Debe ser una URL válida').nullable().optional(),
     estado: z.literal(EstadoProyecto.FINALIZADO).optional(),
-    busquedaAbierta: z.boolean().optional(),
-    busquedaHasta: fecha().nullable().optional(),
   })
   .refine(algunCampo, MENSAJE_ALGUN_CAMPO);
 

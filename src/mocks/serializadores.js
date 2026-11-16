@@ -18,11 +18,17 @@ import { db } from './estado.js';
 export const nombreVisible = (colaboradora) =>
   colaboradora.nickname ?? [colaboradora.nombre, colaboradora.apellido].filter(Boolean).join(' ');
 
-/** Activo, con la convocatoria abierta y la fecha de cierre (si hay) todavía no vencida. */
+/** La búsqueda del perfil, abierta y con la fecha de cierre (si hay) todavía no vencida. */
+export const busquedaVigente = (perfil, hoy = new Date()) =>
+  perfil.busquedaAbierta && (!perfil.busquedaHasta || new Date(perfil.busquedaHasta) >= hoy);
+
+/** Un perfil recibe postulaciones si el proyecto está activo y la búsqueda del perfil está vigente. */
+export const perfilAceptaPostulaciones = (proyecto, perfil, hoy = new Date()) =>
+  proyecto.estado === EstadoProyecto.ACTIVO && busquedaVigente(perfil, hoy);
+
+/** Un proyecto recibe postulaciones si alguno de sus perfiles las recibe. */
 export const aceptaPostulaciones = (proyecto, hoy = new Date()) =>
-  proyecto.estado === EstadoProyecto.ACTIVO &&
-  proyecto.busquedaAbierta &&
-  (!proyecto.busquedaHasta || new Date(proyecto.busquedaHasta) >= hoy);
+  proyecto.perfiles.some((perfil) => perfilAceptaPostulaciones(proyecto, perfil, hoy));
 
 /**
  * Porcentaje del último logro cargado, en el orden del array y no por fecha (`this.logros.at(-1)` en
@@ -97,12 +103,16 @@ const colectivoResumen = (colectivoId) => {
     : null;
 };
 
-export const perfilDTO = (perfil) => ({
+/** `proyecto` es el dueño del perfil: `aceptaPostulaciones` depende también de su estado. */
+export const perfilDTO = (perfil, proyecto) => ({
   id: perfil.id,
   descripcion: perfil.descripcion,
   compromiso: { unidad: perfil.compromiso.unidad, cantidad: perfil.compromiso.cantidad },
   modalidades: perfil.modalidades,
   cupo: perfil.cupo ?? null,
+  busquedaAbierta: perfil.busquedaAbierta,
+  busquedaHasta: perfil.busquedaHasta ?? null,
+  aceptaPostulaciones: perfilAceptaPostulaciones(proyecto, perfil),
   habilidadesRequeridas: habilidadesDeIds(perfil.habilidadesRequeridasIds),
   habilidadesOpcionales: habilidadesDeIds(perfil.habilidadesOpcionalesIds),
 });
@@ -123,11 +133,9 @@ export const proyectoDTO = (proyecto) => ({
   colectivo: colectivoResumen(proyecto.colectivoId), // X-04
   enlaceSistema: proyecto.enlaceSistema,
   enlaceCodigoFuente: proyecto.enlaceCodigoFuente,
-  busquedaAbierta: proyecto.busquedaAbierta,
-  busquedaHasta: proyecto.busquedaHasta,
   aceptaPostulaciones: aceptaPostulaciones(proyecto),
   porcentajeActual: porcentajeActual(proyecto),
-  perfiles: proyecto.perfiles.map(perfilDTO),
+  perfiles: proyecto.perfiles.map((perfil) => perfilDTO(perfil, proyecto)),
   logros: proyecto.logros.map(logroDTO),
   // Quiénes participan (ACEPTADA, ocupan el perfil) o participaron (FINALIZADA). De una anónima se muestra
   // la contribución pero no quién la hizo (D7: «Persona anónima» ocupando el lugar)

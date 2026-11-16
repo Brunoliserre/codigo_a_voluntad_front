@@ -10,7 +10,6 @@ import { useCrearProyecto, useProyectosDelColectivo } from './proyectos.js';
 const CUERPO = {
   titulo: 'Agenda del comedor',
   descripcion: 'Para anotar los turnos',
-  busquedaAbierta: true,
   perfiles: [
     {
       descripcion: 'Frontend',
@@ -18,6 +17,7 @@ const CUERPO = {
       modalidades: ['GRATUITA'],
       habilidadesRequeridasIds: [ID.habilidad.react],
       habilidadesOpcionalesIds: [],
+      busquedaAbierta: true,
     },
   ],
 };

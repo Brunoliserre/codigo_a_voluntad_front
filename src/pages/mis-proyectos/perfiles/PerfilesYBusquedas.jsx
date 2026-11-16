@@ -10,22 +10,19 @@ import { EstadoProyecto } from '../../../lib/enums.js';
 import { FRASES } from '../../../lib/errores.js';
 import TituloDePestana from '../../errores/TituloDePestana.jsx';
 import CargaDelProyecto from '../CargaDelProyecto.jsx';
-import BloqueDeBusqueda from './BloqueDeBusqueda.jsx';
 import FormularioDePerfil from './FormularioDePerfil.jsx';
 import PerfilDelProyecto from './PerfilDelProyecto.jsx';
-import { estadoDeBusqueda } from './perfiles.js';
 import styles from './PerfilesYBusquedas.module.css';
 
 const TITULO = 'Perfiles y búsquedas';
 
 /**
  * Perfiles y búsquedas (/mis-proyectos/:id/perfiles, ficha bruno-perfiles-y-cupo.md): una sección de la gestión del
- * proyecto donde el colectivo abre o cierra la búsqueda, ajusta el cupo de cada perfil, agrega un perfil, corrige uno o
+ * proyecto donde el colectivo abre o cierra la búsqueda de cada perfil, ajusta su cupo, agrega un perfil, corrige uno o
  * quita uno que nadie usó. Es un producto con variantes: cada perfil es una variante y el cupo es su stock.
  *
- * - Arriba, el bloque «Búsqueda» (BloqueDeBusqueda.jsx). Hoy la API la tiene por proyecto y no por perfil (decisión 37):
- *   vale para todos los perfiles.
- * - Cada perfil (PerfilDelProyecto.jsx) con su cupo ocupado, «Editar el perfil …» y «Quitar el perfil …».
+ * - Cada perfil (PerfilDelProyecto.jsx) con su cupo ocupado, su búsqueda (BloqueDeBusqueda.jsx: la búsqueda es de cada
+ *   perfil, un proyecto puede buscar Backend y tener cerrada la de Diseño), «Editar el perfil …» y «Quitar el perfil …».
  * - «Editar el perfil …» y «Agregar un perfil» abren un formulario en el lugar (FormularioDePerfil.jsx): hay uno abierto a
  *   la vez, y al cerrarse el foco vuelve al botón que lo abrió.
  * - «Quitar el perfil …» pregunta con un diálogo («¿Quitar el perfil …?», con «Cancelar» de foco inicial). Si falla, el
@@ -36,7 +33,7 @@ const TITULO = 'Perfiles y búsquedas';
  * Props: todas opcionales y pensadas para /catalogo y los tests (la ruta no pasa ninguna).
  * - `editandoInicial`: el id del perfil que arranca en edición. `agregandoInicial`: arranca el formulario de agregar.
  * - `formularioInicial`: props para ese formulario (`valoresIniciales`, `validarAlMontar`, `avisoInicial`).
- * - `avisoDeBusquedaInicial`: un aviso de error en el bloque de la búsqueda.
+ * - `avisoDeBusquedaInicial`: `{ perfilId, aviso }`, un aviso de error en el bloque de la búsqueda de ese perfil.
  * - `enfocar` (por defecto sí): con false no mueve el foco; en /catalogo no hay que robárselo a la página.
  */
 export default function PerfilesYBusquedas(props) {
@@ -69,7 +66,6 @@ function Contenido({
   const botonDeQuitarRef = useRef(null);
 
   const finalizado = proyecto.estado === EstadoProyecto.FINALIZADO;
-  const { recibe } = estadoDeBusqueda(proyecto);
   const perfiles = proyecto.perfiles ?? [];
 
   const idTituloDePerfiles = `${idBase}-perfiles`;
@@ -136,13 +132,6 @@ function Contenido({
         />
       )}
 
-      <BloqueDeBusqueda
-        proyecto={proyecto}
-        soloLectura={finalizado}
-        alRecargar={alRecargar}
-        avisoInicial={avisoDeBusquedaInicial}
-      />
-
       <section className={styles.perfiles} aria-labelledby={idTituloDePerfiles}>
         <Encabezado nivel={2} id={idTituloDePerfiles} tabIndex={-1} className={styles.subtitulo}>
           Perfiles
@@ -172,8 +161,13 @@ function Contenido({
                 <PerfilDelProyecto
                   proyecto={proyecto}
                   perfil={perfil}
-                  recibe={recibe}
                   soloLectura={finalizado}
+                  alRecargar={alRecargar}
+                  avisoDeBusqueda={
+                    avisoDeBusquedaInicial?.perfilId === perfil.id
+                      ? avisoDeBusquedaInicial.aviso
+                      : null
+                  }
                   idTitulo={idDe(perfil, 'titulo')}
                   idEditar={idDe(perfil, 'editar')}
                   idQuitar={idDe(perfil, 'quitar')}

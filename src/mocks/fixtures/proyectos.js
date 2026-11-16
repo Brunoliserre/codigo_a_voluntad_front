@@ -2,7 +2,7 @@ import { EstadoProyecto, Modalidad, UnidadCompromiso } from '../dominio.js';
 import { ID } from './ids.js';
 
 /**
- * Proyectos en todos los estados y con todas las situaciones de convocatoria. Se guardan en forma de tabla:
+ * Proyectos en todos los estados y con todas las situaciones de búsqueda (que es de cada perfil). Se guardan en forma de tabla:
  * los perfiles y logros van adentro, pero el colectivo, las habilidades y las colaboraciones se resuelven al
  * responder (ver ../serializadores.js), como hace el backend.
  *
@@ -10,12 +10,26 @@ import { ID } from './ids.js';
  * a futuro cierra en 2030; la vencida, en marzo de 2026.
  */
 
-const perfil = (id, descripcion, compromiso, modalidades, requeridas, opcionales, cupo) => ({
+/** La búsqueda es de cada perfil: abierta o cerrada y, si está abierta, hasta cuándo (null = sin fecha). */
+const busqueda = (busquedaAbierta, busquedaHasta = null) => ({ busquedaAbierta, busquedaHasta });
+
+const perfil = (
+  id,
+  descripcion,
+  compromiso,
+  modalidades,
+  requeridas,
+  opcionales,
+  cupo,
+  { busquedaAbierta, busquedaHasta } = busqueda(true)
+) => ({
   id,
   descripcion,
   compromiso,
   modalidades,
   cupo,
+  busquedaAbierta,
+  busquedaHasta,
   habilidadesRequeridasIds: requeridas,
   habilidadesOpcionalesIds: opcionales,
 });
@@ -35,8 +49,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.comedor,
     enlaceSistema: null,
     enlaceCodigoFuente: 'https://github.com/comedor-alegre/turnos',
-    busquedaAbierta: true,
-    busquedaHasta: null,
     perfiles: [
       perfil(
         ID.perfil.turnosFrontend,
@@ -45,7 +57,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.react],
         [ID.habilidad.accesibilidad, ID.habilidad.testing],
-        2
+        2,
+        busqueda(true)
       ),
       perfil(
         ID.perfil.turnosBackend,
@@ -54,7 +67,8 @@ export const proyectos = [
         [Modalidad.GRATUITA, Modalidad.CON_INCENTIVO],
         [ID.habilidad.node, ID.habilidad.baseDeDatos],
         [ID.habilidad.devops],
-        1
+        1,
+        busqueda(true)
       ),
       perfil(
         ID.perfil.turnosDiseno,
@@ -63,7 +77,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.uxUi],
         [],
-        null
+        null,
+        busqueda(true)
       ),
     ],
     logros: [
@@ -91,8 +106,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.huerta,
     enlaceSistema: 'https://huertas-esperanza.example.org',
     enlaceCodigoFuente: 'https://github.com/huerta-esperanza/mapa',
-    busquedaAbierta: true,
-    busquedaHasta: '2030-06-30T23:59:59.000Z',
     perfiles: [
       perfil(
         ID.perfil.mapaFrontend,
@@ -101,7 +114,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.react],
         [ID.habilidad.accesibilidad],
-        1
+        1,
+        busqueda(true, '2030-06-30T23:59:59.000Z')
       ),
       perfil(
         ID.perfil.mapaDatos,
@@ -110,7 +124,8 @@ export const proyectos = [
         [Modalidad.GRATUITA, Modalidad.CONTRATACION_EVENTUAL],
         [ID.habilidad.datos],
         [ID.habilidad.baseDeDatos],
-        3
+        3,
+        busqueda(true, '2030-06-30T23:59:59.000Z')
       ),
     ],
     logros: [
@@ -131,8 +146,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.bibliotecas,
     enlaceSistema: null,
     enlaceCodigoFuente: null,
-    busquedaAbierta: false,
-    busquedaHasta: null,
     perfiles: [
       perfil(
         ID.perfil.bibliotecasBackend,
@@ -141,7 +154,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.node, ID.habilidad.baseDeDatos],
         [],
-        2
+        2,
+        busqueda(false)
       ),
     ],
     logros: [],
@@ -155,8 +169,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.manosDelSur,
     enlaceSistema: null,
     enlaceCodigoFuente: null,
-    busquedaAbierta: true,
-    busquedaHasta: '2026-03-31T23:59:59.000Z',
     perfiles: [
       perfil(
         ID.perfil.donacionesFrontend,
@@ -165,7 +177,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.react],
         [],
-        null
+        null,
+        busqueda(true, '2026-03-31T23:59:59.000Z')
       ),
     ],
     logros: [],
@@ -179,8 +192,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.aguaParaTodos,
     enlaceSistema: null,
     enlaceCodigoFuente: 'https://github.com/agua-para-todos/alertas',
-    busquedaAbierta: false,
-    busquedaHasta: null,
     perfiles: [
       perfil(
         ID.perfil.aguaDatos,
@@ -189,7 +200,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.datos],
         [],
-        1
+        1,
+        busqueda(false)
       ),
     ],
     logros: [
@@ -209,8 +221,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.asambleaRosario,
     enlaceSistema: null,
     enlaceCodigoFuente: null,
-    busquedaAbierta: false,
-    busquedaHasta: null,
     perfiles: [
       perfil(
         ID.perfil.reservasMobile,
@@ -219,7 +229,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.mobile],
         [],
-        1
+        1,
+        busqueda(false)
       ),
     ],
     logros: [],
@@ -233,8 +244,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.tejiendoRedes,
     enlaceSistema: 'https://tejiendoredes.example.org',
     enlaceCodigoFuente: 'https://github.com/tejiendo-redes/portal',
-    busquedaAbierta: false,
-    busquedaHasta: null,
     perfiles: [
       perfil(
         ID.perfil.portalFrontend,
@@ -243,7 +252,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.react],
         [],
-        2
+        2,
+        busqueda(false)
       ),
       perfil(
         ID.perfil.portalDocumentacion,
@@ -252,7 +262,8 @@ export const proyectos = [
         [Modalidad.GRATUITA],
         [ID.habilidad.documentacion],
         [],
-        1
+        1,
+        busqueda(false)
       ),
     ],
     logros: [
@@ -273,8 +284,6 @@ export const proyectos = [
     colectivoId: ID.colectivo.vendimia,
     enlaceSistema: null,
     enlaceCodigoFuente: null,
-    busquedaAbierta: true,
-    busquedaHasta: null,
     perfiles: [
       perfil(
         ID.perfil.feriaFrontend,
@@ -283,7 +292,8 @@ export const proyectos = [
         [Modalidad.CON_INCENTIVO],
         [ID.habilidad.react, ID.habilidad.uxUi],
         [],
-        null
+        null,
+        busqueda(true)
       ),
     ],
     logros: [],

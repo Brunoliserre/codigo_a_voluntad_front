@@ -33,6 +33,12 @@ const deOtroColectivo = () =>
 const habilidades = () => db.habilidades.map(habilidadDTO);
 const perfilDe = (dto, id) => dto.perfiles.find((p) => p.id === id);
 
+// La búsqueda es de cada perfil: cambia la de uno solo y deja la de los demás
+const conBusquedaDe = (dto, perfilId, cambios) => ({
+  ...dto,
+  perfiles: dto.perfiles.map((p) => (p.id === perfilId ? { ...p, ...cambios } : p)),
+});
+
 // El perfil de interfaz con dos personas aceptadas: así un cupo de 1 es menor que los lugares ocupados
 const conDosAceptadas = () => {
   const dto = turnos();
@@ -68,33 +74,45 @@ export default {
     {
       nombre: 'Con datos',
       descripcion:
-        'Búsqueda abierta y tres perfiles: uno con lugar libre, uno con el cupo completo y uno sin límite. «Quitar» queda deshabilitado en los que ya tienen colaboraciones.',
+        'Tres perfiles, cada uno con su búsqueda abierta: uno con lugar libre, uno con el cupo completo y uno sin límite. «Quitar» queda deshabilitado en los que ya tienen colaboraciones.',
       render: () => <Estado />,
     },
     {
       nombre: 'Con fecha de cierre',
-      descripcion: '«Recibe postulaciones hasta el 31 de diciembre de 2099».',
-      render: () => <Estado dto={{ ...turnos(), busquedaHasta: '2099-12-31T23:59:59-03:00' }} />,
+      descripcion:
+        'La búsqueda de un perfil dice «Recibe postulaciones hasta el 31 de diciembre de 2099».',
+      render: () => (
+        <Estado
+          dto={conBusquedaDe(turnos(), ID.perfil.turnosFrontend, {
+            busquedaHasta: '2099-12-31T23:59:59-03:00',
+          })}
+        />
+      ),
     },
     {
       nombre: 'Búsqueda vencida',
       descripcion:
-        'La búsqueda sigue abierta pero la fecha de cierre pasó: se muestra cerrada y pide una fecha nueva para abrirla.',
+        'La búsqueda de un perfil sigue abierta pero la fecha de cierre pasó: se muestra cerrada y pide una fecha nueva para abrirla.',
       render: () => (
         <Estado
-          dto={{
-            ...turnos(),
+          dto={conBusquedaDe(turnos(), ID.perfil.turnosFrontend, {
             busquedaHasta: '2026-11-10T23:59:59-03:00',
             aceptaPostulaciones: false,
-          }}
+          })}
         />
       ),
     },
     {
       nombre: 'Búsqueda cerrada',
-      descripcion: 'Cerrada a mano: las postulaciones pendientes siguen esperando respuesta.',
+      descripcion:
+        'Un perfil con la búsqueda cerrada a mano mientras los otros siguen buscando: las postulaciones pendientes siguen esperando respuesta.',
       render: () => (
-        <Estado dto={{ ...turnos(), busquedaAbierta: false, aceptaPostulaciones: false }} />
+        <Estado
+          dto={conBusquedaDe(turnos(), ID.perfil.turnosDiseno, {
+            busquedaAbierta: false,
+            aceptaPostulaciones: false,
+          })}
+        />
       ),
     },
     {
@@ -165,9 +183,14 @@ export default {
     {
       nombre: 'Error al cerrar la búsqueda',
       descripcion:
-        'El aviso va dentro del bloque de la búsqueda, con las mismas frases que los perfiles.',
+        'El aviso va dentro del bloque de la búsqueda del perfil, con las mismas frases que los perfiles.',
       render: () => (
-        <Estado avisoDeBusquedaInicial={avisoDeServidorDePerfil(FRASES_POR_CODIGO.ERROR_INTERNO)} />
+        <Estado
+          avisoDeBusquedaInicial={{
+            perfilId: ID.perfil.turnosFrontend,
+            aviso: avisoDeServidorDePerfil(FRASES_POR_CODIGO.ERROR_INTERNO),
+          }}
+        />
       ),
     },
     {

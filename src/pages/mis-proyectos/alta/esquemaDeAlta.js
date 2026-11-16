@@ -9,8 +9,11 @@ import { Modalidad, UnidadCompromiso } from '../../../lib/enums.js';
  * Los valores del formulario son lo que escribe la persona (todo texto, salvo las listas y la casilla): el cuerpo
  * que espera la API sale de `aCuerpo`. Las reglas coinciden con las del backend (src/schemas/proyecto.schema.js y
  * perfil.schema.js); ante la duda manda el backend. Lo que el backend no valida y esta pantalla sí es la fecha de
- * cierre: `crearProyecto` no llama a `busquedaVencida()`, así que una fecha pasada daría 201 con la búsqueda ya
- * vencida.
+ * cierre: `crearProyecto` no llama a `busquedaVencida()` de los perfiles, así que una fecha pasada daría 201 con la
+ * búsqueda ya vencida.
+ *
+ * La búsqueda es de cada perfil. El alta pregunta una sola vez («Convocatoria y revisión») y `aCuerpo` la copia a todos
+ * los perfiles; después se cambia perfil por perfil en Perfiles y búsquedas.
  */
 
 export const PASOS = Object.freeze({ DATOS: 1, PERFILES: 2, REVISION: 3 });
@@ -176,9 +179,11 @@ export function aCuerpo(valores) {
     descripcion: valores.descripcion.trim(),
     ...(enlaceSistema && { enlaceSistema }),
     ...(enlaceCodigoFuente && { enlaceCodigoFuente }),
-    busquedaAbierta: valores.busquedaAbierta,
-    ...(valores.busquedaHasta && { busquedaHasta: `${valores.busquedaHasta}T23:59:59-03:00` }),
-    perfiles: valores.perfiles.map(perfilACuerpo),
+    perfiles: valores.perfiles.map((perfil) => ({
+      ...perfilACuerpo(perfil),
+      busquedaAbierta: valores.busquedaAbierta,
+      ...(valores.busquedaHasta && { busquedaHasta: `${valores.busquedaHasta}T23:59:59-03:00` }),
+    })),
   };
 }
 
