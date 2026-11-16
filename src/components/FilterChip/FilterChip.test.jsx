@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -571,6 +571,64 @@ describe('FilterBar', () => {
       const casilla = screen.getByRole('checkbox');
       expect(casilla).toHaveFocus();
       expect(traer.mock.contexts.at(-1)).toBe(casilla.closest('label'));
+    });
+
+    // jsdom da por :focus-visible cualquier foco: para probar el clic y el foco programático se simula lo que hace un
+    // navegador (false), y para probar el navegador que no lo entiende, que matches lance.
+    function conFocusVisible(respuesta) {
+      const original = Element.prototype.matches;
+      return vi.spyOn(Element.prototype, 'matches').mockImplementation(function matches(selector) {
+        if (selector === ':focus-visible') return respuesta();
+        return original.call(this, selector);
+      });
+    }
+
+    test('con el clic del puntero la fila no se mueve (solo con el foco de teclado)', async () => {
+      const user = userEvent.setup();
+      const traer = vi.fn(function traer() {});
+      Element.prototype.scrollIntoView = traer;
+      conBarra();
+      const casilla = screen.getByRole('checkbox');
+      const matches = conFocusVisible(() => false);
+      try {
+        await user.click(casilla);
+        expect(casilla).toHaveFocus();
+        expect(traer).not.toHaveBeenCalled();
+      } finally {
+        matches.mockRestore();
+      }
+    });
+
+    test('el foco programático tampoco mueve la fila', () => {
+      const traer = vi.fn(function traer() {});
+      Element.prototype.scrollIntoView = traer;
+      conBarra();
+      const chip = screen.getByRole('button', { name: 'Estado' });
+      const matches = conFocusVisible(() => false);
+      try {
+        act(() => chip.focus());
+        expect(chip).toHaveFocus();
+        expect(traer).not.toHaveBeenCalled();
+      } finally {
+        matches.mockRestore();
+      }
+    });
+
+    test('si el navegador no entiende :focus-visible, lo trae igual (lo seguro)', () => {
+      const traer = vi.fn(function traer() {});
+      Element.prototype.scrollIntoView = traer;
+      conBarra();
+      const chip = screen.getByRole('button', { name: 'Estado' });
+      const matches = conFocusVisible(() => {
+        throw new SyntaxError('selector no soportado');
+      });
+      try {
+        act(() => chip.focus());
+        expect(chip).toHaveFocus();
+        expect(traer).toHaveBeenCalledTimes(1);
+      } finally {
+        matches.mockRestore();
+      }
     });
 
     test('el foco dentro del desplegable no mueve la fila', async () => {

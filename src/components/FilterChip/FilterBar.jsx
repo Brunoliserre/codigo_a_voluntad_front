@@ -11,8 +11,9 @@ import styles from './FilterBar.module.css';
  * - En el celular (por debajo de 30em) los chips no se parten: la fila se desliza de costado, como en la maqueta.
  *   Desde 30em la fila se parte en líneas si no entra (con el texto al 200 % los em cuentan el doble, así que una
  *   pantalla de 1280 px mide 40em y ninguna etiqueta queda cortada en un borde sin barra para llegar a ella).
- * - Al enfocar un control con el teclado, la fila que se desliza lo trae a la vista entero: el navegador no mueve la
- *   fila si el control ya asoma un poco por el borde, y quedaba enfocado casi todo fuera de la pantalla.
+ * - Al enfocar un control con el teclado (:focus-visible, no con el clic ni con el foco programático), la fila que
+ *   se desliza lo trae a la vista entero: el navegador no mueve la fila si el control ya asoma un poco por el borde, y
+ *   quedaba enfocado casi todo fuera de la pantalla.
  * - Decisión 10: en el celular la maqueta pone «Limpiar filtros» debajo del contador de resultados, porque al final de
  *   la fila queda fuera de la pantalla (son dos botones en el HTML, uno por ancho). Ese contador es de la pantalla:
  *   con `limpiarEnCelular={false}` el botón de la barra se oculta por debajo de 48em (display:none: ni se ve ni lo
@@ -48,11 +49,21 @@ export default function FilterBar({
     primero?.focus();
   }
 
+  // Si el navegador no entiende :focus-visible, matches lanza: se cuenta como foco de teclado (lo seguro es traerlo).
+  function esFocoDeTeclado(elemento) {
+    try {
+      return elemento.matches(':focus-visible');
+    } catch {
+      return true;
+    }
+  }
+
   // El portal del desplegable también manda sus eventos de foco hasta acá (React los sube por el árbol de
   // componentes): solo importan los controles que están dentro de la fila.
   function traerALaVista(evento) {
     const destino = evento.target;
     if (!grupoRef.current?.contains(destino)) return;
+    if (!esFocoDeTeclado(destino)) return;
     // La casilla se trae con su etiqueta: el control es la fila entera, no solo el cuadrito.
     const caja = destino.closest('label') ?? destino;
     caja.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
