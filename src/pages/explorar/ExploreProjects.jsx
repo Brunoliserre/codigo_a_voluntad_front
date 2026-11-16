@@ -18,6 +18,7 @@ import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
+import { FRASES } from '../../lib/errores.js';
 import { textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
 import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
@@ -62,6 +63,9 @@ const opcionesDeOrden = opciones(ORDENES);
  * - «Reintentar» no se desmonta mientras reintenta: sin datos previos, TanStack Query pasa la consulta a `pending`
  *   y la lista dibujaría el esqueleto, y el foco del botón caería en <body>. El aviso sigue (con «Reintentando…»)
  *   hasta que la consulta vuelve a fallar o trae datos; al traerlos, si el foco se perdió, va al <h2> «Proyectos».
+ * - Si el reintento vuelve a fallar, el aviso (role="alert") es el mismo nodo con el mismo texto y no se vuelve a
+ *   anunciar: cada falla repetida se dice en una región aria-live aparte, siempre montada, con un nodo nuevo por
+ *   falla (`key`). El foco queda en «Reintentar».
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
  *   useNivelDeTitulo bajan dos niveles en la muestra); TituloDePestana y las páginas de error ya no tocan la
  *   pestaña ni el foco ahí.
@@ -107,9 +111,17 @@ export default function ExploreProjects() {
     reintento?.clave === claveDeLaConsulta && !proyectos.isSuccess ? reintento.error : null;
   const errorDeLaLista = proyectos.isError ? error : errorReintentado;
   function reintentar() {
-    setReintento({ clave: claveDeLaConsulta, error });
+    setReintento({ clave: claveDeLaConsulta, error, fallas: proyectos.errorUpdateCount });
     proyectos.refetch();
   }
+  // El reintento volvió a fallar: TanStack Query suma una falla (`errorUpdateCount`) después de la del momento de
+  // reintentar. Se anuncia aparte, con la cuenta como `key`: un nodo nuevo por falla, aunque el texto sea el mismo.
+  const fallaDelReintento =
+    reintento?.clave === claveDeLaConsulta &&
+    proyectos.isError &&
+    proyectos.errorUpdateCount > reintento.fallas
+      ? proyectos.errorUpdateCount
+      : null;
   // Llegó la lista: el reintento termina (estado derivado, como `qVisto`) y se cuenta para mover el foco
   const [recuperaciones, setRecuperaciones] = useState(0);
   if (reintento && proyectos.isSuccess) {
@@ -327,6 +339,13 @@ export default function ExploreProjects() {
           />
         </div>
 
+        <p className="visually-hidden" aria-live="polite" aria-atomic="true">
+          {fallaDelReintento !== null && (
+            <span key={fallaDelReintento}>
+              Seguimos sin poder cargar los proyectos. {error?.frase ?? FRASES.INESPERADO}
+            </span>
+          )}
+        </p>
         {errorDeLaLista ? (
           <ErrorDePantalla
             error={errorDeLaLista}

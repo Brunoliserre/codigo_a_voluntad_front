@@ -423,6 +423,22 @@ describe('Explorar proyectos: errores', () => {
     expect(boton).toBeInTheDocument();
     expect(boton).toHaveFocus();
     expect(screen.getByRole('alert', { name: 'No pudimos cargar los proyectos' })).toBe(banner);
+
+    // El aviso no cambió, así que la falla repetida se dice en una región aria-live aparte, sin mover el foco
+    const anuncio = `Seguimos sin poder cargar los proyectos. ${FRASES.RED}`;
+    const region = document.querySelector('[aria-live="polite"]');
+    expect(region).toHaveTextContent(anuncio);
+    const primerAnuncio = region.firstElementChild;
+
+    // Otra falla: el texto es el mismo, pero el nodo es nuevo para que se vuelva a anunciar
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(pedidos).toBe(2));
+    await waitFor(() => expect(region.firstElementChild).not.toBeNull());
+    await waitFor(() => expect(boton).not.toHaveAttribute('aria-busy'));
+    expect(region).toHaveTextContent(anuncio);
+    expect(region.firstElementChild).not.toBe(primerAnuncio);
+    expect(boton).toHaveFocus();
+    expect(screen.getByRole('alert', { name: 'No pudimos cargar los proyectos' })).toBe(banner);
   });
 
   test('un 404 muestra la página de «no existe» con su camino de vuelta', async () => {
