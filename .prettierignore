@@ -1,5 +1,7 @@
 node_modules
 dist
 package-lock.json
+# copia de la maqueta, no se edita acá
+docs/maqueta
 # generado por `msw init`
 public/mockServiceWorker.js

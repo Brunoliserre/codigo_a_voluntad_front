@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crear cuenta · Código a Voluntad</title>
+<meta name="description" content="Creá tu cuenta en Código a Voluntad para colaborar con proyectos o para sumar tu colectivo. Maqueta, concepto A2 Huerta.">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="estilos.css">
+<script src="../shared/app.js"></script>
+<script src="huerta.js" defer></script>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 0 1 10.5 3a7.5 7.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.5a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2.5a1 1 0 0 1-2 0V19.5a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.5a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0L7.8 6.4A1 1 0 0 1 6.4 7.8L4.6 6a1 1 0 0 1 0-1.4zm11.6 11.6a1 1 0 0 1 1.4 0l1.8 1.8a1 1 0 0 1-1.4 1.4l-1.8-1.8a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.8-1.8a1 1 0 0 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.2 7.8a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.8 1.8a1 1 0 0 1-1.4 0z"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Maqueta con datos de ejemplo<span class="franja-extra"> · Concepto A2, Huerta</span></span>
+    <a href="../index.html">Volver al comparador</a>
+  </div>
+</div>
+<header class="encabezado">
+  <div class="contenedor">
+    <a class="marca" href="landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <details class="menu-movil" data-menu-movil>
+      <summary><span class="visually-hidden">Menú</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+      <div class="menu-panel">
+        <nav aria-label="Principal">
+          <ul class="nav">
+            <li><a href="explorar.html">Explorar proyectos</a></li>
+            <li><a href="ingresar.html">Ingresar</a></li>
+          </ul>
+        </nav>
+        <div class="acciones-cuenta">
+          <a class="btn btn--primario btn--chico" href="crear-cuenta.html" aria-current="page">Crear cuenta</a>
+          <button type="button" class="btn btn--sutil btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+            <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+            <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="contenido" class="acceso">
+  <div class="contenedor">
+
+    <!-- Elección de rol (D20). Con ?rol=colaboradora|colectivo el JS la saltea y muestra el Stepper. -->
+    <section class="registro-rol" aria-labelledby="titulo-rol" data-eleccion-rol>
+      <h1 id="titulo-rol">Crear tu cuenta</h1>
+      <p class="acceso-bajada">Primero, elegí desde qué lado te sumás. Después son tres pasos cortos.</p>
+      <div class="roles roles--registro">
+        <article class="cartel-rol" aria-labelledby="rol-colaborar">
+          <h2 id="rol-colaborar">Quiero colaborar</h2>
+          <p>Sabés de software y querés postularte a proyectos de colectivos.</p>
+          <a class="btn btn--primario" href="crear-cuenta.html?rol=colaboradora">Sumarme para colaborar</a>
+        </article>
+        <article class="cartel-rol cartel-rol--colectivo" aria-labelledby="rol-colectivo">
+          <h2 id="rol-colectivo">Quiero sumar un colectivo</h2>
+          <p>Son una organización social y quieren publicar un proyecto de software.</p>
+          <a class="btn btn--apoyo" href="crear-cuenta.html?rol=colectivo">Sumar mi colectivo</a>
+        </article>
+      </div>
+      <p class="acceso-alterno">¿Ya tenés cuenta? <a href="ingresar.html">Ingresar</a></p>
+    </section>
+
+    <!-- Stepper (D20): 3 pasos, el último es el resumen. Los pasos de cada rol llevan data-para-rol; el JS quita los del otro rol. -->
+    <section class="registro" aria-labelledby="titulo-registro" data-registro hidden>
+      <h1 id="titulo-registro" data-titulo-rol>Crear tu cuenta para colaborar</h1>
+      <ol class="stepper-pasos" aria-label="Pasos para crear la cuenta" data-indicador>
+        <li data-indicador-paso="1" data-estado="actual" aria-current="step"><span class="stepper-num" aria-hidden="true">1</span><span class="stepper-rotulo" data-indicador-rotulo>Tu cuenta</span><span class="visually-hidden" data-indicador-estado>, paso actual</span></li>
+        <li data-indicador-paso="2" data-estado="pendiente"><span class="stepper-num" aria-hidden="true">2</span><span class="stepper-rotulo" data-indicador-rotulo>Tu perfil</span><span class="visually-hidden" data-indicador-estado>, pendiente</span></li>
+        <li data-indicador-paso="3" data-estado="pendiente"><span class="stepper-num" aria-hidden="true">3</span><span class="stepper-rotulo" data-indicador-rotulo>Revisá y creá</span><span class="visually-hidden" data-indicador-estado>, pendiente</span></li>
+      </ol>
+
+      <form class="papel registro-form" method="post" novalidate aria-labelledby="titulo-paso" data-registro-form>
+        <h2 id="titulo-paso" class="titulo-paso" tabindex="-1" data-titulo-paso>Paso 1 de 3: Tu cuenta</h2>
+
+        <!-- Error de red al enviar (?estado=error): no se sabe si la cuenta llegó a crearse. -->
+        <div class="banner banner--error" id="error-red" role="alert" tabindex="-1" data-error-red hidden>
+          <p class="banner-titulo">No sabemos si la cuenta se creó</p>
+          <p>Se cortó la conexión mientras la enviábamos. Tus datos siguen acá. Antes de volver a intentar, probá ingresar con ese email: si entra, la cuenta ya está creada.</p>
+          <div class="botones">
+            <button type="button" class="btn btn--chico btn--contorno" data-reintentar>Volver a intentar</button>
+            <a class="btn btn--chico btn--sutil" href="ingresar.html">Probar ingresar</a>
+          </div>
+        </div>
+
+        <!-- Resumen de errores: aparece cuando hay dos o más en el paso y recibe el foco; cada enlace lleva a su campo. -->
+        <div class="banner banner--error" id="resumen-errores" tabindex="-1" data-resumen-errores hidden>
+          <p class="banner-titulo" data-resumen-errores-titulo>Revisá estos datos antes de seguir</p>
+          <ul class="resumen-errores-lista" data-resumen-errores-lista></ul>
+        </div>
+
+        <!-- ===== Paso 1: la cuenta (los dos roles) ===== -->
+        <div class="paso" data-paso="1">
+          <div class="campo">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="reg-email-ayuda" data-validar="email">
+            <p class="ayuda" id="reg-email-ayuda">Con este email vas a ingresar.</p>
+            <p class="error-campo" id="reg-email-error" hidden></p>
+            <p class="error-enlace" id="reg-email-conflicto" hidden><a href="ingresar.html">Ingresar con ese email</a></p>
+          </div>
+          <div class="campo">
+            <label for="reg-clave">Contraseña</label>
+            <div class="campo-clave">
+              <input id="reg-clave" name="password" type="password" autocomplete="new-password" required maxlength="128" aria-describedby="reg-clave-ayuda" data-validar="clave">
+              <button type="button" class="btn btn--contorno btn-ver-clave" aria-pressed="false" aria-controls="reg-clave" data-ver-clave>Mostrar<span class="visually-hidden"> contraseña</span></button>
+            </div>
+            <p class="ayuda" id="reg-clave-ayuda">Al menos 8 caracteres.</p>
+            <p class="error-campo" id="reg-clave-error" hidden></p>
+          </div>
+        </div>
+
+        <!-- ===== Paso 2, persona que colabora: perfil, mensajes y contacto ===== -->
+        <div class="paso" data-paso="2" data-para-rol="colaboradora" hidden>
+          <fieldset class="grupo" aria-describedby="reg-identidad-ayuda">
+            <legend>Tu nombre en la plataforma</legend>
+            <p class="ayuda" id="reg-identidad-ayuda">Completá un alias, o tu nombre y tu apellido. Podés poner los tres.</p>
+            <div class="campo">
+              <label for="reg-alias">Alias</label>
+              <input id="reg-alias" name="nickname" type="text" autocomplete="nickname" spellcheck="false" data-validar="identidad">
+            </div>
+            <div class="fila-2">
+              <div class="campo">
+                <label for="reg-nombre">Nombre</label>
+                <input id="reg-nombre" name="nombre" type="text" autocomplete="given-name" data-validar="identidad">
+              </div>
+              <div class="campo">
+                <label for="reg-apellido">Apellido</label>
+                <input id="reg-apellido" name="apellido" type="text" autocomplete="family-name" data-validar="identidad">
+              </div>
+            </div>
+            <p class="error-campo" id="reg-identidad-error" hidden></p>
+          </fieldset>
+
+          <fieldset class="grupo">
+            <legend>Pronombres <span class="opcional">(opcional)</span></legend>
+            <div class="opciones-grilla">
+              <label class="opcion"><input type="checkbox" name="pronombre" value="EL"> él</label>
+              <label class="opcion"><input type="checkbox" name="pronombre" value="ELLA"> ella</label>
+              <label class="opcion"><input type="checkbox" name="pronombre" value="ELLE"> elle</label>
+              <label class="opcion"><input type="checkbox" name="pronombre" value="OTRO" id="reg-pronombre-otro"> otro</label>
+            </div>
+            <div class="campo" data-otro-pronombre hidden>
+              <label for="reg-otro-pronombre">¿Cuál? <span class="opcional">(opcional)</span></label>
+              <input id="reg-otro-pronombre" name="otroPronombre" type="text">
+            </div>
+          </fieldset>
+
+          <div class="campo">
+            <label for="reg-presentacion">Presentación <span class="opcional">(opcional)</span></label>
+            <textarea id="reg-presentacion" name="presentacion" rows="4" aria-describedby="reg-presentacion-ayuda"></textarea>
+            <p class="ayuda" id="reg-presentacion-ayuda">Qué sabés hacer y cuánto tiempo tenés. La leen los colectivos cuando te postulás.</p>
+          </div>
+
+          <fieldset class="grupo" aria-describedby="reg-habilidades-ayuda">
+            <legend>Habilidades <span class="opcional">(opcional)</span></legend>
+            <p class="ayuda" id="reg-habilidades-ayuda">Marcá las que tenés. Ayudan a los colectivos a encontrarte.</p>
+            <div class="opciones-grilla">
+              <label class="opcion"><input type="checkbox" name="habilidad" value="0c6f1d2e-4a3b-4c5d-8e9f-0a1b2c3d4e01"> Desarrollo web con React</label>
+              <label class="opcion"><input type="checkbox" name="habilidad" value="0c6f1d2e-4a3b-4c5d-8e9f-0a1b2c3d4e02"> Back-end con Node.js</label>
+              <label class="opcion"><input type="checkbox" name="habilidad" value="0c6f1d2e-4a3b-4c5d-8e9f-0a1b2c3d4e03"> Diseño UX/UI</label>
+              <label class="opcion"><input type="checkbox" name="habilidad" value="0c6f1d2e-4a3b-4c5d-8e9f-0a1b2c3d4e04"> Bases de datos</label>
+              <label class="opcion"><input type="checkbox" name="habilidad" value="0c6f1d2e-4a3b-4c5d-8e9f-0a1b2c3d4e05"> Infraestructura y despliegue</label>
+              <label class="opcion"><input type="checkbox" name="habilidad" value="0c6f1d2e-4a3b-4c5d-8e9f-0a1b2c3d4e06"> Análisis de datos</label>
+            </div>
+          </fieldset>
+
+          <div class="fila-2">
+            <div class="campo">
+              <label for="reg-github">Usuario de GitHub <span class="opcional">(opcional)</span></label>
+              <input id="reg-github" name="cuentaGithub" type="text" spellcheck="false" autocapitalize="off">
+            </div>
+            <div class="campo">
+              <label for="reg-gitlab">Usuario de GitLab <span class="opcional">(opcional)</span></label>
+              <input id="reg-gitlab" name="cuentaGitlab" type="text" spellcheck="false" autocapitalize="off">
+            </div>
+          </div>
+
+          <fieldset class="grupo" id="grupo-contacto">
+            <legend>Mensajes y contacto</legend>
+            <label class="opcion opcion--larga"><input type="checkbox" id="reg-mensajes" name="aceptaMensajesInternos" aria-describedby="reg-mensajes-ayuda" data-validar="contacto"> Quiero recibir mensajes de los colectivos en la plataforma</label>
+            <p class="ayuda" id="reg-mensajes-ayuda">Así un colectivo te puede escribir por un proyecto.</p>
+            <details class="desplegable" data-desplegable-contacto>
+              <summary>Medios de contacto <span class="opcional">(opcional)</span></summary>
+              <div class="desplegable-cuerpo">
+                <p class="ayuda" id="reg-medios-ayuda">Los colectivos ven estos datos recién cuando te aceptan en un proyecto.</p>
+                <div class="campo">
+                  <label for="reg-medio-email">Email de contacto</label>
+                  <input id="reg-medio-email" name="medioEmail" type="email" inputmode="email" spellcheck="false" autocomplete="email" aria-describedby="reg-medios-ayuda" data-medio="EMAIL" data-validar="contacto">
+                </div>
+                <div class="campo">
+                  <label for="reg-medio-whatsapp">WhatsApp</label>
+                  <input id="reg-medio-whatsapp" name="medioWhatsapp" type="tel" autocomplete="tel" aria-describedby="reg-telefono-ayuda" data-medio="WHATSAPP" data-validar="contacto">
+                  <p class="ayuda" id="reg-telefono-ayuda">Con código de área, por ejemplo 11 2345 6789.</p>
+                </div>
+                <div class="campo">
+                  <label for="reg-medio-sms">Teléfono para SMS</label>
+                  <input id="reg-medio-sms" name="medioSms" type="tel" autocomplete="tel" aria-describedby="reg-telefono-ayuda" data-medio="SMS" data-validar="contacto">
+                </div>
+                <label class="opcion opcion--larga"><input type="checkbox" id="reg-externas" name="aceptaNotificacionesExternas" aria-describedby="reg-externas-ayuda" data-validar="contacto"> Prefiero que los avisos también lleguen a mis medios de contacto</label>
+                <p class="ayuda" id="reg-externas-ayuda">Queda guardado como preferencia de tu cuenta. Para marcarla hace falta aceptar los mensajes en la plataforma y cargar al menos un medio.</p>
+                <p class="error-campo" id="reg-externas-error" hidden></p>
+                <div class="campo">
+                  <label for="reg-preferido">Medio preferido <span class="opcional">(opcional)</span></label>
+                  <select id="reg-preferido" name="medioPreferido" data-validar="contacto">
+                    <option value="">Sin preferencia</option>
+                    <option value="EMAIL">Email</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                    <option value="SMS">SMS</option>
+                  </select>
+                  <p class="error-campo" id="reg-preferido-error" hidden></p>
+                </div>
+              </div>
+            </details>
+          </fieldset>
+        </div>
+
+        <!-- ===== Paso 2, colectivo: los datos de la organización ===== -->
+        <div class="paso" data-paso="2" data-para-rol="colectivo" hidden>
+          <div class="campo">
+            <label for="reg-col-nombre">Nombre del colectivo</label>
+            <input id="reg-col-nombre" name="nombre" type="text" autocomplete="organization" required data-validar="colNombre">
+            <p class="error-campo" id="reg-col-nombre-error" hidden></p>
+          </div>
+
+          <fieldset class="grupo" id="grupo-tipo">
+            <legend>Tipo de organización</legend>
+            <div class="opciones-grilla">
+              <label class="opcion"><input type="radio" name="tipoColectivo" value="ASOCIACION_BARRIAL" id="reg-tipo-1" data-validar="colTipo"> Asociación barrial</label>
+              <label class="opcion"><input type="radio" name="tipoColectivo" value="ASAMBLEA" data-validar="colTipo"> Asamblea</label>
+              <label class="opcion"><input type="radio" name="tipoColectivo" value="FUNDACION" data-validar="colTipo"> Fundación</label>
+              <label class="opcion"><input type="radio" name="tipoColectivo" value="ONG" data-validar="colTipo"> ONG</label>
+            </div>
+            <p class="error-campo" id="reg-tipo-error" hidden></p>
+          </fieldset>
+
+          <div class="campo">
+            <label for="reg-col-descripcion">Qué hace el colectivo</label>
+            <textarea id="reg-col-descripcion" name="descripcion" rows="4" required aria-describedby="reg-col-descripcion-ayuda" data-validar="colDescripcion"></textarea>
+            <p class="ayuda" id="reg-col-descripcion-ayuda">Unas líneas: a quiénes acompañan y en qué barrio o ciudad.</p>
+            <p class="error-campo" id="reg-col-descripcion-error" hidden></p>
+          </div>
+
+          <fieldset class="grupo" aria-describedby="reg-ubicacion-ayuda">
+            <legend>Ubicación <span class="opcional">(opcional)</span></legend>
+            <p class="ayuda" id="reg-ubicacion-ayuda">Si no elegís una localidad, el colectivo figura con alcance nacional.</p>
+            <div class="fila-2">
+              <div class="campo">
+                <label for="reg-provincia">Provincia</label>
+                <select id="reg-provincia" name="provincia" data-validar="ubicacion">
+                  <option value="">Sin elegir</option>
+                  <option value="06">Buenos Aires</option>
+                  <option value="10">Catamarca</option>
+                  <option value="22">Chaco</option>
+                  <option value="26">Chubut</option>
+                  <option value="02">Ciudad de Buenos Aires</option>
+                  <option value="14">Córdoba</option>
+                  <option value="18">Corrientes</option>
+                  <option value="30">Entre Ríos</option>
+                  <option value="34">Formosa</option>
+                  <option value="38">Jujuy</option>
+                  <option value="42">La Pampa</option>
+                  <option value="46">La Rioja</option>
+                  <option value="50">Mendoza</option>
+                  <option value="54">Misiones</option>
+                  <option value="58">Neuquén</option>
+                  <option value="62">Río Negro</option>
+                  <option value="66">Salta</option>
+                  <option value="70">San Juan</option>
+                  <option value="74">San Luis</option>
+                  <option value="78">Santa Cruz</option>
+                  <option value="82">Santa Fe</option>
+                  <option value="86">Santiago del Estero</option>
+                  <option value="94">Tierra del Fuego</option>
+                  <option value="90">Tucumán</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="reg-localidad">Localidad</label>
+                <select id="reg-localidad" name="localidadId" disabled data-validar="ubicacion">
+                  <option value="">Primero elegí la provincia</option>
+                </select>
+              </div>
+            </div>
+            <p class="error-campo" id="reg-ubicacion-error" hidden></p>
+          </fieldset>
+        </div>
+
+        <!-- ===== Paso 3: resumen con «Editar» por bloque ===== -->
+        <div class="paso" data-paso="3" hidden>
+          <p class="u-sin-margen">Revisá los datos antes de crear la cuenta. Al crearla, quedás con la sesión iniciada.</p>
+
+          <section class="resumen-bloque" aria-labelledby="res-cuenta-t">
+            <div class="resumen-bloque-cabeza">
+              <h3 id="res-cuenta-t">Cuenta</h3>
+              <button type="button" class="btn btn--chico btn--sutil" data-editar="1" data-editar-foco="reg-email">Editar<span class="visually-hidden"> la cuenta</span></button>
+            </div>
+            <dl class="resumen-datos">
+              <div><dt>Email</dt><dd data-resumen="email"></dd></div>
+              <div><dt>Contraseña</dt><dd>La que elegiste. No se muestra.</dd></div>
+            </dl>
+          </section>
+
+          <section class="resumen-bloque" aria-labelledby="res-perfil-t" data-para-rol="colaboradora">
+            <div class="resumen-bloque-cabeza">
+              <h3 id="res-perfil-t">Perfil</h3>
+              <button type="button" class="btn btn--chico btn--sutil" data-editar="2" data-editar-foco="reg-alias">Editar<span class="visually-hidden"> el perfil</span></button>
+            </div>
+            <dl class="resumen-datos">
+              <div><dt>Alias</dt><dd data-resumen="nickname"></dd></div>
+              <div><dt>Nombre y apellido</dt><dd data-resumen="nombreCompleto"></dd></div>
+              <div><dt>Pronombres</dt><dd data-resumen="pronombres"></dd></div>
+              <div><dt>Presentación</dt><dd data-resumen="presentacion"></dd></div>
+              <div><dt>Habilidades</dt><dd data-resumen="habilidades"></dd></div>
+              <div><dt>GitHub</dt><dd data-resumen="cuentaGithub"></dd></div>
+              <div><dt>GitLab</dt><dd data-resumen="cuentaGitlab"></dd></div>
+            </dl>
+          </section>
+
+          <section class="resumen-bloque" aria-labelledby="res-contacto-t" data-para-rol="colaboradora">
+            <div class="resumen-bloque-cabeza">
+              <h3 id="res-contacto-t">Mensajes y contacto</h3>
+              <button type="button" class="btn btn--chico btn--sutil" data-editar="2" data-editar-foco="reg-mensajes">Editar<span class="visually-hidden"> mensajes y contacto</span></button>
+            </div>
+            <dl class="resumen-datos">
+              <div><dt>Mensajes en la plataforma</dt><dd data-resumen="aceptaMensajesInternos"></dd></div>
+              <div><dt>Medios de contacto</dt><dd data-resumen="mediosDeContacto"></dd></div>
+              <div><dt>Preferencia de avisos por tus medios</dt><dd data-resumen="aceptaNotificacionesExternas"></dd></div>
+              <div><dt>Medio preferido</dt><dd data-resumen="medioPreferido"></dd></div>
+            </dl>
+          </section>
+
+          <section class="resumen-bloque" aria-labelledby="res-colectivo-t" data-para-rol="colectivo">
+            <div class="resumen-bloque-cabeza">
+              <h3 id="res-colectivo-t">Colectivo</h3>
+              <button type="button" class="btn btn--chico btn--sutil" data-editar="2" data-editar-foco="reg-col-nombre">Editar<span class="visually-hidden"> los datos del colectivo</span></button>
+            </div>
+            <dl class="resumen-datos">
+              <div><dt>Nombre</dt><dd data-resumen="colNombre"></dd></div>
+              <div><dt>Tipo de organización</dt><dd data-resumen="tipoColectivo"></dd></div>
+              <div><dt>Qué hace</dt><dd data-resumen="descripcion"></dd></div>
+              <div><dt>Ubicación</dt><dd data-resumen="ubicacion"></dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <div class="stepper-acciones">
+          <button type="button" class="btn btn--contorno" data-atras hidden>Atrás</button>
+          <a class="btn btn--sutil" href="crear-cuenta.html" data-cambiar-rol>Elegir otro rol</a>
+          <button type="submit" class="btn btn--primario" data-siguiente><span data-enviar-texto>Siguiente: tu perfil</span></button>
+        </div>
+      </form>
+      <p class="acceso-alterno">¿Ya tenés cuenta? <a href="ingresar.html">Ingresar</a></p>
+    </section>
+
+    <p class="demos">Estados de la maqueta:
+      <a href="crear-cuenta.html">ver elección de rol</a>
+      <a href="crear-cuenta.html?rol=colaboradora">ver registro para colaborar</a>
+      <a href="crear-cuenta.html?rol=colectivo">ver registro de un colectivo</a>
+      <a href="crear-cuenta.html?rol=colaboradora&amp;estado=error">ver error de conexión</a>
+      <a href="crear-cuenta.html?rol=colectivo&amp;estado=cargando">ver creando la cuenta</a>
+      <a href="crear-cuenta.html?rol=colaboradora&amp;estado=conflicto">ver email ya registrado</a>
+    </p>
+    <p class="demos">En la maqueta, lucia.benitez@ejemplo.org y lospibesdelsur@ejemplo.org ya tienen cuenta: con esos emails se ve el error del email ya registrado.</p>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Código a Voluntad</strong> · TP de Desarrollo de Software, UTN FRBA, grupo 7.</p>
+    <p>En esta maqueta el registro es simulado: no se envía nada a ningún servidor.</p>
+    <p><a href="../index.html">Volver al comparador</a></p>
+  </div>
+</footer>
+<div id="anuncio" role="status" class="visually-hidden"></div>
+</body>
+</html>

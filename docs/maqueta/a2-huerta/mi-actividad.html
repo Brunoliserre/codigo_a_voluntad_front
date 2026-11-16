@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi actividad · Código a Voluntad</title>
+<meta name="description" content="Tu actividad: postulaciones y mensajes de los colectivos.">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="estilos.css">
+<script src="../shared/app.js"></script>
+<script src="huerta.js" defer></script>
+</head>
+<body class="con-nav-inferior">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 0 1 10.5 3a7.5 7.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-explorar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-actividad" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-mensajes" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.5a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2.5a1 1 0 0 1-2 0V19.5a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.5a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0L7.8 6.4A1 1 0 0 1 6.4 7.8L4.6 6a1 1 0 0 1 0-1.4zm11.6 11.6a1 1 0 0 1 1.4 0l1.8 1.8a1 1 0 0 1-1.4 1.4l-1.8-1.8a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.8-1.8a1 1 0 0 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.2 7.8a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.8 1.8a1 1 0 0 1-1.4 0z"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Maqueta con datos de ejemplo<span class="franja-extra"> · Sesión simulada de una persona que colabora</span></span>
+    <a href="../index.html">Volver al comparador</a>
+  </div>
+</div>
+<header class="encabezado encabezado--sesion">
+  <div class="contenedor">
+    <a class="marca" href="landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <details class="menu-movil" data-menu-movil>
+      <summary><span class="visually-hidden">Menú</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+      <div class="menu-panel">
+        <nav aria-label="Cuenta para colaborar">
+          <ul class="nav">
+            <li><a href="explorar.html">Explorar proyectos</a></li>
+            <li><a href="mi-actividad.html" aria-current="page">Mi actividad</a></li>
+            <li><a href="landing.html">Salir</a></li>
+          </ul>
+        </nav>
+        <div class="acciones-cuenta">
+          <span class="persona"><span class="avatar" aria-hidden="true">LB</span><span class="visually-hidden">Sesión de </span><span class="persona-nombre">Lucía</span></span>
+          <button type="button" class="btn btn--sutil btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+            <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+            <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+<!-- N-002/D13: con sesión, en el celular, los destinos del rol van en una barra fija abajo (en escritorio se oculta y vale la cabecera).
+     «Mensajes» y «Mi actividad» son pestañas de esta misma página; «Cuenta» lleva al bloque del final, que tiene el tema y «Salir». -->
+<nav class="nav-inferior" aria-label="Principal">
+  <ul>
+    <li><a href="explorar.html"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-explorar"/></svg></span><span>Explorar</span></a></li>
+    <li><a href="mi-actividad.html#tab-postulaciones" data-destino="actividad" aria-current="page"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-actividad"/></svg></span><span>Mi actividad</span></a></li>
+    <li><a href="mi-actividad.html#tab-mensajes" data-destino="mensajes"><span class="nav-inferior-icono"><svg class="icono-nav" aria-hidden="true"><use href="#i-mensajes"/></svg><span class="insignia" aria-hidden="true" data-insignia>2</span></span><span>Mensajes</span><span class="visually-hidden" data-insignia-texto>, 2 sin leer</span></a></li>
+    <li><a href="#cuenta"><span class="nav-inferior-icono"><span class="avatar avatar--chico" aria-hidden="true">LB</span></span><span>Cuenta</span><span class="visually-hidden"> de Lucía Benítez</span></a></li>
+  </ul>
+</nav>
+
+<main id="contenido" class="contenedor">
+  <div class="saludo">
+    <h1>Mi actividad</h1>
+    <p>Hola, Lucía. Acá ves cómo van tus postulaciones y lo que te escribieron los colectivos.</p>
+  </div>
+
+  <div class="pestanas" role="tablist" aria-label="Secciones de mi actividad">
+    <button type="button" role="tab" id="tab-postulaciones" aria-controls="panel-postulaciones" aria-selected="true">Mis postulaciones</button>
+    <button type="button" role="tab" id="tab-colaboraciones" aria-controls="panel-colaboraciones" aria-selected="false" tabindex="-1">Mis colaboraciones</button>
+    <button type="button" role="tab" id="tab-mensajes" aria-controls="panel-mensajes" aria-selected="false" tabindex="-1">Mensajes <span class="contador-pestana" data-unread-count>2 sin leer</span></button>
+  </div>
+
+  <section role="tabpanel" id="panel-postulaciones" aria-labelledby="tab-postulaciones" tabindex="0">
+    <h2 class="visually-hidden">Mis postulaciones</h2>
+    <p class="resumen">4 postulaciones: 2 pendientes, 1 aceptada y 1 rechazada. Podés retirar una postulación mientras esté pendiente.</p>
+    <ul class="postulaciones">
+      <li>
+        <article class="papel postulacion" id="post-1" data-item data-estado="pendiente" aria-labelledby="post-1-t">
+          <div class="postulacion-cabeza">
+            <span class="estado estado--pendiente" data-status-label>Pendiente</span>
+            <p class="fecha">Enviada el 3/11/2026</p>
+          </div>
+          <h3 id="post-1-t" data-item-titulo><a href="proyecto.html">Registro de raciones y donaciones</a></h3>
+          <p class="fecha">Comedor Los Pibes del Sur · perfil Front-end</p>
+          <p class="nota" data-hide-on-done>El colectivo todavía no respondió. Si te acepta, ve tu contacto para coordinar.</p>
+          <div class="acciones">
+            <button type="button" class="btn btn--peligro btn--chico" data-retirar data-status-text="Retirada" data-disable-on-done>Retirar postulación<span class="visually-hidden"> a Registro de raciones y donaciones</span></button>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="papel postulacion" id="post-2" data-item data-estado="pendiente" aria-labelledby="post-2-t">
+          <div class="postulacion-cabeza">
+            <span class="estado estado--pendiente" data-status-label>Pendiente</span>
+            <p class="fecha">Enviada el 6/11/2026</p>
+          </div>
+          <h3 id="post-2-t" data-item-titulo><a href="proyecto.html">Tienda en línea de la cooperativa</a></h3>
+          <p class="fecha">Cooperativa Textil La Huella · perfil Front-end · postulación anónima</p>
+          <p class="nota" data-hide-on-done>Te postulaste de forma anónima: el colectivo no ve tu nombre hasta que te acepte. Todavía no respondió; si te acepta, ve tu nombre y tu contacto para coordinar.</p>
+          <div class="acciones">
+            <button type="button" class="btn btn--peligro btn--chico" data-retirar data-status-text="Retirada" data-disable-on-done>Retirar postulación<span class="visually-hidden"> a Tienda en línea de la cooperativa</span></button>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="papel postulacion" data-item data-estado="aceptada" aria-labelledby="post-3-t">
+          <div class="postulacion-cabeza">
+            <span class="estado estado--aceptada" data-status-label>Aceptada</span>
+            <p class="fecha">Aceptada el 28/10/2026</p>
+          </div>
+          <h3 id="post-3-t" data-item-titulo><a href="proyecto.html">Catálogo y préstamos en línea</a></h3>
+          <p class="fecha">Biblioteca Popular Alas de Papel · perfil Front-end · postulación anónima</p>
+          <p class="nota">Te postulaste de forma anónima. Ahora que te aceptaron, el colectivo ve tu nombre y tu contacto para coordinar con vos; en la página pública del proyecto figurás como «Persona anónima».</p>
+        </article>
+      </li>
+      <li>
+        <article class="papel postulacion" data-item data-estado="rechazada" aria-labelledby="post-4-t">
+          <div class="postulacion-cabeza">
+            <span class="estado estado--rechazada" data-status-label>Rechazada</span>
+            <p class="fecha">Respondida el 20/10/2026</p>
+          </div>
+          <h3 id="post-4-t" data-item-titulo><a href="proyecto.html">Grilla y archivo de programas</a></h3>
+          <p class="fecha">Radio Comunitaria La Ronda · perfil Datos</p>
+          <div class="acciones">
+            <a class="btn btn--chico" href="explorar.html?q=datos">Explorar proyectos parecidos</a>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </section>
+
+  <section role="tabpanel" id="panel-colaboraciones" aria-labelledby="tab-colaboraciones" tabindex="0" hidden>
+    <h2>Mis colaboraciones</h2>
+    <div class="fuera-alcance"><p>Fuera del alcance de esta maqueta: acá se listarían los proyectos donde ya sos parte del equipo.</p></div>
+  </section>
+
+  <section role="tabpanel" id="panel-mensajes" aria-labelledby="tab-mensajes" tabindex="0" hidden>
+    <div class="bandeja">
+      <div class="bandeja-cabeza">
+        <h2>Mensajes internos</h2>
+        <p class="estado estado--pendiente u-sin-margen" data-unread-count>2 sin leer</p>
+      </div>
+      <p class="ayuda u-margen-abajo-2">Mensajes que te mandaron los colectivos. Al abrir uno, queda como leído.</p>
+      <article class="mensaje" data-mensaje data-unread="true">
+        <details>
+          <summary>
+            <span class="de">Biblioteca Popular Alas de Papel</span>
+            <span class="asunto">¡Te damos la bienvenida al equipo!</span>
+            <span class="marca-leido" data-read-label>Nuevo</span>
+            <span class="cuando">8/11/2026</span>
+          </summary>
+          <div class="cuerpo">
+            <p>Hola Lucía, ya sos parte del catálogo en línea. El jueves 12 a las 19 h hacemos una videollamada para ordenar las primeras tareas. Te escribimos a tu contacto para pasarte el enlace.</p>
+          </div>
+        </details>
+        <div class="mensaje-acciones"><button type="button" class="btn btn--sutil btn--chico" data-marcar-leido>Marcar como leído<span class="visually-hidden">: ¡Te damos la bienvenida al equipo!</span></button></div>
+      </article>
+      <article class="mensaje" data-mensaje data-unread="true">
+        <details>
+          <summary>
+            <span class="de">Comedor Los Pibes del Sur</span>
+            <span class="asunto">Recibimos tu postulación</span>
+            <span class="marca-leido" data-read-label>Nuevo</span>
+            <span class="cuando">4/11/2026</span>
+          </summary>
+          <div class="cuerpo">
+            <p>Gracias por postularte. Por ahora el lugar de front-end está cubierto.</p>
+          </div>
+        </details>
+        <div class="mensaje-acciones"><button type="button" class="btn btn--sutil btn--chico" data-marcar-leido>Marcar como leído<span class="visually-hidden">: Recibimos tu postulación</span></button></div>
+      </article>
+      <article class="mensaje" data-mensaje data-unread="false">
+        <details>
+          <summary>
+            <span class="de">Biblioteca Popular Alas de Papel</span>
+            <span class="asunto">Tu postulación fue aceptada</span>
+            <span class="marca-leido" data-read-label>Leído</span>
+            <span class="cuando">28/10/2026</span>
+          </summary>
+          <div class="cuerpo">
+            <p>Nos encantó tu perfil. Contamos con vos para la parte del catálogo que ven las personas socias.</p>
+          </div>
+        </details>
+      </article>
+      <article class="mensaje" data-mensaje data-unread="false">
+        <details>
+          <summary>
+            <span class="de">Radio Comunitaria La Ronda</span>
+            <span class="asunto">Sobre tu postulación</span>
+            <span class="marca-leido" data-read-label>Leído</span>
+            <span class="cuando">20/10/2026</span>
+          </summary>
+          <div class="cuerpo">
+            <p>Cerramos la convocatoria con el cupo cubierto. Gracias por la propuesta; te recomendamos mirar la huerta de La Banda, que busca datos.</p>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- «Cuenta» de la barra inferior (solo celular). Hasta que exista la pantalla de cuenta, acá están el tema y «Salir». -->
+  <section class="papel cuenta-movil" id="cuenta" aria-labelledby="cuenta-t">
+    <h2 id="cuenta-t">Tu cuenta</h2>
+    <p class="persona u-sin-margen"><span class="avatar" aria-hidden="true">LB</span><span class="visually-hidden">Sesión de </span>Lucía Benítez</p>
+    <div class="acciones">
+      <button type="button" class="btn btn--contorno btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+        <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+        <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+      </button>
+      <a class="btn btn--contorno" href="landing.html">Salir</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Código a Voluntad</strong> · TP de Desarrollo de Software, UTN FRBA, grupo 7.</p>
+    <p><a href="../index.html">Volver al comparador</a></p>
+  </div>
+</footer>
+<div class="toast-zona" aria-live="polite" data-toast-simple></div>
+<div id="anuncio" role="status" class="visually-hidden"></div>
+</body>
+</html>

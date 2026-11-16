@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N-002 · A · Persona que colabora</title>
+<link rel="stylesheet" href="../../fuentes/fuentes.css">
+<link rel="stylesheet" href="../estilos-ronda-2.css">
+<link rel="stylesheet" href="boceto.css">
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-explorar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-actividad" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-mensajes" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></symbol>
+  <symbol id="i-proyectos" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14a5 5 0 0 1 5 5.5"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Boceto N-002 · Variante A<span class="franja-extra"> · Persona que colabora</span></span>
+    <a href="index.html">Volver a las variantes</a>
+  </div>
+</div>
+<header class="encabezado encabezado--sesion">
+  <div class="contenedor">
+    <a class="marca" href="../../landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <a class="cuenta-cabecera" href="index.html#rutas" aria-label="Cuenta de Lucía Benítez"><span class="avatar" aria-hidden="true">LB</span></a>
+    <details class="menu-movil">
+      <summary><span class="visually-hidden">Menú, 3 mensajes sin leer</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg><span class="insignia" aria-hidden="true">3</span></summary>
+      <div class="menu-panel">
+        <nav aria-label="Principal">
+          <ul class="nav">
+            <li><a href="../../explorar.html">Explorar</a></li>
+            <li><a href="../../mi-actividad.html" aria-current="page">Mi actividad</a></li>
+            <li><a class="nav-con-contador" href="../../mi-actividad.html">Mensajes <span class="estado estado--pendiente">3 sin leer</span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="contenido" class="contenedor">
+  <div class="saludo">
+    <h1>Mi actividad</h1>
+    <p>Hola, Lucía. Acá ves cómo van tus postulaciones.</p>
+  </div>
+
+  <div class="pestanas" role="tablist" aria-label="Secciones de mi actividad">
+    <button type="button" role="tab" id="tab-postulaciones" aria-controls="panel-postulaciones" aria-selected="true">Mis postulaciones</button>
+    <button type="button" role="tab" id="tab-colaboraciones" aria-selected="false" tabindex="-1">Mis colaboraciones</button>
+  </div>
+
+  <section role="tabpanel" id="panel-postulaciones" aria-labelledby="tab-postulaciones" tabindex="0">
+    <h2 class="visually-hidden">Mis postulaciones</h2>
+    <p class="resumen">4 postulaciones: 2 pendientes, 1 aceptada y 1 rechazada. Podés retirar una postulación mientras esté pendiente.</p>
+    <ul class="postulaciones">
+      <li>
+        <article class="papel postulacion" data-estado="pendiente" aria-labelledby="post-1-t">
+          <div class="postulacion-cabeza">
+            <span class="estado estado--pendiente">Pendiente</span>
+            <p class="fecha">Enviada el 3/11/2026</p>
+          </div>
+          <h3 id="post-1-t"><a href="../../proyecto.html">Registro de raciones y donaciones</a></h3>
+          <p class="fecha">Comedor Los Pibes del Sur · perfil Front-end</p>
+          <p class="nota">El colectivo todavía no respondió. Los contactos del equipo se habilitan cuando te acepten.</p>
+          <div class="acciones">
+            <button type="button" class="btn btn--peligro btn--chico">Retirar postulación<span class="visually-hidden"> a Registro de raciones y donaciones</span></button>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="papel postulacion" data-estado="pendiente" aria-labelledby="post-2-t">
+          <div class="postulacion-cabeza">
+            <span class="estado estado--pendiente">Pendiente</span>
+            <p class="fecha">Enviada el 6/11/2026</p>
+          </div>
+          <h3 id="post-2-t"><a href="../../proyecto.html">Tienda en línea de la cooperativa</a></h3>
+          <p class="fecha">Cooperativa Textil La Huella · perfil Front-end</p>
+          <p class="nota">El colectivo todavía no respondió. Los contactos del equipo se habilitan cuando te acepten.</p>
+          <div class="acciones">
+            <button type="button" class="btn btn--peligro btn--chico">Retirar postulación<span class="visually-hidden"> a Tienda en línea de la cooperativa</span></button>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="papel postulacion" data-estado="aceptada" aria-labelledby="post-3-t">
+          <div class="postulacion-cabeza">
+            <span class="estado estado--aceptada">Aceptada</span>
+            <p class="fecha">Aceptada el 28/10/2026</p>
+          </div>
+          <h3 id="post-3-t"><a href="../../proyecto.html">Catálogo y préstamos en línea</a></h3>
+          <p class="fecha">Biblioteca Popular Alas de Papel · perfil Front-end</p>
+        </article>
+      </li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

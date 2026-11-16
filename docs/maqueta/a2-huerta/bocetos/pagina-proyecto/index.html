@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página de proyecto: A/B</title>
+<meta name="description" content="Boceto A/B de la página pública de un proyecto: una página con anclas o subrutas con pestañas (N-003, D14).">
+<link rel="stylesheet" href="../../fuentes/fuentes.css">
+<link rel="stylesheet" href="../estilos-ronda-2.css">
+<link rel="stylesheet" href="boceto.css">
+<script src="../../../shared/app.js"></script>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Boceto A/B · N-003</span>
+    <a href="../../../index.html">Volver al comparador</a>
+  </div>
+</div>
+
+<main id="contenido" class="contenedor">
+  <div class="boceto-intro">
+    <h1>Página de proyecto: ¿una página o subrutas?</h1>
+    <p>Decisión D14. Las dos variantes muestran el mismo proyecto, con la misma cabecera (estado, descripción, avance y enlaces al repositorio y al sitio en producción), los mismos perfiles con cupo, el mismo equipo (con una «Persona anónima» ocupando su lugar, D7) y los mismos logros. Solo cambia cómo se llega a cada sección.</p>
+  </div>
+
+  <ul class="variantes">
+    <li class="papel variante">
+      <h2>A · Una página con anclas</h2>
+      <p>Todo en una sola página, en orden: perfiles, equipo y, al final, avance y logros. Debajo de la cabecera, un índice fijo («Ir a») salta a cada sección sin cambiar de página.</p>
+      <p class="ayuda">A favor: se recorre todo con scroll y se comparte un único enlace. En contra: en el celular la página es larga y los logros quedan lejos.</p>
+      <ul class="enlaces">
+        <li><a class="btn btn--primario btn--chico" href="a.html">Ver la variante A</a></li>
+      </ul>
+    </li>
+    <li class="papel variante">
+      <h2>B · Subrutas con pestañas</h2>
+      <p>La misma cabecera en tres rutas: perfiles (la de entrada), equipo y avance. Las pestañas subrayadas (decisión 6 de la maqueta) son enlaces reales y marcan la actual con <code>aria-current</code>.</p>
+      <p class="ayuda">A favor: cada sección es corta y tiene su propia dirección. En contra: ver el equipo o los logros pide un clic y una carga más.</p>
+      <ul class="enlaces">
+        <li><a class="btn btn--primario btn--chico" href="b-perfiles.html">Perfiles</a></li>
+        <li><a class="btn btn--contorno btn--chico" href="b-equipo.html">Equipo</a></li>
+        <li><a class="btn btn--contorno btn--chico" href="b-avance.html">Avance y logros</a></li>
+      </ul>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
