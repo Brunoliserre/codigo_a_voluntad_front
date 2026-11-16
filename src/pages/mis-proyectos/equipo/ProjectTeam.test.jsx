@@ -114,7 +114,10 @@ describe('Equipo y contactos: contacto restringido', () => {
     montar();
     await listo();
 
-    expect(await screen.findAllByText('No tenés acceso a este contacto.')).toHaveLength(2);
+    // Cada contacto se pide por separado: findAll vuelve con el primero, así que se espera a los dos
+    await waitFor(() =>
+      expect(screen.getAllByText('No tenés acceso a este contacto.')).toHaveLength(2)
+    );
     expect(screen.getAllByRole('button', { name: 'Volver a cargar el equipo' })).not.toHaveLength(
       0
     );
