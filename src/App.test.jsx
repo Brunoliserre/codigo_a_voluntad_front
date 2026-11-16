@@ -59,7 +59,7 @@ const MAPA = [
   ['/mis-proyectos/7/equipo', 'Equipo y contactos', colectivo],
   ['/mis-proyectos/7/avance', 'Avance y logros', colectivo],
   ['/mis-proyectos/7/editar', 'Editar proyecto', colectivo],
-  ['/colaboradoras', 'Buscar colaboradoras', colectivo],
+  ['/colaboradoras', 'Buscar personas', colectivo],
   ['/colaboradoras/4', 'Perfil público', colectivo],
   ['/colaboradoras/4/mensaje', 'Enviar mensaje', colectivo],
   ['/organizacion', 'Mi organización', colectivo],
