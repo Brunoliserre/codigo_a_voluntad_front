@@ -373,6 +373,58 @@ describe('Explorar proyectos: errores', () => {
     expect(await screen.findByText(/^Mostrando 1 a \d+ de \d+ proyectos?$/)).toBeInTheDocument();
   });
 
+  test('«Reintentar» con el teclado no pierde el foco: ni mientras reintenta ni al llegar la lista', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDeRed('/api/proyectos'));
+    montar();
+    const banner = await screen.findByRole('alert', { name: 'No pudimos cargar los proyectos' });
+    const boton = within(banner).getByRole('button', { name: 'Reintentar' });
+
+    // Vuelve la red, pero la respuesta espera: se ve el estado «reintentando»
+    let soltar;
+    const respuesta = new Promise((resolver) => (soltar = resolver));
+    server.use(
+      http.get('/api/proyectos', async () => {
+        await respuesta;
+        return HttpResponse.json(paginar(db.proyectos.map(proyectoDTO), { pagina: 1, limite: 12 }));
+      })
+    );
+    boton.focus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(boton).toHaveAttribute('aria-busy', 'true'));
+    expect(boton).toBeInTheDocument();
+    expect(boton).toHaveFocus();
+
+    soltar();
+    expect(await screen.findByText(/^Mostrando 1 a \d+ de \d+ proyectos?$/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toHaveFocus();
+  });
+
+  test('si el reintento vuelve a fallar, el aviso y el botón siguen, con el foco', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDeRed('/api/proyectos'));
+    montar();
+    const banner = await screen.findByRole('alert', { name: 'No pudimos cargar los proyectos' });
+    const boton = within(banner).getByRole('button', { name: 'Reintentar' });
+    let pedidos = 0;
+    server.use(
+      http.get('/api/proyectos', () => {
+        pedidos += 1;
+        return HttpResponse.error();
+      })
+    );
+    boton.focus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(pedidos).toBe(1));
+    await waitFor(() => expect(boton).not.toHaveAttribute('aria-busy'));
+    expect(boton).toBeInTheDocument();
+    expect(boton).toHaveFocus();
+    expect(screen.getByRole('alert', { name: 'No pudimos cargar los proyectos' })).toBe(banner);
+  });
+
   test('un 404 muestra la página de «no existe» con su camino de vuelta', async () => {
     server.use(escenarios.noEncontrado('/api/proyectos'));
     montar();
