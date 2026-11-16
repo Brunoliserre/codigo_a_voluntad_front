@@ -143,6 +143,7 @@
 @media (max-width: 47.99em) {
   .fila {
     column-gap: var(--esp-2);
+    justify-content: flex-end; /* si se parte (320 px), lo que baja queda a la derecha; la marca sigue a la izquierda */
   }
 
   .marca {

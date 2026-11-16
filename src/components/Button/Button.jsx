@@ -19,7 +19,8 @@ function estaInactivo(valor) {
  * Acción de la pantalla: botón (<button>) o, si navega, enlace (<a>) con el mismo estilo.
  * El texto dice qué pasa al tocarlo («Postularme a Frontend», no «Enviar»). Una acción principal por pantalla.
  * Lo distinguen de un StatusPill (U3) el relleno o el contorno de 1,5 px, el alto de 44 a 48 px y el cambio
- * al pasar el puntero: el estado es una píldora fina, sin hover.
+ * al pasar el puntero: el estado es una píldora fina, sin hover. La excepción es `plano`, que va solo con
+ * `soloIcono`: ahí lo que lo identifica es el ícono.
  *
  * Props
  * - `variante`   'principal' | 'secundario' (por defecto) | 'sutil' | 'contorno' | 'apoyo' | 'peligro' |
@@ -32,15 +33,17 @@ function estaInactivo(valor) {
  *                · apoyo: acento miel o mostaza, solo para el segundo botón de rol de la portada y del registro.
  *                · peligro: lo que abre una confirmación («Finalizar proyecto»), rojo suave.
  *                · peligro-lleno: la confirmación definitiva dentro del diálogo («Sí, eliminar»), rojo lleno.
- *                · plano: sin fondo, sin borde ni contorno; al pasar el puntero cambia el color. Para un botón de
- *                  solo ícono en la cabecera (el menú del celular), donde un círculo sobraría.
+ *                · plano: sin fondo, sin borde ni contorno; al pasar el puntero, un fondo suave y el color de acción.
+ *                  Solo con `soloIcono` (el menú del celular en la cabecera), donde un círculo sobraría: con
+ *                  texto se confundiría con un StatusPill.
  * - `tamano`     'normal' (por defecto, 48 px de alto) | 'chico' (44 px, el mínimo; para tarjetas y filas).
  * - `icono`      nodo React que va antes del texto, p. ej. `icono={<Icon nombre="pin" />}`. Es decorativo: el
  *                botón se entiende por su texto.
- * - `soloIcono`  el botón muestra solo el `icono` (va con él): redondo, de 44×44 (chico) o 48×48 px, sin relleno a
- *                los lados, con el ícono 2 px más grande que al lado de un texto. El texto sigue siendo el nombre accesible (queda visualmente oculto), así que dice lo
- *                mismo que diría a la vista («Menú»). Para cuando no entra el texto, como el menú de la cabecera en
- *                el celular.
+ * - `soloIcono`  el botón muestra solo el `icono` (sin `icono` quedaría vacío): redondo, de 44×44 (chico) o
+ *                48×48 px, sin relleno a los lados, con el ícono 2 px más grande que al lado de un texto. El texto
+ *                sigue siendo el nombre accesible (queda visualmente oculto), así que dice lo mismo que diría a la
+ *                vista («Menú»). No va con `anchoCompleto` (el ancho fijo le gana). Para cuando no entra el texto,
+ *                como el menú de la cabecera en el celular.
  * - `cargando`   la acción está en curso. El botón sigue en su lugar, con el foco y el mismo ancho, no hace nada
  *                al tocarlo y se marca aria-busy y aria-disabled. Va junto con `textoCargando`.
  * - `textoCargando` lo que se ve y se anuncia mientras dura («Enviando postulación…»). Siempre en gerundio y

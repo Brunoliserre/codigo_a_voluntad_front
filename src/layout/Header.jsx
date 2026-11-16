@@ -53,12 +53,12 @@ function Destino({ destino, ruta, sinLeer, alElegir }) {
  * - **Con sesión** (decisión 22): desde 48em, los destinos del rol y el AccountMenu (la cuenta se ve siempre,
  *   también en la portada y en las páginas de error). En el celular quedan la marca y el interruptor de tema: los
  *   destinos y la cuenta están en la barra inferior (MobileNav).
- * - **Interruptor de tema** (N-401, decisión 60): siempre a la vista, con y sin sesión. Sin sesión va entre la marca
- *   y «Menú» (desde 48em, antes de los enlaces). En el celular «Menú» es solo el ícono de tres líneas, sin círculo
- *   ni fondo, en un área de toque de 44×44 (el texto sigue siendo su nombre accesible), para que marca, interruptor y menú entren en una fila desde
- *   360 px. Con sesión, el interruptor y la cuenta van juntos al final: entre 48em y 64em la pastilla es la compacta
- *   y la fila se aprieta un poco, así entra en una fila desde ~853 px como antes del interruptor; si no entra, los
- *   dos bajan juntos alineados a la derecha.
+ * - **Interruptor de tema** (N-401, decisión 60): siempre a la vista, con y sin sesión. Sin sesión va entre la marca y
+ *   «Menú» (desde 48em, antes de los enlaces). En el celular «Menú» es solo el ícono de tres líneas, sin círculo ni
+ *   fondo, en un área de toque de 44×44 (el texto sigue siendo su nombre accesible), para que marca, interruptor y menú
+ *   entren en una fila desde 360 px; a 320 la fila se parte y el menú baja a la derecha. Con sesión, el interruptor y la
+ *   cuenta van juntos al final: entre 48em y 64em la pastilla es la compacta y la fila se aprieta un poco, así entra en
+ *   una fila desde ~853 px como antes del interruptor; si no entra, los dos bajan juntos alineados a la derecha.
  *
  * Lee la sesión con useSesion(). Va dentro de un Router.
  *

@@ -104,11 +104,12 @@
   --boton-sombra-hover: inset 0 0 0 var(--borde-medio) var(--color-error);
 }
 
-/* plano: sin fondo ni contorno; el hover cambia el color (el foco de 3 px de base.css sigue igual) */
+/* plano: sin fondo ni contorno; al pasar el puntero, un fondo suave y el color de acción (el foco de 3 px de base.css
+   sigue igual) */
 .boton[data-variante='plano'] {
   --boton-fondo: transparent;
   --boton-texto: var(--color-texto);
-  --boton-fondo-hover: transparent;
+  --boton-fondo-hover: var(--color-superficie-alt);
   --boton-texto-hover: var(--color-accion);
 }
 
