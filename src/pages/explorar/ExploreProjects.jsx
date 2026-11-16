@@ -339,7 +339,12 @@ export default function ExploreProjects() {
           />
         </div>
 
-        <p className="visually-hidden" aria-live="polite" aria-atomic="true">
+        <p
+          className="visually-hidden"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="falla-repetida"
+        >
           {fallaDelReintento !== null && (
             <span key={fallaDelReintento}>
               Seguimos sin poder cargar los proyectos. {error?.frase ?? FRASES.INESPERADO}

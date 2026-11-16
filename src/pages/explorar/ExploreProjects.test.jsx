@@ -426,7 +426,7 @@ describe('Explorar proyectos: errores', () => {
 
     // El aviso no cambió, así que la falla repetida se dice en una región aria-live aparte, sin mover el foco
     const anuncio = `Seguimos sin poder cargar los proyectos. ${FRASES.RED}`;
-    const region = document.querySelector('[aria-live="polite"]');
+    const region = screen.getByTestId('falla-repetida');
     expect(region).toHaveTextContent(anuncio);
     const primerAnuncio = region.firstElementChild;
 

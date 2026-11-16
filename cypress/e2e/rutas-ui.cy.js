@@ -304,12 +304,16 @@ const RUTAS = [
     ruta: '/colaboradoras/:id',
     path: (d) => `/colaboradoras/${d.colaboradoraId}`,
     cuenta: 'colectivo',
+    // El <h1> lleva el nombre de una persona de la seed: el informe no lo imprime.
+    tituloConNombre: true,
   },
   {
     id: 'colaboradora-mensaje',
     ruta: '/colaboradoras/:id/mensaje',
     path: (d) => `/colaboradoras/${d.colaboradoraId}/mensaje`,
     cuenta: 'colectivo',
+    // El <h1> lleva el nombre de una persona de la seed: el informe no lo imprime.
+    tituloConNombre: true,
   },
   {
     id: 'organizacion',
@@ -692,7 +696,7 @@ describe('Todas las rutas: reglas de UI', () => {
           if (problemas.length === 0) {
             cy.task(
               'informe',
-              `OK ${nombreDe(ruta)} · tema ${tema.nombre} · h1 «${titulo}»: ${ANCHOS.length} anchos ` +
+              `OK ${nombreDe(ruta)} · tema ${tema.nombre} · h1 «${ruta.tituloConNombre ? '[nombre de una persona]' : titulo}»: ${ANCHOS.length} anchos ` +
                 `(${ANCHOS.map(({ ancho: a }) => a).join(', ')} px) sin problemas. ` +
                 `Fuente raíz ${fuenteRaizDeEstaRuta}.`,
               { log: false }
