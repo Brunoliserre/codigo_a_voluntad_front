@@ -15,7 +15,8 @@ export default {
   titulo: 'Layout',
   grupo: 'Componentes',
   descripcion:
-    'Marco de todas las páginas: enlace de salto, cabecera, contenido, pie y la barra inferior del celular, con y sin sesión. Lee la sesión con useSesion() y monta los avisos (Toast).',
+    'Marco de todas las páginas: enlace de salto, cabecera, contenido, pie y la barra inferior del celular, ' +
+    'con y sin sesión. Lee la sesión con useSesion() y monta los avisos (Toast).',
   variantes: [
     {
       nombre: 'Sin sesión',

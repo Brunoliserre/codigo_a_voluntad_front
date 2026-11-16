@@ -6,12 +6,16 @@ export default {
   titulo: 'Header',
   grupo: 'Componentes',
   descripcion:
-    'Cabecera del sitio. En el celular, con y sin sesión, la marca y el interruptor de tema: los destinos están en la barra inferior (decisión 61). Desde 48em, sin sesión, el interruptor, Explorar proyectos, Ingresar y Crear cuenta; con sesión, los destinos del rol, el interruptor y la cuenta.',
+    'Cabecera del sitio. En el celular, con y sin sesión, la marca y el interruptor de tema: los destinos ' +
+    'están en la barra inferior (decisión 61). Desde 48em, sin sesión, el interruptor, Explorar proyectos, ' +
+    'Ingresar y Crear cuenta; con sesión, los destinos del rol, el interruptor y la cuenta.',
   variantes: [
     {
       nombre: 'Sin sesión',
       descripcion:
-        'En el celular, la marca y la pastilla de sol y luna en una fila: Explorar, Ingresar y Crear cuenta van en la barra inferior. Desde 48em, Explorar proyectos, Ingresar y el botón «Crear cuenta» después de la pastilla.',
+        'En el celular, la marca y la pastilla de sol y luna en una fila: Explorar, Ingresar y Crear cuenta ' +
+        'van en la barra inferior. Desde 48em, Explorar proyectos, Ingresar y el botón «Crear cuenta» ' +
+        'después de la pastilla.',
       render: () => (
         <SesionProvider usuario={null}>
           <Header rutaActual="/proyectos" />
