@@ -121,7 +121,9 @@
       var(--reserva-nav-inferior)
   );
   border-top: var(--borde-fino) solid var(--color-borde);
-  background: var(--color-superficie);
+  /* El fondo de la página y no el de una tarjeta: no se ve como una banda aparte, pero sigue tapando lo que sube
+     por detrás mientras la barra está pegada abajo. */
+  background: var(--color-fondo);
 }
 
 .motivo {

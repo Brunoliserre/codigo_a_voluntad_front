@@ -72,6 +72,18 @@
   margin: 0;
 }
 
+.pendientes {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Lo que espera una respuesta se lee más fuerte, pero la señal es el texto («3 postulaciones pendientes»). */
+.hayPendientes {
+  color: var(--color-texto);
+  font-weight: var(--peso-medio);
+}
+
 .bloque {
   display: grid;
   gap: var(--esp-1);

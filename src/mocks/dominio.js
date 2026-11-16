@@ -40,6 +40,17 @@ export const ORDENES = Object.freeze({
   ANTIGUOS: 'antiguos',
 });
 
+/**
+ * Los proyectos admiten además `titulo`, `avance` y `cierre` (`ORDENES` de src/schemas/proyecto.schema.js del
+ * backend, `feat/orden-de-proyectos`).
+ */
+export const ORDENES_DE_PROYECTOS = Object.freeze({
+  ...ORDENES,
+  TITULO: 'titulo',
+  AVANCE: 'avance',
+  CIERRE: 'cierre',
+});
+
 export const OrigenBaja = Object.freeze({
   COLECTIVO: 'COLECTIVO',
   COLABORADORA: 'COLABORADORA',

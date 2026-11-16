@@ -42,6 +42,28 @@ describe('ProjectCard', () => {
     expect(within(tarjeta).queryByRole('button')).not.toBeInTheDocument();
   });
 
+  test.each([
+    [3, '3 postulaciones pendientes'],
+    [1, '1 postulación pendiente'],
+    [0, 'Sin pendientes'],
+  ])('con pendientes=%i dice «%s» en texto', (pendientes, texto) => {
+    montar(proyecto(ID.proyecto.turnos), { pendientes });
+
+    const tarjeta = screen.getByRole('article', { name: 'Sistema de turnos para el comedor' });
+    expect(within(tarjeta).getByText(texto)).toBeInTheDocument();
+    // Sigue siendo un solo enlace por tarjeta: las pendientes son texto
+    expect(within(tarjeta).getAllByRole('link')).toHaveLength(1);
+  });
+
+  test.each([undefined, null])(
+    'con pendientes=%s la tarjeta no dice nada de pendientes',
+    (pendientes) => {
+      montar(proyecto(ID.proyecto.turnos), { pendientes });
+
+      expect(screen.queryByText(/pendiente/i)).not.toBeInTheDocument();
+    }
+  );
+
   test('muestra colectivo y ubicación del contrato X-04', () => {
     montar(proyecto(ID.proyecto.turnos));
 

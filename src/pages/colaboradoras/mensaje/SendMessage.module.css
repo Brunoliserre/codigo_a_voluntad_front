@@ -1,0 +1,134 @@
+/* Enviar mensaje (N-115). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.cabeza {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.bajada {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+.columnas {
+  display: grid;
+  gap: var(--esp-6);
+  min-width: 0;
+}
+
+.principal {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-4);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.mensaje {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+/* El área de texto crece con lo escrito y nunca desborda a 320 px */
+.mensaje textarea {
+  field-sizing: content;
+  min-height: 10lh;
+  max-width: 100%;
+}
+
+.contador {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Pasado del máximo: el texto lo dice («Te pasaste del máximo»); el color acompaña */
+.contadorPasado {
+  color: var(--color-error);
+  font-weight: var(--peso-fuerte);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+/* En el celular la columna derecha no se muestra (ficha, «Patrón») */
+.lateral {
+  display: none;
+}
+
+.vista {
+  display: grid;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+  font-size: var(--texto-chico);
+}
+
+.datos dt {
+  color: var(--color-texto-suave);
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.textoVista {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (min-width: 64em) {
+  .columnas {
+    grid-template-columns: minmax(0, var(--ancho-parrafo)) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .lateral {
+    display: grid;
+    gap: var(--esp-4);
+    min-width: 0;
+  }
+}

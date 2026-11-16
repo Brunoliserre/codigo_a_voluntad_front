@@ -1,0 +1,12 @@
+/* Ancho de una columna de Buscar personas: prueba el desborde de una tarjeta angosta. */
+.columna {
+  display: grid;
+  gap: var(--esp-3);
+  max-width: var(--ancho-tarjeta-min);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

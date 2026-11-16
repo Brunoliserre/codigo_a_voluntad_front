@@ -1,12 +1,2 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function SendMessagePage() {
-  return (
-    <PlaceholderPage
-      titulo="Enviar mensaje"
-      descripcion="Un mensaje interno del colectivo a una persona registrada para colaborar."
-      responsable="Bruno"
-      item="ficha de N-115"
-    />
-  );
-}
+// Ruta /colaboradoras/:id/mensaje (src/rutas.jsx): la pantalla vive en src/pages/colaboradoras/mensaje/ (ficha bruno-enviar-mensaje.md).
+export { default } from './colaboradoras/mensaje/SendMessage.jsx';

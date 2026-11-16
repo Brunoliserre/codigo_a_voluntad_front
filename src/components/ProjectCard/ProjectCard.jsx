@@ -6,7 +6,12 @@ import Icon from '../Icon/Icon.jsx';
 import SkillList from '../SkillList/SkillList.jsx';
 import StatusPill from '../StatusPill/StatusPill.jsx';
 import { EstadoProyecto, rotulo, tono } from '../../lib/enums.js';
-import { habilidadesDelProyecto, ocupadosPorPerfil, textoUbicacion } from './proyecto.js';
+import {
+  habilidadesDelProyecto,
+  ocupadosPorPerfil,
+  textoPendientes,
+  textoUbicacion,
+} from './proyecto.js';
 import styles from './ProjectCard.module.css';
 
 const NIVELES = [2, 3, 4];
@@ -33,6 +38,10 @@ const NIVELES = [2, 3, 4];
  *              colaboraciones [{ perfilId, estado }].
  * - `enlace` destino del título. Por defecto `/proyectos/:id` (Explorar y la portada). En Mis proyectos, la
  *              gestión: `enlace={`/mis-proyectos/${p.id}/postulaciones`}` (ficha bruno-mis-proyectos.md).
+ * - `pendientes` cuántas postulaciones PENDIENTE espera el proyecto: el campo `pendientes` del DTO, que el backend
+ *              trae solo para el colectivo dueño (Mis proyectos). Un número (también 0) agrega «3 postulaciones
+ *              pendientes» o «Sin pendientes», en texto y no solo en color. Sin número (undefined o null, como
+ *              en Explorar o para quien no es el dueño) la tarjeta no dice nada de pendientes.
  * - `nivelTitulo` 2 | 3 (por defecto) | 4: nivel del encabezado, según dónde esté la lista.
  * - `conDescripcion` muestra la descripción (por defecto sí). En la portada puede ir sin ella.
  * - `className` va al <article>; el resto de las props, también.
@@ -49,6 +58,7 @@ export default function ProjectCard({
   enlace,
   nivelTitulo = 3,
   conDescripcion = true,
+  pendientes,
   className,
   ...rest
 }) {
@@ -107,6 +117,12 @@ export default function ProjectCard({
           tono={tono(EstadoProyecto, proyecto.estado)}
         />
       </p>
+
+      {typeof pendientes === 'number' ? (
+        <p className={`${styles.pendientes} ${pendientes > 0 ? styles.hayPendientes : ''}`}>
+          {textoPendientes(pendientes)}
+        </p>
+      ) : null}
 
       {/* Sin recibir postulaciones el proyecto no busca a nadie: el rótulo no lo promete. */}
       <SkillList

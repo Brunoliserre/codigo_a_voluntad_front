@@ -4,16 +4,22 @@ import { motivoDeBloqueo, rutaDelFormulario, rutaDelProyecto } from '../postular
 import { Bloqueo, disponibilidadDelPerfil, estadoDelPerfil } from './proyecto.js';
 
 // La regla de cupo y búsqueda es una sola (M2): la página de proyecto (estadoDelPerfil) y la confirmación
-// (motivoDeBloqueo) dicen lo mismo con sus palabras.
+// (motivoDeBloqueo) dicen lo mismo con sus palabras. La búsqueda es de cada perfil.
 
 const HOY = new Date('2026-11-15T12:00:00.000Z');
 
-const perfil = (datos = {}) => ({ id: 'p1', descripcion: 'Frontend', cupo: 2, ...datos });
+const perfil = (datos = {}) => ({
+  id: 'p1',
+  descripcion: 'Frontend',
+  cupo: 2,
+  busquedaAbierta: true,
+  busquedaHasta: null,
+  aceptaPostulaciones: true,
+  ...datos,
+});
 const proyecto = (datos = {}) => ({
   id: 'x1',
   estado: EstadoProyecto.ACTIVO,
-  busquedaAbierta: true,
-  busquedaHasta: null,
   aceptaPostulaciones: true,
   perfiles: [perfil()],
   colaboraciones: [],
@@ -26,17 +32,23 @@ const CASOS = [
   ['finalizado', proyecto({ estado: EstadoProyecto.FINALIZADO }), perfil(), Bloqueo.FINALIZADO],
   ['cancelado', proyecto({ estado: EstadoProyecto.CANCELADO }), perfil(), Bloqueo.CANCELADO],
   ['pausado', proyecto({ estado: EstadoProyecto.PAUSADO }), perfil(), Bloqueo.PAUSADO],
-  ['búsqueda cerrada', proyecto({ busquedaAbierta: false }), perfil(), Bloqueo.BUSQUEDA_CERRADA],
+  ['búsqueda cerrada', proyecto(), perfil({ busquedaAbierta: false }), Bloqueo.BUSQUEDA_CERRADA],
+  [
+    'búsqueda de este perfil cerrada, aunque el proyecto busque en otros',
+    proyecto({ aceptaPostulaciones: true }),
+    perfil({ busquedaAbierta: false, aceptaPostulaciones: false }),
+    Bloqueo.BUSQUEDA_CERRADA,
+  ],
   [
     'el backend no acepta',
     proyecto({ aceptaPostulaciones: false }),
-    perfil(),
+    perfil({ aceptaPostulaciones: false }),
     Bloqueo.BUSQUEDA_VENCIDA,
   ],
   [
     'pasó busquedaHasta aunque aceptaPostulaciones diga true',
-    proyecto({ busquedaHasta: '2026-11-01T00:00:00.000Z' }),
-    perfil(),
+    proyecto(),
+    perfil({ busquedaHasta: '2026-11-01T00:00:00.000Z' }),
     Bloqueo.BUSQUEDA_VENCIDA,
   ],
   ['cupo 0', proyecto(), perfil({ cupo: 0 }), Bloqueo.SIN_LUGARES],
@@ -81,23 +93,20 @@ describe('disponibilidadDelPerfil: una sola regla para las dos pantallas', () =>
 });
 
 describe('el backend da la búsqueda por cerrada con una fecha de cierre futura', () => {
-  const futura = proyecto({
-    aceptaPostulaciones: false,
-    busquedaHasta: '2026-12-20T12:00:00.000Z',
-  });
-  const vencida = proyecto({
-    aceptaPostulaciones: false,
-    busquedaHasta: '2026-11-01T12:00:00.000Z',
-  });
+  const futura = perfil({ aceptaPostulaciones: false, busquedaHasta: '2026-12-20T12:00:00.000Z' });
+  const vencida = perfil({ aceptaPostulaciones: false, busquedaHasta: '2026-11-01T12:00:00.000Z' });
+  const sinBusqueda = proyecto({ aceptaPostulaciones: false });
 
   test('con fecha futura no dice «cerró el ‹fecha›»: se dice como una búsqueda cerrada', () => {
-    expect(disponibilidadDelPerfil(futura, perfil(), HOY).bloqueo).toBe(Bloqueo.BUSQUEDA_VENCIDA);
+    expect(disponibilidadDelPerfil(sinBusqueda, futura, HOY).bloqueo).toBe(
+      Bloqueo.BUSQUEDA_VENCIDA
+    );
 
-    const motivo = motivoDeBloqueo(futura, perfil(), HOY);
-    expect(motivo.titulo).toBe('La búsqueda de este proyecto está cerrada');
+    const motivo = motivoDeBloqueo(sinBusqueda, futura, HOY);
+    expect(motivo.titulo).toBe('La búsqueda de este perfil está cerrada');
     expect(motivo.texto).not.toMatch(/cerró el|Pasó la fecha/);
 
-    const estado = estadoDelPerfil(futura, perfil(), HOY);
+    const estado = estadoDelPerfil(sinBusqueda, futura, HOY);
     expect(estado.acepta).toBe(false);
     expect(estado.motivo).toBe(
       'La búsqueda está cerrada, así que este perfil no recibe postulaciones.'
@@ -105,19 +114,43 @@ describe('el backend da la búsqueda por cerrada con una fecha de cierre futura'
   });
 
   test('con la fecha ya pasada sí la dice', () => {
-    expect(motivoDeBloqueo(vencida, perfil(), HOY).titulo).toMatch(
+    expect(motivoDeBloqueo(sinBusqueda, vencida, HOY).titulo).toMatch(
       /^La convocatoria cerró el \d{1,2} de noviembre de 2026$/
     );
-    expect(estadoDelPerfil(vencida, perfil(), HOY).motivo).toMatch(
+    expect(estadoDelPerfil(sinBusqueda, vencida, HOY).motivo).toMatch(
       /^La búsqueda cerró el \d{1,2} de noviembre de 2026/
     );
   });
 
   test('sin fecha tampoco inventa una', () => {
-    const sinFecha = proyecto({ aceptaPostulaciones: false });
-    expect(motivoDeBloqueo(sinFecha, perfil(), HOY).titulo).toBe(
-      'La búsqueda de este proyecto está cerrada'
+    const sinFecha = perfil({ aceptaPostulaciones: false });
+    expect(motivoDeBloqueo(sinBusqueda, sinFecha, HOY).titulo).toBe(
+      'La búsqueda de este perfil está cerrada'
     );
+  });
+});
+
+describe('un perfil cerrado en un proyecto que sigue buscando en otros', () => {
+  const cerrado = perfil({ busquedaAbierta: false, aceptaPostulaciones: false });
+  const buscando = proyecto({
+    aceptaPostulaciones: true,
+    perfiles: [cerrado, perfil({ id: 'p2' })],
+  });
+  const sinBuscar = proyecto({ aceptaPostulaciones: false, perfiles: [cerrado] });
+
+  test('manda a ver los otros perfiles del proyecto', () => {
+    const motivo = motivoDeBloqueo(buscando, cerrado, HOY);
+
+    expect(motivo.titulo).toBe('La búsqueda de este perfil está cerrada');
+    expect(motivo.texto).toMatch(/Mirá los otros perfiles del proyecto\.$/);
+    expect(motivo.acciones.map((a) => a.texto)).toContain('Ver los otros perfiles');
+  });
+
+  test('si ningún perfil busca, manda a explorar otros proyectos', () => {
+    const motivo = motivoDeBloqueo(sinBuscar, cerrado, HOY);
+
+    expect(motivo.texto).toMatch(/explorar otros proyectos/);
+    expect(motivo.acciones.map((a) => a.texto)).not.toContain('Ver los otros perfiles');
   });
 });
 

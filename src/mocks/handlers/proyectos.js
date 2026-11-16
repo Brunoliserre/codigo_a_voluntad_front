@@ -1,4 +1,11 @@
-import { EstadoColaboracion, EstadoProyecto, OrigenBaja, Rol } from '../dominio.js';
+import {
+  EstadoColaboracion,
+  EstadoProyecto,
+  ORDENES,
+  ORDENES_DE_PROYECTOS,
+  OrigenBaja,
+  Rol,
+} from '../dominio.js';
 import { db, nuevoId } from '../estado.js';
 import * as esquemas from '../esquemas.js';
 import {
@@ -22,14 +29,17 @@ import {
 } from '../respuestas.js';
 import {
   aceptaPostulaciones,
+  busquedaVigente,
+  perfilAceptaPostulaciones,
   colaboracionParaElColectivoDTO,
   colaboracionDTO,
   logroDTO,
   ocupantesDelPerfil,
   perfilDTO,
+  porcentajeActual,
   proyectoDTO,
 } from '../serializadores.js';
-import { exigirDuenoDelProyecto, exigirRol } from '../sesion.js';
+import { exigirDuenoDelProyecto, exigirRol, usuarioActual } from '../sesion.js';
 
 /** Proyectos, sus perfiles y logros, y las postulaciones que recibe. */
 
@@ -76,6 +86,59 @@ export function filtrarProyectos(
     }
     return true;
   });
+}
+
+/**
+ * Ordena los proyectos como `findAll` del backend (`feat/orden-de-proyectos`): `recientes` y `antiguos` por orden de
+ * alta; `titulo` de la A a la Z sin distinguir mayúsculas pero sí acentos como desempate (`collation` es, fuerza 2);
+ * `avance` el que más avanzó primero; `cierre` primero el que antes cierra la búsqueda de uno de sus perfiles
+ * abiertos, después los que buscan sin fecha y al final los que ya no buscan. Todos desempatan igual: el más reciente primero. No modifica la lista.
+ */
+export function ordenarProyectos(proyectos, orden = ORDENES.RECIENTES, hoy = new Date()) {
+  const recientes = ordenar(proyectos, ORDENES.RECIENTES);
+  if (orden === ORDENES_DE_PROYECTOS.RECIENTES || orden === ORDENES_DE_PROYECTOS.ANTIGUOS) {
+    return ordenar(proyectos, orden);
+  }
+  // sort es estable: lo que empata conserva el orden de `recientes`
+  // La búsqueda de un proyecto cierra cuando cierra su primer perfil abierto: 0 si alguno tiene una fecha por
+  // delante, 1 si busca sin fecha y 2 si ningún perfil busca
+  const proximoCierre = (proyecto) => {
+    const abiertos = proyecto.perfiles.filter((perfil) => busquedaVigente(perfil, hoy));
+    const fechas = abiertos
+      .filter((perfil) => perfil.busquedaHasta)
+      .map((p) => +new Date(p.busquedaHasta));
+    return {
+      rango: fechas.length > 0 ? 0 : abiertos.length > 0 ? 1 : 2,
+      fecha: Math.min(...fechas),
+    };
+  };
+  const comparar = {
+    [ORDENES_DE_PROYECTOS.TITULO]: (a, b) =>
+      a.titulo.localeCompare(b.titulo, 'es', { sensitivity: 'accent' }),
+    [ORDENES_DE_PROYECTOS.AVANCE]: (a, b) => porcentajeActual(b) - porcentajeActual(a),
+    [ORDENES_DE_PROYECTOS.CIERRE]: (a, b) => {
+      const cierreA = proximoCierre(a);
+      const cierreB = proximoCierre(b);
+      if (cierreA.rango !== cierreB.rango) return cierreA.rango - cierreB.rango;
+      // Con fecha, la más cercana primero; sin fecha (o sin perfiles abiertos) empatan
+      return cierreA.rango === 0 ? cierreA.fecha - cierreB.fecha : 0;
+    },
+  }[orden];
+  return comparar ? recientes.sort(comparar) : recientes;
+}
+
+/**
+ * Solo el colectivo dueño ve `pendientes`: cuántas postulaciones PENDIENTE tiene el proyecto (0 si no tiene, nunca
+ * null). Para cualquier otro, o sin sesión, la clave no existe. Como el backend, en GET /colectivos/:id/proyectos
+ * y GET /proyectos/:id (`feat/pendientes-en-proyecto`); el listado general no la trae.
+ */
+export function conPendientesParaElDueno(dto, proyecto) {
+  const usuario = usuarioActual();
+  if (!usuario?.colectivoId || usuario.colectivoId !== proyecto.colectivoId) return dto;
+  const pendientes = db.colaboraciones.filter(
+    (c) => c.proyectoId === proyecto.id && c.estado === EstadoColaboracion.PENDIENTE
+  ).length;
+  return { ...dto, pendientes };
 }
 
 /**
@@ -129,6 +192,8 @@ function perfilNuevo(datos) {
     compromiso: datos.compromiso,
     modalidades: datos.modalidades,
     cupo: datos.cupo ?? null,
+    busquedaAbierta: datos.busquedaAbierta,
+    busquedaHasta: datos.busquedaHasta ?? null,
     habilidadesRequeridasIds: datos.habilidadesRequeridasIds,
     habilidadesOpcionalesIds: datos.habilidadesOpcionalesIds,
   };
@@ -140,12 +205,12 @@ function noFinalizado(proyecto) {
   if (proyecto.estado === EstadoProyecto.FINALIZADO) fallar('PROYECTO_FINALIZADO');
 }
 
-/** Una convocatoria abierta no puede tener una fecha de cierre que ya pasó (422). */
-function validarCierre(proyecto) {
+/** La búsqueda de un perfil abierta no puede tener una fecha de cierre que ya pasó (422). */
+function validarCierre(perfil) {
   if (
-    proyecto.busquedaAbierta &&
-    proyecto.busquedaHasta &&
-    new Date(proyecto.busquedaHasta) < new Date()
+    perfil.busquedaAbierta &&
+    perfil.busquedaHasta &&
+    new Date(perfil.busquedaHasta) < new Date()
   ) {
     fallar('FECHA_DE_CIERRE_VENCIDA');
   }
@@ -171,8 +236,13 @@ const colaboracionesDe = (proyectoId) =>
 export const handlersDeProyectos = [
   get('/proyectos', ({ request }) => {
     const consulta = leerConsulta(request, esquemas.consultaProyectos);
-    const proyectos = ordenar(filtrarProyectos(db.proyectos, consulta), consulta.orden);
-    return json(paginar(proyectos.map(proyectoDTO), consulta));
+    const proyectos = ordenarProyectos(filtrarProyectos(db.proyectos, consulta), consulta.orden);
+    return json(
+      paginar(
+        proyectos.map((proyecto) => proyectoDTO(proyecto)),
+        consulta
+      )
+    );
   }),
 
   post('/proyectos', async ({ request }) => {
@@ -186,8 +256,6 @@ export const handlersDeProyectos = [
       colectivoId: usuario.colectivoId,
       enlaceSistema: datos.enlaceSistema ?? null,
       enlaceCodigoFuente: datos.enlaceCodigoFuente ?? null,
-      busquedaAbierta: datos.busquedaAbierta,
-      busquedaHasta: datos.busquedaHasta ?? null,
       perfiles: datos.perfiles.map(perfilNuevo),
       logros: [],
     };
@@ -195,7 +263,10 @@ export const handlersDeProyectos = [
     return json(proyectoDTO(proyecto), 201);
   }),
 
-  get('/proyectos/:id', ({ params }) => json(proyectoDTO(proyectoPublico(params.id)))),
+  get('/proyectos/:id', ({ params }) => {
+    const proyecto = proyectoPublico(params.id);
+    return json(conPendientesParaElDueno(proyectoDTO(proyecto), proyecto));
+  }),
 
   patch('/proyectos/:id', async ({ request, params }) => {
     const { proyecto } = exigirDuenoDelProyecto(params.id);
@@ -208,8 +279,6 @@ export const handlersDeProyectos = [
       fallar('PROYECTO_FINALIZADO');
 
     const { estado, ...cambios } = datos;
-    const siguiente = { ...proyecto, ...cambios };
-    if (!soloFinalizar) validarCierre(siguiente);
     Object.assign(proyecto, cambios);
     if (estado === EstadoProyecto.FINALIZADO) finalizarProyecto(proyecto);
     return json(proyectoDTO(proyecto));
@@ -218,7 +287,11 @@ export const handlersDeProyectos = [
   // --- Perfiles ---
   // Son una lista corta que ya viene dentro del proyecto: no se pagina
   get('/proyectos/:id/perfiles', ({ params }) =>
-    json(proyectoPublico(params.id).perfiles.map(perfilDTO))
+    json(
+      proyectoPublico(params.id).perfiles.map((perfil) =>
+        perfilDTO(perfil, proyectoPublico(params.id))
+      )
+    )
   ),
 
   post('/proyectos/:id/perfiles', async ({ request, params }) => {
@@ -227,11 +300,13 @@ export const handlersDeProyectos = [
     noFinalizado(proyecto);
     const perfil = perfilNuevo(datos);
     proyecto.perfiles.push(perfil);
-    return json(perfilDTO(perfil), 201);
+    return json(perfilDTO(perfil, proyecto), 201);
   }),
 
   get('/proyectos/:id/perfiles/:perfilId', ({ params }) =>
-    json(perfilDTO(perfilDe(proyectoPublico(params.id), params.perfilId)))
+    json(
+      perfilDTO(perfilDe(proyectoPublico(params.id), params.perfilId), proyectoPublico(params.id))
+    )
   ),
 
   patch('/proyectos/:id/perfiles/:perfilId', async ({ request, params }) => {
@@ -248,10 +323,13 @@ export const handlersDeProyectos = [
     const { habilidadesRequeridasIds, habilidadesOpcionalesIds, ...resto } = datos;
     if (habilidadesRequeridasIds) exigirHabilidades(habilidadesRequeridasIds);
     if (habilidadesOpcionalesIds) exigirHabilidades(habilidadesOpcionalesIds);
+    // Cambiar solo la fecha no abre una búsqueda cerrada; la fecha vencida se valida solo si el pedido toca la búsqueda
+    const tocaLaBusqueda = datos.busquedaAbierta !== undefined || datos.busquedaHasta !== undefined;
+    if (tocaLaBusqueda) validarCierre({ ...perfil, ...resto });
     Object.assign(perfil, resto);
     if (habilidadesRequeridasIds) perfil.habilidadesRequeridasIds = habilidadesRequeridasIds;
     if (habilidadesOpcionalesIds) perfil.habilidadesOpcionalesIds = habilidadesOpcionalesIds;
-    return json(perfilDTO(perfil));
+    return json(perfilDTO(perfil, proyecto));
   }),
 
   // No se puede quitar un perfil que tenga colaboraciones, sea cual sea su estado
@@ -341,6 +419,8 @@ export const handlersDeProyectos = [
     // HABILIDAD_INCOMPATIBLE)
     noFinalizado(proyecto);
     if (!aceptaPostulaciones(proyecto)) fallar('BUSQUEDA_CERRADA');
+    // El proyecto busca, pero este perfil no: su búsqueda está cerrada o venció
+    if (!perfilAceptaPostulaciones(proyecto, perfil)) fallar('BUSQUEDA_CERRADA');
 
     const tiene = (id) => colaboradora.habilidadIds.includes(id);
     if (!perfil.habilidadesRequeridasIds.some(tiene)) {

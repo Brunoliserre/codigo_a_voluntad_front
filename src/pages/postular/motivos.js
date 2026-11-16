@@ -51,9 +51,11 @@ const CUPO_COMPLETO = Object.freeze({
 });
 
 const BUSQUEDA_CERRADA = Object.freeze({
-  titulo: 'La búsqueda de este proyecto está cerrada',
-  texto: `El colectivo cerró la convocatoria, así que no recibe postulaciones por ahora. ${TEXTO_OTROS_PROYECTOS}`,
+  titulo: 'La búsqueda de este perfil está cerrada',
+  texto: `El colectivo cerró la búsqueda de este perfil, así que no recibe postulaciones por ahora. ${TEXTO_OTROS_PROYECTOS}`,
 });
+
+const TEXTO_OTROS_PERFILES = 'Mirá los otros perfiles del proyecto.';
 
 /**
  * ¿El perfil todavía recibe postulaciones? Si no, por qué, en palabras. Devuelve `null` si se puede postular. La
@@ -69,6 +71,16 @@ export function motivoDeBloqueo(proyecto, perfil, hoy = new Date()) {
   const { bloqueo } = disponibilidadDelPerfil(proyecto, perfil, hoy);
   const otrosProyectos = [EXPLORAR, volverAlProyecto(proyecto.id)];
   const otrosPerfiles = [verOtrosPerfiles(proyecto.id), volverAlProyecto(proyecto.id)];
+  // La búsqueda es de cada perfil: si el proyecto sigue recibiendo postulaciones en otros perfiles, se manda a verlos
+  // y no a explorar otros proyectos
+  const cerrada = (motivo) =>
+    proyecto.aceptaPostulaciones
+      ? {
+          ...motivo,
+          texto: motivo.texto.replace(TEXTO_OTROS_PROYECTOS, TEXTO_OTROS_PERFILES),
+          acciones: otrosPerfiles,
+        }
+      : { ...motivo, acciones: otrosProyectos };
 
   switch (bloqueo) {
     case Bloqueo.FINALIZADO:
@@ -90,18 +102,15 @@ export function motivoDeBloqueo(proyecto, perfil, hoy = new Date()) {
         acciones: otrosProyectos,
       };
     case Bloqueo.BUSQUEDA_CERRADA:
-      return { ...BUSQUEDA_CERRADA, acciones: otrosProyectos };
+      return cerrada(BUSQUEDA_CERRADA);
     case Bloqueo.BUSQUEDA_VENCIDA:
-      // Convocatoria abierta, pero con una fecha de cierre que ya pasó. Si el backend dice que no acepta y la fecha
+      // Búsqueda abierta, pero con una fecha de cierre que ya pasó. Si el backend dice que no acepta y la fecha
       // todavía no llegó (o no hay fecha), «cerró el ‹fecha›» sería falso: se dice como una búsqueda cerrada.
-      if (!pasoLaFecha(proyecto.busquedaHasta, hoy)) {
-        return { ...BUSQUEDA_CERRADA, acciones: otrosProyectos };
-      }
-      return {
-        titulo: `La convocatoria cerró el ${fechaLarga(proyecto.busquedaHasta)}`,
-        texto: `Pasó la fecha de cierre, así que no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
-        acciones: otrosProyectos,
-      };
+      if (!pasoLaFecha(perfil.busquedaHasta, hoy)) return cerrada(BUSQUEDA_CERRADA);
+      return cerrada({
+        titulo: `La convocatoria cerró el ${fechaLarga(perfil.busquedaHasta)}`,
+        texto: `Pasó la fecha de cierre, así que este perfil no recibe postulaciones. ${TEXTO_OTROS_PROYECTOS}`,
+      });
     case Bloqueo.SIN_LUGARES:
       return {
         titulo: 'Este perfil no tiene lugares',

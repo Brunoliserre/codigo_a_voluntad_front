@@ -1,0 +1,205 @@
+/* Alta de un proyecto (ficha bruno-mis-proyectos.md). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.cabeza {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+/* Como en Explorar (decisión 8): en el celular la bajada se oculta y el formulario sube. */
+.bajada {
+  display: none;
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+.paso {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+/* Un perfil desplegado y uno plegado son dos tarjetas: lo que se está editando y su resumen. */
+.perfil,
+.perfilPlegado {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.perfilPlegado {
+  gap: var(--esp-2);
+  justify-items: start;
+  background: var(--color-superficie-alt);
+  box-shadow: none;
+}
+
+.perfilTitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código (al quitar o al plegar un perfil): no es un control, así que sin contorno. */
+.perfilTitulo:focus {
+  outline: none;
+}
+
+.perfilDatos {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  overflow-wrap: anywhere;
+}
+
+.conErrores {
+  margin: 0;
+  color: var(--color-texto);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-fuerte);
+}
+
+.dedicacion {
+  display: grid;
+  gap: var(--esp-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grupo {
+  display: grid;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.leyenda {
+  padding: 0;
+  margin-bottom: var(--esp-1);
+  font-weight: var(--peso-fuerte);
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--esp-1);
+}
+
+.accionesDelPerfil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* El paso 3: la convocatoria y, debajo, el resumen de lo escrito con su «Cambiar». */
+.convocatoria {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.resumen {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie-alt);
+}
+
+.resumenCabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.resumenTitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.datos {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+}
+
+.dato {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.dato > dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-medio);
+}
+
+.dato > dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.perfilesResumen {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfilResumen {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.perfilResumenNombre {
+  margin: 0;
+  font-weight: var(--peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48em) {
+  .bajada {
+    display: block;
+  }
+
+  .dedicacion {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
