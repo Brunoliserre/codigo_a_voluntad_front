@@ -9,7 +9,7 @@ import { useRegistro } from './contexto.js';
  * no se muestra: el foco va directo a ese campo.
  */
 export default function ResumenDeErrores({ paso }) {
-  const { rol, idDe, resumen, enfocar } = useRegistro();
+  const { rol, idDe, resumen, enfocar, modo } = useRegistro();
   const {
     setFocus,
     formState: { errors },
@@ -22,7 +22,11 @@ export default function ResumenDeErrores({ paso }) {
   return (
     <Banner
       key={resumen.vez}
-      titulo="Revisá estos datos antes de seguir"
+      titulo={
+        modo === 'edicion'
+          ? 'Revisá estos datos antes de guardar'
+          : 'Revisá estos datos antes de seguir'
+      }
       anuncio="ninguno"
       enfocar={enfocar}
     >

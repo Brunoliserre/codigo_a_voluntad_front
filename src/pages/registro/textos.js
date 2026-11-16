@@ -15,6 +15,10 @@ export const CORTE_AL_CREAR = {
     'Antes de volver a intentar, probá ingresar con ese email: si entra, la cuenta ya está creada.',
 };
 
+/** Sin datos de Geo al editar el colectivo: la ubicación queda como estaba (ficha de Mi organización). Propuesta. */
+export const AVISO_SIN_UBICACION_AL_EDITAR =
+  'No pudimos cargar las localidades. El resto de los datos se puede guardar igual; la ubicación queda como estaba.';
+
 /** Título y botón del paso 2 según el rol. */
 export const PASO_DE_PERFIL = {
   COLABORADORA: { titulo: 'Tu perfil', siguiente: 'Siguiente: tu perfil' },

@@ -41,6 +41,13 @@ function perfilDeColectivo(valores) {
   };
 }
 
+/**
+ * El perfil del body (`colaboradora` o `colectivo`) a partir de los valores del formulario. Mi perfil y Mi
+ * organización lo usan para comparar con lo guardado y mandar solo lo que cambió.
+ */
+export const perfilDe = (rol, valores) =>
+  rol === Rol.COLABORADORA ? perfilDeColaboradora(valores) : perfilDeColectivo(valores);
+
 /** El body de POST /api/auth/registro a partir de los valores del formulario. */
 export function armarPedido(rol, valores) {
   const base = { tipo: rol, email: valores.email.trim(), password: valores.password };
@@ -73,11 +80,13 @@ const CAMPO_DEL_FORMULARIO = {
 
 /**
  * El campo del formulario que nombra un error de validación del backend (`cuerpo.errores[0].campo`), o null.
- * `colaboradora.mediosDeContacto.1.tipo` cuenta como `colaboradora.mediosDeContacto`.
+ * `colaboradora.mediosDeContacto.1.tipo` cuenta como `colaboradora.mediosDeContacto`. En la edición (PATCH) el backend
+ * nombra el campo sin el prefijo: `base` ('colaboradora' o 'colectivo') se lo agrega.
  */
-export function campoDelError(cuerpo) {
-  const campo = cuerpo?.errores?.[0]?.campo;
-  if (typeof campo !== 'string') return null;
+export function campoDelError(cuerpo, base) {
+  const nombrado = cuerpo?.errores?.[0]?.campo;
+  if (typeof nombrado !== 'string') return null;
+  const campo = base ? `${base}.${nombrado}` : nombrado;
   const partes = campo.split('.');
   for (let largo = partes.length; largo > 0; largo -= 1) {
     const clave = partes.slice(0, largo).join('.');
