@@ -24,9 +24,9 @@
   );
 }
 
-/* Lo que tapa la barra en el celular: su alto y su borde superior, más el área segura del sistema, que la barra ya cubre. Lo que se pega
-   abajo (la barra Atrás/Siguiente del Stepper) se apoya en --reserva-nav-inferior; desde 48em queda en el 0px de
-   tokens.css. */
+/* Lo que tapa la barra en el celular: su alto y su borde superior, más el área segura del sistema, que la barra ya
+   cubre. Lo que se pega abajo (la barra Atrás/Siguiente del Stepper) se apoya en --reserva-nav-inferior; desde 48em
+   queda en el 0px de tokens.css. */
 @media (max-width: 47.99em) {
   :global(html):has(.conBarra) {
     --reserva-nav-inferior: calc(
