@@ -7,7 +7,7 @@
   ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
   │ Cypress:        16.3.0                                                                         │
   │ Browser:        Electron 150 (headless) (deprecated)                                           │
-  │ Node Version:   v26.8.2 (/opt/homebrew/Cellar/node/26.8.2/bin/node)                            │
+  │ Node Version:   v26.8.2 (node)                            │
   │ Specs:          1 found (rutas-ui.cy.js)                                                       │
   │ Searched:       cypress/e2e/rutas-ui.cy.js                                                     │
   └────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -1004,250 +1004,250 @@ Rutas sin problemas (30):
   (Screenshots)
 
   -  <repo>    (640x21070)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/inicio-320.png
   -  <repo>    (750x18362)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/inicio-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI --  · claro (failed).png
   -  <repo>    (640x21070)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/inicio-colaboradora-320.png
   -  <repo>    (750x18362)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/inicio-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI --  (con sesión de colaboradora) · claro
       (failed).png
   -  <repo>    (640x21070)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/inicio-colaboradora-320.png
   -  <repo>    (750x18362)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/inicio-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI --  (con sesión de colaboradora) · oscur
      o (failed).png
   -  <repo>    (640x11128)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/proyecto-colaboradora-320.png
   -  <repo>     (750x9722)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/proyecto-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosid (activo, colaboradora) ·
      claro (failed).png
   -  <repo>    (640x11128)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/proyecto-colaboradora-320.png
   -  <repo>     (750x9722)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/proyecto-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosid (activo, colaboradora) ·
      oscuro (failed).png
   -  <repo>     (640x5794)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/404-colaboradora-320.png
   -  <repo>     (750x5174)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/404-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI --  (404) (con sesión de colaboradora) ·
       claro (failed).png
   -  <repo>     (640x5794)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/404-colaboradora-320.png
   -  <repo>     (750x5174)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/404-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI --  (404) (con sesión de colaboradora) ·
       oscuro (failed).png
   -  <repo>    (640x10724)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mis-postulaciones-320.png
   -  <repo>     (750x8870)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mis-postulaciones-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mi-actividadpostulaciones · claro (fa
      iled).png
   -  <repo>    (640x10724)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mis-postulaciones-320.png
   -  <repo>     (750x8870)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mis-postulaciones-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mi-actividadpostulaciones · oscuro (f
      ailed).png
   -  <repo>     (640x4770)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mis-colaboraciones-320.png
   -  <repo>     (750x4450)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mis-colaboraciones-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mi-actividadcolaboraciones · claro (f
      ailed).png
   -  <repo>     (640x4770)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mis-colaboraciones-320.png
   -  <repo>     (750x4450)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mis-colaboraciones-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mi-actividadcolaboraciones · oscuro (
      failed).png
   -  <repo>     (640x5734)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mensajes-320.png
   -  <repo>     (750x5530)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mensajes-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mensajes (con mensajes) · claro (fail
      ed).png
   -  <repo>     (640x5734)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mensajes-320.png
   -  <repo>     (750x5530)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mensajes-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mensajes (con mensajes) · oscuro (fai
      led).png
   -  <repo>     (640x5564)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mensajes-vacia-320.png
   -  <repo>     (750x5178)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/mensajes-vacia-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mensajes (sin mensajes) · claro (fail
      ed).png
   -  <repo>     (640x5564)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mensajes-vacia-320.png
   -  <repo>     (750x5178)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/mensajes-vacia-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mensajes (sin mensajes) · oscuro (fai
      led).png
   -  <repo>     (640x4372)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/perfil-320.png
   -  <repo>     (750x4160)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/perfil-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- perfil · claro (failed).png
   -  <repo>     (640x4372)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/perfil-320.png
   -  <repo>     (750x4160)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/perfil-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- perfil · oscuro (failed).png
   -  <repo>    (640x14234)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/postular-320.png
   -  <repo>    (750x14132)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/postular-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (formular
      io) · claro (failed).png
   -  <repo>    (640x14234)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/postular-320.png
   -  <repo>    (750x14132)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/postular-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (formular
      io) · oscuro (failed).png
   -  <repo>    (640x14804)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/postular-ya-postulada-320.png
   -  <repo>    (750x14702)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/postular-ya-postulada-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (ya postu
      lada) · claro (failed).png
   -  <repo>    (640x14804)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/postular-ya-postulada-320.png
   -  <repo>    (750x14702)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/postular-ya-postulada-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (ya postu
      lada) · oscuro (failed).png
   -  <repo>     (640x9386)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/postular-cerrado-320.png
   -  <repo>     (750x9202)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/postular-cerrado-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (proyecto
       finalizado) · claro (failed).png
   -  <repo>     (640x9386)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/postular-cerrado-320.png
   -  <repo>     (750x9202)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/postular-cerrado-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (proyecto
       finalizado) · oscuro (failed).png
   -  <repo>     (640x6556)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/sin-permiso-colaboradora-320.png
   -  <repo>     (750x5528)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/claro/sin-permiso-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mis-proyectos (sin permiso (colaborad
      ora)) · claro (failed).png
   -  <repo>     (640x6556)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/sin-permiso-colaboradora-320.png
   -  <repo>     (750x5528)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/oscuro/sin-permiso-colaboradora-375.png
   -  <repo>    (2560x1440)
-     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     <repo>/cypress/screenshots/rutas-ui.cy.
      js/Todas las rutas reglas de UI -- mis-proyectos (sin permiso (colaborad
      ora)) · oscuro (failed).png
 

@@ -6,7 +6,7 @@
   ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
   │ Cypress:        16.3.0                                                                         │
   │ Browser:        Electron 150 (headless) (deprecated)                                           │
-  │ Node Version:   v26.8.2 (/opt/homebrew/Cellar/node/26.8.2/bin/node)                            │
+  │ Node Version:   v26.8.2 (node)                            │
   │ Specs:          1 found (catalogo-ui.cy.js)                                                    │
   │ Searched:       cypress/e2e/catalogo-ui.cy.js                                                  │
   └────────────────────────────────────────────────────────────────────────────────────────────────┘
