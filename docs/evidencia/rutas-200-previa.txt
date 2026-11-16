@@ -1,0 +1,1265 @@
+# Corrida previa a los arreglos, con el texto al 200 % (fuente del navegador en 32px). El spec de entonces no anotaba la fuente raíz y dejaba puesta una sesión en el primer test: «/ · claro» se midió con sesión, así que las rutas con problemas reales son 12, no 13. Se sacaron del log nombres, iniciales e ids internos.
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.3.0                                                                         │
+  │ Browser:        Electron 150 (headless) (deprecated)                                           │
+  │ Node Version:   v26.8.2 (/opt/homebrew/Cellar/node/26.8.2/bin/node)                            │
+  │ Specs:          1 found (rutas-ui.cy.js)                                                       │
+  │ Searched:       cypress/e2e/rutas-ui.cy.js                                                     │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  rutas-ui.cy.js                                                                  (1 of 1)
+
+
+  Todas las rutas: reglas de UI
+
+/ en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    1) / · claro
+
+OK / · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / · oscuro (2746ms)
+
+OK /proyectos · tema claro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos · claro (2690ms)
+
+OK /proyectos · tema oscuro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos · oscuro (2697ms)
+
+OK /proyectos (error de red) · tema claro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos (error de red) · claro (3673ms)
+
+OK /proyectos (error de red) · tema oscuro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos (error de red) · oscuro (3681ms)
+
+OK /proyectos/:id (activo, sin sesión) · tema claro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (activo, sin sesión) · claro (2795ms)
+
+OK /proyectos/:id (activo, sin sesión) · tema oscuro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (activo, sin sesión) · oscuro (2783ms)
+
+OK /proyectos/:id (finalizado, sin sesión) · tema claro · h1 «App de inscripciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (finalizado, sin sesión) · claro (2782ms)
+
+OK /proyectos/:id (finalizado, sin sesión) · tema oscuro · h1 «App de inscripciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (finalizado, sin sesión) · oscuro (2766ms)
+
+OK /proyectos/:id (no existe) · tema claro · h1 «No encontramos este proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (no existe) · claro (2623ms)
+
+OK /proyectos/:id (no existe) · tema oscuro · h1 «No encontramos este proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (no existe) · oscuro (2616ms)
+
+OK /ingresar · tema claro · h1 «Ingresar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /ingresar · claro (2624ms)
+
+OK /ingresar · tema oscuro · h1 «Ingresar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /ingresar · oscuro (2611ms)
+
+OK /registro · tema claro · h1 «Elegir rol»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro · claro (2643ms)
+
+OK /registro · tema oscuro · h1 «Elegir rol»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro · oscuro (2623ms)
+
+OK /registro/:rol (colaboradora) · tema claro · h1 «Crear mi cuenta para colaborar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colaboradora) · claro (2602ms)
+
+OK /registro/:rol (colaboradora) · tema oscuro · h1 «Crear mi cuenta para colaborar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colaboradora) · oscuro (2627ms)
+
+OK /registro/:rol (colectivo) · tema claro · h1 «Sumar mi colectivo»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colectivo) · claro (2613ms)
+
+OK /registro/:rol (colectivo) · tema oscuro · h1 «Sumar mi colectivo»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /registro/:rol (colectivo) · oscuro (2604ms)
+
+OK /sesion-vencida · tema claro · h1 «Tu sesión venció»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /sesion-vencida · claro (2611ms)
+
+OK /sesion-vencida · tema oscuro · h1 «Tu sesión venció»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /sesion-vencida · oscuro (2639ms)
+
+OK * (404) (sin sesión) · tema claro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ * (404) (sin sesión) · claro (2615ms)
+
+OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ * (404) (sin sesión) · oscuro (2604ms)
+
+/ (con sesión de colaboradora) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    2) / (con sesión de colaboradora) · claro
+
+/ (con sesión de colaboradora) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    3) / (con sesión de colaboradora) · oscuro
+
+/proyectos/:id (activo, colaboradora) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_e_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_e_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    4) /proyectos/:id (activo, colaboradora) · claro
+
+/proyectos/:id (activo, colaboradora) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    5) /proyectos/:id (activo, colaboradora) · oscuro
+
+* (404) (con sesión de colaboradora) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    6) * (404) (con sesión de colaboradora) · claro
+
+* (404) (con sesión de colaboradora) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    7) * (404) (con sesión de colaboradora) · oscuro
+
+/mi-actividad/postulaciones en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    8) /mi-actividad/postulaciones · claro
+
+/mi-actividad/postulaciones en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    9) /mi-actividad/postulaciones · oscuro
+
+/mi-actividad/colaboraciones [provisoria] en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    10) /mi-actividad/colaboraciones · claro
+
+/mi-actividad/colaboraciones [provisoria] en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    11) /mi-actividad/colaboraciones · oscuro
+
+/mensajes (con mensajes) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+
+    12) /mensajes (con mensajes) · claro
+
+/mensajes (con mensajes) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+
+    13) /mensajes (con mensajes) · oscuro
+
+/mensajes (sin mensajes) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    14) /mensajes (sin mensajes) · claro
+
+/mensajes (sin mensajes) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    15) /mensajes (sin mensajes) · oscuro
+
+/perfil [provisoria] en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    16) /perfil · claro
+
+/perfil [provisoria] en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    17) /perfil · oscuro
+
+/proyectos/:id/postular/:perfilId (formulario) en tema claro: 7 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+
+    18) /proyectos/:id/postular/:perfilId (formulario) · claro
+
+/proyectos/:id/postular/:perfilId (formulario) en tema oscuro: 7 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+
+    19) /proyectos/:id/postular/:perfilId (formulario) · oscuro
+
+/proyectos/:id/postular/:perfilId (ya postulada) en tema claro: 7 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSitio web inst…») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    20) /proyectos/:id/postular/:perfilId (ya postulada) · claro
+
+/proyectos/:id/postular/:perfilId (ya postulada) en tema oscuro: 7 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSitio web inst…») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    21) /proyectos/:id/postular/:perfilId (ya postulada) · oscuro
+
+/proyectos/:id/postular/:perfilId (proyecto finalizado) en tema claro: 7 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+
+    22) /proyectos/:id/postular/:perfilId (proyecto finalizado) · claro
+
+/proyectos/:id/postular/:perfilId (proyecto finalizado) en tema oscuro: 7 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+
+    23) /proyectos/:id/postular/:perfilId (proyecto finalizado) · oscuro
+
+/mis-proyectos (sin permiso (colaboradora)) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    24) /mis-proyectos (sin permiso (colaboradora)) · claro
+
+/mis-proyectos (sin permiso (colaboradora)) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+
+    25) /mis-proyectos (sin permiso (colaboradora)) · oscuro
+
+OK / (con sesión de colectivo) · tema claro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / (con sesión de colectivo) · claro (2801ms)
+
+OK / (con sesión de colectivo) · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ / (con sesión de colectivo) · oscuro (2747ms)
+
+OK /proyectos/:id (propio, colectivo) · tema claro · h1 «Sitio web institucional»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (propio, colectivo) · claro (2812ms)
+
+OK /proyectos/:id (propio, colectivo) · tema oscuro · h1 «Sitio web institucional»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /proyectos/:id (propio, colectivo) · oscuro (2836ms)
+
+OK /mis-proyectos · tema claro · h1 «Mis proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos · claro (2714ms)
+
+OK /mis-proyectos · tema oscuro · h1 «Mis proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos · oscuro (2684ms)
+
+OK /mis-proyectos/nuevo · tema claro · h1 «Nuevo proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/nuevo · claro (2718ms)
+
+OK /mis-proyectos/nuevo · tema oscuro · h1 «Nuevo proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/nuevo · oscuro (2721ms)
+
+OK /mis-proyectos/:id/postulaciones · tema claro · h1 «Postulaciones recibidas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/postulaciones · claro (2664ms)
+
+OK /mis-proyectos/:id/postulaciones · tema oscuro · h1 «Postulaciones recibidas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/postulaciones · oscuro (2675ms)
+
+OK /mis-proyectos/:id/perfiles (activo) · tema claro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/perfiles (activo) · claro (2684ms)
+
+OK /mis-proyectos/:id/perfiles (activo) · tema oscuro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/perfiles (activo) · oscuro (2677ms)
+
+OK /mis-proyectos/:id/equipo · tema claro · h1 «Equipo y contactos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/equipo · claro (2680ms)
+
+OK /mis-proyectos/:id/equipo · tema oscuro · h1 «Equipo y contactos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/equipo · oscuro (2669ms)
+
+OK /mis-proyectos/:id/avance (activo) · tema claro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/avance (activo) · claro (2697ms)
+
+OK /mis-proyectos/:id/avance (activo) · tema oscuro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/avance (activo) · oscuro (2709ms)
+
+OK /mis-proyectos/:id/editar (activo) · tema claro · h1 «Editar «Sitio web institucional»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/editar (activo) · claro (2705ms)
+
+OK /mis-proyectos/:id/editar (activo) · tema oscuro · h1 «Editar «Sitio web institucional»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/editar (activo) · oscuro (2695ms)
+
+OK /mis-proyectos/:id/perfiles (finalizado) · tema claro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/perfiles (finalizado) · claro (2706ms)
+
+OK /mis-proyectos/:id/perfiles (finalizado) · tema oscuro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/perfiles (finalizado) · oscuro (2649ms)
+
+OK /mis-proyectos/:id/avance (finalizado) · tema claro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/avance (finalizado) · claro (2653ms)
+
+OK /mis-proyectos/:id/avance (finalizado) · tema oscuro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/avance (finalizado) · oscuro (2686ms)
+
+OK /mis-proyectos/:id/editar (finalizado) · tema claro · h1 «Editar «App de inscripciones»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/editar (finalizado) · claro (2668ms)
+
+OK /mis-proyectos/:id/editar (finalizado) · tema oscuro · h1 «Editar «App de inscripciones»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos/:id/editar (finalizado) · oscuro (2656ms)
+
+OK /colaboradoras · tema claro · h1 «Buscar personas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras · claro (2727ms)
+
+OK /colaboradoras · tema oscuro · h1 «Buscar personas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras · oscuro (2705ms)
+
+OK /colaboradoras/:id · tema claro · h1 «Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id · claro (2666ms)
+
+OK /colaboradoras/:id · tema oscuro · h1 «Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id · oscuro (2672ms)
+
+OK /colaboradoras/:id/mensaje · tema claro · h1 «Escribirle a Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id/mensaje · claro (2743ms)
+
+OK /colaboradoras/:id/mensaje · tema oscuro · h1 «Escribirle a Martín Ruiz»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /colaboradoras/:id/mensaje · oscuro (2692ms)
+
+OK /organizacion · tema claro · h1 «Mi organización»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /organizacion · claro (2636ms)
+
+OK /organizacion · tema oscuro · h1 «Mi organización»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /organizacion · oscuro (2672ms)
+
+OK /mensajes (sin permiso (colectivo)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (sin permiso (colectivo)) · claro (2690ms)
+
+OK /mensajes (sin permiso (colectivo)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mensajes (sin permiso (colectivo)) · oscuro (2634ms)
+
+OK /admin · tema claro · h1 «Administración»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /admin · claro (2719ms)
+
+OK /admin · tema oscuro · h1 «Administración»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /admin · oscuro (2647ms)
+
+OK /mis-proyectos (sin permiso (administración)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+    ✓ /mis-proyectos (sin permiso (administración)) · claro (2652ms)
+
+OK /mis-proyectos (sin permiso (administración)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+
+
+RESUMEN rutas-ui: 43 rutas x 5 anchos x 2 temas = 430 combinaciones; medidas 430, con problemas 50.
+Rutas con problemas (13):
+  /: desborde en 2 comb.
+  / (con sesión de colaboradora): desborde en 4 comb.
+  /proyectos/:id (activo, colaboradora): desborde en 4 comb.
+  * (404) (con sesión de colaboradora): desborde en 4 comb.
+  /mi-actividad/postulaciones: desborde en 4 comb.
+  /mi-actividad/colaboraciones [provisoria]: desborde en 4 comb.
+  /mensajes (con mensajes): desborde en 4 comb.
+  /mensajes (sin mensajes): desborde en 4 comb.
+  /perfil [provisoria]: desborde en 4 comb.
+  /proyectos/:id/postular/:perfilId (formulario): desborde en 4 comb.
+  /proyectos/:id/postular/:perfilId (ya postulada): desborde en 4 comb.
+  /proyectos/:id/postular/:perfilId (proyecto finalizado): desborde en 4 comb.
+  /mis-proyectos (sin permiso (colaboradora)): desborde en 4 comb.
+Rutas sin problemas (30):
+  /proyectos
+  /proyectos (error de red)
+  /proyectos/:id (activo, sin sesión)
+  /proyectos/:id (finalizado, sin sesión)
+  /proyectos/:id (no existe)
+  /ingresar
+  /registro [provisoria]
+  /registro/:rol (colaboradora) [provisoria]
+  /registro/:rol (colectivo) [provisoria]
+  /sesion-vencida
+  * (404) (sin sesión)
+  / (con sesión de colectivo)
+  /proyectos/:id (propio, colectivo)
+  /mis-proyectos
+  /mis-proyectos/nuevo
+  /mis-proyectos/:id/postulaciones [provisoria]
+  /mis-proyectos/:id/perfiles (activo)
+  /mis-proyectos/:id/equipo [provisoria]
+  /mis-proyectos/:id/avance (activo)
+  /mis-proyectos/:id/editar (activo)
+  /mis-proyectos/:id/perfiles (finalizado)
+  /mis-proyectos/:id/avance (finalizado)
+  /mis-proyectos/:id/editar (finalizado)
+  /colaboradoras
+  /colaboradoras/:id
+  /colaboradoras/:id/mensaje
+  /organizacion [provisoria]
+  /mensajes (sin permiso (colectivo))
+  /admin [provisoria]
+  /mis-proyectos (sin permiso (administración))
+
+    ✓ /mis-proyectos (sin permiso (administración)) · oscuro (2635ms)
+
+
+  61 passing (5m)
+  25 failing
+
+  1) Todas las rutas: reglas de UI
+       / · claro:
+     Error: / en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  2) Todas las rutas: reglas de UI
+       / (con sesión de colaboradora) · claro:
+     Error: / (con sesión de colaboradora) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  3) Todas las rutas: reglas de UI
+       / (con sesión de colaboradora) · oscuro:
+     Error: / (con sesión de colaboradora) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_8_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  4) Todas las rutas: reglas de UI
+       /proyectos/:id (activo, colaboradora) · claro:
+     Error: /proyectos/:id (activo, colaboradora) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_e_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_e_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  5) Todas las rutas: reglas de UI
+       /proyectos/:id (activo, colaboradora) · oscuro:
+     Error: /proyectos/:id (activo, colaboradora) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  6) Todas las rutas: reglas de UI
+       * (404) (con sesión de colaboradora) · claro:
+     Error: * (404) (con sesión de colaboradora) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  7) Todas las rutas: reglas de UI
+       * (404) (con sesión de colaboradora) · oscuro:
+     Error: * (404) (con sesión de colaboradora) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  8) Todas las rutas: reglas de UI
+       /mi-actividad/postulaciones · claro:
+     Error: /mi-actividad/postulaciones en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  9) Todas las rutas: reglas de UI
+       /mi-actividad/postulaciones · oscuro:
+     Error: /mi-actividad/postulaciones en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_4_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  10) Todas las rutas: reglas de UI
+       /mi-actividad/colaboraciones · claro:
+     Error: /mi-actividad/colaboraciones [provisoria] en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  11) Todas las rutas: reglas de UI
+       /mi-actividad/colaboraciones · oscuro:
+     Error: /mi-actividad/colaboraciones [provisoria] en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  12) Todas las rutas: reglas de UI
+       /mensajes (con mensajes) · claro:
+     Error: /mensajes (con mensajes) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  13) Todas las rutas: reglas de UI
+       /mensajes (con mensajes) · oscuro:
+     Error: /mensajes (con mensajes) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  14) Todas las rutas: reglas de UI
+       /mensajes (sin mensajes) · claro:
+     Error: /mensajes (sin mensajes) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  15) Todas las rutas: reglas de UI
+       /mensajes (sin mensajes) · oscuro:
+     Error: /mensajes (sin mensajes) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  16) Todas las rutas: reglas de UI
+       /perfil · claro:
+     Error: /perfil [provisoria] en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  17) Todas las rutas: reglas de UI
+       /perfil · oscuro:
+     Error: /perfil [provisoria] en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  18) Todas las rutas: reglas de UI
+       /proyectos/:id/postular/:perfilId (formulario) · claro:
+     Error: /proyectos/:id/postular/:perfilId (formulario) en tema claro: 7 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  19) Todas las rutas: reglas de UI
+       /proyectos/:id/postular/:perfilId (formulario) · oscuro:
+     Error: /proyectos/:id/postular/:perfilId (formulario) en tema oscuro: 7 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSistema de ges…») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  20) Todas las rutas: reglas de UI
+       /proyectos/:id/postular/:perfilId (ya postulada) · claro:
+     Error: /proyectos/:id/postular/:perfilId (ya postulada) en tema claro: 7 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSitio web inst…») termina en x = 372 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  21) Todas las rutas: reglas de UI
+       /proyectos/:id/postular/:perfilId (ya postulada) · oscuro:
+     Error: /proyectos/:id/postular/:perfilId (ya postulada) en tema oscuro: 7 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 372 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Resumen del perfilProyectoSitio web inst…») termina en x = 372 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  22) Todas las rutas: reglas de UI
+       /proyectos/:id/postular/:perfilId (proyecto finalizado) · claro:
+     Error: /proyectos/:id/postular/:perfilId (proyecto finalizado) en tema claro: 7 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  23) Todas las rutas: reglas de UI
+       /proyectos/:id/postular/:perfilId (proyecto finalizado) · oscuro:
+     Error: /proyectos/:id/postular/:perfilId (proyecto finalizado) en tema oscuro: 7 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > nav («Migas de pan») termina en x = 330.7 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > h1._titulo_f0dxo_10 («Confirmación de postulación») termina en x = 330.7 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: main#contenido > div._pagina_f0dxo_3 > div._envoltorio_10bx6_4 («Este proyecto ya finalizóUn proyecto fin…») termina en x = 330.7 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («D») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  24) Todas las rutas: reglas de UI
+       /mis-proyectos (sin permiso (colaboradora)) · claro:
+     Error: /mis-proyectos (sin permiso (colaboradora)) en tema claro: 4 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [claro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [claro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [claro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  25) Todas las rutas: reglas de UI
+       /mis-proyectos (sin permiso (colaboradora)) · oscuro:
+     Error: /mis-proyectos (sin permiso (colaboradora)) en tema oscuro: 4 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 330 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 330 px y el viewport mide 320 px
+  - [oscuro · 375 px] desborde: la página scrollea de costado: contenido de 378 px en un viewport de 375 px
+  - [oscuro · 375 px] desborde: button#radix-_r_3_ > span._icono_1no01_75 («[iniciales]») termina en x = 378.1 px y el viewport mide 375 px
+      at Context.eval (webpack://ddsw-martes-2c2026-frontend-group-7/./cypress/e2e/rutas-ui.cy.js:710:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        86                                                                               │
+  │ Passing:      61                                                                               │
+  │ Failing:      25                                                                               │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  75                                                                               │
+  │ Video:        false                                                                            │
+  │ Duration:     4 minutes, 50 seconds                                                            │
+  │ Spec Ran:     rutas-ui.cy.js                                                                   │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <repo>    (640x21070)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/inicio-320.png
+  -  <repo>    (750x18362)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/inicio-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI --  · claro (failed).png
+  -  <repo>    (640x21070)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/inicio-colaboradora-320.png
+  -  <repo>    (750x18362)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/inicio-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI --  (con sesión de colaboradora) · claro
+      (failed).png
+  -  <repo>    (640x21070)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/inicio-colaboradora-320.png
+  -  <repo>    (750x18362)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/inicio-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI --  (con sesión de colaboradora) · oscur
+     o (failed).png
+  -  <repo>    (640x11128)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/proyecto-colaboradora-320.png
+  -  <repo>     (750x9722)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/proyecto-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosid (activo, colaboradora) ·
+     claro (failed).png
+  -  <repo>    (640x11128)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/proyecto-colaboradora-320.png
+  -  <repo>     (750x9722)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/proyecto-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosid (activo, colaboradora) ·
+     oscuro (failed).png
+  -  <repo>     (640x5794)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/404-colaboradora-320.png
+  -  <repo>     (750x5174)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/404-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI --  (404) (con sesión de colaboradora) ·
+      claro (failed).png
+  -  <repo>     (640x5794)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/404-colaboradora-320.png
+  -  <repo>     (750x5174)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/404-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI --  (404) (con sesión de colaboradora) ·
+      oscuro (failed).png
+  -  <repo>    (640x10724)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mis-postulaciones-320.png
+  -  <repo>     (750x8870)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mis-postulaciones-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mi-actividadpostulaciones · claro (fa
+     iled).png
+  -  <repo>    (640x10724)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mis-postulaciones-320.png
+  -  <repo>     (750x8870)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mis-postulaciones-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mi-actividadpostulaciones · oscuro (f
+     ailed).png
+  -  <repo>     (640x4770)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mis-colaboraciones-320.png
+  -  <repo>     (750x4450)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mis-colaboraciones-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mi-actividadcolaboraciones · claro (f
+     ailed).png
+  -  <repo>     (640x4770)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mis-colaboraciones-320.png
+  -  <repo>     (750x4450)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mis-colaboraciones-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mi-actividadcolaboraciones · oscuro (
+     failed).png
+  -  <repo>     (640x5734)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mensajes-320.png
+  -  <repo>     (750x5530)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mensajes-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mensajes (con mensajes) · claro (fail
+     ed).png
+  -  <repo>     (640x5734)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mensajes-320.png
+  -  <repo>     (750x5530)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mensajes-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mensajes (con mensajes) · oscuro (fai
+     led).png
+  -  <repo>     (640x5564)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mensajes-vacia-320.png
+  -  <repo>     (750x5178)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/mensajes-vacia-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mensajes (sin mensajes) · claro (fail
+     ed).png
+  -  <repo>     (640x5564)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mensajes-vacia-320.png
+  -  <repo>     (750x5178)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/mensajes-vacia-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mensajes (sin mensajes) · oscuro (fai
+     led).png
+  -  <repo>     (640x4372)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/perfil-320.png
+  -  <repo>     (750x4160)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/perfil-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- perfil · claro (failed).png
+  -  <repo>     (640x4372)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/perfil-320.png
+  -  <repo>     (750x4160)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/perfil-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- perfil · oscuro (failed).png
+  -  <repo>    (640x14234)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/postular-320.png
+  -  <repo>    (750x14132)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/postular-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (formular
+     io) · claro (failed).png
+  -  <repo>    (640x14234)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/postular-320.png
+  -  <repo>    (750x14132)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/postular-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (formular
+     io) · oscuro (failed).png
+  -  <repo>    (640x14804)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/postular-ya-postulada-320.png
+  -  <repo>    (750x14702)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/postular-ya-postulada-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (ya postu
+     lada) · claro (failed).png
+  -  <repo>    (640x14804)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/postular-ya-postulada-320.png
+  -  <repo>    (750x14702)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/postular-ya-postulada-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (ya postu
+     lada) · oscuro (failed).png
+  -  <repo>     (640x9386)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/postular-cerrado-320.png
+  -  <repo>     (750x9202)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/postular-cerrado-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (proyecto
+      finalizado) · claro (failed).png
+  -  <repo>     (640x9386)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/postular-cerrado-320.png
+  -  <repo>     (750x9202)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/postular-cerrado-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- proyectosidpostularperfilId (proyecto
+      finalizado) · oscuro (failed).png
+  -  <repo>     (640x6556)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/sin-permiso-colaboradora-320.png
+  -  <repo>     (750x5528)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/claro/sin-permiso-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mis-proyectos (sin permiso (colaborad
+     ora)) · claro (failed).png
+  -  <repo>     (640x6556)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/sin-permiso-colaboradora-320.png
+  -  <repo>     (750x5528)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/sin-permiso-colaboradora-375.png
+  -  <repo>    (2560x1440)
+     5-48bf-8089-47c6710a265b/scratchpad/front-serve/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mis-proyectos (sin permiso (colaborad
+     ora)) · oscuro (failed).png
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✖  rutas-ui.cy.js                           04:50       86       61       25        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✖  1 of 1 failed (100%)                     04:50       86       61       25        -        -
+
