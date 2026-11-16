@@ -157,11 +157,12 @@ Repositorio: este. **Arranca cuando el bloque 0 del backend esté mergeado en `d
 
 ### Paso 4. Extras
 
-| Id    | Prio | Tam | Ítem                                                                                  | Frena                     | Listo cuando                                                            |
-| ----- | ---- | --- | ------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| N-401 | P2   | S   | Selector de tema: claro, oscuro o sistema (D16)                                       | —                         | La elección se recuerda y no parpadea al cargar                         |
-| N-402 | P2   | S   | Landing con las cifras del endpoint real, en lugar de las derivadas                   | X-12, N-201               | Llevan período y fuente                                                 |
-| N-403 | P2   | M   | Mapa con Leaflet: un marcador por provincia con su cantidad y lista equivalente (D24) | X-04, X-05, N-201 o N-202 | El mapa no es la única forma de llegar a los proyectos de una provincia |
+| Id    | Prio | Tam | Ítem                                                                                                                                                                                                      | Frena                     | Listo cuando                                                                                                  |
+| ----- | ---- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| N-401 | P2   | S   | Selector de tema: claro, oscuro o sistema (D16)                                                                                                                                                           | —                         | La elección se recuerda y no parpadea al cargar                                                               |
+| N-402 | P2   | S   | Landing con las cifras del endpoint real, en lugar de las derivadas                                                                                                                                       | X-12, N-201               | Llevan período y fuente                                                                                       |
+| N-403 | P2   | M   | Mapa con Leaflet: un marcador por provincia con su cantidad y lista equivalente (D24)                                                                                                                     | X-04, X-05, N-201 o N-202 | El mapa no es la única forma de llegar a los proyectos de una provincia                                       |
+| N-404 | P2   | M   | Administración en `/admin`: panel con todos los colectivos y todas las personas colaboradoras registradas, y habilidades con su listado y alta. Reemplaza la página provisoria (decisión 62 del registro) | —                         | Una cuenta `ADMIN` ve los tres listados completos y crea una habilidad; las demás cuentas no llegan a la ruta |
 
 ## 5. Orden y camino crítico
 
@@ -169,7 +170,7 @@ Repositorio: este. **Arranca cuando el bloque 0 del backend esté mergeado en `d
 2. **Cuando el bloque 0 esté en `dev`:** paso 2, empezando por N-202 y N-203, que son las más grandes y las que definen el resto.
 3. **Al final:** paso 3. El paso 4 se intercala solo si el paso 2 está frenado por una dependencia.
 
-Si hay que recortar, salen en este orden: N-304, N-303, N-403, N-402, N-207, N-401, N-116.
+Si hay que recortar, salen en este orden: N-304, N-303, N-403, N-402, N-404, N-207, N-401, N-116.
 
 El cliente de API de Bruno (X-10) frena N-200 a N-206 y N-208: sin él no hay pantallas con datos. N-207 y N-209 no lo necesitan.
 
