@@ -7,8 +7,21 @@
    con lightningcss a variables que siguen la media query prefers-color-scheme. Lo que se compila bien es una regla
    CSS con color-scheme (por ejemplo, [data-tema='oscuro'] { color-scheme: dark }): lightningcss le pone esas
    variables. Lo que no funciona en producción es cambiar color-scheme en línea desde JS (element.style): fuerza el
-   tema en desarrollo y no en el build. El selector manual (N-401) tiene que ir por una regla CSS, o fijar
-   build.cssTarget en navegadores con light-dark() nativo, antes de apoyarse en color-scheme. */
+   tema en desarrollo y no en el build.
+
+   Selector manual (N-401, D16): va por esa vía. El script en línea de index.html y src/tema/ ponen
+   data-tema="claro" u "oscuro" en <html>, y las dos reglas de abajo fijan color-scheme; «Sistema» es sin atributo
+   y queda el light dark de :root. Verificado en el build: lightningcss baja cada regla a
+   :root[data-tema=…] { --lightningcss-light: …; --lightningcss-dark: … }, que por especificidad (0,2,0) le gana a la
+   @media (prefers-color-scheme: dark) de :root (0,1,0), así que fuerza los colores también en producción. */
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+}
 
 :root {
   color-scheme: light dark;
