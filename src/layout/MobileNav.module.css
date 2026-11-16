@@ -77,6 +77,8 @@
   display: grid;
   place-items: center;
   width: var(--nav-indicador-ancho);
+  /* Con el texto al 200 % la píldora (3,5rem) es más ancha que su columna en 320 y 375 px: no se sale de ella. */
+  max-width: 100%;
   height: var(--nav-indicador-alto);
   border-radius: var(--radio-pildora);
   transition: background-color var(--motion-duracion-corta) var(--motion-curva-estado);
