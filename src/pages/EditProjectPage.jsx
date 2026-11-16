@@ -1,12 +1,2 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function EditProjectPage() {
-  return (
-    <PlaceholderPage
-      titulo="Editar proyecto"
-      descripcion="Los mismos pasos que Nuevo proyecto, con los datos del proyecto ya cargados."
-      responsable="Bruno"
-      item="ficha de N-115"
-    />
-  );
-}
+// Ruta /mis-proyectos/:id/editar (src/rutas.jsx): la pantalla vive en src/pages/mis-proyectos/edicion/ (ficha bruno-mis-proyectos.md).
+export { default } from './mis-proyectos/edicion/EditProject.jsx';

@@ -11,6 +11,7 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *   useProyecto(id)              GET /proyectos/:id       el proyecto, con perfiles, logros y colaboraciones
  *   useProyectosDelColectivo(id, filtros)  GET /colectivos/:id/proyectos   el sobre de sus proyectos (Mis proyectos)
  *   useCrearProyecto()           POST /proyectos          publica un proyecto con sus perfiles (alta, colectivo con sesión)
+ *   useActualizarProyecto(id)    PATCH /proyectos/:id     cambia el título, la descripción o los enlaces (edición)
  *
  * Filtros de useProyectos (todos opcionales; los vacíos no se mandan):
  *   q                    texto en el título o la descripción (hasta 100 caracteres)
@@ -108,6 +109,24 @@ export function useCrearProyecto() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (datos) => (await api.post('/proyectos', datos)).data,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: claves.proyectos.todo() }),
+  });
+}
+
+/**
+ * Guarda los cambios de un proyecto. `mutate(cambios)` manda el cuerpo de PATCH /proyectos/:id tal cual: solo lo que
+ * cambió (`titulo`, `descripcion`, `enlaceSistema` y `enlaceCodigoFuente`; un enlace en `null` se borra) y al menos un
+ * campo. Devuelve el proyecto ya cambiado (200). Después, tenga éxito o no, invalida todo lo de proyectos, así el
+ * detalle, Mis proyectos y Explorar muestran lo que quedó. No se reintenta nunca (queryClient.js).
+ *
+ * Responde 409 si el proyecto ya está finalizado (PROYECTO_FINALIZADO) o si otro pedido lo cambió mientras tanto
+ * (PROYECTO_MODIFICADO), 403 si es de otro colectivo y 404 si ya no existe.
+ */
+export function useActualizarProyecto(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (cambios) =>
+      (await api.patch(`/proyectos/${encodeURIComponent(id)}`, cambios)).data,
     onSettled: () => queryClient.invalidateQueries({ queryKey: claves.proyectos.todo() }),
   });
 }

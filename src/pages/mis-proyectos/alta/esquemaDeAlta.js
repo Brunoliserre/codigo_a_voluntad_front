@@ -99,13 +99,21 @@ const esquemaDePerfil = z.object({
     ),
 });
 
+// Los cuatro campos del paso 1: es lo mismo que se edita después de publicar
+const camposDeDatos = () => ({
+  titulo: textoRequerido(MENSAJES.titulo),
+  descripcion: textoRequerido(MENSAJES.descripcion),
+  enlaceSistema: enlaceOpcional(),
+  enlaceCodigoFuente: enlaceOpcional(),
+});
+
+/** Solo los datos del proyecto (título, descripción y enlaces): lo que se edita después de publicar. */
+export const esquemaDeDatos = z.object(camposDeDatos());
+
 /** El esquema de todo el formulario. `hoy` es la fecha mínima de cierre, como la de `hoyComoFecha`. */
 export const esquemaDeAlta = (hoy = hoyComoFecha()) =>
   z.object({
-    titulo: textoRequerido(MENSAJES.titulo),
-    descripcion: textoRequerido(MENSAJES.descripcion),
-    enlaceSistema: enlaceOpcional(),
-    enlaceCodigoFuente: enlaceOpcional(),
+    ...camposDeDatos(),
     perfiles: z.array(esquemaDePerfil).min(1, MENSAJES.sinPerfiles),
     busquedaAbierta: z.boolean(),
     busquedaHasta: z.string().refine((valor) => valor === '' || valor >= hoy, MENSAJES.fecha),
