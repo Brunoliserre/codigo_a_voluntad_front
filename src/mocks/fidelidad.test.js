@@ -344,24 +344,35 @@ describe('orden de los listados: ?orden=recientes (el defecto) es el último dad
     expect(fechas(antiguos)).toEqual(fechas(recientes).reverse());
   });
 
-  test('un orden que no es recientes ni antiguos responde 400 en todos los listados paginados', async () => {
+  test('un orden que no existe responde 400 en todos los listados paginados', async () => {
     entrarComo('colaboradora');
+    // Los proyectos admiten además titulo, avance y cierre; los demás listados, solo recientes y antiguos
+    const deProyectos = ['/api/proyectos', `/api/colectivos/${ID.colectivo.comedor}/proyectos`];
     const rutas = [
-      '/api/proyectos',
       '/api/colaboradoras',
       '/api/colectivos',
-      `/api/colectivos/${ID.colectivo.comedor}/proyectos`,
       `/api/colaboradoras/${ID.colaboradora.ana}/postulaciones`,
       `/api/colaboradoras/${ID.colaboradora.ana}/mensajes`,
     ];
 
-    for (const ruta of rutas) {
+    for (const ruta of deProyectos) {
       const { status, cuerpo } = await obtener(`${ruta}?orden=por_nombre`);
 
       expect(status).toBe(400);
       expect(cuerpo.errores).toEqual([
-        { campo: 'orden', mensaje: 'Debe ser uno de: recientes, antiguos' },
+        { campo: 'orden', mensaje: 'Debe ser uno de: recientes, antiguos, titulo, avance, cierre' },
       ]);
+    }
+    for (const ruta of rutas) {
+      // titulo es un orden de proyectos: en el resto, un 400
+      for (const orden of ['por_nombre', 'titulo']) {
+        const { status, cuerpo } = await obtener(`${ruta}?orden=${orden}`);
+
+        expect(status).toBe(400);
+        expect(cuerpo.errores).toEqual([
+          { campo: 'orden', mensaje: 'Debe ser uno de: recientes, antiguos' },
+        ]);
+      }
     }
     entrarComo('colectivo');
     const recibidas = await obtener(proyecto(ID.proyecto.turnos, '/postulaciones?orden=x'));

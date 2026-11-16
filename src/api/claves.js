@@ -9,6 +9,7 @@
  *   claves.proyectos.listados()                     ['proyectos', 'listado']
  *   claves.proyectos.listado({ q: 'turnos' })       ['proyectos', 'listado', { q: 'turnos' }]
  *   claves.proyectos.detalle(id)                    ['proyectos', 'detalle', id]
+ *   claves.proyectos.deColectivo(id, { estado })    ['proyectos', 'colectivo', id, { estado }]
  *   claves.mensajes.deColaboradora(id)              ['mensajes', id]            ← lista y contador de no leídos
  *   claves.mensajes.listado(id, { leido: false })   ['mensajes', id, 'listado', { leido: false }]
  *   claves.mensajes.noLeidos(id)                    ['mensajes', id, 'noLeidos']
@@ -27,6 +28,7 @@ export const claves = Object.freeze({
     listado: (consulta = {}) => ['proyectos', 'listado', consulta],
     detalles: () => ['proyectos', 'detalle'],
     detalle: (id) => ['proyectos', 'detalle', id],
+    deColectivo: (colectivoId, consulta = {}) => ['proyectos', 'colectivo', colectivoId, consulta],
   }),
   colaboradoras: Object.freeze({
     todo: () => ['colaboradoras'],

@@ -19,7 +19,7 @@ import {
 } from '../respuestas.js';
 import { colectivoDTO, proyectoDTO } from '../serializadores.js';
 import { exigirColectivo, exigirRol } from '../sesion.js';
-import { filtrarProyectos } from './proyectos.js';
+import { conPendientesParaElDueno, filtrarProyectos, ordenarProyectos } from './proyectos.js';
 
 /** Colectivos: listado público, alta administrativa, edición por el propio colectivo y sus proyectos. */
 
@@ -103,7 +103,12 @@ export const handlersDeColectivos = [
     const consulta = leerConsulta(request, esquemas.consultaProyectos);
     const colectivo = buscarPorId(db.colectivos, id, 'el colectivo');
     const delColectivo = db.proyectos.filter((p) => p.colectivoId === colectivo.id);
-    const proyectos = ordenar(filtrarProyectos(delColectivo, consulta), consulta.orden);
-    return json(paginar(proyectos.map(proyectoDTO), consulta));
+    const proyectos = ordenarProyectos(filtrarProyectos(delColectivo, consulta), consulta.orden);
+    return json(
+      paginar(
+        proyectos.map((proyecto) => conPendientesParaElDueno(proyectoDTO(proyecto), proyecto)),
+        consulta
+      )
+    );
   }),
 ];

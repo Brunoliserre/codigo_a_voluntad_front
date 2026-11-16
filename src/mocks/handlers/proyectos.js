@@ -1,4 +1,11 @@
-import { EstadoColaboracion, EstadoProyecto, OrigenBaja, Rol } from '../dominio.js';
+import {
+  EstadoColaboracion,
+  EstadoProyecto,
+  ORDENES,
+  ORDENES_DE_PROYECTOS,
+  OrigenBaja,
+  Rol,
+} from '../dominio.js';
 import { db, nuevoId } from '../estado.js';
 import * as esquemas from '../esquemas.js';
 import {
@@ -27,9 +34,10 @@ import {
   logroDTO,
   ocupantesDelPerfil,
   perfilDTO,
+  porcentajeActual,
   proyectoDTO,
 } from '../serializadores.js';
-import { exigirDuenoDelProyecto, exigirRol } from '../sesion.js';
+import { exigirDuenoDelProyecto, exigirRol, usuarioActual } from '../sesion.js';
 
 /** Proyectos, sus perfiles y logros, y las postulaciones que recibe. */
 
@@ -76,6 +84,51 @@ export function filtrarProyectos(
     }
     return true;
   });
+}
+
+/**
+ * Ordena los proyectos como `findAll` del backend (`feat/orden-de-proyectos`): `recientes` y `antiguos` por orden de
+ * alta; `titulo` de la A a la Z sin distinguir mayúsculas pero sí acentos como desempate (`collation` es, fuerza 2);
+ * `avance` el que más avanzó primero; `cierre` primero la convocatoria que vence antes, después los que no tienen
+ * fecha y al final los que ya la vencieron. Todos desempatan igual: el más reciente primero. No modifica la lista.
+ */
+export function ordenarProyectos(proyectos, orden = ORDENES.RECIENTES, hoy = new Date()) {
+  const recientes = ordenar(proyectos, ORDENES.RECIENTES);
+  if (orden === ORDENES_DE_PROYECTOS.RECIENTES || orden === ORDENES_DE_PROYECTOS.ANTIGUOS) {
+    return ordenar(proyectos, orden);
+  }
+  // sort es estable: lo que empata conserva el orden de `recientes`
+  const rangoDeCierre = (proyecto) => {
+    if (!proyecto.busquedaHasta) return 1;
+    return new Date(proyecto.busquedaHasta) >= hoy ? 0 : 2;
+  };
+  const comparar = {
+    [ORDENES_DE_PROYECTOS.TITULO]: (a, b) =>
+      a.titulo.localeCompare(b.titulo, 'es', { sensitivity: 'accent' }),
+    [ORDENES_DE_PROYECTOS.AVANCE]: (a, b) => porcentajeActual(b) - porcentajeActual(a),
+    [ORDENES_DE_PROYECTOS.CIERRE]: (a, b) => {
+      const rangoA = rangoDeCierre(a);
+      const rangoB = rangoDeCierre(b);
+      if (rangoA !== rangoB) return rangoA - rangoB;
+      // Sin fecha empatan; con fecha, la más cercana (o la que venció antes) primero
+      return rangoA === 1 ? 0 : new Date(a.busquedaHasta) - new Date(b.busquedaHasta);
+    },
+  }[orden];
+  return comparar ? recientes.sort(comparar) : recientes;
+}
+
+/**
+ * Solo el colectivo dueño ve `pendientes`: cuántas postulaciones PENDIENTE tiene el proyecto (0 si no tiene, nunca
+ * null). Para cualquier otro, o sin sesión, la clave no existe. Como el backend, en GET /colectivos/:id/proyectos
+ * y GET /proyectos/:id (`feat/pendientes-en-proyecto`); el listado general no la trae.
+ */
+export function conPendientesParaElDueno(dto, proyecto) {
+  const usuario = usuarioActual();
+  if (!usuario?.colectivoId || usuario.colectivoId !== proyecto.colectivoId) return dto;
+  const pendientes = db.colaboraciones.filter(
+    (c) => c.proyectoId === proyecto.id && c.estado === EstadoColaboracion.PENDIENTE
+  ).length;
+  return { ...dto, pendientes };
 }
 
 /**
@@ -171,8 +224,13 @@ const colaboracionesDe = (proyectoId) =>
 export const handlersDeProyectos = [
   get('/proyectos', ({ request }) => {
     const consulta = leerConsulta(request, esquemas.consultaProyectos);
-    const proyectos = ordenar(filtrarProyectos(db.proyectos, consulta), consulta.orden);
-    return json(paginar(proyectos.map(proyectoDTO), consulta));
+    const proyectos = ordenarProyectos(filtrarProyectos(db.proyectos, consulta), consulta.orden);
+    return json(
+      paginar(
+        proyectos.map((proyecto) => proyectoDTO(proyecto)),
+        consulta
+      )
+    );
   }),
 
   post('/proyectos', async ({ request }) => {
@@ -195,7 +253,10 @@ export const handlersDeProyectos = [
     return json(proyectoDTO(proyecto), 201);
   }),
 
-  get('/proyectos/:id', ({ params }) => json(proyectoDTO(proyectoPublico(params.id)))),
+  get('/proyectos/:id', ({ params }) => {
+    const proyecto = proyectoPublico(params.id);
+    return json(conPendientesParaElDueno(proyectoDTO(proyecto), proyecto));
+  }),
 
   patch('/proyectos/:id', async ({ request, params }) => {
     const { proyecto } = exigirDuenoDelProyecto(params.id);

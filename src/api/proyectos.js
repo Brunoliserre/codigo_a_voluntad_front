@@ -9,6 +9,7 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *   useProyectos(filtros)        GET /proyectos           el sobre { resultados, pagina, limite, total, totalPaginas }
  *   useTotalDeProyectos(filtros) GET /proyectos?limite=1  solo `total` (cifras de la landing, D23)
  *   useProyecto(id)              GET /proyectos/:id       el proyecto, con perfiles, logros y colaboraciones
+ *   useProyectosDelColectivo(id, filtros)  GET /colectivos/:id/proyectos   el sobre de sus proyectos (Mis proyectos)
  *
  * Filtros de useProyectos (todos opcionales; los vacíos no se mandan):
  *   q                    texto en el título o la descripción (hasta 100 caracteres)
@@ -16,7 +17,8 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *   estado               EstadoProyecto (src/lib/enums.js)
  *   aceptaPostulaciones  true: activos con la convocatoria abierta y en fecha; false: el resto
  *   provincia            id de Geo de la provincia, como texto ('14'); incluye los colectivos de alcance nacional
- *   orden                ORDENES.RECIENTES (el defecto del backend) u ORDENES.ANTIGUOS
+ *   orden                ORDENES_DE_PROYECTOS (lib/enums.js): recientes (el defecto del backend), antiguos, titulo,
+ *                        avance y cierre
  *   pagina, limite       desde 1; limite hasta 50 (el backend usa 10 si no se manda)
  *
  * El sobre llega tal cual: «Mostrando 1 a 12 de 57 proyectos» sale de `pagina`, `limite` y `total`, y las cifras
@@ -67,6 +69,28 @@ export function useTotalDeProyectos(filtros = {}, opciones = {}) {
     queryKey: claves.proyectos.listado(consulta),
     queryFn: ({ signal }) => pedirProyectos(consulta, signal),
     select: (sobre) => sobre.total,
+    ...opciones,
+  });
+}
+
+/**
+ * Los proyectos de un colectivo, con los mismos filtros, orden y paginación que useProyectos. Si lo pide el propio
+ * colectivo (el de la sesión), cada proyecto trae además `pendientes`: cuántas postulaciones PENDIENTE espera. Para
+ * cualquier otro la clave no existe. Sin `colectivoId` (sin sesión o con otro rol) queda deshabilitado.
+ */
+export function useProyectosDelColectivo(colectivoId, filtros = {}, opciones = {}) {
+  const consulta = consultaDeProyectos(filtros);
+  return useQuery({
+    queryKey: claves.proyectos.deColectivo(colectivoId, consulta),
+    queryFn: async ({ signal }) =>
+      (
+        await api.get(`/colectivos/${encodeURIComponent(colectivoId)}/proyectos`, {
+          params: consulta,
+          signal,
+        })
+      ).data,
+    placeholderData: keepPreviousData,
+    enabled: Boolean(colectivoId),
     ...opciones,
   });
 }

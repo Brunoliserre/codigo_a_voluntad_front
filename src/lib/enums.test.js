@@ -7,6 +7,7 @@ import {
   EstadoProyecto,
   Modalidad,
   ORDENES,
+  ORDENES_DE_PROYECTOS,
   OrigenBaja,
   ROTULO_DESCONOCIDO,
   Rol,
@@ -152,6 +153,31 @@ describe('ORDENES', () => {
     expect(rotulo(ORDENES, ORDENES.ANTIGUOS)).toBe('Más antiguos');
     expect(rotulo(ORDENES, 'por_nombre')).toBe(ROTULO_DESCONOCIDO);
     expect(tono(ORDENES, ORDENES.RECIENTES)).toBe(Tono.NEUTRO);
+  });
+});
+
+// src/schemas/proyecto.schema.js del backend: ORDENES_DE_PROYECTOS suma titulo, avance y cierre a los dos de ORDENES
+describe('ORDENES_DE_PROYECTOS', () => {
+  test('coincide con el backend y está congelado', () => {
+    expect(ORDENES_DE_PROYECTOS).toEqual({
+      RECIENTES: 'recientes',
+      ANTIGUOS: 'antiguos',
+      TITULO: 'titulo',
+      AVANCE: 'avance',
+      CIERRE: 'cierre',
+    });
+    expect(Object.isFrozen(ORDENES_DE_PROYECTOS)).toBe(true);
+  });
+
+  test('tiene rótulos en español, con los dos de siempre primero', () => {
+    expect(opciones(ORDENES_DE_PROYECTOS)).toEqual([
+      { valor: 'recientes', rotulo: 'Más recientes' },
+      { valor: 'antiguos', rotulo: 'Más antiguos' },
+      { valor: 'titulo', rotulo: 'Título (A a Z)' },
+      { valor: 'avance', rotulo: 'Mayor avance' },
+      { valor: 'cierre', rotulo: 'Cierre más próximo' },
+    ]);
+    expect(rotulo(ORDENES_DE_PROYECTOS, 'por_nombre')).toBe(ROTULO_DESCONOCIDO);
   });
 });
 

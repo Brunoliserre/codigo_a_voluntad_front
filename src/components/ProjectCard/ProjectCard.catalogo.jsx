@@ -38,6 +38,18 @@ export default {
     'Tarjeta de proyecto: un tema por tarjeta y el título como único enlace. Toda la tarjeta se toca (enlace estirado) y con Tab hay una sola parada.',
   variantes: [
     {
+      nombre: 'Con postulaciones pendientes (Mis proyectos)',
+      descripcion:
+        'El colectivo dueño recibe `pendientes`: «3 postulaciones pendientes», «1 postulación pendiente» o «Sin pendientes». Sin el campo, la tarjeta no dice nada.',
+      render: () => (
+        <div className={styles.columna}>
+          <ProjectCard proyecto={conBusqueda} pendientes={3} />
+          <ProjectCard proyecto={nacional} pendientes={1} />
+          <ProjectCard proyecto={finalizado} pendientes={0} />
+        </div>
+      ),
+    },
+    {
       nombre: 'Activo con búsqueda abierta',
       descripcion:
         'Bajo «Perfiles y cupos», cada perfil dice el suyo con CupoChip: uno con lugar, uno completo y uno sin límite de lugares.',

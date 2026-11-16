@@ -4,6 +4,7 @@ import {
   EstadoProyecto,
   Modalidad,
   ORDENES,
+  ORDENES_DE_PROYECTOS,
   Rol,
   TipoColectivo,
   TipoMedioDeContacto,
@@ -76,6 +77,11 @@ const paginacion = {
  */
 const orden = { orden: enumDe(ORDENES).default(ORDENES.RECIENTES) };
 
+/** Los proyectos admiten además `titulo`, `avance` y `cierre` (ver ORDENES_DE_PROYECTOS). */
+const ordenDeProyectos = {
+  orden: enumDe(ORDENES_DE_PROYECTOS).default(ORDENES.RECIENTES),
+};
+
 // Como `textoDeBusqueda` del backend
 const busqueda = () =>
   z
@@ -126,7 +132,7 @@ export const consultaProyectos = z.strictObject({
   aceptaPostulaciones: verdaderoOFalso().optional(),
   provincia: geoId('Debe ser un id de provincia válido').optional(),
   ...paginacion,
-  ...orden,
+  ...ordenDeProyectos,
 });
 
 /** GET /colaboradoras. */

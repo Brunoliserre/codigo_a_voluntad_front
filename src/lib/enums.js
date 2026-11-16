@@ -123,6 +123,17 @@ export const ORDENES = Object.freeze({
   ANTIGUOS: 'antiguos',
 });
 
+// src/schemas/proyecto.schema.js: los proyectos admiten, además de esos dos, `titulo` (de la A a la Z, sin
+// distinguir mayúsculas ni acentos), `avance` (el que más avanzó primero) y `cierre` (la convocatoria que vence
+// primero; después los que no tienen fecha y al final los que ya la vencieron). Solo GET /proyectos y
+// GET /colectivos/:id/proyectos: los demás listados siguen aceptando solo recientes y antiguos.
+export const ORDENES_DE_PROYECTOS = Object.freeze({
+  ...ORDENES,
+  TITULO: 'titulo',
+  AVANCE: 'avance',
+  CIERRE: 'cierre',
+});
+
 // Rótulos por enum. El orden de cada objeto es el orden en que `opciones` los ofrece a un Select
 // (el que mejor se lee, no el del backend). `tonos` solo está en los enums que se muestran en un StatusPill.
 const definiciones = new Map();
@@ -249,6 +260,14 @@ definir(Rol, {
 definir(ORDENES, {
   recientes: 'Más recientes',
   antiguos: 'Más antiguos',
+});
+
+definir(ORDENES_DE_PROYECTOS, {
+  recientes: 'Más recientes',
+  antiguos: 'Más antiguos',
+  titulo: 'Título (A a Z)',
+  avance: 'Mayor avance',
+  cierre: 'Cierre más próximo',
 });
 
 const definicionDe = (enumeracion) => {
