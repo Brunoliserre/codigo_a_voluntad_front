@@ -62,7 +62,7 @@ const ACCESOS_CON_SESION = {
   },
   [Rol.ADMIN]: {
     titulo: 'Administración',
-    texto: 'Esta sección es provisoria y todavía no tiene pantallas.',
+    texto: 'Revisá los colectivos y las personas registradas, y sumá habilidades.',
     boton: 'Ir a Administración',
   },
 };
@@ -97,7 +97,7 @@ function CartelDeRol({ cartel }) {
  *   /registro/colectivo), cada uno con lo que pasa paso a paso. Dice cuándo se comparte el contacto (recién cuando el
  *   colectivo acepta la postulación: decisiones D5 a D7).
  * - Con sesión (D28): un solo acceso a la sección del rol con pendientes: Mi actividad / Postulaciones para la
- *   persona colaboradora, Mis proyectos para el colectivo y la página provisoria de administración.
+ *   persona colaboradora, Mis proyectos para el colectivo y el panel de administración.
  *
  * Sin props: la sección es un <h2> y los carteles, <h3>; dentro de una muestra de /catalogo bajan dos niveles.
  */

@@ -29,7 +29,7 @@ const CIFRAS = Object.freeze([
 
 /**
  * Cifras de la plataforma (N-402). Salen de GET /cifras (useCifras, src/api/cifras.js), el endpoint público del
- * backend (X-12): ya no se derivan de los totales de los listados (D23). Llevan período y fuente (lineamientos 5.2,
+ * backend (X-12): reemplazan a las derivadas de los totales de los listados (D23). Llevan período y fuente (lineamientos 5.2,
  * punto 10): «Al día de hoy, según los registros de la plataforma».
  *
  * Estados:

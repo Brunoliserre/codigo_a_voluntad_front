@@ -35,7 +35,7 @@ beforeAll(() => {
   window.scrollTo = vi.fn();
 });
 
-// Todas las rutas de docs/ux/mapa-sitio.md, con parámetros de ejemplo, y el <h1> de su página provisoria.
+// Todas las rutas de docs/ux/mapa-sitio.md, con parámetros de ejemplo, y el <h1> de su página.
 // Las privadas se prueban con la sesión del rol que las ve (RutaPrivada deja pasar solo a ese rol).
 const MAPA = [
   ['/', 'Una red que junta causas con quienes saben programar.', null],
