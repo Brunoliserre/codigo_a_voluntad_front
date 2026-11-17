@@ -14,7 +14,12 @@ import { db } from '../../mocks/estado.js';
 import { usuarios } from '../../mocks/fixtures/index.js';
 import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { ordenar, paginar } from '../../mocks/respuestas.js';
-import { habilidadDTO, provinciaDTO, proyectoDTO } from '../../mocks/serializadores.js';
+import {
+  colaboradoraDTO,
+  habilidadDTO,
+  provinciaDTO,
+  proyectoDTO,
+} from '../../mocks/serializadores.js';
 import ExploreProjects from './ExploreProjects.jsx';
 import { LIMITE, VISTAS, filtrosParaLaApi, leerFiltros } from './filtrosDeExplorar.js';
 
@@ -57,12 +62,16 @@ function proyectosDe(ruta) {
  * - `listaCargando` o `listaConError`: en lugar de la lista.
  * - `opcionesConError`: las habilidades fallan (los chips de habilidades no se dibujan).
  * - `mapa`: también las cantidades por provincia de la vista Mapa (N-403), con los filtros de la URL.
+ * - `usuario`: con una colaboradora, también su perfil (el atajo «Marcar mis habilidades» del chip).
  */
 function precargar(
   ruta,
-  { lista, paginas = [], listaCargando, listaConError, opcionesConError, mapa }
+  { lista, paginas = [], listaCargando, listaConError, opcionesConError, mapa, usuario }
 ) {
   return (client) => {
+    const persona = db.colaboradoras.find((c) => c.id === usuario?.colaboradoraId);
+    if (persona)
+      ponerDatos(client, claves.colaboradoras.detalle(persona.id), colaboradoraDTO(persona));
     if (opcionesConError) ponerError(client, claves.catalogos.habilidades(), errorDeMuestra.red());
     else ponerDatos(client, claves.catalogos.habilidades(), habilidades());
     ponerDatos(client, claves.catalogos.provincias(), db.provincias.map(provinciaDTO));
@@ -85,7 +94,11 @@ function precargar(
 
 function Estado({ url, usuario, ...opciones }) {
   return (
-    <MuestraDePantalla ruta={url} usuario={usuario} preparar={precargar(url, opciones)}>
+    <MuestraDePantalla
+      ruta={url}
+      usuario={usuario}
+      preparar={precargar(url, { ...opciones, usuario })}
+    >
       <ExploreProjects />
     </MuestraDePantalla>
   );
@@ -117,6 +130,12 @@ export default {
       descripcion:
         '?provincia=14&aceptaPostulaciones=true&vista=lista (el destino de Córdoba en el mapa): el chip y la casilla leen la URL. Córdoba incluye a los colectivos de alcance nacional.',
       render: () => <Estado url="/proyectos?provincia=14&aceptaPostulaciones=true&vista=lista" />,
+    },
+    {
+      nombre: 'Con sesión de colaboradora',
+      descripcion:
+        'Abrí «Habilidades»: arriba de las opciones, «Marcar mis habilidades (3)» marca exactamente las del perfil (se aplica y queda en la URL); con todas marcadas dice «Quitar mis habilidades (3)». La ayuda aclara que alcanza con que el proyecto pida una.',
+      render: () => <Estado url="/proyectos?vista=lista" usuario={colaboradora} />,
     },
     {
       nombre: 'Varias páginas',

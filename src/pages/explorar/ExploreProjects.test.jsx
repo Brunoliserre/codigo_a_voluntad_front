@@ -4,11 +4,11 @@ import { http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
-import { escenarios } from '../../mocks';
+import { entrarComo, escenarios, ID } from '../../mocks';
 import { db } from '../../mocks/estado.js';
 import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { paginar } from '../../mocks/respuestas.js';
-import { proyectoDTO } from '../../mocks/serializadores.js';
+import { colaboradoraDTO, proyectoDTO } from '../../mocks/serializadores.js';
 import { server } from '../../mocks/server.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
 import ExploreProjects, { ESPERA_BUSQUEDA_MS } from './ExploreProjects.jsx';
@@ -23,16 +23,17 @@ beforeAll(() => {
  * historial empieza en la última. Sin `vista`, Explorar abre en el mapa (decisión 65): las pruebas de la lista
  * llevan `?vista=lista`.
  */
-function montar(url = '/proyectos?vista=lista') {
+function montar(url = '/proyectos?vista=lista', { usuario } = {}) {
   const entradas = Array.isArray(url) ? url : [url];
   const router = createMemoryRouter(
     [
       { path: '/proyectos', element: <ExploreProjects /> },
       { path: '/proyectos/:id', element: <p>Página del proyecto</p> },
+      { path: '/perfil', element: <h1>Mi perfil</h1> },
     ],
     { initialEntries: entradas, initialIndex: entradas.length - 1 }
   );
-  renderConQuery(<RouterProvider router={router} />);
+  renderConQuery(<RouterProvider router={router} />, { usuario });
   return router;
 }
 
@@ -708,6 +709,7 @@ describe('vista de estados en /catalogo', () => {
     'Vista de mapa': /^Proyectos en \d+ provincias$/,
     'Con datos': 'Mostrando 1 a 8 de 8 proyectos',
     'Con filtros en la URL': 'Mostrando 1 a 1 de 1 proyecto',
+    'Con sesión de colaboradora': 'Mostrando 1 a 8 de 8 proyectos',
     'Varias páginas': 'Mostrando 13 a 24 de 30 proyectos',
     'Más allá de la última página': 'Mostrando 25 a 30 de 30 proyectos',
     'Sin resultados con filtros': 'No hay proyectos con esta búsqueda y estos filtros',
@@ -806,6 +808,156 @@ describe('Explorar: buscador, filtros y mapa flotantes', () => {
       expect(pantalla.style.getPropertyValue('--reserva-filtros')).toBe('');
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+});
+
+// Pedido de Nico (segunda iteración): con sesión de colaboradora, el chip «Habilidades» ofrece marcar las del perfil.
+describe('Explorar: «Marcar mis habilidades»', () => {
+  // Los códigos de Ana en el orden del catálogo (el de las opciones del chip)
+  const codigosDeAna = () => {
+    const ana = db.colaboradoras.find((c) => c.id === ID.colaboradora.ana);
+    return db.habilidades.filter((h) => ana.habilidadIds.includes(h.id)).map((h) => h.codigo);
+  };
+
+  /** Pedidos a GET /api/colaboradoras/:id (el perfil), para ver que sin sesión de colaboradora no se piden. */
+  function anotarPerfiles() {
+    const pedidos = [];
+    const anotar = ({ request }) => {
+      if (/\/api\/colaboradoras\/[^/]+$/.test(new URL(request.url).pathname))
+        pedidos.push(request.url);
+    };
+    server.events.on('request:start', anotar);
+    return { pedidos, dejar: () => server.events.removeListener('request:start', anotar) };
+  }
+
+  async function abrirHabilidades(user) {
+    await user.click(await screen.findByRole('button', { name: 'Habilidades' }));
+    return screen.findByRole('dialog', { name: 'Habilidades que busca el proyecto' });
+  }
+
+  test('marca exactamente las habilidades del perfil, queda en la URL y el mismo botón las quita', async () => {
+    const user = userEvent.setup();
+    const usuario = entrarComo('colaboradora');
+    const router = montar('/proyectos?vista=lista&habilidades=diseno_ux_ui', { usuario });
+    await user.click(await screen.findByRole('button', { name: 'Habilidades: Diseño UX/UI' }));
+    const panel = await screen.findByRole('dialog', { name: 'Habilidades que busca el proyecto' });
+    // La ayuda dice la semántica de la API: alcanza con una
+    expect(panel).toHaveAccessibleDescription(
+      'Muestra los proyectos que piden al menos una de las habilidades elegidas.'
+    );
+    // El foco sigue yendo a la primera opción; el atajo está antes
+    const opciones = within(panel).getAllByRole('checkbox');
+    expect(opciones[0]).toHaveFocus();
+    const marcar = await within(panel).findByRole('button', { name: 'Marcar mis habilidades (3)' });
+    await user.click(marcar);
+    // Reemplaza lo elegido: sale Diseño UX/UI, que Ana no tiene
+    expect(parametros(router).getAll('habilidades')).toEqual(codigosDeAna());
+    const marcadas = within(panel)
+      .getAllByRole('checkbox', { checked: true })
+      .map((casilla) => casilla.value);
+    expect(marcadas).toEqual(codigosDeAna());
+    const quitar = within(panel).getByRole('button', { name: 'Quitar mis habilidades (3)' });
+    expect(quitar).toHaveFocus();
+    await user.click(quitar);
+    expect(parametros(router).getAll('habilidades')).toEqual([]);
+    expect(within(panel).queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+    expect(
+      within(panel).getByRole('button', { name: 'Marcar mis habilidades (3)' })
+    ).toBeInTheDocument();
+  });
+
+  test('la lista se pide con las habilidades del perfil, como cualquier selección', async () => {
+    const user = userEvent.setup();
+    const pedidos = conMuchosProyectos(3);
+    const usuario = entrarComo('colaboradora');
+    montar('/proyectos?vista=lista', { usuario });
+    const panel = await abrirHabilidades(user);
+    await user.click(
+      await within(panel).findByRole('button', { name: 'Marcar mis habilidades (3)' })
+    );
+    await waitFor(() =>
+      expect(pedidos.at(-1).get('habilidades')).toBe(JSON.stringify(codigosDeAna()))
+    );
+  });
+
+  test('funciona igual en la vista Mapa: el filtro es común y la vista no cambia', async () => {
+    const user = userEvent.setup();
+    const usuario = entrarComo('colaboradora');
+    const router = montar('/proyectos', { usuario });
+    const panel = await abrirHabilidades(user);
+    await user.click(
+      await within(panel).findByRole('button', { name: 'Marcar mis habilidades (3)' })
+    );
+    expect(parametros(router).getAll('habilidades')).toEqual(codigosDeAna());
+    expect(parametros(router).has('vista')).toBe(false);
+  });
+
+  test('mientras llega el perfil, una línea de espera ocupa el lugar del botón', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.cargando('/api/colaboradoras/:id'));
+    const usuario = entrarComo('colaboradora');
+    montar('/proyectos?vista=lista', { usuario });
+    const panel = await abrirHabilidades(user);
+    expect(within(panel).getByText('Buscando las habilidades de tu perfil…')).toBeInTheDocument();
+    expect(
+      within(panel).queryByRole('button', { name: /mis habilidades/ })
+    ).not.toBeInTheDocument();
+  });
+
+  test('sin habilidades cargadas, en lugar del botón va un aviso con el enlace a Mi perfil', async () => {
+    const user = userEvent.setup();
+    const ana = db.colaboradoras.find((c) => c.id === ID.colaboradora.ana);
+    server.use(
+      http.get('/api/colaboradoras/:id', () =>
+        HttpResponse.json(colaboradoraDTO({ ...ana, habilidadIds: [] }))
+      )
+    );
+    const usuario = entrarComo('colaboradora');
+    const router = montar('/proyectos?vista=lista', { usuario });
+    const panel = await abrirHabilidades(user);
+    expect(
+      await within(panel).findByText(/Todavía no cargaste habilidades en tu perfil\./)
+    ).toBeInTheDocument();
+    expect(
+      within(panel).queryByRole('button', { name: /mis habilidades/ })
+    ).not.toBeInTheDocument();
+    await user.click(within(panel).getByRole('link', { name: 'Cargalas en Mi perfil' }));
+    expect(router.state.location.pathname).toBe('/perfil');
+  });
+
+  test('si el perfil no llega, no hay atajo y el filtro sigue igual', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDeRed('/api/colaboradoras/:id'));
+    const usuario = entrarComo('colaboradora');
+    montar('/proyectos?vista=lista', { usuario });
+    const panel = await abrirHabilidades(user);
+    await waitFor(() =>
+      expect(within(panel).queryByText('Buscando las habilidades de tu perfil…')).toBeNull()
+    );
+    expect(
+      within(panel).queryByRole('button', { name: /mis habilidades/ })
+    ).not.toBeInTheDocument();
+    expect(within(panel).getAllByRole('checkbox').length).toBeGreaterThan(0);
+  });
+
+  test.each([
+    ['sin sesión', () => null],
+    ['con sesión de colectivo', () => entrarComo('colectivo')],
+  ])('%s no aparece ni se pide ningún perfil', async (_, sesion) => {
+    const user = userEvent.setup();
+    const { pedidos, dejar } = anotarPerfiles();
+    try {
+      montar('/proyectos?vista=lista', { usuario: sesion() });
+      const panel = await abrirHabilidades(user);
+      expect(within(panel).getAllByRole('checkbox').length).toBeGreaterThan(0);
+      expect(
+        within(panel).queryByRole('button', { name: /mis habilidades/ })
+      ).not.toBeInTheDocument();
+      expect(within(panel).queryByText(/habilidades en tu perfil/)).not.toBeInTheDocument();
+      expect(pedidos).toEqual([]);
+    } finally {
+      dejar();
     }
   });
 });

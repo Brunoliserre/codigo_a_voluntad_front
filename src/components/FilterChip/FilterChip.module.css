@@ -99,6 +99,25 @@
   font-weight: var(--peso-fuerte);
 }
 
+/* Atajo arriba de las opciones: el botón, su espera y su aviso ocupan la misma altura mínima, así no salta nada al
+   llegar los valores. */
+.atajo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  margin-bottom: var(--esp-1);
+  padding-inline: var(--esp-3);
+  overflow-wrap: anywhere;
+}
+
+.atajoEspera {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
 /* Botón de opción (una sola): la misma fila que Checkbox, para que las dos listas se vean iguales. */
 .opcion {
   display: flex;

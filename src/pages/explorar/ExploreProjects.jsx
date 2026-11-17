@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useHabilidades, useProvincias } from '../../api/catalogos.js';
+import { useColaboradora } from '../../api/colaboradoras.js';
 import { useProyectos } from '../../api/proyectos.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
 import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
@@ -21,7 +22,7 @@ import ProjectCard, { ListaDeProyectos } from '../../components/ProjectCard/Proj
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
-import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
+import { EstadoProyecto, ORDENES, opciones, Rol } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
 import { cantidadDe, textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
@@ -71,7 +72,15 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Las habilidades de la URL se depuran contra el catálogo (depurarFiltros): un código desconocido no cuenta como
  *   filtro ni se manda. Si la URL trae habilidades, la lista espera a que llegue el catálogo.
  * - «Limpiar filtros» (el del contador y el del vacío) desaparece al usarlo: el foco pasa al <h2> «Proyectos».
- * - Los datos salen solo de los hooks de src/api (N-200): useProyectos, useHabilidades y useProvincias.
+ * - «Marcar mis habilidades (N)» (pedido de Nico, segunda iteración): solo para la persona colaboradora con sesión,
+ *   dentro del panel del chip «Habilidades», arriba de las opciones (el `atajo` de FilterChip). Marca exactamente las
+ *   habilidades de su perfil (useColaboradora, el mismo pedido que Mi perfil) y se aplica como cualquier elección:
+ *   queda en ?habilidades=, en la lista y en el mapa. Con todas marcadas dice «Quitar mis habilidades (N)». La API
+ *   trae los proyectos que piden AL MENOS UNA de las habilidades elegidas, y la ayuda del chip lo dice. Sin
+ *   habilidades cargadas, en lugar del botón va un aviso con el enlace a Mi perfil; mientras llega el perfil, una
+ *   línea de espera de la misma altura; si el perfil no llega, no hay atajo (el resto del filtro sigue igual).
+ * - Los datos salen solo de los hooks de src/api (N-200): useProyectos, useHabilidades, useProvincias y, con sesión
+ *   de colaboradora, useColaboradora.
  * - Los errores van con ErrorDePantalla: 401, 403 y 404 reemplazan la pantalla (la página de error trae su <h1> y
  *   su título de pestaña); la red caída o un 5xx van en un aviso dentro de la lista y el resto sigue a la vista.
  * - «Reintentar» no se desmonta mientras reintenta: sin datos previos, TanStack Query pasa la consulta a `pending`
@@ -125,6 +134,10 @@ export default function ExploreProjects() {
     [pathname, parametros]
   );
   const { usuario } = useSesion();
+  const idDeColaboradora =
+    usuario?.rol === Rol.COLABORADORA ? (usuario.colaboradoraId ?? null) : null;
+  // Sin id (sin sesión, otro rol) queda deshabilitado: no sale a la red
+  const perfil = useColaboradora(idDeColaboradora);
 
   const habilidades = useHabilidades();
   const provincias = useProvincias();
@@ -264,6 +277,25 @@ export default function ExploreProjects() {
   }));
   const opcionesDeProvincia = provincias.data?.map((p) => ({ valor: p.id, rotulo: p.nombre }));
   const fallaronLasOpciones = habilidades.isError || provincias.isError;
+  // El atajo «Marcar mis habilidades»: solo para la colaboradora con sesión y si su perfil no falló
+  const atajoDeHabilidades =
+    idDeColaboradora && !perfil.isError
+      ? {
+          valores: perfil.data?.habilidades.map((h) => h.codigo) ?? [],
+          cargando: perfil.isPending,
+          textoCargando: 'Buscando las habilidades de tu perfil…',
+          textoMarcar: 'Marcar mis habilidades',
+          textoQuitar: 'Quitar mis habilidades',
+          sinValores: (
+            <p className={styles.sinHabilidades}>
+              Todavía no cargaste habilidades en tu perfil.{' '}
+              <Link to="/perfil" className={styles.enlaceAlPerfil}>
+                Cargalas en Mi perfil
+              </Link>
+            </p>
+          ),
+        }
+      : undefined;
 
   const tramo = tramoDe(sobre);
   const cargando = proyectos.isPending || corrigiendo;
@@ -325,6 +357,8 @@ export default function ExploreProjects() {
                 opciones={opcionesDeHabilidades}
                 valores={filtros.habilidades}
                 onAplicar={(valores) => cambiar({ [P.HABILIDADES]: valores })}
+                ayuda="Muestra los proyectos que piden al menos una de las habilidades elegidas."
+                atajo={atajoDeHabilidades}
               />
             )}
             <FilterChip
