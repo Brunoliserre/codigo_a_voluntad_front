@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Tema elegido a mano (N-401, D16): «claro», «oscuro» o «sistema» (sin elección: sigue al sistema). El
- * InterruptorDeTema de la cabecera elige claro u oscuro; «Usar el tema del sistema», en el pie, vuelve a «sistema».
+ * InterruptorDeTema de la cabecera elige claro u oscuro. Ningún control de la app vuelve a «sistema»: guardarTema
+ * lo acepta igual porque es el estado de partida, el que deja otra pestaña al borrar la clave y el que restauran
+ * los tests.
  *
  * Cómo se aplica: con «claro» u «oscuro» se pone data-tema en <html> y las reglas de src/styles/tokens.css fijan
  * color-scheme (no se toca color-scheme en línea: en el build no funcionaría). «Sistema» es sin atributo y sin

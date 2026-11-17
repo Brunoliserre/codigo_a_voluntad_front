@@ -6,11 +6,11 @@ import { ICONOS } from './iconos.jsx';
  * y toma el color y el tamaño del texto que lo rodea: currentColor y 1,2 em.
  *
  * Props
- * - `nombre`  (obligatorio) uno de: abajo, actividad, check, codigo, desplegar, explorar, ingresar, lista, luna,
- *             mapa, mensajes, menu, persona, personas, pin, proyectos, sitio, sol, sumarse. Los ve /catalogo/icon
- *             con su nombre.
- *             «abajo» es una flecha con asta (ir hacia abajo); «desplegar» es el chevrón de un control que abre
- *             una lista o un panel; «menu» es la hamburguesa de tres líneas.
+ * - `nombre`  (obligatorio) uno de: abajo, actividad, arriba, check, codigo, desplegar, explorar, ingresar, lista,
+ *             luna, mapa, mensajes, menu, persona, personas, pin, proyectos, sitio, sol, sumarse. Los ve
+ *             /catalogo/icon con su nombre.
+ *             «abajo» y «arriba» son flechas con asta (ir hacia abajo o hacia arriba); «desplegar» es el chevrón
+ *             de un control que abre una lista o un panel; «menu» es la hamburguesa de tres líneas.
  *             Un nombre que no existe no dibuja nada y, en desarrollo, avisa por consola.
  * - `titulo`  texto que lee el lector de pantalla. Sin `titulo` el ícono es decorativo (aria-hidden): es lo
  *             correcto cuando al lado hay un texto («Ver mapa»). Con `titulo` pasa a role="img" con ese nombre:

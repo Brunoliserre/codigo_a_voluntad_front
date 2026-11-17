@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import ToastProvider from '../components/Toast/ToastProvider.jsx';
+import VolverArriba from '../components/VolverArriba/VolverArriba.jsx';
 import useSesion from '../sesion/useSesion.js';
 import Footer from './Footer.jsx';
 import Header from './Header.jsx';
@@ -39,12 +40,38 @@ function useFocoAlNavegar(contenidoRef, conSesion) {
 }
 
 /**
+ * Publica el alto de la cabecera flotante en --cabecera-alto, en <html>, y lo sigue con un ResizeObserver: la fila
+ * se parte en dos con sesión entre 48em y ~853 px o con el texto agrandado, y lo que se pega debajo (y el
+ * scroll-padding-top) necesita el alto real. Sin ResizeObserver (jsdom) queda el valor de una fila de tokens.css.
+ */
+function useAltoCabecera(cabeceraRef, activo) {
+  useLayoutEffect(() => {
+    const cabecera = cabeceraRef.current;
+    if (!activo || !cabecera || typeof ResizeObserver === 'undefined') return undefined;
+    const raiz = document.documentElement;
+    const publicar = () => {
+      raiz.style.setProperty('--cabecera-alto', `${cabecera.getBoundingClientRect().height}px`);
+    };
+    publicar();
+    const observador = new ResizeObserver(publicar);
+    observador.observe(cabecera);
+    return () => {
+      observador.disconnect();
+      raiz.style.removeProperty('--cabecera-alto');
+    };
+  }, [cabeceraRef, activo]);
+}
+
+/**
  * Marco de todas las páginas (N-106): enlace de salto, cabecera, contenido, pie y la barra inferior del celular, con
  * y sin sesión (decisión 61). Monta el ToastProvider (los avisos suben arriba de la barra). Va como `element` del
  * grupo de rutas en src/rutas.jsx y dibuja la página en el <Outlet />.
  *
  * - Lee la sesión con useSesion(): sin sesión, la barra lleva Explorar, Ingresar y Crear cuenta; con sesión, los
  *   destinos del rol y la cuenta, que se ve siempre.
+ * - La cabecera flota (queda pegada arriba) fuera de /catalogo, salvo con alto chico o texto grande: publica su alto
+ *   (useAltoCabecera) y la reserva --reserva-cabecera, que usan el scroll-padding-top de <html> y lo que se pega
+ *   debajo de ella.
  * - En el celular reserva el alto de la barra: scroll-padding-bottom en <html> (el foco no queda tapado al tabular),
  *   aire al final del pie y la variable --reserva-nav-inferior, para que lo que se pega abajo (la barra
  *   Atrás/Siguiente del Stepper) quede arriba de ella.
@@ -62,8 +89,10 @@ function useFocoAlNavegar(contenidoRef, conSesion) {
 export default function Layout({ children, sinLeer, muestra = false, rutaActual }) {
   const { usuario } = useSesion();
   const contenidoRef = useRef(null);
+  const cabeceraRef = useRef(null);
   const idMuestra = useId();
   useFocoAlNavegar(contenidoRef, Boolean(usuario));
+  useAltoCabecera(cabeceraRef, !muestra);
 
   const conBarra = !muestra;
   const idContenido = muestra ? `contenido-${idMuestra}` : 'contenido';
@@ -75,7 +104,7 @@ export default function Layout({ children, sinLeer, muestra = false, rutaActual 
       data-muestra={muestra || undefined}
     >
       <SkipLink destino={idContenido} muestra={muestra} />
-      <Header sinLeer={sinLeer} rutaActual={rutaActual} />
+      <Header ref={cabeceraRef} sinLeer={sinLeer} rutaActual={rutaActual} fija={!muestra} />
       <Contenido
         id={idContenido}
         ref={contenidoRef}
@@ -86,6 +115,7 @@ export default function Layout({ children, sinLeer, muestra = false, rutaActual 
       </Contenido>
       <Footer conBarraInferior={conBarra} />
       <MobileNav sinLeer={sinLeer} fija={!muestra} rutaActual={rutaActual} />
+      {!muestra && <VolverArriba destino={idContenido} />}
     </div>
   );
 

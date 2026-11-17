@@ -231,7 +231,7 @@ export default function Stepper({
           );
         })}
 
-        <div className={styles.acciones}>
+        <div className={styles.acciones} data-barra-pegada>
           {bloqueado && motivoNoAvanza && (
             <p id={motivoId} className={styles.motivo}>
               {motivoNoAvanza}

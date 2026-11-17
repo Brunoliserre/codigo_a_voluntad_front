@@ -8,9 +8,15 @@
   box-sizing: border-box;
 }
 
+/* scroll-padding-top: al tabular, al seguir un ancla o el enlace de salto, el navegador deja libre lo que tapa la
+   cabecera flotante (--reserva-cabecera, 0px si no flota) y un poco de aire: el foco nunca queda debajo (WCAG 2.4.11).
+   El índice de la página de proyecto suma su alto con su propia regla html:has(…) (SectionNav.module.css). Los
+   filtros flotantes no tocan esto: lo que los sigue suma --reserva-filtros como scroll-margin-top (con el
+   scroll-padding, enfocar el propio buscador flotante hacía saltar la página). */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--reserva-cabecera) + var(--esp-2));
 }
 
 body {

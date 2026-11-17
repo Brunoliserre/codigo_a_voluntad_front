@@ -749,3 +749,40 @@ describe('vista de estados en /catalogo', () => {
     server.events.removeListener('request:start', anotar);
   });
 });
+
+// Pedido de Nico (paso 4): buscador y filtros flotantes debajo de la cabecera, y el mapa fijo al lado de la lista.
+describe('Explorar: buscador, filtros y mapa flotantes', () => {
+  test('los chips quedan fuera del formulario de búsqueda, en su grupo, y el aviso de opciones no flota', async () => {
+    montar();
+    const busqueda = screen.getByRole('search', { name: 'Buscar proyectos' });
+    expect(
+      within(busqueda).getByRole('searchbox', { name: 'Buscar proyectos' })
+    ).toBeInTheDocument();
+    const filtros = await screen.findByRole('group', { name: 'Filtros' });
+    expect(busqueda).not.toContainElement(filtros);
+  });
+
+  test('publica la reserva de lo que flota en la pantalla y la quita al desmontar', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      }
+    );
+    try {
+      const router = createMemoryRouter([{ path: '/proyectos', element: <ExploreProjects /> }], {
+        initialEntries: ['/proyectos'],
+      });
+      const { container, unmount } = renderConQuery(<RouterProvider router={router} />);
+      const pantalla = container.firstElementChild;
+      // jsdom no aplica el CSS: nada queda pegado y la reserva es 0px (el alto real lo mide C2 con Cypress)
+      expect(pantalla.style.getPropertyValue('--reserva-filtros')).toBe('0px');
+      expect(document.documentElement.style.getPropertyValue('--reserva-filtros')).toBe('');
+      unmount();
+      expect(pantalla.style.getPropertyValue('--reserva-filtros')).toBe('');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

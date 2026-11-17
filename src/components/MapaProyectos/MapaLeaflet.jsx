@@ -22,6 +22,8 @@ const SOBRE_LOS_DEMAS = 10000;
  * - El contenedor del mapa recibe el foco (Leaflet): con las flechas se mueve y con + y - cambia el zoom. Los botones
  *   de zoom miden 44 px o más (MapaProyectos.module.css).
  * - La atribución de los teselados de OpenStreetMap queda visible abajo a la derecha (control de Leaflet).
+ * - Desde 48em el mapa flota y su alto sigue al de la pantalla: un ResizeObserver le pide a Leaflet que recalcule su
+ *   tamaño (invalidateSize) cada vez que el contenedor cambia.
  *
  * @param {{
  *   marcadores: { id: string, centro: [number, number], nombre: string, numero: string, texto: string,
@@ -64,7 +66,15 @@ export default function MapaLeaflet({ marcadores, onNavegar }) {
     }).addTo(instancia);
     capa.current = L.layerGroup().addTo(instancia);
     mapa.current = instancia;
+    // El alto del mapa sigue al de la pantalla mientras flota (MapaProyectos.module.css): si el contenedor cambia de
+    // tamaño, Leaflet recalcula el suyo y pide los teselados que faltan. Sin ResizeObserver (jsdom), nada.
+    const observador =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => instancia.invalidateSize({ animate: false }));
+    observador?.observe(contenedor.current);
     return () => {
+      observador?.disconnect();
       instancia.remove();
       mapa.current = null;
       capa.current = null;

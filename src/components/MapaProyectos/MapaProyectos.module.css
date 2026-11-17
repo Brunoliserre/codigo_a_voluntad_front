@@ -243,8 +243,32 @@
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 
+  /* El mapa queda fijo mientras se desplaza la lista de provincias al lado (pedido de Nico, paso 4): se pega debajo de
+     la cabecera y de la franja de filtros de Explorar (--reserva-cabecera y --reserva-filtros, que publica
+     useReservaDeFiltros en la pantalla de Explorar; fuera de ella, 0px). align-items: start de .vista evita que se estire. */
+  .marco {
+    position: sticky;
+    top: calc(var(--reserva-cabecera) + var(--reserva-filtros, 0px) + var(--esp-3));
+  }
+
+  /* Nunca más alto que lo que queda de pantalla debajo de lo que flota: así se ve entero mientras flota. El mínimo
+     (13,5 rem) entra siempre que la cabecera y los filtros flotan (desde 30em de alto). Leaflet recalcula su tamaño
+     cuando cambia (MapaLeaflet.jsx). */
   .lienzo {
-    height: calc(var(--esp-8) * 8);
+    height: clamp(
+      calc(var(--esp-8) * 3),
+      calc(100dvh - var(--reserva-cabecera) - var(--reserva-filtros, 0px) - 2 * var(--esp-3)),
+      calc(var(--esp-8) * 8)
+    );
+  }
+}
+
+/* Alto chico o texto grande en pantalla angosta (el corte de la cabecera flotante, tokens.css): el mapa vuelve al
+   flujo, como la cabecera. Usa el corte de la cabecera y no el de los filtros porque flota al costado de la lista,
+   no encima: entre 30 y 40em de alto sigue fijo debajo de la cabecera, con los filtros ya en el flujo. */
+@media (max-height: 29.99em), (max-width: 19.99em) {
+  .marco {
+    position: relative;
   }
 }
 

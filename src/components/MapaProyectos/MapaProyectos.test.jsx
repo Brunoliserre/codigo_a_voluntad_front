@@ -439,6 +439,34 @@ describe('MapaProyectos: el mapa de Leaflet', () => {
     );
   });
 
+  test('si el contenedor cambia de tamaño (el mapa flota y sigue al alto de la pantalla), Leaflet lo recalcula', async () => {
+    const avisos = [];
+    const observados = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(aviso) {
+          avisos.push(aviso);
+        }
+        observe(elemento) {
+          observados.push(elemento);
+        }
+        disconnect() {}
+      }
+    );
+    const recalcular = vi.spyOn(L.Map.prototype, 'invalidateSize');
+    try {
+      montar();
+      const lienzo = await mapa();
+      expect(observados).toContain(lienzo);
+      recalcular.mockClear();
+      act(() => avisos.at(-1)());
+      expect(recalcular).toHaveBeenCalledWith({ animate: false });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test('si el mapa no carga, queda un aviso y la lista equivalente sigue', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     montar({ cargarMapa: () => Promise.reject(new Error('Sin red')) });

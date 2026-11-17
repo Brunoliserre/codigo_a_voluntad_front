@@ -32,10 +32,31 @@
   color: var(--color-texto-suave);
 }
 
+/* Buscador y chip flotantes (pedido de Nico, paso 4, como en Explorar): se pegan debajo de la cabecera flotante
+   (--reserva-cabecera, 0px si no flota) mientras se desplazan los resultados. Fondo opaco a todo el ancho (cubre el
+   margen lateral) y una línea fina abajo que lo separa de las tarjetas. Debajo de la cabecera (--capa-encabezado) y
+   de los desplegables y hojas de los chips, que van en un portal. */
 .filtros {
+  position: sticky;
+  top: var(--reserva-cabecera);
+  z-index: var(--capa-pegajosa);
+  margin-inline: calc(-1 * var(--margen-lateral));
+  padding: var(--esp-2) var(--margen-lateral);
+  background: var(--color-fondo);
+  box-shadow: 0 var(--borde-fino) 0 var(--color-borde);
   display: grid;
   gap: var(--esp-3);
   min-width: 0;
+}
+
+/* El foco nunca queda debajo del buscador flotante (WCAG 2.4.11): al tabular hacia una tarjeta, el paginador o el
+   título de la lista, el navegador deja libre --reserva-filtros (useReservaDeFiltros: el alto del buscador mientras
+   flota, 0px si no) además del scroll-padding-top de <html> (base.css, que ya descuenta la cabecera). Va en lo que
+   sigue al buscador y no en <html>: así, al enfocar el campo o el chip, que ya están a la vista, la página no salta.
+   El mismo criterio que Explorar y Mis proyectos. */
+.filtros ~ *,
+.filtros ~ * * {
+  scroll-margin-top: var(--reserva-filtros, 0px);
 }
 
 .buscador,
@@ -85,17 +106,29 @@
   list-style: none;
 }
 
-/* Tableta y escritorio: bajada visible, buscador con el chip al lado y un solo «Limpiar filtros», el de la fila de
-   chips (decisión 10). */
+/* Tableta y escritorio: bajada visible y un solo «Limpiar filtros», el de la fila de chips (decisión 10). En la
+   tableta el buscador va arriba y el chip debajo, como en Explorar. */
 @media (min-width: 48em) {
   .bajada {
     display: block;
   }
 
   .filtros {
-    grid-template-columns: minmax(0, var(--ancho-parrafo)) minmax(0, 1fr);
     align-items: start;
     column-gap: var(--esp-5);
+  }
+
+  .limpiarCelular {
+    display: none;
+  }
+}
+
+/* Escritorio: buscador de unos 36rem con el chip al lado (decisión 9). Entre 48em y 64em la columna del chip quedaba
+   en unos 86 px a 768 y el chip se partía letra a letra (204 px de alto con un filtro activo): el buscador flotante
+   medía 329 px, casi un tercio de la pantalla él solo. */
+@media (min-width: 64em) {
+  .filtros {
+    grid-template-columns: minmax(0, var(--ancho-parrafo)) minmax(0, 1fr);
   }
 
   /* El chip queda a la altura del campo, debajo de su etiqueta. */
@@ -106,8 +139,16 @@
   .filtros > :not(.buscador, .chips) {
     grid-column: 1 / -1;
   }
+}
 
-  .limpiarCelular {
-    display: none;
+/* Alto chico o texto grande en pantalla angosta: el buscador deja de flotar y vuelve al flujo (y useReservaDeFiltros
+   publica 0px). Es el corte de los filtros flotantes (tokens.css, --medida-quiebre-alto-filtros): menos de 40em de
+   alto o de 20em de ancho, el mismo de Explorar y Mis proyectos. */
+@media (max-height: 39.99em), (max-width: 19.99em) {
+  .filtros {
+    position: static;
+    margin-inline: 0;
+    padding: 0;
+    box-shadow: none;
   }
 }

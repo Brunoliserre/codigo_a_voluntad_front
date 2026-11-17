@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useProyectosDelColectivo } from '../../api/proyectos.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
@@ -13,6 +13,7 @@ import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
 import { EstadoProyecto, ORDENES_DE_PROYECTOS, opciones, rotulo } from '../../lib/enums.js';
 import { textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
@@ -49,6 +50,9 @@ const opcionesDeOrden = opciones(ORDENES_DE_PROYECTOS);
  * - Errores: 401, 403 y 404 reemplazan la pantalla con ErrorDePantalla (la página de error trae su título y su
  *   pestaña); la red caída o un 5xx van en un aviso con «Reintentar» dentro de la lista y los filtros siguen a la vista.
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados bajan de nivel solos (src/catalogo/enMuestra.js).
+ * - Los filtros flotan debajo de la cabecera mientras se desplaza la lista (pedido de Nico, paso 4), como en Explorar y
+ *   Buscar personas: useReservaDeFiltros publica su alto en --reserva-filtros, que usa el scroll-margin-top de lo que
+ *   sigue (el foco no queda debajo). Con alto chico o texto grande vuelven al flujo (MyProjects.module.css).
  */
 export default function MyProjects() {
   const nivelDeVacio = useNivelDeTitulo(3);
@@ -74,6 +78,9 @@ export default function MyProjects() {
   // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial. Mientras
   // tanto (y mientras se ve el placeholder de otra página) `corrigiendo`: se sigue cargando.
   const { corrigiendo } = usePaginaEnRango(proyectos, busqueda);
+  const [pantalla, setPantalla] = useState(null);
+  const [filtrosFlotantes, setFiltrosFlotantes] = useState(null);
+  useReservaDeFiltros(pantalla, filtrosFlotantes);
 
   const cambiar = (cambios) => setParametros((actuales) => conCambios(actuales, cambios));
   const conFiltros = hayFiltros(filtros);
@@ -92,7 +99,7 @@ export default function MyProjects() {
   const sinResultados = sobre && (sobre.total === 0 || !sobre.resultados?.length);
 
   return (
-    <div className={styles.pantalla}>
+    <div ref={setPantalla} className={styles.pantalla}>
       <TituloDePestana titulo={TITULO} />
       <div className={styles.cabeza}>
         <div className={styles.cabezaTexto}>
@@ -108,7 +115,7 @@ export default function MyProjects() {
         </Button>
       </div>
 
-      <div className={styles.filtros}>
+      <div ref={setFiltrosFlotantes} className={styles.filtros}>
         <FilterBar
           hayFiltrosActivos={conFiltros}
           onLimpiarFiltros={verTodos}

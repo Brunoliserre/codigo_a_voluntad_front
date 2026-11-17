@@ -14,7 +14,7 @@ Este documento justifica cómo el front de Código a Voluntad cumple los seis li
 | ---------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Chequeo de UI sobre todas las rutas (`cypress/e2e/rutas-ui.cy.js`)     | Cypress 16.3.0 con Electron 150 (Chromium) headless, axe-core | 43 rutas o variantes (con y sin sesión, por rol, 404, sin permiso, error de red, proyecto finalizado), 5 anchos (320, 375, 768, 1280 y 1920 px), tema claro y oscuro: 430 combinaciones en 86 tests |
 | El mismo chequeo con el texto al 200 % (`cypress/texto-200.config.js`) | Ídem, con la fuente por omisión del navegador en 32 px        | Las mismas 430 combinaciones                                                                                                                                                                        |
-| Chequeo del catálogo de componentes (`cypress/e2e/catalogo-ui.cy.js`)  | Ídem                                                          | 60 entradas de `/catalogo`, 5 anchos, 2 temas                                                                                                                                                       |
+| Chequeo del catálogo de componentes (`cypress/e2e/catalogo-ui.cy.js`)  | Ídem                                                          | 63 entradas de `/catalogo`, 5 anchos, 2 temas                                                                                                                                                       |
 | Recorrido con teclado                                                  | Cypress con teclas reales enviadas al navegador               | Cuatro flujos (sin sesión, persona colaboradora, colectivo, navegación general) a 1280 px; la navegación general también a 375 px                                                                   |
 | Clics por tarea                                                        | Specs de Cypress de un solo uso sobre la app real             | 25 tareas del mapa del sitio: 16 con specs a 1280 y 375 px y 9 contadas leyendo el código                                                                                                           |
 | Tests unitarios y de integración                                       | Vitest, con MSW para simular la API                           | 110 archivos, 2005 tests, todos pasan (`docs/evidencia/vitest.txt:6-7`)                                                                                                                             |
@@ -27,7 +27,7 @@ Cada chequeo de ruta verifica cuatro reglas: ninguna violación seria o crítica
 | ----------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
 | Rutas, texto al 100 %   | 16 de 86 tests fallaban (80 de 430 combinaciones) | 86 de 86 pasan, 0 combinaciones con problemas                 |
 | Rutas, texto al 200 %   | 24 de 86 tests fallaban (48 de 430 combinaciones) | 86 de 86 pasan, 0 combinaciones con problemas                 |
-| Catálogo de componentes | —                                                 | 3 de 3 pasan: 60 entradas sin problemas en 5 anchos y 2 temas |
+| Catálogo de componentes | —                                                 | 3 de 3 pasan: 63 entradas sin problemas en 5 anchos y 2 temas |
 
 Las fallas de la primera corrida y cómo se corrigieron están en las secciones de Diseño responsivo y Accesibilidad. El resumen del log de esa primera corrida al 200 % dice 50 combinaciones y 13 rutas por un defecto del instrumento: el spec de entonces dejaba una sesión puesta en el primer test, y la portada sin sesión en tema claro se midió con sesión. Las cifras reales son las de la tabla; el defecto ya está corregido.
 
@@ -195,7 +195,7 @@ Los quiebres en em y el comportamiento con texto grande cumplen dos criterios de
 - **Equipo y contactos.** Al medir de fondo esta pantalla con el texto al 200 % a 320 px, el título del contacto («Contacto de ‹usuario›») lleva un nombre de usuario que es una sola palabra larga, y empujaba la tarjeta 9 px fuera de la pantalla: terminaba en x = 329,1 px con un viewport de 320 (`docs/evidencia/rutas-200-equipo-previa.txt:271` y `:278`; el resumen de esa corrida, con 2 combinaciones con problemas, está en `:381`). Se arregló haciendo que el título se parta (`overflow-wrap: anywhere` en la regla `.titulo`, `src/pages/mis-proyectos/contacto/Contacto.module.css:17`). La corrida final queda en 0 combinaciones con problemas (`docs/evidencia/rutas-texto-200.txt:371`; Equipo en `:268` y `:272`).
 - **Antes de esas corridas completas** se arreglaron, también con el 200 % real, la portada (desbordaba hasta 426 px en un viewport de 375), los botones fijos de la confirmación de postulación y del alta de proyecto (la barra inferior los tapaba a 375 px) y la fila de chips de Explorar (un chip enfocado quedaba fuera de la pantalla). Cada arreglo se midió antes y después, con corridas parciales que no se versionaron.
 - **Texto normal entre 480 y 767 px.** Ese es el rango donde cambió el corte de los chips de filtro y no se midió con el texto normal: las corridas usan 320, 375, 768, 1280 y 1920 px.
-- **Catálogo de componentes:** 60 entradas sin problemas en 5 anchos y en los dos temas (`docs/evidencia/catalogo.txt:29`, `:34` y `:40`).
+- **Catálogo de componentes:** 63 entradas sin problemas en 5 anchos y en los dos temas (`docs/evidencia/catalogo.txt:29`, `:34` y `:40`).
 - **No se midió de forma automática** que la acción principal se vea sin scroll a 360×640. Además, la página de proyecto tiene una excepción documentada: a 360×640 sin sesión, del primer «Postularme» se ven 31 de sus 48 px; con sesión queda debajo de la barra inferior ([docs/ux/decisiones-maqueta.md](ux/decisiones-maqueta.md), línea 111). Esa cifra sale de la revisión anterior y no se volvió a medir.
 
 ---
@@ -243,7 +243,7 @@ El enunciado lo pide, y la Ley 26.653 de accesibilidad web, que cita el material
 
 - **Un solo archivo con valores sueltos:** `src/styles/tokens.css` (lo dice en la línea 2). Colores, escala tipográfica, espaciados, radios, sombras, duraciones y quiebres son tokens. La escala tipográfica tiene razón 1,125 sobre 17 px y cada paso tiene nombre.
 - **Estilos por componente con CSS Modules**, siempre con los tokens: 91 archivos `*.module.css`.
-- **Catálogo de componentes en `/catalogo`**, armado solo con los archivos `*.catalogo.jsx` que encuentra (`src/catalogo/entradas.js:39`). Tiene 60 entradas y existe solo en desarrollo (`src/rutas.jsx:135-139`). El CI verifica que el build de producción no lo lleve (`.github/workflows/ci.yml:27`).
+- **Catálogo de componentes en `/catalogo`**, armado solo con los archivos `*.catalogo.jsx` que encuentra (`src/catalogo/entradas.js:39`). Tiene 63 entradas y existe solo en desarrollo (`src/rutas.jsx:135-139`). El CI verifica que el build de producción no lo lleve (`.github/workflows/ci.yml:27`).
 - **Una sola forma para cada cosa:** un estilo de botón inactivo (borde punteado, `src/components/Button/Button.module.css:136`); el estado siempre como píldora de contorno; los rótulos de estado para el colectivo salen de una sola función, `rotuloDeColaboracion` (`src/lib/enums.js:318`); un solo cliente HTTP (`src/api/cliente.js`).
 - **Con y sin sesión se navega igual**, con la misma barra y los mismos destinos.
 - La plantilla de PR pide en «Pantalla lista» que la pantalla use solo tokens y componentes del catálogo (`.github/pull_request_template.md:18`).
@@ -256,7 +256,7 @@ Es la heurística 4 de Nielsen, consistencia y estándares: la misma acción se 
 
 - **Búsqueda en todo `src/`** (sin `tokens.css`, el archivo de fuentes y el catálogo): 0 colores sueltos en hexadecimal, `rgb()` o `hsl()` en los CSS.
 - **Tres valores sueltos fuera de los tokens**, encontrados por esa misma búsqueda y todavía abiertos: `font-weight: 600` y `font-weight: 400` en `src/pages/mis-proyectos/CabeceraDeGestion.module.css:15` y `:25`, y `minmax(min(100%, 14rem), 1fr)` en `src/pages/mis-proyectos/alta/NewProject.module.css:108`.
-- El chequeo del catálogo (60 entradas, 5 anchos, 2 temas) pasa 3 de 3 (`docs/evidencia/catalogo.txt:40`).
+- El chequeo del catálogo (63 entradas, 5 anchos, 2 temas) pasa 3 de 3 (`docs/evidencia/catalogo.txt:40`).
 - **No se comprueba de forma automática** que no haya valores sueltos: no hay una regla de lint para eso, y la búsqueda se hizo a mano.
 
 ---

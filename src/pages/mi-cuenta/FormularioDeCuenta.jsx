@@ -213,7 +213,7 @@ export default function FormularioDeCuenta({
         <FormProvider {...metodos}>
           <form className={styles.formulario} noValidate onSubmit={enviar}>
             <Paso />
-            <div className={styles.acciones}>
+            <div className={styles.acciones} data-barra-pegada>
               <Button
                 type="submit"
                 variante="principal"
