@@ -165,12 +165,7 @@ export default function ProjectCard({
                     <span>
                       <b>{perfil.descripcion}</b> · <b className={styles.cifra}>{cupoCorto}</b>
                     </span>
-                    {pide ? (
-                      <span className={styles.pide}>
-                        <span className="visually-hidden">Pide: </span>
-                        {pide}
-                      </span>
-                    ) : null}
+                    {pide ? <span className={styles.pide}>Pide: {pide}</span> : null}
                   </li>
                 );
               })}

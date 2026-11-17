@@ -266,6 +266,10 @@
   display: list-item;
   min-height: var(--toque-minimo);
   padding: var(--esp-2);
+  /* Sangría colgante: si el texto parte en dos renglones, el segundo arranca alineado con el primero y no debajo
+     del triángulo */
+  padding-inline-start: calc(var(--esp-2) + 1ch);
+  text-indent: -1ch;
   color: var(--color-texto-suave);
   font-size: var(--texto-chico);
   cursor: pointer;
@@ -296,6 +300,14 @@
 
 /* Celular: una columna, la lista equivalente primero y el mapa debajo (el orden del DOM, MapaProyectos.jsx).
    Tableta y escritorio: el mapa a la izquierda, primero también en el DOM, y la lista equivalente al lado. */
+/* En el celular, la cantidad deja libre el carril del botón «Volver arriba» (abajo a la derecha), que si no la tapa
+   al pasar */
+@media (max-width: 47.99em) {
+  .enlace {
+    padding-inline-end: calc(var(--esp-2) + var(--toque-minimo));
+  }
+}
+
 @media (min-width: 48em) {
   .vista {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
