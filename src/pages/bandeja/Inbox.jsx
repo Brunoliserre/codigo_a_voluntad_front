@@ -79,7 +79,12 @@ export default function Inbox() {
   const tituloRef = useRef(null);
   const nivelHijo = useNivelDeTitulo(2);
 
-  const lista = useMensajes({ pagina: leerPagina(busqueda[0]), limite: MENSAJES_POR_PAGINA });
+  // La lista también se vuelve a pedir al volver a la pestaña, como el contador (decisión 87): si no, el contador
+  // anunciaría un mensaje nuevo que la lista todavía no muestra
+  const lista = useMensajes(
+    { pagina: leerPagina(busqueda[0]), limite: MENSAJES_POR_PAGINA },
+    { refetchOnWindowFocus: true }
+  );
   const { corrigiendo } = usePaginaEnRango(lista, busqueda);
   const noLeidos = useMensajesNoLeidos();
   const marcar = useMarcarLeido();

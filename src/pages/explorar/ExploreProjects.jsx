@@ -258,7 +258,11 @@ export default function ExploreProjects() {
   const cambiarVista = (vista) => {
     if ((vista === VISTAS.MAPA) === enMapa) {
       if (parametros.get(P.VISTA) !== vista) {
-        setParametros((actuales) => conVista(actuales, vista), { replace: true });
+        // Sin mover la página: a la vista no cambia nada
+        setParametros((actuales) => conVista(actuales, vista), {
+          replace: true,
+          preventScrollReset: true,
+        });
       }
       return;
     }

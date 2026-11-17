@@ -115,6 +115,8 @@ export default function MediosDeContacto() {
                 onChange: (evento) => {
                   const conDato = Boolean(evento.target.value.trim());
                   if (conDato && sinDato === medio.tipo) olvidarSinDato();
+                  // El «ya no es tu medio preferido» deja de valer en cuanto vuelve a tener dato
+                  if (conDato && anuncio?.texto === medio.yaNo) setAnuncio(null);
                   if (!conDato && getValues('medioPreferido') === medio.tipo) {
                     preferido.onChange('');
                     anunciar(medio.yaNo);

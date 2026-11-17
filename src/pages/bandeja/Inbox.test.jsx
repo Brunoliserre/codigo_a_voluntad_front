@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom';
@@ -93,6 +93,22 @@ describe('Bandeja', () => {
     await userEvent.click(fila);
     await userEvent.click(fila);
     expect(screen.getByText('1 mensaje sin leer')).toBeInTheDocument();
+  });
+
+  test('al volver a la pestaña, la lista y el contador se actualizan juntos (decisión 87)', async () => {
+    const usuario = entrarComo('colaboradora');
+    montar({ usuario });
+    const lista = await screen.findByRole('list', { name: 'Mensajes recibidos' });
+    expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+    // Mientras la pestaña estaba en segundo plano, un mensaje volvió a quedar sin leer
+    db.mensajes.find((m) => m.id === ID.mensaje.anaDeComedorLeido).leido = false;
+
+    act(() => {
+      window.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(await screen.findByText('3 mensajes sin leer')).toBeInTheDocument();
+    await waitFor(() => expect(within(lista).getAllByText('Sin leer')).toHaveLength(3));
   });
 
   test('sin mensajes: dice qué significa y ofrece explorar proyectos', async () => {

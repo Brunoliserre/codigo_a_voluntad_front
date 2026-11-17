@@ -713,6 +713,17 @@ describe.each(['desplegable', 'hoja'])('FilterChip con atajo, en modo %s', (modo
     expect(within(panel).getByRole('status')).toHaveTextContent('Marcadas 2 opciones');
   });
 
+  test('sin textos propios y con una sola opción, el anuncio va en singular', async () => {
+    const user = userEvent.setup();
+    render(<Pantalla modo={modo} atajo={{ ...ATAJO, valores: ['testing'] }} />);
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (1)' }));
+    expect(within(panel).getByRole('status')).toHaveTextContent('Marcada 1 opción');
+    await user.click(within(panel).getByRole('button', { name: 'Quitar mis habilidades (1)' }));
+    expect(within(panel).getByRole('status')).toHaveTextContent('Quitada 1 opción');
+  });
+
   test('mientras carga, su texto de espera en lugar del botón', async () => {
     const user = userEvent.setup();
     render(

@@ -265,8 +265,10 @@ export default function FilterChip({
     const siguiente = atajoMarcado ? enPanel.filter((v) => !delAtajo.has(v)) : [...valoresDelAtajo];
     const cantidad = valoresDelAtajo.length;
     const texto = atajoMarcado
-      ? (atajo.anuncioQuitar?.(cantidad) ?? `Quitadas ${cantidad} opciones`)
-      : (atajo.anuncioMarcar?.(cantidad) ?? `Marcadas ${cantidad} opciones`);
+      ? (atajo.anuncioQuitar?.(cantidad) ??
+        (cantidad === 1 ? 'Quitada 1 opción' : `Quitadas ${cantidad} opciones`))
+      : (atajo.anuncioMarcar?.(cantidad) ??
+        (cantidad === 1 ? 'Marcada 1 opción' : `Marcadas ${cantidad} opciones`));
     setAnuncioDelAtajo((anterior) => ({ texto, vez: (anterior?.vez ?? 0) + 1 }));
     setBorrador(siguiente);
     if (aplicarAlElegir) aplicar(siguiente, false);

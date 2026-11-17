@@ -123,6 +123,10 @@ describe('MediosDeContacto: el medio preferido', () => {
     expect(casilla('WhatsApp')).not.toBeChecked();
     // El foco está en el campo: la región viva dice que la casilla se desmarcó, una sola vez
     expect(regionesVivas().filter((texto) => texto === YA_NO_WHATSAPP)).toHaveLength(1);
+
+    // Al volver a escribir el número, el aviso ya no vale y sale de la región
+    await user.type(campo('WhatsApp'), '11 2332-4212');
+    expect(regionesVivas()).not.toContain(YA_NO_WHATSAPP);
   });
 
   test('el pedido manda el medio preferido marcado y el resumen lo muestra', async () => {
