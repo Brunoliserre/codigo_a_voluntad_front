@@ -34,7 +34,6 @@ export const claves = Object.freeze({
   }),
   colaboradoras: Object.freeze({
     todo: () => ['colaboradoras'],
-    total: () => ['colaboradoras', 'total'],
     listados: () => ['colaboradoras', 'listado'],
     listado: (consulta = {}) => ['colaboradoras', 'listado', consulta],
     detalle: (id) => ['colaboradoras', 'detalle', id],

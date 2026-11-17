@@ -99,15 +99,23 @@ export const hayFiltros = (filtros) =>
 /**
  * Los filtros tal como los espera useProyectos (src/api/proyectos.js), depurados contra el catálogo de habilidades
  * (depurarFiltros): un código desconocido nunca llega a la API.
+ *
+ * En la vista Mapa no se dibuja ninguna tarjeta: el pedido de Explorar sigue (un 401, 403 o 404 de /proyectos con
+ * esos filtros reemplaza la pantalla, como en la lista), pero solo con el total (`limite: 1`, sin orden ni página).
+ * Con una provincia en el filtro es la misma consulta que la cantidad de esa provincia en el mapa: un pedido menos.
  */
 export function filtrosParaLaApi(filtros, codigosConocidos) {
   const { habilidades } = depurarFiltros(filtros, codigosConocidos);
-  return {
+  const comunes = {
     q: filtros.q,
     habilidades,
     estado: filtros.estado ?? undefined,
     aceptaPostulaciones: filtros.aceptaPostulaciones || undefined,
     provincia: filtros.provincia ?? undefined,
+  };
+  if (filtros.vista === VISTAS.MAPA) return { ...comunes, limite: 1 };
+  return {
+    ...comunes,
     orden: filtros.orden === ORDENES.RECIENTES ? undefined : filtros.orden,
     pagina: filtros.pagina,
     limite: LIMITE,

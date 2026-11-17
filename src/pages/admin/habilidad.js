@@ -52,6 +52,21 @@ export const avisoDeServidorDeHabilidad = (frase) => ({
 });
 
 /**
+ * Sin respuesta al enviar: no se sabe si se guardó (lineamientos 4), pero lo escrito sigue y se puede volver a mandar.
+ * Si la habilidad ya se había guardado, el reintento termina en el 409 y el error va junto al nombre.
+ */
+export const avisoDeCorteDeHabilidad = () => ({
+  ...avisoDeCorte(),
+  accion: AccionDeAviso.REINTENTAR,
+});
+
+/** Un 400 sin campos del formulario que marcar: la frase del error, con la salida de volver a intentar. */
+export const avisoDeDatosDeHabilidad = (frase) => ({
+  ...avisoSimple(frase),
+  accion: AccionDeAviso.REINTENTAR,
+});
+
+/**
  * Un 401: la sesión venció y la habilidad no se agregó. Ingresar lleva a otra pantalla y el formulario no guarda un
  * borrador, así que se avisa que lo escrito se pierde.
  */
@@ -82,7 +97,7 @@ export const mismaHabilidad = (una, otra) =>
  *   { tipo: 'aviso', aviso }                                      todo lo demás
  */
 export function clasificarErrorDeHabilidad(error) {
-  if (error?.sinRespuesta) return { tipo: 'aviso', aviso: avisoDeCorte() };
+  if (error?.sinRespuesta) return { tipo: 'aviso', aviso: avisoDeCorteDeHabilidad() };
   const frase = error?.frase ?? FRASES.INESPERADO;
 
   if (error?.status === 409) {
@@ -101,7 +116,7 @@ export function clasificarErrorDeHabilidad(error) {
     }
     return campos.length > 0
       ? { tipo: 'campos', campos }
-      : { tipo: 'aviso', aviso: avisoSimple(frase) };
+      : { tipo: 'aviso', aviso: avisoDeDatosDeHabilidad(frase) };
   }
   return { tipo: 'aviso', aviso: avisoDeServidorDeHabilidad(frase) };
 }

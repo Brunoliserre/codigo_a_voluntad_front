@@ -35,9 +35,8 @@ import RutaPrivada from './sesion/RutaPrivada.jsx';
  * Mapa de rutas (N-107). Sale de docs/ux/mapa-sitio.md: rutas en español, en minúscula y sin tildes (D30).
  * Todas van dentro del Layout (cabecera, pie y, con sesión, la barra inferior), salvo /catalogo.
  *
- * Rutas privadas: cada grupo va envuelto en <RutaPrivada roles={[…]} />. HOY RutaPrivada no protege nada (solo
- * dibuja sus rutas hijas): la protección la conecta Tomás en src/sesion/RutaPrivada.jsx (X-09) y no hace falta
- * tocar este archivo. Sin sesión llevará a Ingresar con la ruta de origen; con otro rol, «Sin permiso (403)».
+ * Rutas privadas: cada grupo va envuelto en <RutaPrivada roles={[…]} /> (src/sesion/RutaPrivada.jsx, X-09). Sin
+ * sesión lleva a Ingresar con la ruta de origen; con otro rol, «Sin permiso (403)».
  *
  * Inicio de cada rol (D28): /mi-actividad/postulaciones (persona colaboradora), /mis-proyectos (colectivo) y
  * /admin (administración: panel de la decisión 62, N-404).
@@ -119,7 +118,7 @@ export const rutas = [
       // ---------- Privadas: administración ----------
       // Después de ingresar, el rol ADMIN llega acá (decisión de Nico del 14/11/2026). Panel de la decisión 62 (N-404):
       // colectivos, personas y habilidades, con la sección en ?seccion= dentro de la misma ruta.
-      // TODO(X-09, Tomás): la protege RutaPrivada como a los demás grupos; no hace falta tocar este archivo.
+      // La protege RutaPrivada: solo entra el rol ADMIN.
       {
         element: <RutaPrivada roles={[Rol.ADMIN]} />,
         children: [{ path: 'admin', element: <AdminPage /> }],

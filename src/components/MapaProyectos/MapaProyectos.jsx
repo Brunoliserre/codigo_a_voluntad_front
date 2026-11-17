@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useId, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProvincias } from '../../api/catalogos.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
@@ -35,8 +35,14 @@ const cargarMapaDeLeaflet = () => import('./MapaLeaflet.jsx');
  *   lista de provincias», el SkipLink del Layout: se ve al enfocarlo) para no recorrer los marcadores con Tab.
  * - La lista nombra primero las provincias con proyectos (en el orden de GET /provincias), cada una con su enlace, y
  *   cierra con una línea en texto con las que quedan en 0.
- * - `onResumen` recibe cuántas provincias tienen proyectos (o null mientras carga o si falla): Explorar lo anuncia en su
- *   contador. No es una suma de proyectos, porque los de alcance nacional cuentan en todas.
+ * - `onResumen` recibe cuántas provincias tienen proyectos (o null mientras carga, mientras se actualiza, si falla y al
+ *   desmontarse): Explorar lo anuncia en su contador. Al volver al mapa, el contador no repite la cifra de antes.
+ *   No es una suma de proyectos, porque los de alcance nacional cuentan en todas.
+ * - Al cambiar un filtro, el mapa y la lista siguen montados con las cantidades anteriores (aria-busy="true") hasta
+ *   que llegan las nuevas: no se pierden el zoom ni el paneo, ni el destino del enlace de salto.
+ * - Al cruzar 48em los dos bloques cambian de orden en el DOM (React mueve uno) y el navegador le saca el foco al nodo
+ *   movido. No hace falta devolverlo a mano: React guarda el elemento enfocado antes de tocar el DOM y, si después
+ *   quedó sin foco, se lo devuelve en el mismo commit (react-dom, restoreSelection). Lo cubre un test.
  * - Estados: cargando (esqueleto), con datos, vacío (ninguna provincia tiene proyectos) y error (aviso con
  *   «Reintentar» y «Ver la lista de proyectos»). Los 401, 403 y 404 de /proyectos ya los atiende la lista de Explorar,
  *   que pide el mismo recurso.
@@ -104,6 +110,12 @@ export default function MapaProyectos({
   useEffect(() => {
     onResumen?.(resumen);
   }, [onResumen, resumen]);
+  // Al desmontarse (Explorar pasa a la lista) se borra: al volver, el contador no anuncia la cifra vieja
+  const avisarResumen = useRef(onResumen);
+  useEffect(() => {
+    avisarResumen.current = onResumen;
+  }, [onResumen]);
+  useEffect(() => () => avisarResumen.current?.(null), []);
 
   if (fallaron.length > 0) {
     return (

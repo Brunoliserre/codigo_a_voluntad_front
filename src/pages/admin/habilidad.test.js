@@ -57,14 +57,24 @@ describe('clasificarErrorDeHabilidad', () => {
     });
   });
 
-  test('sin respuesta no afirma si se guardó; un 5xx ofrece reintentar', () => {
-    expect(clasificarErrorDeHabilidad(errorDeMuestra.corteAlEnviar()).aviso.titulo).toBe(
-      FRASES.CORTE_AL_ENVIAR
-    );
+  test('sin respuesta no afirma si se guardó y ofrece reintentar, como un 5xx', () => {
+    expect(clasificarErrorDeHabilidad(errorDeMuestra.corteAlEnviar()).aviso).toMatchObject({
+      titulo: FRASES.CORTE_AL_ENVIAR,
+      accion: AccionDeAviso.REINTENTAR,
+    });
     const servidor = clasificarErrorDeHabilidad(errorDeMuestra.delServidor());
     expect(servidor.aviso).toMatchObject({
       titulo: 'No pudimos agregar la habilidad',
       accion: AccionDeAviso.REINTENTAR,
+    });
+  });
+
+  test('un 400 sin campos del formulario va en un aviso con la frase y ofrece reintentar', () => {
+    const error = errorDeMuestra.conCodigo('DATOS_INVALIDOS');
+    error.cuerpo = { errores: [{ campo: 'codigo', mensaje: 'z' }] };
+    expect(clasificarErrorDeHabilidad(error)).toEqual({
+      tipo: 'aviso',
+      aviso: { titulo: error.frase, accion: AccionDeAviso.REINTENTAR },
     });
   });
 

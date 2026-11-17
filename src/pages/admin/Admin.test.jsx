@@ -88,7 +88,8 @@ describe('Administración: colectivos', () => {
     expect(navegacion()).toBeInTheDocument();
   });
 
-  test('un 403 reemplaza la pantalla por la de sin permiso', async () => {
+  // GET /colectivos es público en el backend y no devuelve 403: /admin la protege RutaPrivada. Esto es defensa
+  test('si la consulta igual fallara con 403, la pantalla se reemplaza por la de sin permiso', async () => {
     server.use(escenarios.sinPermiso('/api/colectivos'));
     montar();
 
@@ -292,6 +293,66 @@ describe('Administración: habilidades', () => {
 
     await completarYConfirmar(user, 'Rust', 'Programación de sistemas.');
     const aviso = await screen.findByRole('alert', { name: 'No pudimos agregar la habilidad' });
+    await waitFor(() => expect(dialogo()).toBeNull());
+
+    server.resetHandlers();
+    entrarComo('admin');
+    await user.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+
+    await waitFor(() =>
+      expect(screen.getAllByText('Agregaste la habilidad «Rust».').length).toBeGreaterThan(0)
+    );
+    expect(dialogo()).toBeNull();
+  });
+
+  test('con un corte de red ofrece «Reintentar», que no vuelve a preguntar y deja el foco en «Agregar habilidad»', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDeRed('/api/habilidades', { metodo: 'post' }));
+    montar('/admin?seccion=habilidades');
+
+    await completarYConfirmar(user, 'Rust', 'Programación de sistemas.');
+    const aviso = await screen.findByRole('alert', { name: FRASES.CORTE_AL_ENVIAR });
+    await waitFor(() => expect(dialogo()).toBeNull());
+    expect(nombre()).toHaveValue('Rust');
+
+    server.resetHandlers();
+    entrarComo('admin');
+    await user.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+
+    await waitFor(() =>
+      expect(screen.getAllByText('Agregaste la habilidad «Rust».').length).toBeGreaterThan(0)
+    );
+    expect(dialogo()).toBeNull();
+    // El aviso se fue con su botón: el foco no queda en el documento
+    expect(agregar()).toHaveFocus();
+  });
+
+  test('si el corte había guardado la habilidad, «Reintentar» termina en el 409 junto al nombre', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDeRed('/api/habilidades', { metodo: 'post' }));
+    montar('/admin?seccion=habilidades');
+
+    // Ya existe en la base: es como si el primer envío se hubiera guardado antes del corte
+    await completarYConfirmar(user, 'DESARROLLO WEB CON REACT', 'Otra vez.');
+    const aviso = await screen.findByRole('alert', { name: FRASES.CORTE_AL_ENVIAR });
+    await waitFor(() => expect(dialogo()).toBeNull());
+
+    server.resetHandlers();
+    entrarComo('admin');
+    await user.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByText(MENSAJES.duplicada)).toBeInTheDocument();
+    expect(dialogo()).toBeNull();
+    await waitFor(() => expect(nombre()).toHaveFocus());
+  });
+
+  test('un 400 sin campos que marcar ofrece «Reintentar»', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.conCodigo('/api/habilidades', 'DATOS_INVALIDOS', { metodo: 'post' }));
+    montar('/admin?seccion=habilidades');
+
+    await completarYConfirmar(user, 'Rust', 'Programación de sistemas.');
+    const aviso = await screen.findByRole('alert');
     await waitFor(() => expect(dialogo()).toBeNull());
 
     server.resetHandlers();

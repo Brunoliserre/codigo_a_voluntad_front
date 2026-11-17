@@ -1,8 +1,8 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import L from 'leaflet';
 import { http, HttpResponse } from 'msw';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router-dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { escenarios } from '../../mocks';
 import { db } from '../../mocks/estado.js';
@@ -41,8 +41,59 @@ function montar(props = {}) {
     ],
     { initialEntries: ['/proyectos?vista=mapa'] }
   );
+  const pantalla = renderConQuery(<RouterProvider router={router} />);
+  return { router, alVerLista, alLimpiar, unmount: pantalla.unmount };
+}
+
+/** El mapa con el `estado` de la URL como filtro, como lo usa Explorar: navegar cambia los filtros sin mover el foco. */
+function MapaConFiltrosDeLaUrl(props) {
+  const [parametros] = useSearchParams();
+  const estado = parametros.get('estado');
+  return (
+    <MapaProyectos
+      filtros={estado ? { estado } : {}}
+      destinoDe={destinoDe}
+      onVerLista={() => {}}
+      onLimpiarFiltros={() => {}}
+      {...props}
+    />
+  );
+}
+
+function montarConFiltrosDeLaUrl(props = {}) {
+  const router = createMemoryRouter(
+    [{ path: '/proyectos', element: <MapaConFiltrosDeLaUrl {...props} /> }],
+    { initialEntries: ['/proyectos?vista=mapa'] }
+  );
   renderConQuery(<RouterProvider router={router} />);
-  return { router, alVerLista, alLimpiar };
+  return router;
+}
+
+/**
+ * Córdoba (14) con 3 proyectos sin filtro y 2 con `estado`; Mendoza (50) con 1. Las respuestas con `estado` esperan a
+ * `soltar()`: mientras tanto se ve lo que queda montado.
+ */
+function cantidadesQueCambianConElEstado() {
+  let soltar;
+  const espera = new Promise((resolver) => {
+    soltar = resolver;
+  });
+  server.use(
+    http.get('/api/proyectos', async ({ request }) => {
+      const parametros = new URL(request.url).searchParams;
+      const conEstado = parametros.has('estado');
+      if (conEstado) await espera;
+      const total = { 14: conEstado ? 2 : 3, 50: 1 }[parametros.get('provincia')] ?? 0;
+      return HttpResponse.json({
+        resultados: [],
+        pagina: 1,
+        limite: 1,
+        total,
+        totalPaginas: total,
+      });
+    })
+  );
+  return () => soltar();
 }
 
 /** Lo que respondería la API para cada provincia, con los fixtures y el mismo filtro que el handler de MSW. */
@@ -138,6 +189,15 @@ describe('MapaProyectos: la lista equivalente', () => {
     expect(onResumen).toHaveBeenCalledWith(null);
   });
 
+  test('al desmontarse avisa null: al volver al mapa, Explorar no anuncia la cifra vieja', async () => {
+    soloDosProvincias();
+    const onResumen = vi.fn();
+    const { unmount } = montar({ onResumen });
+    await waitFor(() => expect(onResumen).toHaveBeenLastCalledWith(2));
+    unmount();
+    expect(onResumen).toHaveBeenLastCalledWith(null);
+  });
+
   test('cada cantidad respeta los demás filtros y pide solo el total (limite=1), sin orden ni página', async () => {
     const pedidos = [];
     server.events.on('request:start', ({ request }) => {
@@ -175,6 +235,52 @@ describe('MapaProyectos: la lista equivalente', () => {
   });
 });
 
+describe('MapaProyectos: al cambiar los filtros', () => {
+  test('el mapa y la lista siguen montados con las cantidades anteriores y aria-busy hasta que llegan las nuevas', async () => {
+    const soltar = cantidadesQueCambianConElEstado();
+    const crear = vi.spyOn(L, 'map');
+    const router = montarConFiltrosDeLaUrl();
+    const region = await mapa();
+    await within(region).findByRole('link', { name: 'Córdoba: 3 proyectos' });
+    const titulo = within(lista()).getByRole('heading', { name: 'Proyectos por provincia' });
+    // El contenedor de los dos bloques: el que lleva aria-busy
+    const vista = lista().parentElement;
+    expect(crear).toHaveBeenCalledTimes(1);
+
+    await act(() => router.navigate('/proyectos?vista=mapa&estado=ACTIVO'));
+    // Mientras llegan las nuevas: el mismo nodo del mapa, la lista con su título y la región ocupada
+    expect(screen.getByRole('region', { name: 'Mapa de proyectos por provincia' })).toBe(region);
+    expect(titulo).toBeInTheDocument();
+    expect(screen.queryByText('Cargando los proyectos por provincia…')).toBeNull();
+    expect(vista).toHaveAttribute('aria-busy', 'true');
+    expect(within(lista()).getByRole('link', { name: 'Córdoba: 3 proyectos' })).toBeInTheDocument();
+
+    soltar();
+    expect(
+      await within(region).findByRole('link', { name: 'Córdoba: 2 proyectos' })
+    ).toBeInTheDocument();
+    expect(within(lista()).getByRole('link', { name: 'Córdoba: 2 proyectos' })).toBeInTheDocument();
+    expect(vista).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('region', { name: 'Mapa de proyectos por provincia' })).toBe(region);
+    expect(crear).toHaveBeenCalledTimes(1);
+  });
+
+  test('si el foco estaba en un marcador, pasa al marcador nuevo de la misma provincia', async () => {
+    const soltar = cantidadesQueCambianConElEstado();
+    const router = montarConFiltrosDeLaUrl();
+    const region = await mapa();
+    const antes = await within(region).findByRole('link', { name: 'Córdoba: 3 proyectos' });
+    act(() => antes.focus());
+    expect(antes).toHaveFocus();
+
+    await act(() => router.navigate('/proyectos?vista=mapa&estado=ACTIVO'));
+    soltar();
+    const despues = await within(region).findByRole('link', { name: 'Córdoba: 2 proyectos' });
+    expect(despues).not.toBe(antes);
+    expect(despues).toHaveFocus();
+  });
+});
+
 describe('MapaProyectos: orden de la lista y el mapa', () => {
   /** Simula el ancho: `escritorio` hace coincidir (min-width: 48em). */
   function conAncho(escritorio) {
@@ -193,6 +299,45 @@ describe('MapaProyectos: orden de la lista y el mapa', () => {
     const region = await mapa();
     expect(antes(lista(), region)).toBe(true);
     expect(screen.queryByRole('link', { name: 'Ir a la lista de provincias' })).toBeNull();
+  });
+
+  test('al cruzar 48em con el foco en la lista, el foco vuelve al mismo enlace aunque el navegador lo saque', async () => {
+    let escritorio = false;
+    const oyentes = new Set();
+    window.matchMedia = vi.fn((consulta) => ({
+      get matches() {
+        return escritorio && consulta.includes('min-width: 48em');
+      },
+      media: consulta,
+      addEventListener: (_tipo, oyente) => oyentes.add(oyente),
+      removeEventListener: (_tipo, oyente) => oyentes.delete(oyente),
+    }));
+    const cruzar = (valor) => {
+      escritorio = valor;
+      act(() => oyentes.forEach((oyente) => oyente()));
+    };
+    // jsdom deja el foco en un nodo que se mueve; el navegador no: lo saca y cae en <body>. Se imita eso, y React
+    // (restoreSelection, al cerrar el commit) se lo devuelve al elemento que lo tenía.
+    for (const metodo of ['insertBefore', 'appendChild']) {
+      const original = Node.prototype[metodo];
+      vi.spyOn(Node.prototype, metodo).mockImplementation(function (nodo, ...resto) {
+        if (nodo.isConnected && nodo.contains(document.activeElement))
+          document.activeElement.blur();
+        return original.call(this, nodo, ...resto);
+      });
+    }
+    montar();
+    const region = await mapa();
+    const cordoba = within(lista()).getByRole('link', { name: /^Córdoba:/ });
+    act(() => cordoba.focus());
+
+    cruzar(true);
+    expect(antes(region, lista())).toBe(true);
+    expect(cordoba).toHaveFocus();
+
+    cruzar(false);
+    expect(antes(lista(), region)).toBe(true);
+    expect(cordoba).toHaveFocus();
   });
 
   test('en escritorio el mapa va primero, con un enlace de salto que lleva el foco a la lista', async () => {

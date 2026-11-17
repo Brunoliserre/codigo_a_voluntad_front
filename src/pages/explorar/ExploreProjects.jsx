@@ -83,7 +83,9 @@ const opcionesDeOrden = opciones(ORDENES);
  *   (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada provincia
  *   lleva a esta misma pantalla en la vista Lista, filtrada por esa provincia. En el mapa no se ven el orden, el
  *   contador de tramo ni el paginador, que son de la lista. Leaflet se carga recién al elegir el mapa. En el mapa el
- *   contador (role="status") dice en cuántas provincias hay proyectos («Proyectos en N provincias»).
+ *   contador (role="status") dice en cuántas provincias hay proyectos («Proyectos en N provincias»). El pedido de
+ *   /proyectos de la pantalla sigue en el mapa, pero solo por el total (`limite=1`): es el que hace que un 401, 403
+ *   o 404 reemplace la pantalla.
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
  *   useNivelDeTitulo bajan dos niveles en la muestra); TituloDePestana y las páginas de error ya no tocan la
  *   pestaña ni el foco ahí.
@@ -114,7 +116,12 @@ export default function ExploreProjects() {
   // Sin `enabled: true` explícito: en /catalogo la caché de la muestra lo deja en false para no salir a la red
   const filtrosDeLaApi = filtrosParaLaApi(filtrosDeLaUrl, codigosConocidos);
   const esperando = esperaElCatalogo(filtrosDeLaUrl, habilidades);
-  const proyectos = useProyectos(filtrosDeLaApi, esperando ? { enabled: false } : {});
+  // En el mapa se pide solo el total (filtrosParaLaApi: `limite: 1`). Al cambiar de vista, el sobre de la otra no
+  // sirve de placeholder: la lista mostraría una sola tarjeta y «Mostrando 1 a 1 de N» hasta que llegue la página.
+  const proyectos = useProyectos(filtrosDeLaApi, {
+    placeholderData: (previo) => (previo?.limite === filtrosDeLaApi.limite ? previo : undefined),
+    ...(esperando ? { enabled: false } : {}),
+  });
 
   const sobre = proyectos.data;
   const error = proyectos.error;
@@ -123,6 +130,7 @@ export default function ExploreProjects() {
 
   // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial. Mientras
   // tanto (y mientras se ve el placeholder de otra página) `corrigiendo`: se sigue cargando.
+  // En el mapa el pedido va sin página (el sobre dice `pagina: 1`): nunca corrige un ?pagina= que no es la 1
   const { corrigiendo } = usePaginaEnRango(proyectos, busqueda);
 
   // ---------- Reintentar sin perder el foco ----------
@@ -223,8 +231,9 @@ export default function ExploreProjects() {
     const activo = document.activeElement;
     if (!activo || activo === document.body) tituloLista.current?.focus();
   }, [enMapa]);
-  // Vista Mapa: cuántas provincias tienen proyectos (MapaProyectos avisa; null mientras carga). El contador lo
-  // anuncia al pasar al mapa y al cambiar un filtro. No se suman proyectos: los de alcance nacional cuentan en todas.
+  // Vista Mapa: cuántas provincias tienen proyectos (MapaProyectos avisa; null mientras carga y al desmontarse). El
+  // contador lo anuncia al pasar al mapa y al cambiar un filtro. No se suman proyectos: los de alcance nacional
+  // cuentan en todas.
   const [provinciasConProyectos, setProvinciasConProyectos] = useState(null);
   const textoLimpiar = filtros.q.trim() ? 'Limpiar búsqueda y filtros' : 'Limpiar filtros';
 

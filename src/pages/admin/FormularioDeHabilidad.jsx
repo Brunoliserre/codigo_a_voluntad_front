@@ -35,8 +35,9 @@ import styles from './Admin.module.css';
  * - Si falla, el diálogo se cierra y el error va al formulario. Ya existe (409): en «Nombre», con qué hacer, y el
  *   foco va ahí. Sesión vencida (401): un aviso con «Ingresar de nuevo», que vuelve a esta sección (lo escrito no
  *   se guarda y el aviso lo dice). Sin permiso (403): un aviso con «Ir al inicio». Otro error: un aviso dentro del
- *   formulario y lo escrito sigue (sin respuesta no se afirma si se guardó); «Reintentar» de un 5xx no vuelve a
- *   preguntar si el texto es el mismo que ya se confirmó.
+ *   formulario con «Reintentar» y lo escrito sigue: un 5xx, un corte de red (no se afirma si se guardó; si se había
+ *   guardado, el reintento termina en el 409) o un 400 sin campos que marcar. «Reintentar» no vuelve a preguntar si
+ *   el texto es el mismo que ya se confirmó, y el foco pasa a «Agregar habilidad» mientras el aviso se va.
  *
  * Props, solo para /catalogo y los tests: `valoresIniciales`, `erroresIniciales` (`{ titulo: 'mensaje' }`, como si
  * el backend los hubiera devuelto) y `avisoInicial`.
@@ -119,6 +120,9 @@ export default function FormularioDeHabilidad({
       pedirConfirmacion(valores);
       return;
     }
+    // El aviso se va al reintentar y se llevaría el foco de su botón: queda en «Agregar habilidad», que lo conserva
+    // mientras se agrega
+    boton.current?.focus();
     enfocar(await agregar(habilidad));
   }
 

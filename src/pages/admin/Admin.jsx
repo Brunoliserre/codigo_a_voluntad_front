@@ -30,9 +30,11 @@ const TITULO = 'Administración';
  *
  * Sin alta de colectivos ni de personas: lo creado no tendría una cuenta que lo edite (decisión 62).
  *
- * Solo se pide la sección que se ve. Si su consulta falla con 401 o 403, la pantalla entera se reemplaza
+ * Solo se pide la sección que se ve. GET /colectivos, GET /colaboradoras y GET /habilidades son públicos en el
+ * backend: no piden sesión ni rol, así que no protegen nada. La protección de /admin es RutaPrivada (src/rutas.jsx,
+ * solo ADMIN). Si igual una consulta falla con 401 o 403, por defensa, la pantalla entera se reemplaza
  * (ErrorDePantalla), como en Buscar personas; la red caída o un 5xx van en un aviso dentro de la sección y lo demás
- * sigue a la vista. Quién llega lo resuelve RutaPrivada (solo ADMIN).
+ * sigue a la vista. De esta pantalla, el único pedido que el backend reserva a ADMIN es POST /habilidades.
  *
  * Props, solo para /catalogo y los tests: `formularioDeHabilidad` (las de FormularioDeHabilidad).
  */

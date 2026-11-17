@@ -77,6 +77,10 @@ export default function MapaLeaflet({ marcadores, onNavegar }) {
   useEffect(() => {
     const grupo = capa.current;
     if (!grupo) return;
+    // clearLayers saca del DOM el enlace enfocado: se recuerda de qué provincia era (el href cambia con los filtros)
+    // para darle el foco al marcador nuevo de esa provincia. Si la provincia ya no tiene marcador, el foco va al mapa.
+    const activo = document.activeElement;
+    const enfocada = contenedor.current?.contains(activo) ? activo.dataset?.provincia : undefined;
     grupo.clearLayers();
     for (const marcador of JSON.parse(firma)) {
       const enlace = enlaceDelMarcador(marcador, (href) => navegar.current(href));
@@ -95,6 +99,10 @@ export default function MapaLeaflet({ marcadores, onNavegar }) {
       enlace.addEventListener('pointerleave', () => {
         if (document.activeElement !== enlace) enSuLugar();
       });
+      if (marcador.id === enfocada) enlace.focus({ preventScroll: true });
+    }
+    if (enfocada !== undefined && document.activeElement === document.body) {
+      contenedor.current?.focus({ preventScroll: true });
     }
   }, [firma]);
 
@@ -111,9 +119,11 @@ export default function MapaLeaflet({ marcadores, onNavegar }) {
 }
 
 /** El <a> de un marcador, armado con el DOM (textContent: sin HTML interpolado). */
-function enlaceDelMarcador({ nombre, numero, texto, href, elegida }, alNavegar) {
+function enlaceDelMarcador({ id, nombre, numero, texto, href, elegida }, alNavegar) {
   const enlace = document.createElement('a');
   enlace.href = href;
+  // La provincia del marcador: con ella se le devuelve el foco cuando se rehacen los marcadores
+  enlace.dataset.provincia = id;
   enlace.className = [styles.marcador, elegida && styles.marcadorElegido].filter(Boolean).join(' ');
   enlace.title = `${nombre}: ${texto}`;
   if (elegida) enlace.setAttribute('aria-current', 'true');

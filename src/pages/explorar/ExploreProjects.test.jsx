@@ -599,6 +599,68 @@ describe('Explorar: vista Lista o Mapa (N-403)', () => {
     expect(await screen.findByRole('button', { name: /^Provincia/ })).toBeInTheDocument();
   });
 
+  test('en el mapa, el pedido de la pantalla trae solo el total: limite=1, sin orden ni página', async () => {
+    const pedidos = [];
+    const anotar = ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/proyectos' && !url.searchParams.has('provincia')) {
+        pedidos.push(url.searchParams);
+      }
+    };
+    server.events.on('request:start', anotar);
+    montar('/proyectos?vista=mapa&estado=ACTIVO&orden=titulo&pagina=2');
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    server.events.removeListener('request:start', anotar);
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0].get('limite')).toBe('1');
+    expect(pedidos[0].get('estado')).toBe('ACTIVO');
+    expect(pedidos[0].has('orden')).toBe(false);
+    expect(pedidos[0].has('pagina')).toBe(false);
+  });
+
+  test('en el mapa, un 403 de /proyectos sigue reemplazando la pantalla', async () => {
+    server.use(escenarios.sinPermiso('/api/proyectos'));
+    montar('/proyectos?vista=mapa');
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'No tenés permiso para ver esta página',
+      })
+    ).toBeInTheDocument();
+  });
+
+  test('al volver del mapa a la lista no se ve el sobre del mapa (una sola tarjeta) mientras llega la página', async () => {
+    const user = userEvent.setup();
+    let soltar;
+    const espera = new Promise((resolver) => {
+      soltar = resolver;
+    });
+    let totalesDelMapa = 0;
+    server.use(
+      http.get('/api/proyectos', async ({ request }) => {
+        const parametros = new URL(request.url).searchParams;
+        if (parametros.has('provincia')) return undefined;
+        if (parametros.get('limite') === '1') {
+          totalesDelMapa += 1;
+          return undefined;
+        }
+        await espera;
+        return undefined;
+      })
+    );
+    montar('/proyectos?vista=mapa');
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Proyectos en/));
+    expect(totalesDelMapa).toBe(1);
+
+    await user.click(within(selector()).getByRole('button', { name: 'Lista' }));
+    expect(screen.queryByText(/^Mostrando 1 a 1 de/)).not.toBeInTheDocument();
+    expect(tarjetas()).toHaveLength(0);
+
+    soltar();
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+  });
+
   test('si fallan las cantidades, «Ver la lista de proyectos» vuelve a la lista', async () => {
     const user = userEvent.setup();
     server.use(

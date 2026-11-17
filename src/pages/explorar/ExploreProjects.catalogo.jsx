@@ -16,7 +16,7 @@ import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { ordenar, paginar } from '../../mocks/respuestas.js';
 import { habilidadDTO, provinciaDTO, proyectoDTO } from '../../mocks/serializadores.js';
 import ExploreProjects from './ExploreProjects.jsx';
-import { LIMITE, filtrosParaLaApi, leerFiltros } from './filtrosDeExplorar.js';
+import { LIMITE, VISTAS, filtrosParaLaApi, leerFiltros } from './filtrosDeExplorar.js';
 
 /*
  * Vista de estados de Explorar (N-202, N-108). Cada variante es la pantalla real dentro de <MuestraDePantalla>, con
@@ -75,7 +75,9 @@ function precargar(
     if (listaConError) return ponerError(client, claveDeLaLista(ruta), listaConError);
     const proyectos = lista ?? proyectosDe(ruta);
     for (const otra of [ruta, ...paginas]) {
-      const sobre = paginar(proyectos, { pagina: filtrosDe(otra).pagina, limite: LIMITE });
+      // En la vista Mapa la pantalla pide solo el total (limite=1): el sobre tiene la forma de esa respuesta
+      const limite = filtrosDe(otra).vista === VISTAS.MAPA ? 1 : LIMITE;
+      const sobre = paginar(proyectos, { pagina: filtrosDe(otra).pagina, limite });
       ponerDatos(client, claveDeLaLista(otra), sobre);
     }
   };
