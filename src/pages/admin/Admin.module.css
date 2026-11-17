@@ -4,13 +4,19 @@
 
 .pantalla {
   display: grid;
+  /* Una columna que puede achicarse: con la columna implícita `auto`, el min-content de la fila de pestañas del
+     SectionNav (nowrap, se desliza dentro de su lista) ensanchaba la grilla a 366 px en un viewport de 320 px y
+     arrastraba la cabeza y las secciones. Mismo patrón que .pagina de ProjectView.module.css. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-5);
   min-width: 0;
 }
 
 .cabeza {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-2);
+  min-width: 0;
 }
 
 .titulo {
@@ -33,6 +39,7 @@
 
 .seccion {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-4);
   min-width: 0;
 }
@@ -72,6 +79,7 @@
 
 .lista {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-3);
   margin: 0 0 var(--esp-5);
   padding: 0;
@@ -116,6 +124,7 @@
 /* El alta de una habilidad. */
 .alta {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-3);
   min-width: 0;
   max-width: var(--ancho-parrafo);
@@ -127,6 +136,7 @@
 
 .campos {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-4);
   min-width: 0;
 }

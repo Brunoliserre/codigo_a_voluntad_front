@@ -103,14 +103,30 @@
   outline-offset: var(--foco-separacion-chica);
 }
 
+/* Atribución de OpenStreetMap: una franja de 44 px de alto abajo a la derecha (no es texto corrido de un párrafo, así
+   que su enlace no entra en la excepción «en línea» de WCAG 2.5.8 y mide 44 px de alto como cualquier control).
+   Fondo opaco de superficie para que se lea en claro y oscuro sobre los teselados; el enlace va subrayado. */
 .lienzo:global(.leaflet-container) :global(.leaflet-control-attribution) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 var(--esp-2);
   font-size: var(--texto-mini);
+  line-height: var(--interlineado-compacto);
   color: var(--color-texto);
   background: var(--color-superficie);
 }
 
 .lienzo:global(.leaflet-container) :global(.leaflet-control-attribution a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-1);
   color: var(--color-accion);
+  text-decoration: underline;
+  text-decoration-thickness: var(--subrayado-grosor);
+  overflow-wrap: anywhere;
 }
 
 .provincias {
