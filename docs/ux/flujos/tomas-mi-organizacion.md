@@ -28,7 +28,7 @@ Todos bajo `/api`, como en los mocks (`src/mocks/escenarios.js`).
 
 - `tipoColectivo`: `FUNDACION`, `ASOCIACION_BARRIAL`, `ONG`, `ASAMBLEA`. Los rótulos salen del módulo de enums (N-112): Fundación, Asociación barrial, ONG, Asamblea.
 - **Huecos.** No hay cambio de email ni de contraseña. Varios usuarios por colectivo es un extra sin backend: la pantalla no lo menciona. X-03 no afecta: cada status tiene una sola causa.
-- **Pendiente de verificar en la tanda 0 del paso 2:** el backend (origin/dev 55db682, 15/11) mergeó X-03: los errores traen `codigo`. Donde esta ficha dice «X-03 abierto» o «sin código», se revisa contra el contrato real en esa tanda.
+- **Verificado el 17/11/2026:** los errores del backend traen `codigo` (X-03) y la pantalla usa la frase de `FRASES_POR_CODIGO`. Donde esta ficha dice «X-03 abierto» o «sin código (hoy)», queda como respaldo para un error que llegue sin código.
 
 ## 4. Recorrido con desvíos
 
@@ -68,7 +68,7 @@ Los errores de la API y de la red usan las frases de `src/lib/errores.js`, citad
 - Al cargar las localidades, una región `aria-live="polite"` dice «Ya podés elegir la localidad.» El foco no se mueve.
 - Errores con `aria-invalid` y `aria-describedby`; con varios, resumen arriba con enlaces a cada campo.
 - El toast no roba el foco. El Banner de error lleva el foco a su título.
-- «Qué hace el colectivo» es un `<textarea>` con su largo visible y sin límite que no diga el backend.
+- «Qué hace el colectivo» es un `<textarea>` con su largo visible y un máximo de 2000 caracteres, el mismo que valida el backend.
 
 ## Dudas de diseño
 
