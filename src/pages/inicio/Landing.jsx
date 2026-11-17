@@ -39,7 +39,7 @@ export default function Landing() {
       <section className={styles.hero} aria-labelledby={idTitulo}>
         <div className={styles.ilustracion} aria-hidden="true">
           {/* Decisión 93, «Ramas que se unen»: un grafo de git en el que dos ramas, cada una con su hoja (verde y
-              mostaza), se juntan en un mismo commit. Es decorativa y toma el color de los tokens. */}
+              la de apoyo), se juntan en un mismo commit. Es decorativa y toma el color de los tokens. */}
           <svg viewBox="0 0 320 200" focusable="false">
             <circle className={styles.sol} cx="160" cy="40" r="22" />
             <path className={styles.suelo} d="M20 186h280" />

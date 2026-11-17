@@ -2,7 +2,7 @@ import styles from './Logo.module.css';
 
 /**
  * Logo de la maqueta, «la barra que brota» (decisión 92): la barra / del código es el tallo, con la hoja verde arriba
- * y la mostaza abajo, como en la ilustración de la portada. Es el mismo dibujo de `public/favicon.svg`, pero suelto
+ * y la de apoyo abajo (miel en claro, mostaza en oscuro). Es el mismo dibujo de `public/favicon.svg`, pero suelto
  * (sin ficha) y con colores por tokens. Lo usan la marca de la cabecera (Header) y la del pie (Footer). Decorativo: el
  * enlace que lo lleva dice «Código a Voluntad».
  */
