@@ -1,12 +1,2 @@
-import PlaceholderPage from './PlaceholderPage.jsx';
-
-export default function MyOrganizationPage() {
-  return (
-    <PlaceholderPage
-      titulo="Mi organización"
-      descripcion="Los datos del colectivo: se consultan y se editan en esta pantalla."
-      responsable="Tomás"
-      item="ficha de N-114"
-    />
-  );
-}
+// Ruta /organizacion (src/rutas.jsx): la pantalla vive en src/pages/mi-cuenta/ (ficha tomas-mi-organizacion.md).
+export { default } from './mi-cuenta/MyOrganization.jsx';

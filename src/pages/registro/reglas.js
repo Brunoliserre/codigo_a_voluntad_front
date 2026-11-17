@@ -174,18 +174,30 @@ const perfilColaboradora = z
     }
   });
 
-// Paso 2 del colectivo
-const perfilColectivo = z.object({
-  nombre: textoRequerido('Escribí el nombre del colectivo.').max(
-    ...hasta(LARGO_MAXIMO.nombreColectivo)
-  ),
-  tipoColectivo: z.enum(Object.values(TipoColectivo), 'Elegí qué tipo de organización son.'),
-  descripcion: textoRequerido('Contá en pocas palabras qué hace el colectivo.').max(
-    ...hasta(LARGO_MAXIMO.descripcion)
-  ),
-  provinciaId: textoOpcional(),
-  localidadId: textoOpcional(),
-});
+// Paso 2 del colectivo. Una provincia sin localidad no alcanza: o se elige la localidad, o se deja la provincia sin
+// elegir (alcance nacional). Así nadie cree que guardó una provincia que el backend no guarda (solo guarda localidades)
+const perfilColectivo = z
+  .object({
+    nombre: textoRequerido('Escribí el nombre del colectivo.').max(
+      ...hasta(LARGO_MAXIMO.nombreColectivo)
+    ),
+    tipoColectivo: z.enum(Object.values(TipoColectivo), 'Elegí qué tipo de organización son.'),
+    descripcion: textoRequerido('Contá en pocas palabras qué hace el colectivo.').max(
+      ...hasta(LARGO_MAXIMO.descripcion)
+    ),
+    provinciaId: textoOpcional(),
+    localidadId: textoOpcional(),
+  })
+  .superRefine((datos, ctx) => {
+    if (datos.provinciaId && !datos.localidadId) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['localidadId'],
+        message:
+          'Elegí la localidad, o dejá la provincia sin elegir si el colectivo trabaja en todo el país.',
+      });
+    }
+  });
 
 /** Los tres medios de contacto fijos del formulario (decisión 58: a lo sumo uno por tipo). */
 export const CAMPO_DE_MEDIO = {
@@ -239,6 +251,9 @@ const ESQUEMA_DE_PASO = {
 
 /** El esquema de un paso (el 3 es el resumen y no tiene campos propios). */
 export const esquemaDePaso = (rol, paso) => ESQUEMA_DE_PASO[rol][paso];
+
+/** El esquema del perfil de un rol (el paso 2). Lo usan también Mi perfil y Mi organización, que editan lo mismo. */
+export const esquemaDePerfil = (rol) => ESQUEMA_DE_PASO[rol][2];
 
 /** El esquema de todo el formulario de un rol, para react-hook-form. */
 export const esquemaDeRegistro = (rol) => ESQUEMA_DE_PASO[rol][1].and(ESQUEMA_DE_PASO[rol][2]);
