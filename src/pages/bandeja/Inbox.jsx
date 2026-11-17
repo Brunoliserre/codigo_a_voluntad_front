@@ -80,7 +80,8 @@ export default function Inbox() {
   const nivelHijo = useNivelDeTitulo(2);
 
   // La lista también se vuelve a pedir al volver a la pestaña, como el contador (decisión 87): si no, el contador
-  // anunciaría un mensaje nuevo que la lista todavía no muestra
+  // anunciaría un mensaje nuevo que la lista todavía no muestra. Cada página de la lista vence por su cuenta: si se
+  // pidió hace menos de 30 s, puede quedar un momento atrás del contador
   const lista = useMensajes(
     { pagina: leerPagina(busqueda[0]), limite: MENSAJES_POR_PAGINA },
     { refetchOnWindowFocus: true }

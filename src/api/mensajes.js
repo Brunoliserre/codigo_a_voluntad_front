@@ -64,8 +64,8 @@ export function useMensajes(filtros = {}, opciones = {}) {
  * la reemplaza.
  *
  * Se vuelve a pedir al volver a la pestaña (`refetchOnWindowFocus: true`; el resto de la app no lo hace,
- * queryClient.js, salvo la lista de la bandeja, que lo pide para quedar a la par del contador): así un mensaje que llegó mientras tanto suma en la navegación sin sondear (decisión
- * 87). Como siempre, solo si el dato ya venció (`staleTime`, 30 s en la app).
+ * queryClient.js, salvo la lista de la bandeja, que lo pide para quedar a la par del contador): así un mensaje
+ * que llegó mientras tanto suma en la navegación sin sondear (decisión 87). Como siempre, solo si el dato ya venció (`staleTime`, 30 s en la app).
  */
 export function useMensajesNoLeidos({ enabled = true, ...opciones } = {}) {
   const colaboradoraId = useColaboradoraId();

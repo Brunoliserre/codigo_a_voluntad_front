@@ -258,7 +258,7 @@ export default function ExploreProjects() {
   const cambiarVista = (vista) => {
     if ((vista === VISTAS.MAPA) === enMapa) {
       if (parametros.get(P.VISTA) !== vista) {
-        // Sin mover la página: a la vista no cambia nada
+        // Sin mover la página: lo que se ve no cambia
         setParametros((actuales) => conVista(actuales, vista), {
           replace: true,
           preventScrollReset: true,
