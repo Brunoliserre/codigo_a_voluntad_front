@@ -31,6 +31,9 @@ function enfocar(destino) {
  *   de todo el <main> está debajo de la cabecera, no detrás.
  * - Oculto no recibe el foco: `inert`, fuera del orden de tabulación y `visibility: hidden` (con la transición de
  *   salida). Si se oculta mientras tiene el foco (la persona sube con las flechas), el foco pasa al destino.
+ *   Límite conocido: si lo oculta el CSS (aparece un aviso en el celular o una barra pegada abajo) con el foco
+ *   encima, el foco cae al <body>. Las barras pegadas llegan al cambiar de página, cuando el foco ya pasó al <h1>;
+ *   un aviso con el foco justo en este botón es raro (C4).
  * - Se corre arriba de la barra inferior del celular (--reserva-nav-inferior) y no se muestra mientras hay un aviso
  *   (Toast) en el celular ni en las pantallas con una barra de acciones pegada abajo (ver el CSS Module).
  *

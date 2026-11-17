@@ -143,8 +143,11 @@
 
 /* Alto chico o texto grande en pantalla angosta: el buscador deja de flotar y vuelve al flujo (y useReservaDeFiltros
    publica 0px). Es el corte de los filtros flotantes (tokens.css, --medida-quiebre-alto-filtros): menos de 40em de
-   alto o de 20em de ancho, el mismo de Explorar y Mis proyectos. */
-@media (max-height: 39.99em), (max-width: 19.99em) {
+   alto o de 20em de ancho, y en la tableta (48em a 64em) con menos de 64em de alto, como Explorar: ahí el buscador y el
+   chip van apilados y con la cabecera pasaban del tercio. */
+@media (max-height: 39.99em),
+  (max-width: 19.99em),
+  (min-width: 48em) and (max-width: 63.99em) and (max-height: 63.99em) {
   .filtros {
     position: static;
     margin-inline: 0;

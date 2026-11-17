@@ -292,16 +292,20 @@
      Y dos de alto, para lo que flota arriba (pedido de Nico, paso 4). El criterio: la cabecera y lo que flota debajo
      de ella no pasan juntos de un tercio de la pantalla. Cada uno va junto con el de texto grande, siempre así:
        @media (max-height: 29.99em), (max-width: 19.99em) { … }
-           Cabecera (--medida-quiebre-alto-chico, 30em). La cabecera mide de 61 px (una fila) a ~112 px (dos filas):
-           con menos de 480 px de alto (texto al 100 %; un celular apaisado son ~23em, uno de 812 px de alto con el
-           texto al 200 % ~25em) pasaría del tercio. Ahí deja de flotar y --reserva-cabecera vale 0px. El mapa de
+           Cabecera (--medida-quiebre-alto-chico, 30em). La cabecera mide de 61 px (una fila) a ~112 px (dos filas).
+           Sola no pasaría del tercio hasta ~336 px, pero con menos de 480 px de alto (un celular apaisado son ~23em,
+           uno de 812 px de alto con el texto al 200 % ~25em) quedan menos de 370 px de lectura y cualquier cosa que
+           flote debajo (el índice de la página de proyecto) la llevaría más allá. Ahí deja de flotar y
+           --reserva-cabecera vale 0px. El mapa de
            Explorar, que flota al costado de la lista y no encima, usa este mismo corte.
        @media (max-height: 39.99em), (max-width: 19.99em) { … }
            Filtros flotantes de Explorar, Mis proyectos y Buscar personas (--medida-quiebre-alto-filtros, 40em). Lo
            que flota mide de ~60 px (Mis proyectos) a ~150 px (el buscador de Explorar y de Buscar personas): con la
            cabecera son ~211 px, el tercio de 640 px (un celular de 360 × 640 justo entra; 375 × 667 también). Por
            debajo los filtros vuelven al flujo y useReservaDeFiltros publica 0px; la cabecera sigue flotando sola
-           entre 30 y 40em.
+           entre 30 y 40em. En la tableta (48em a 64em de ancho) la franja apila buscador y chips (~230 px) y la
+           cabecera puede ir en dos filas: ahí los filtros de Explorar y Buscar personas flotan solo desde 64em de
+           alto (se agrega «(min-width: 48em) and (max-width: 63.99em) and (max-height: 63.99em)» al corte).
      Lo que dependa de la cabecera flotante usa, mejor, --reserva-cabecera, y lo que siga a los filtros
      --reserva-filtros: ya valen 0px donde no flotan. */
   --medida-quiebre-chico: 30em;

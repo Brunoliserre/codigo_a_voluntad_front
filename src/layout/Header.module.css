@@ -11,9 +11,13 @@
 /* Flotante (Layout, fuera de /catalogo): queda pegada arriba al desplazarse, con fondo opaco, y el borde y la sombra
    la separan de lo que pasa por debajo (el borde se ve también en oscuro, donde la sombra casi no se nota). El
    Layout publica su alto en --cabecera-alto y la reserva en --reserva-cabecera (tokens.css). */
-.fija {
-  position: sticky;
-  top: 0;
+/* Solo con :has(): la reserva de su alto (--reserva-cabecera, Layout.module.css) sube a <html> con :has(). Sin
+   :has() flotaría sin reservar nada y taparía el foco y los destinos de las anclas (WCAG 2.4.11): queda en el flujo. */
+@supports selector(:has(*)) {
+  .fija {
+    position: sticky;
+    top: 0;
+  }
 }
 
 /* Lo de adentro ya está a la vista mientras flota: el scroll-padding-top de <html> (base.css, y el del índice de la
