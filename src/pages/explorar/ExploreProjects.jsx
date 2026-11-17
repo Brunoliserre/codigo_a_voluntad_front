@@ -9,6 +9,7 @@ import Button from '../../components/Button/Button.jsx';
 import Checkbox from '../../components/Checkbox/Checkbox.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import Field from '../../components/Field/Field.jsx';
+import { Ayuda } from '../../components/Field/PartesCampo.jsx';
 import FilterBar from '../../components/FilterChip/FilterBar.jsx';
 import FilterChip from '../../components/FilterChip/FilterChip.jsx';
 import Icon from '../../components/Icon/Icon.jsx';
@@ -108,6 +109,7 @@ export default function ExploreProjects() {
   const [parametros, setParametros] = busqueda;
   // useId: en /catalogo hay varias pantallas en la misma página
   const idTituloLista = `explorar-${useId()}-proyectos`;
+  const idAyudaBusqueda = `explorar-${useId()}-ayuda`;
   const tituloLista = useRef(null);
   const [pantalla, setPantalla] = useState(null);
   const [franja, setFranja] = useState(null);
@@ -290,7 +292,7 @@ export default function ExploreProjects() {
             className={styles.buscador}
             type="search"
             etiqueta="Buscar proyectos"
-            ayuda="Se busca en el título y la descripción de cada proyecto."
+            aria-describedby={idAyudaBusqueda}
             name={P.Q}
             value={texto}
             onChange={alEscribir}
@@ -299,6 +301,12 @@ export default function ExploreProjects() {
             enterKeyHint="search"
           />
         </form>
+
+        {/* La ayuda va fuera del formulario: en el celular flota solo el campo y la ayuda se va con el
+            desplazamiento (ya se leyó; el lector la sigue anunciando por aria-describedby). */}
+        <Ayuda id={idAyudaBusqueda} className={styles.ayudaBusqueda}>
+          Se busca en el título y la descripción de cada proyecto.
+        </Ayuda>
 
         <div className={styles.chips}>
           <FilterBar

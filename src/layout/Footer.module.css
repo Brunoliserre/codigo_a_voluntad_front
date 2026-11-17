@@ -84,7 +84,7 @@
   color: var(--color-texto);
 }
 
-/* Dos columnas: la marca arriba a todo el ancho; «Participar» y «Sobre este trabajo» al lado, con los enlaces uno
+/* Dos columnas: la marca arriba a todo el ancho; «En el sitio» y «Sobre este trabajo» al lado, con los enlaces uno
    debajo del otro. */
 @media (min-width: 30em) {
   .grilla {
@@ -102,7 +102,7 @@
   }
 }
 
-/* Tres columnas: marca y frase, «Participar» y «Sobre este trabajo». */
+/* Tres columnas: marca y frase, «En el sitio» y «Sobre este trabajo». */
 @media (min-width: 48em) {
   .pie {
     padding-block: var(--esp-7);
@@ -138,5 +138,13 @@
 @media (max-width: 19.99em) {
   .conBarra {
     padding-bottom: var(--esp-6);
+  }
+}
+
+/* Celular: los créditos dejan libre la esquina de abajo a la derecha, donde flota «Volver arriba» (48 px más el aire),
+   así un texto más largo nunca queda debajo del botón. */
+@media (max-width: 47.99em) {
+  .creditos {
+    padding-inline-end: calc(var(--toque-objetivo) + var(--esp-2));
   }
 }

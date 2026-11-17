@@ -36,9 +36,9 @@ describe('Footer', () => {
     );
   });
 
-  test('sin sesión, «Participar» es una navegación con nombre y tres enlaces a rutas que existen', () => {
+  test('sin sesión, «En el sitio» es una navegación con nombre y tres enlaces a rutas que existen', () => {
     montar(<Footer />);
-    const nav = pie().getByRole('navigation', { name: 'Participar' });
+    const nav = pie().getByRole('navigation', { name: 'En el sitio' });
     const enlaces = within(nav).getAllByRole('link');
     expect(enlaces.map((enlace) => [enlace.textContent, enlace.getAttribute('href')])).toEqual([
       ['Explorar proyectos', '/proyectos'],
@@ -47,9 +47,9 @@ describe('Footer', () => {
     ]);
   });
 
-  test('con sesión no muestra Crear cuenta ni Ingresar, y «Participar» no queda vacía', () => {
+  test('con sesión no muestra Crear cuenta ni Ingresar, y «En el sitio» no queda vacía', () => {
     montar(<Footer />, { usuario: colectivo });
-    const nav = pie().getByRole('navigation', { name: 'Participar' });
+    const nav = pie().getByRole('navigation', { name: 'En el sitio' });
     expect(
       within(nav)
         .getAllByRole('link')
@@ -66,7 +66,7 @@ describe('Footer', () => {
         .getAllByRole('heading')
         .map((titulo) => [titulo.tagName, titulo.textContent])
     ).toEqual([
-      ['H2', 'Participar'],
+      ['H2', 'En el sitio'],
       ['H2', 'Sobre este trabajo'],
     ]);
   });

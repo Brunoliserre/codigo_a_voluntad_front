@@ -8,17 +8,17 @@ import styles from './Footer.module.css';
  * Pie del sitio, en columnas (variante B del boceto, elegida por Nico, sin la franja de abajo):
  *
  * - **Marca**: el logo de la cabecera (Logo.jsx) y «Código a Voluntad», que llevan a la portada, y qué es el sitio.
- * - **Participar**: Explorar proyectos y, sin sesión, Crear cuenta e Ingresar. Con sesión queda solo Explorar
+ * - **En el sitio**: Explorar proyectos y, sin sesión, Crear cuenta e Ingresar. Con sesión queda solo Explorar
  *   proyectos (la cuenta ya está en la cabecera y en la barra inferior).
  * - **Sobre este trabajo**: materia, facultad y grupo.
  *
  * Tres columnas desde 48em; dos entre 30em y 48em (la marca arriba, a todo el ancho); una en el celular, donde los
- * enlaces de «Participar» van en fila para que el pie no quede alto. Sin «Volver arriba» ni «Usar el tema del
+ * enlaces de «En el sitio» van en fila para que el pie no quede alto. Sin «Volver arriba» ni «Usar el tema del
  * sistema» (pedido de Nico).
  *
  * Títulos de columna: <h2>. El pie va después del <main> y su <h1>, así que sus secciones quedan debajo del título
  * de la página sin saltar niveles (un <h3> sin <h2> antes lo haría en las pantallas que no tienen <h2>), y quien usa
- * lector de pantalla llega a ellas navegando por encabezados. «Participar» además nombra al <nav>
+ * lector de pantalla llega a ellas navegando por encabezados. «En el sitio» además nombra al <nav>
  * (aria-labelledby), para que no sea un segundo «navegación» sin nombre al lado de «Principal».
  *
  * Lee la sesión con useSesion(). Va dentro de un Router.
@@ -29,7 +29,7 @@ import styles from './Footer.module.css';
  */
 export default function Footer({ conBarraInferior = false }) {
   const { usuario } = useSesion();
-  const idParticipar = useId();
+  const idEnElSitio = useId();
 
   return (
     <footer className={`${styles.pie} ${conBarraInferior ? styles.conBarra : ''}`}>
@@ -45,9 +45,9 @@ export default function Footer({ conBarraInferior = false }) {
           </p>
         </div>
 
-        <nav aria-labelledby={idParticipar}>
-          <h2 id={idParticipar} className={styles.titulo}>
-            Participar
+        <nav aria-labelledby={idEnElSitio}>
+          <h2 id={idEnElSitio} className={styles.titulo}>
+            En el sitio
           </h2>
           <ul className={styles.lista}>
             <li>
