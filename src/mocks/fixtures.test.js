@@ -184,6 +184,7 @@ describe('handlers de base', () => {
         'GET /api/habilidades',
         'POST /api/habilidades',
         'GET /api/habilidades/:id',
+        'PATCH /api/habilidades/:id',
         'GET /api/proyectos',
         'POST /api/proyectos',
         'GET /api/proyectos/:id',

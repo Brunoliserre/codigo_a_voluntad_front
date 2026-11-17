@@ -83,7 +83,15 @@ const altaConSesionDeAdmin = http.post('/api/habilidades', () => {
   entrarComo('admin');
 });
 
-function Estado({ seccion, url, formulario, sesionMock, handlers, ...opciones }) {
+/** Lo mismo para el cambio de nombre (PATCH /api/habilidades/:id). */
+const cambioDeNombreConSesionDeAdmin = http.patch('/api/habilidades/:id', () => {
+  entrarComo('admin');
+});
+
+/** La habilidad con el cambio de nombre abierto en las variantes: la primera en orden alfabético de los fixtures. */
+const habilidadEnEdicion = () => db.habilidades.find((h) => h.id === ID.habilidad.accesibilidad);
+
+function Estado({ seccion, url, formulario, edicion, sesionMock, handlers, ...opciones }) {
   const ruta = url ?? `/admin?seccion=${seccion}`;
   return (
     <MuestraDePantalla
@@ -94,7 +102,7 @@ function Estado({ seccion, url, formulario, sesionMock, handlers, ...opciones })
       handlers={handlers}
       preparar={precargar(seccion, opciones)}
     >
-      <Admin formularioDeHabilidad={formulario} />
+      <Admin formularioDeHabilidad={formulario} edicionDeHabilidad={edicion} />
     </MuestraDePantalla>
   );
 }
@@ -106,7 +114,7 @@ export default {
   titulo: 'Administración',
   grupo: 'Pantallas',
   descripcion:
-    'Pantalla de /admin (N-404, decisión 62) en cada estado: colectivos, personas registradas para colaborar y habilidades con su alta. La sección y la página van en la URL de cada muestra; si cambiás de sección o de página, la muestra pide los datos a MSW.',
+    'Pantalla de /admin (N-404, decisión 62) en cada estado: colectivos, personas registradas para colaborar y habilidades con su alta y el cambio de nombre (decisión 91). La sección y la página van en la URL de cada muestra; si cambiás de sección o de página, la muestra pide los datos a MSW.',
   variantes: [
     // ---------- Colectivos ----------
     {
@@ -260,6 +268,44 @@ export default {
             valoresIniciales: { titulo: 'Rust', descripcion: 'Programación de sistemas.' },
             avisoInicial: avisoSinPermisoDeHabilidad(),
           }}
+        />
+      ),
+    },
+    {
+      nombre: 'Cambio de nombre abierto',
+      descripcion:
+        'Decisión 91: «Editar el nombre» abre el campo en el mismo ítem, con el nombre actual, «Guardar el nombre» y «Cancelar». Lo que abarca no se edita.',
+      render: () => (
+        <Estado
+          seccion={Seccion.HABILIDADES}
+          edicion={{ id: ID.habilidad.accesibilidad, titulo: habilidadEnEdicion().titulo }}
+        />
+      ),
+    },
+    {
+      nombre: 'Cambio de nombre a uno que ya existe',
+      descripcion:
+        'El 409 del backend: el nombre normalizado ya es el de otra habilidad. El error va junto al campo y lo escrito sigue.',
+      render: () => (
+        <Estado
+          seccion={Seccion.HABILIDADES}
+          edicion={{
+            id: ID.habilidad.accesibilidad,
+            titulo: 'testing  AUTOMATIZADO',
+            error: MENSAJES.duplicadaAlRenombrar,
+          }}
+        />
+      ),
+    },
+    {
+      nombre: 'Cambio de nombre que se puede probar',
+      descripcion:
+        'Con la sesión de administración de MSW: tocá «Editar el nombre» en una habilidad, escribí otro nombre, guardá y confirmá para ver el aviso y la lista reordenada.',
+      render: () => (
+        <Estado
+          seccion={Seccion.HABILIDADES}
+          sesionMock="admin"
+          handlers={[cambioDeNombreConSesionDeAdmin]}
         />
       ),
     },

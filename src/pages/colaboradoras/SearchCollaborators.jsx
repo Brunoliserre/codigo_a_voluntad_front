@@ -42,6 +42,16 @@ export const ESPERA_BUSQUEDA_MS = 400;
 const TITULO = 'Buscar personas';
 
 /**
+ * El chip «Mensajes»: una sola opción (como «Estado» en Explorar). Sin elegir, todas; «Limpiar» del panel o «Limpiar
+ * filtros» vuelven a todas. Los valores son el texto de ?aceptaMensajes=. «No reciben mensajes» dice lo mismo que la
+ * nota de PersonaCard («… no recibe mensajes por la plataforma»).
+ */
+const OPCIONES_DE_MENSAJES = Object.freeze([
+  { valor: 'true', rotulo: 'Pueden recibir mensajes' },
+  { valor: 'false', rotulo: 'No reciben mensajes' },
+]);
+
+/**
  * Buscar personas (N-115, ficha bruno-buscar-colaboradoras.md): catálogo con filtros, el mismo patrón que Explorar
  * (src/pages/explorar/ExploreProjects.jsx). Buscador, chip «Habilidades», contador de tramo y paginador.
  *
@@ -49,6 +59,8 @@ const TITULO = 'Buscar personas';
  *   al dejar de escribir o con Enter. Cambiar un filtro vuelve a la página 1; una página más allá de la última
  *   muestra la última (usePaginaEnRango).
  * - El chip trae a las personas con ALGUNA de las habilidades elegidas, no con todas, y su leyenda lo dice.
+ * - El chip «Mensajes» (?aceptaMensajes=true|false, decisión 90) deja ver solo a quienes pueden recibir mensajes por
+ *   la plataforma o solo a quienes no; sin elegir, todas. Cuenta para «Limpiar filtros» como los otros.
  * - Sin proyecto activo, un único Banner arriba de la búsqueda lo dice, con «Nuevo proyecto»; cada «Enviar mensaje»
  *   queda inactivo y lo enlaza con aria-describedby (decisión 45). Mientras se sabe si hay proyectos activos (o si
  *   ese pedido falla), las tarjetas no se bloquean: el backend igual valida al enviar.
@@ -220,6 +232,19 @@ export default function SearchCollaborators() {
                 }
               />
             )}
+            <FilterChip
+              etiqueta="Mensajes"
+              leyenda="Si reciben mensajes por la plataforma"
+              multiple={false}
+              opciones={OPCIONES_DE_MENSAJES}
+              valores={filtros.aceptaMensajes === null ? [] : [String(filtros.aceptaMensajes)]}
+              onAplicar={(valores) =>
+                setParametros((actuales) =>
+                  conCambios(actuales, { [P.ACEPTA_MENSAJES]: valores[0] ?? null })
+                )
+              }
+              ayuda="Sin elegir, se muestran todas las personas."
+            />
           </FilterBar>
         </div>
       </form>
@@ -279,7 +304,7 @@ export default function SearchCollaborators() {
                 <EmptyState
                   nivel={nivelDeVacio}
                   titulo="No encontramos personas con esos filtros"
-                  descripcion="Probá con menos habilidades o con otra palabra."
+                  descripcion="Probá con menos filtros o con otra palabra."
                 >
                   <Button variante="principal" onClick={limpiarYVolverALaLista}>
                     Limpiar filtros

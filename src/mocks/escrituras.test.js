@@ -669,3 +669,83 @@ describe('perfiles de colaboradoras y colectivos', () => {
     expect(alta).toMatchObject({ status: 409, cuerpo: { codigo: 'HABILIDAD_DUPLICADA' } });
   });
 });
+
+describe('cambiar el nombre de una habilidad (PATCH /habilidades/:id, PR #60 del backend)', () => {
+  const url = (id = ID.habilidad.react) => `/api/habilidades/${id}`;
+
+  test('el ADMIN cambia el título; el código y lo que abarca no cambian', async () => {
+    entrarComo('admin');
+    const cambio = await pedir('PATCH', url(), { titulo: 'React para la web' });
+
+    expect(cambio.status).toBe(200);
+    expect(cambio.cuerpo).toMatchObject({
+      id: ID.habilidad.react,
+      titulo: 'React para la web',
+      codigo: 'desarrollo_web_con_react',
+    });
+    expect((await obtener(url())).cuerpo.titulo).toBe('React para la web');
+  });
+
+  test('puede volver a poner su propio título con otras mayúsculas y espacios', async () => {
+    entrarComo('admin');
+    expect((await pedir('PATCH', url(), { titulo: 'desarrollo web  CON react' })).status).toBe(200);
+  });
+
+  test('el título de otra habilidad, normalizado, responde 409 HABILIDAD_DUPLICADA', async () => {
+    entrarComo('admin');
+    const cambio = await pedir('PATCH', url(), { titulo: 'testing   AUTOMATIZADO' });
+
+    expect(cambio).toMatchObject({ status: 409, cuerpo: { codigo: 'HABILIDAD_DUPLICADA' } });
+  });
+
+  test('el código de una ya renombrada sigue tomado, y su título nuevo también (también para el alta)', async () => {
+    entrarComo('admin');
+    await pedir('PATCH', url(ID.habilidad.node), { titulo: 'Node.js' });
+
+    expect((await pedir('PATCH', url(), { titulo: 'Desarrollo backend con Node' })).status).toBe(
+      409
+    );
+    expect((await pedir('PATCH', url(), { titulo: 'node.js' })).status).toBe(409);
+    expect(
+      (await pedir('POST', '/api/habilidades', { titulo: 'NODE.JS', descripcion: 'x' })).status
+    ).toBe(409);
+  });
+
+  test('una habilidad que no existe responde 404 y un id mal formado, 400', async () => {
+    entrarComo('admin');
+    expect((await pedir('PATCH', url(ID.inexistente), { titulo: 'Otra' })).status).toBe(404);
+    expect((await pedir('PATCH', url('no-es-un-id'), { titulo: 'Otra' })).status).toBe(400);
+  });
+
+  test.each([
+    ['el cuerpo vacío', {}],
+    ['un título vacío', { titulo: '   ' }],
+    ['un título que no es texto', { titulo: 3 }],
+    ['un campo extra', { titulo: 'Otra', codigo: 'otra' }],
+    ['la descripción', { titulo: 'Otra', descripcion: 'No se edita' }],
+    ['un título de más de 100 caracteres', { titulo: 'a'.repeat(101) }],
+  ])('con %s responde 400 DATOS_INVALIDOS', async (_descripcion, cuerpo) => {
+    entrarComo('admin');
+    const cambio = await pedir('PATCH', url(), cuerpo);
+
+    expect(cambio).toMatchObject({ status: 400, cuerpo: { codigo: 'DATOS_INVALIDOS' } });
+  });
+
+  test('100 caracteres justos se aceptan, también en el alta', async () => {
+    entrarComo('admin');
+    expect((await pedir('PATCH', url(), { titulo: 'a'.repeat(100) })).status).toBe(200);
+    expect(
+      (await pedir('POST', '/api/habilidades', { titulo: 'b'.repeat(101), descripcion: 'x' }))
+        .status
+    ).toBe(400);
+  });
+
+  test('sin sesión responde 401 y con otro rol, 403, antes de mirar el cuerpo', async () => {
+    salir();
+    expect((await pedir('PATCH', url(), {})).status).toBe(401);
+    entrarComo('colaboradora');
+    expect((await pedir('PATCH', url(), {})).status).toBe(403);
+    entrarComo('colectivo');
+    expect((await pedir('PATCH', url(), { titulo: 'Otra' })).status).toBe(403);
+  });
+});

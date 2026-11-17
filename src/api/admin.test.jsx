@@ -2,10 +2,11 @@ import { act, waitFor } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { entrarComo } from '../mocks';
+import { ID } from '../mocks/fixtures/ids.js';
 import { db } from '../mocks/estado.js';
 import { server } from '../mocks/server.js';
 import { renderHookConQuery } from '../test/conQuery.jsx';
-import { useColectivos, useCrearHabilidad } from './admin.js';
+import { useActualizarHabilidad, useColectivos, useCrearHabilidad } from './admin.js';
 import { useHabilidades } from './catalogos.js';
 import { claves } from './claves.js';
 import { ErrorDeApi } from './cliente.js';
@@ -89,6 +90,85 @@ describe('useCrearHabilidad', () => {
     await act(async () => {
       error = await result.current
         .mutateAsync({ titulo: 'Rust', descripcion: 'Rust' })
+        .catch((e) => e);
+    });
+
+    expect(error.status).toBe(403);
+  });
+});
+
+describe('useActualizarHabilidad', () => {
+  test('manda solo el título, pone la habilidad en la lista y vence las consultas que traen títulos', async () => {
+    entrarComo('admin');
+    const pedidos = [];
+    server.use(
+      http.patch('/api/habilidades/:id', async ({ request, params }) => {
+        pedidos.push({ id: params.id, cuerpo: await request.clone().json() });
+      })
+    );
+    const { result, client } = renderHookConQuery(() => ({
+      lista: useHabilidades(),
+      actualizar: useActualizarHabilidad(),
+    }));
+    await waitFor(() => expect(result.current.lista.isSuccess).toBe(true));
+    // Consultas que traen títulos de habilidades dentro (perfiles, personas, postulaciones), sin nadie mirándolas
+    const conTitulos = [
+      claves.proyectos.listado({}),
+      claves.colaboradoras.detalle(ID.colaboradora.ana),
+      claves.postulaciones.delProyecto(ID.proyecto.mapaHuertas),
+    ];
+    for (const clave of conTitulos) client.setQueryData(clave, { cualquiera: true });
+
+    let actualizada;
+    await act(async () => {
+      actualizada = await result.current.actualizar.mutateAsync({
+        id: ID.habilidad.react,
+        titulo: 'React para la web',
+      });
+    });
+
+    expect(pedidos).toEqual([{ id: ID.habilidad.react, cuerpo: { titulo: 'React para la web' } }]);
+    expect(actualizada).toMatchObject({
+      id: ID.habilidad.react,
+      titulo: 'React para la web',
+      codigo: 'desarrollo_web_con_react',
+    });
+    expect(result.current.lista.data.find((h) => h.id === ID.habilidad.react).titulo).toBe(
+      'React para la web'
+    );
+    for (const clave of conTitulos) expect(client.getQueryState(clave).isInvalidated).toBe(true);
+  });
+
+  test('el título de otra habilidad rechaza con el 409 HABILIDAD_DUPLICADA y no toca la lista', async () => {
+    entrarComo('admin');
+    const { result } = renderHookConQuery(() => ({
+      lista: useHabilidades(),
+      actualizar: useActualizarHabilidad(),
+    }));
+    await waitFor(() => expect(result.current.lista.isSuccess).toBe(true));
+
+    let error;
+    await act(async () => {
+      error = await result.current.actualizar
+        .mutateAsync({ id: ID.habilidad.react, titulo: 'TESTING automatizado' })
+        .catch((e) => e);
+    });
+
+    expect(error).toBeInstanceOf(ErrorDeApi);
+    expect(error).toMatchObject({ status: 409, codigo: 'HABILIDAD_DUPLICADA' });
+    expect(result.current.lista.data.find((h) => h.id === ID.habilidad.react).titulo).toBe(
+      'Desarrollo web con React'
+    );
+  });
+
+  test('sin rol de administración rechaza con 403', async () => {
+    entrarComo('colectivo');
+    const { result } = renderHookConQuery(() => useActualizarHabilidad());
+
+    let error;
+    await act(async () => {
+      error = await result.current
+        .mutateAsync({ id: ID.habilidad.react, titulo: 'Otra' })
         .catch((e) => e);
     });
 

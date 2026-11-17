@@ -45,14 +45,15 @@ function claveDeLaLista(ruta) {
 const claveDeProyectosActivos = () =>
   claves.proyectos.deColectivo(COLECTIVO_ID, consultaDeProyectos(FILTROS_PROYECTOS_ACTIVOS));
 
-/** Las personas de los fixtures con alguna de las habilidades de la URL, como el handler de MSW. */
+/** Las personas de los fixtures con alguna de las habilidades de la URL y su ?aceptaMensajes, como el handler de MSW. */
 function personasDe(ruta) {
-  const { habilidades: pedidas } = filtrosDe(ruta);
+  const { habilidades: pedidas, aceptaMensajes } = filtrosDe(ruta);
   return db.colaboradoras
     .map(colaboradoraDTO)
     .filter(
       (persona) =>
-        pedidas.length === 0 || persona.habilidades.some((h) => pedidas.includes(h.codigo))
+        (pedidas.length === 0 || persona.habilidades.some((h) => pedidas.includes(h.codigo))) &&
+        (aceptaMensajes === null || persona.aceptaMensajesInternos === aceptaMensajes)
     );
 }
 
@@ -109,7 +110,7 @@ export default {
   titulo: 'Buscar personas',
   grupo: 'Pantallas',
   descripcion:
-    'Pantalla de /colaboradoras (N-115) en cada estado. La búsqueda, las habilidades y la página van en la URL de cada muestra; si cambiás un filtro, la muestra pide los datos a MSW.',
+    'Pantalla de /colaboradoras (N-115) en cada estado. La búsqueda, las habilidades, el filtro de mensajes y la página van en la URL de cada muestra; si cambiás un filtro, la muestra pide los datos a MSW.',
   variantes: [
     {
       nombre: 'Con datos',
@@ -121,6 +122,12 @@ export default {
       descripcion:
         '?habilidad=desarrollo_web_con_react: el chip lee la URL y aparece «Limpiar filtros».',
       render: () => <Estado url="/colaboradoras?habilidad=desarrollo_web_con_react" />,
+    },
+    {
+      nombre: 'Solo las que no reciben mensajes',
+      descripcion:
+        '?aceptaMensajes=false (decisión 90): el chip «Mensajes» dice «No reciben mensajes», cada tarjeta lleva su nota y «Enviar mensaje» inactivo, y aparece «Limpiar filtros». Con ?aceptaMensajes=true, solo las que pueden recibirlos.',
+      render: () => <Estado url="/colaboradoras?aceptaMensajes=false" />,
     },
     {
       nombre: 'Varias páginas',

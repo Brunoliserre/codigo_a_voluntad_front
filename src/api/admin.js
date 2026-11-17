@@ -12,6 +12,7 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *                                                colectivo es `{ id, nombre, descripcion, tipoColectivo, ubicacion,
  *                                                alcanceNacional }`. Público
  *   useCrearHabilidad()      POST /habilidades   `mutate({ titulo, descripcion })`; solo con rol ADMIN
+ *   useActualizarHabilidad() PATCH /habilidades/:id  `mutate({ id, titulo })`: solo el nombre; solo con rol ADMIN
  *
  * Filtros de useColectivos (todos opcionales; los vacíos no se mandan), los de `buscarColectivosQuerySchema` del
  * backend (src/schemas/colectivo.schema.js):
@@ -49,7 +50,8 @@ export function useColectivos(filtros = {}, opciones = {}) {
  * (queryClient.js).
  *
  * Responde 400 DATOS_INVALIDOS si falta un texto, 403 si la sesión no es de administración y 409 HABILIDAD_DUPLICADA
- * si ya hay una con el mismo código (el mismo título sin contar mayúsculas ni la cantidad de espacios).
+ * si el título, en minúsculas y con los espacios como guion bajo, ya es el código o el título de otra habilidad
+ * (`validarTituloLibre` en src/services/habilidad.service.js del backend). El título va hasta 100 caracteres.
  */
 export function useCrearHabilidad() {
   const queryClient = useQueryClient();
@@ -57,5 +59,44 @@ export function useCrearHabilidad() {
     mutationFn: async ({ titulo, descripcion }) =>
       (await api.post('/habilidades', { titulo, descripcion })).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: claves.catalogos.habilidades() }),
+  });
+}
+
+/**
+ * Cambia el nombre (el título) de una habilidad: `mutate({ id, titulo })` manda solo `{ titulo }` (el schema del
+ * backend, `actualizarHabilidadSchema`, es estricto y no acepta otros campos) y devuelve la habilidad
+ * `{ id, titulo, codigo, descripcion }` (200). El código y lo que abarca no cambian: el código es el de los filtros
+ * (`?habilidades=`) y de las URLs.
+ *
+ * Responde 400 DATOS_INVALIDOS si el título falta, queda vacío o pasa de 100 caracteres (o si el id no es un UUID),
+ * 401 sin sesión, 403 si la sesión no es de administración, 404 NO_ENCONTRADO si la habilidad no existe y 409
+ * HABILIDAD_DUPLICADA si el título normalizado ya es el código o el título de OTRA habilidad (el suyo propio, con
+ * otras mayúsculas o espacios, sí se acepta).
+ *
+ * El título viaja dentro de muchas respuestas: el catálogo de habilidades (chips, formularios, este listado) y los
+ * DTO de proyectos (los perfiles), de personas (perfil, Buscar personas) y de postulaciones (`colaboracionDTO`). Al
+ * guardarse pone la habilidad devuelta en la lista de la caché (el listado de /admin se reordena sin esperar la red)
+ * y marca vencidas todas esas consultas; espera solo a que vuelva la lista de habilidades. No se reintenta nunca
+ * (queryClient.js).
+ */
+export function useActualizarHabilidad() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, titulo }) => (await api.patch(`/habilidades/${id}`, { titulo })).data,
+    onSuccess: (actualizada) => {
+      queryClient.setQueryData(claves.catalogos.habilidades(), (lista) =>
+        Array.isArray(lista)
+          ? lista.map((habilidad) => (habilidad.id === actualizada.id ? actualizada : habilidad))
+          : lista
+      );
+      for (const queryKey of [
+        claves.proyectos.todo(),
+        claves.colaboradoras.todo(),
+        claves.postulaciones.todo(),
+      ]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
+      return queryClient.invalidateQueries({ queryKey: claves.catalogos.habilidades() });
+    },
   });
 }

@@ -3,8 +3,13 @@ import { errorDeMuestra } from '../../catalogo/estadosDeConsulta.js';
 import { FRASES } from '../../lib/errores.js';
 import {
   AccionDeAviso,
+  AccionDeAvisoDeNombre,
   MENSAJES,
   aHabilidadNueva,
+  aNombreNuevo,
+  clasificarErrorDeNombre,
+  esMismoNombre,
+  esquemaDeNombre,
   avisoDeSesionVencidaDeHabilidad,
   mismaHabilidad,
   clasificarErrorDeHabilidad,
@@ -24,6 +29,19 @@ describe('esquemaDeHabilidad', () => {
     expect(esquemaDeHabilidad.safeParse({ titulo: 'Rust', descripcion: 'Sistemas' }).success).toBe(
       true
     );
+  });
+
+  test('como el backend, el nombre va hasta 100 caracteres; la descripción no tiene tope', () => {
+    const largo = esquemaDeHabilidad.safeParse({
+      titulo: 'a'.repeat(101),
+      descripcion: 'x'.repeat(500),
+    });
+    expect(largo.success).toBe(false);
+    expect(largo.error.issues.map((issue) => issue.message)).toEqual([MENSAJES.tituloLargo]);
+    // Se cuenta recortado, como en el backend
+    expect(
+      esquemaDeHabilidad.safeParse({ titulo: ` ${'a'.repeat(100)} `, descripcion: 'x' }).success
+    ).toBe(true);
   });
 
   test('el cuerpo del alta lleva solo los dos textos, recortados', () => {
@@ -96,6 +114,76 @@ describe('clasificarErrorDeHabilidad', () => {
         detalle: ['La habilidad no se agregó.'],
         accion: AccionDeAviso.INICIO,
       },
+    });
+  });
+});
+
+describe('cambio de nombre', () => {
+  test('el campo tiene las mismas reglas que el del alta', () => {
+    const mensajeDe = (titulo) => esquemaDeNombre.safeParse({ titulo }).error?.issues[0].message;
+    expect(mensajeDe('   ')).toBe(MENSAJES.titulo);
+    expect(mensajeDe('a'.repeat(101))).toBe(MENSAJES.tituloLargo);
+    expect(mensajeDe('Accesibilidad digital')).toBeUndefined();
+  });
+
+  test('el cuerpo lleva solo el título recortado', () => {
+    expect(aNombreNuevo({ titulo: '  React  ', descripcion: 'No va' })).toEqual({
+      titulo: 'React',
+    });
+  });
+
+  test('el mismo texto no es un cambio; otras mayúsculas o espacios sí', () => {
+    expect(esMismoNombre('Accesibilidad web', 'Accesibilidad web')).toBe(true);
+    expect(esMismoNombre('accesibilidad web', 'Accesibilidad web')).toBe(false);
+    expect(esMismoNombre('Accesibilidad  web', 'Accesibilidad web')).toBe(false);
+  });
+
+  test('el 409 va en el nombre con su frase, que dice que es otra habilidad', () => {
+    expect(clasificarErrorDeNombre(errorDeMuestra.conCodigo('HABILIDAD_DUPLICADA'))).toEqual({
+      tipo: 'campos',
+      campos: [{ campo: 'titulo', mensaje: MENSAJES.duplicadaAlRenombrar }],
+    });
+  });
+
+  test('un 400 del título dice cuál regla falló; uno sin campos del formulario va en un aviso', () => {
+    const largo = errorDeMuestra.conCodigo('DATOS_INVALIDOS');
+    largo.cuerpo = {
+      errores: [{ campo: 'titulo', mensaje: 'Debe tener como máximo 100 caracteres' }],
+    };
+    expect(clasificarErrorDeNombre(largo).campos).toEqual([
+      { campo: 'titulo', mensaje: MENSAJES.tituloLargo },
+    ]);
+
+    const delId = errorDeMuestra.conCodigo('DATOS_INVALIDOS');
+    delId.cuerpo = { errores: [{ campo: 'id', mensaje: 'Debe ser un id válido' }] };
+    expect(clasificarErrorDeNombre(delId)).toMatchObject({
+      tipo: 'aviso',
+      aviso: { accion: AccionDeAvisoDeNombre.REINTENTAR },
+    });
+  });
+
+  test('cada error dice cómo seguir', () => {
+    const avisoDe = (error) => clasificarErrorDeNombre(error).aviso;
+    expect(avisoDe(errorDeMuestra.corteAlEnviar())).toMatchObject({
+      titulo: FRASES.CORTE_AL_ENVIAR,
+      accion: AccionDeAvisoDeNombre.REINTENTAR,
+    });
+    expect(avisoDe(errorDeMuestra.delServidor())).toMatchObject({
+      titulo: 'No pudimos cambiar el nombre',
+      accion: AccionDeAvisoDeNombre.REINTENTAR,
+    });
+    expect(avisoDe(errorDeMuestra.sinSesion())).toMatchObject({
+      titulo: FRASES.SESION_VENCIDA,
+      accion: AccionDeAvisoDeNombre.INGRESAR,
+    });
+    expect(avisoDe(errorDeMuestra.sinPermiso())).toEqual({
+      titulo: FRASES.SIN_PERMISO,
+      detalle: ['El nombre no se cambió.'],
+      accion: AccionDeAvisoDeNombre.INICIO,
+    });
+    expect(avisoDe(errorDeMuestra.noEncontrado())).toMatchObject({
+      titulo: 'Esa habilidad ya no está',
+      accion: AccionDeAvisoDeNombre.ACTUALIZAR,
     });
   });
 });

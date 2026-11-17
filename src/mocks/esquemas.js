@@ -135,10 +135,11 @@ export const consultaProyectos = z.strictObject({
   ...ordenDeProyectos,
 });
 
-/** GET /colaboradoras. */
+/** GET /colaboradoras. `aceptaMensajes` filtra por `aceptaMensajesInternos` (buscarColaboradorasQuerySchema). */
 export const consultaColaboradoras = z.strictObject({
   q: busqueda().optional(),
   habilidades: codigosEnQuery().optional(),
+  aceptaMensajes: verdaderoOFalso().optional(),
   ...paginacion,
   ...orden,
 });
@@ -260,7 +261,11 @@ export const actualizarColectivo = z
   })
   .refine(algunCampo, MENSAJE_ALGUN_CAMPO);
 
-export const crearHabilidad = z.strictObject({ titulo: texto(), descripcion: texto() });
+// Como `tituloDeHabilidad` del backend (src/schemas/habilidad.schema.js): obligatorio y hasta 100 caracteres
+const tituloDeHabilidad = () => texto().max(100, 'Debe tener como máximo 100 caracteres');
+export const crearHabilidad = z.strictObject({ titulo: tituloDeHabilidad(), descripcion: texto() });
+// PATCH /habilidades/:id (`actualizarHabilidadSchema`): solo el título; el código queda el de alta
+export const actualizarHabilidad = z.strictObject({ titulo: tituloDeHabilidad() });
 
 // --- Proyectos, perfiles y logros ---
 

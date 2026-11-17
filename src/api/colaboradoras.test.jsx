@@ -39,6 +39,31 @@ describe('useColaboradoras', () => {
     expect(query.get('limite')).toBe('10');
   });
 
+  test.each([
+    [true, 'true'],
+    [false, 'false'],
+  ])(
+    'manda aceptaMensajes %s como %s, el texto que acepta el backend',
+    async (valor, enLaQuery) => {
+      const pedidos = espiar('/api/colaboradoras');
+      const { result } = renderHookConQuery(() => useColaboradoras({ aceptaMensajes: valor }));
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+      expect(pedidos[0].searchParams.get('aceptaMensajes')).toBe(enLaQuery);
+      expect(result.current.data.resultados.every((c) => c.aceptaMensajesInternos === valor)).toBe(
+        true
+      );
+    }
+  );
+
+  test('sin aceptaMensajes (null) no lo manda: no se filtra', async () => {
+    const pedidos = espiar('/api/colaboradoras');
+    const { result } = renderHookConQuery(() => useColaboradoras({ aceptaMensajes: null }));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(pedidos[0].searchParams.has('aceptaMensajes')).toBe(false);
+  });
+
   test('no manda los filtros vacíos: el backend responde 400 a un texto o una lista vacíos', async () => {
     const pedidos = espiar('/api/colaboradoras');
     const { result } = renderHookConQuery(() => useColaboradoras({ q: '   ', habilidades: [] }));

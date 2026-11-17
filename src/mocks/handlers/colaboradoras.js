@@ -115,6 +115,13 @@ export const handlersDeColaboradoras = [
     const buscado = consulta.q ? normalizar(consulta.q) : null;
     const coinciden = db.colaboradoras.filter((colaboradora) => {
       if (buscado && !coincideTexto(colaboradora, buscado)) return false;
+      // true: las que aceptan mensajes internos; false: las que no (filtroDe de colaboradora.repository.js)
+      if (
+        consulta.aceptaMensajes !== undefined &&
+        colaboradora.aceptaMensajesInternos !== consulta.aceptaMensajes
+      ) {
+        return false;
+      }
       if (!consulta.habilidades) return true;
       // Las que tienen al menos una de las habilidades pedidas; un código inexistente no coincide con nada
       return colaboradora.habilidadIds.some((id) =>
