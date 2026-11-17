@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -177,7 +177,10 @@ describe('Stepper', () => {
 
     resolver(true);
 
-    expect(await screen.findByRole('heading', { name: 'Paso 2 de 3: Tu perfil' })).toHaveFocus();
+    // El foco se mueve en un efecto, después de dibujar el paso nuevo: en una máquina lenta (el CI) el título puede
+    // aparecer antes de recibir el foco, así que se espera también el foco
+    const titulo = await screen.findByRole('heading', { name: 'Paso 2 de 3: Tu perfil' });
+    await waitFor(() => expect(titulo).toHaveFocus());
   });
 
   test('si onSiguiente falla, no avanza y avisa que no se pudo pasar', async () => {
