@@ -252,7 +252,7 @@
   }
 
   /* Nunca más alto que lo que queda de pantalla debajo de lo que flota: así se ve entero mientras flota. El mínimo
-     (13,5 rem) entra siempre que la cabecera y los filtros flotan (desde 30em de alto). Leaflet recalcula su tamaño
+     (13,5 rem) entra siempre que la cabecera y los filtros flotan (desde 40em de alto). Leaflet recalcula su tamaño
      cuando cambia (MapaLeaflet.jsx). */
   .lienzo {
     height: clamp(

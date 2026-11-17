@@ -154,7 +154,7 @@ Usar un patrón conocido aplica la heurística 2 de Nielsen (relación entre el 
 - **Diálogo de confirmación antes de lo irreversible.** Si el envío falla, el error se muestra adentro del diálogo y el diálogo sigue abierto.
 - **Errores con una frase clara.** Un único cliente HTTP (`src/api/cliente.js`) convierte cada error en una frase de `src/lib/errores.js`. Por ejemplo, si se corta la red mientras se envía, no se afirma ni que se guardó ni que no: «no sabemos si se guardó» (`src/lib/errores.js:77`).
 - **El estado siempre en palabras.** Las píldoras de estado son de contorno, para no confundirse con botones. Avance y cupo muestran el valor en texto. Un mensaje sin leer dice «Sin leer», además del punto y la negrita.
-- **Cada pantalla se puede ver en cada estado** (con datos, vacío, cargando, error de red, sin permiso, no existe) en el catálogo de desarrollo, con 22 entradas del grupo «Pantallas».
+- **Cada pantalla se puede ver en cada estado** (con datos, vacío, cargando, error de red, sin permiso, no existe) en el catálogo de desarrollo, con 23 entradas del grupo «Pantallas».
 
 ### Por qué
 
@@ -176,12 +176,12 @@ Es la heurística 1 de Nielsen, visibilidad del estado del sistema: la persona s
 
 ### Qué se hizo
 
-- **Tres quiebres, en em**, definidos como tokens: 30em, 48em y 64em (`src/styles/tokens.css:278-280`). Al estar en em, siguen al tamaño de texto que elige la persona.
+- **Tres quiebres, en em**, definidos como tokens: 30em, 48em y 64em (`src/styles/tokens.css:307-309`). Al estar en em, siguen al tamaño de texto que elige la persona.
 - **En el celular, barra inferior fija con los destinos** al alcance del pulgar; en escritorio, los mismos destinos en la cabecera.
 - **Filtros que se adaptan:** en el celular, las opciones de cada chip van en una hoja inferior con «Listo»; en escritorio, en un desplegable. La ayuda de los filtros solo se muestra en escritorio, porque en el celular empujaba los resultados.
 - **Página de proyecto:** en escritorio todo a la vista; en el celular, una sección por vez.
 - **Pestañas de la gestión en una fila con scroll horizontal**, nunca apiladas.
-- **Con el texto muy grande** (por debajo de 20em de ancho, a lo que solo se llega con el texto agrandado o con zoom), la barra inferior deja de estar fija y pasa al final de la página (`src/layout/MobileNav.module.css:24-26`, token `--medida-quiebre-texto-grande` en `src/styles/tokens.css:281`). El pie y los avisos tampoco reservan lugar para esa barra en ese caso. El costo: con el texto muy grande, la navegación no siempre queda a la vista.
+- **Con el texto muy grande** (por debajo de 20em de ancho, a lo que solo se llega con el texto agrandado o con zoom), la barra inferior deja de estar fija y pasa al final de la página (`src/layout/MobileNav.module.css:24-26`, token `--medida-quiebre-texto-grande` en `src/styles/tokens.css:310`). El pie y los avisos tampoco reservan lugar para esa barra en ese caso. El costo: con el texto muy grande, la navegación no siempre queda a la vista.
 - **Los chips de filtro se parten en líneas desde 30em** en vez de deslizarse de costado (`src/components/FilterChip/FilterBar.module.css:39`). Al enfocar un chip con el teclado, la fila lo trae entero a la vista (`src/components/FilterChip/FilterBar.jsx:69`); la fila se mueve sola solo con el foco de teclado, no con el clic.
 
 ### Por qué
