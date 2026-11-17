@@ -1,10 +1,16 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
+import { useMarcarLeido } from '../api/mensajes.js';
+import ProveedorDeConsultas from '../api/ProveedorDeConsultas.jsx';
+import { crearQueryClientDePrueba } from '../api/queryClient.js';
 import useToast from '../components/Toast/useToast.js';
 import { Rol } from '../lib/enums.js';
+import { entrarComo, escenarios, ID } from '../mocks';
 import { usuarios } from '../mocks/fixtures/usuarios.js';
+import { server } from '../mocks/server.js';
 import SesionProvider from '../sesion/SesionProvider.jsx';
 import Layout from './Layout.jsx';
 import entrada from './Layout.catalogo.jsx';
@@ -24,23 +30,47 @@ function Avisar() {
   );
 }
 
-function montar({ usuario = null, sinLeer, ruta = '/' } = {}) {
+const RUTA_NO_LEIDOS = '/api/colaboradoras/:id/mensajes/no-leidos';
+
+// Con sesión, también la de MSW: sin `sinLeer`, el Layout pide el contador (X-11) y un 401 cerraría la sesión
+function montar({ usuario = null, sinLeer, ruta = '/', pagina = <Avisar /> } = {}) {
+  if (usuario) entrarComo(usuario.id);
   const router = createMemoryRouter(
     [
       {
         element: <Layout sinLeer={sinLeer} />,
-        children: [{ path: '*', element: <Avisar /> }],
+        children: [{ path: '*', element: pagina }],
       },
     ],
     { initialEntries: [ruta] }
   );
   render(
-    <SesionProvider usuario={usuario}>
-      <RouterProvider router={router} />
-    </SesionProvider>
+    <ProveedorDeConsultas client={crearQueryClientDePrueba()}>
+      <SesionProvider usuario={usuario}>
+        <RouterProvider router={router} />
+      </SesionProvider>
+    </ProveedorDeConsultas>
   );
   return router;
 }
+
+// Cuenta los pedidos al contador de no leídos
+function espiarContador() {
+  const pedidos = [];
+  server.use(
+    http.get(RUTA_NO_LEIDOS, ({ request }) => {
+      pedidos.push(new URL(request.url));
+    })
+  );
+  return pedidos;
+}
+
+const barraInferior = () => {
+  const cabecera = screen.getByRole('banner');
+  return screen
+    .getAllByRole('navigation', { name: 'Principal' })
+    .find((nav) => !cabecera.contains(nav));
+};
 
 beforeAll(() => {
   window.scrollTo = vi.fn();
@@ -166,15 +196,37 @@ describe('Layout', () => {
     expect(boton).toHaveFocus();
   });
 
-  test('las muestras del catálogo dibujan sin romperse', () => {
+  test('las muestras del catálogo dibujan sin romperse', async () => {
     for (const variante of entrada.variantes) {
       const Render = variante.render;
       const router = createMemoryRouter([{ path: '*', element: <Render /> }]);
-      const { unmount } = render(<RouterProvider router={router} />);
+      // Como en Catalog.jsx: el catálogo entero va dentro de un ProveedorDeConsultas
+      const { unmount } = render(
+        <ProveedorDeConsultas client={crearQueryClientDePrueba()}>
+          <RouterProvider router={router} />
+        </ProveedorDeConsultas>
+      );
       // En la cabecera: el pie también lleva la marca con el mismo enlace
       expect(
-        within(screen.getByRole('banner')).getByRole('link', { name: 'Código a Voluntad, inicio' })
+        await within(await screen.findByRole('banner')).findByRole('link', {
+          name: 'Código a Voluntad, inicio',
+        })
       ).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  test('las muestras «Contador…» del catálogo piden el número a la API', async () => {
+    const casos = [
+      ['Contador desde la API', 'Mensajes, 3 sin leer'],
+      ['Contador sin mensajes sin leer', 'Mensajes'],
+      ['Contador con error', 'Mensajes'],
+    ];
+    for (const [nombre, enlace] of casos) {
+      const { render: Render } = entrada.variantes.find((v) => v.nombre === nombre);
+      const { unmount } = render(<Render />);
+      const cabecera = await screen.findByRole('banner');
+      expect(await within(cabecera).findByRole('link', { name: enlace })).toBeInTheDocument();
       unmount();
     }
   });
@@ -200,9 +252,11 @@ describe('Layout', () => {
         { initialEntries: ['/'] }
       );
       const { unmount } = render(
-        <SesionProvider usuario={null}>
-          <RouterProvider router={router} />
-        </SesionProvider>
+        <ProveedorDeConsultas client={crearQueryClientDePrueba()}>
+          <SesionProvider usuario={null}>
+            <RouterProvider router={router} />
+          </SesionProvider>
+        </ProveedorDeConsultas>
       );
       expect(observados[0]?.tagName).toBe('HEADER');
       expect(document.documentElement.style.getPropertyValue('--cabecera-alto')).toBe('112px');
@@ -212,5 +266,118 @@ describe('Layout', () => {
       alto.mockRestore();
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('contador de no leídos (X-11)', () => {
+  // Ana tiene 2 sin leer en los fixtures
+  test('con sesión de colaboradora lo pide a la API y se lee «Mensajes, 2 sin leer» en la cabecera y en la barra', async () => {
+    const pedidos = espiarContador();
+    montar({ usuario: colaboradora });
+
+    const cabecera = screen.getByRole('banner');
+    expect(
+      await within(cabecera).findByRole('link', { name: 'Mensajes, 2 sin leer' })
+    ).toHaveAttribute('href', '/mensajes');
+    expect(
+      within(barraInferior()).getByRole('link', { name: 'Mensajes, 2 sin leer' })
+    ).toBeVisible();
+    // El número se ve, pero lo que se lee es el texto: la insignia es aria-hidden
+    const insignias = screen.getAllByText('2');
+    expect(insignias.every((nodo) => nodo.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(pedidos[0].pathname).toBe(
+      `/api/colaboradoras/${ID.colaboradora.ana}/mensajes/no-leidos`
+    );
+  });
+
+  test('con 0 sin leer no hay insignia ni texto de más', async () => {
+    // El espía va después: server.use antepone, así que mira primero y deja pasar al de { total: 0 }
+    server.use(http.get(RUTA_NO_LEIDOS, () => Response.json({ total: 0 })));
+    const pedidos = espiarContador();
+    montar({ usuario: colaboradora });
+
+    await waitFor(() => expect(pedidos.length).toBeGreaterThan(0));
+    const enlace = within(screen.getByRole('banner')).getByRole('link', { name: /^Mensajes/ });
+    await waitFor(() => expect(enlace).toHaveAccessibleName('Mensajes'));
+  });
+
+  test('si el contador falla, Mensajes sigue ahí sin insignia y la sesión no se toca', async () => {
+    server.use(escenarios.errorDelServidor(RUTA_NO_LEIDOS));
+    const pedidos = espiarContador();
+    montar({ usuario: colaboradora });
+
+    await waitFor(() => expect(pedidos.length).toBeGreaterThan(0));
+    const cabecera = screen.getByRole('banner');
+    expect(within(cabecera).getByRole('link', { name: 'Mensajes' })).toBeInTheDocument();
+    expect(within(cabecera).getByRole('button', { name: 'Cuenta de anadev' })).toBeInTheDocument();
+  });
+
+  test('un colectivo no tiene contador: no se pide', async () => {
+    const pedidos = espiarContador();
+    montar({ usuario: colectivo });
+
+    expect(await screen.findByRole('heading', { name: 'Página de prueba' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Mensajes/ })).not.toBeInTheDocument();
+    expect(pedidos).toHaveLength(0);
+  });
+
+  test('sin sesión no se pide', async () => {
+    const pedidos = espiarContador();
+    montar();
+
+    expect(await screen.findByRole('heading', { name: 'Página de prueba' })).toBeInTheDocument();
+    expect(pedidos).toHaveLength(0);
+  });
+
+  test('con `sinLeer` usa ese número y no pide nada (catálogo)', async () => {
+    const pedidos = espiarContador();
+    montar({ usuario: colaboradora, sinLeer: 7 });
+
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Mensajes, 7 sin leer' })
+    ).toBeInTheDocument();
+    expect(pedidos).toHaveLength(0);
+  });
+
+  test('al marcar un mensaje leído o no leído el contador se actualiza solo', async () => {
+    const user = userEvent.setup();
+    function Marcar() {
+      const marcar = useMarcarLeido();
+      return (
+        <>
+          <h1>Bandeja de prueba</h1>
+          <button
+            type="button"
+            onClick={() => marcar.mutate({ mensajeId: ID.mensaje.anaDeComedorSinLeer })}
+          >
+            Leer
+          </button>
+          <button
+            type="button"
+            onClick={() => marcar.mutate({ mensajeId: ID.mensaje.anaDeComedorLeido, leido: false })}
+          >
+            Dejar sin leer
+          </button>
+        </>
+      );
+    }
+    montar({ usuario: colaboradora, pagina: <Marcar /> });
+    const cabecera = screen.getByRole('banner');
+    expect(
+      await within(cabecera).findByRole('link', { name: 'Mensajes, 2 sin leer' })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Leer' }));
+    expect(
+      await within(cabecera).findByRole('link', { name: 'Mensajes, 1 sin leer' })
+    ).toBeInTheDocument();
+
+    await act(() => user.click(screen.getByRole('button', { name: 'Dejar sin leer' })));
+    expect(
+      await within(cabecera).findByRole('link', { name: 'Mensajes, 2 sin leer' })
+    ).toBeInTheDocument();
+    expect(
+      within(barraInferior()).getByRole('link', { name: 'Mensajes, 2 sin leer' })
+    ).toBeInTheDocument();
   });
 });

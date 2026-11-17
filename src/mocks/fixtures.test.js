@@ -179,6 +179,7 @@ describe('handlers de base', () => {
         'PATCH /api/colaboradoras/:id/postulaciones/:postulacionId',
         'GET /api/colaboradoras/:id/mensajes',
         'POST /api/colaboradoras/:id/mensajes',
+        'GET /api/colaboradoras/:id/mensajes/no-leidos',
         'PATCH /api/colaboradoras/:id/mensajes/:mensajeId',
         'GET /api/habilidades',
         'POST /api/habilidades',

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { ID } from './fixtures/index.js';
 import { obtener, pedir } from './pedir.js';
-import { entrarComo } from './sesion.js';
+import { entrarComo, salir } from './sesion.js';
 
 const proyecto = (id, resto = '') => `/api/proyectos/${id}${resto}`;
 
@@ -527,6 +527,59 @@ describe('mensajes', () => {
     expect(leido.cuerpo.leido).toBe(true);
     expect(sinLeer.cuerpo.resultados).toHaveLength(1);
     expect(noLeido.cuerpo.leido).toBe(false);
+  });
+
+  test('marcar como no leído es idempotente y un body que no es { leido: booleano } responde 400 (N-207)', async () => {
+    entrarComo('colaboradora');
+    const url = `${bandeja}/${ID.mensaje.anaDeComedorSinLeer}`;
+
+    const repetido = await pedir('PATCH', url, { leido: false });
+    const comoTexto = await pedir('PATCH', url, { leido: 'false' });
+    const deMas = await pedir('PATCH', url, { leido: false, contenido: 'otro' });
+    const ajeno = await pedir(
+      'PATCH',
+      `/api/colaboradoras/${ID.colaboradora.ana}/mensajes/${ID.inexistente}`,
+      { leido: false }
+    );
+
+    expect(repetido.status).toBe(200);
+    expect(repetido.cuerpo.leido).toBe(false);
+    expect(comoTexto.status).toBe(400);
+    expect(deMas.status).toBe(400);
+    expect(ajeno.status).toBe(404);
+  });
+
+  test('el contador de no leídos (X-11): { total }, igual al total de ?leido=false, y baja al marcar leído', async () => {
+    entrarComo('colaboradora');
+    const contador = `${bandeja}/no-leidos`;
+
+    const antes = await obtener(contador);
+    const filtrado = await obtener(`${bandeja}?leido=false&limite=1`);
+    await pedir('PATCH', `${bandeja}/${ID.mensaje.anaDeComedorSinLeer}`, { leido: true });
+    const despues = await obtener(contador);
+
+    expect(antes.status).toBe(200);
+    expect(antes.cuerpo).toEqual({ total: filtrado.cuerpo.total });
+    expect(antes.cuerpo.total).toBe(2);
+    expect(despues.cuerpo).toEqual({ total: 1 });
+  });
+
+  test('el contador no admite query (400) y es solo de la colaboradora misma (401, 403)', async () => {
+    const contador = `${bandeja}/no-leidos`;
+    entrarComo('colaboradora');
+    const conQuery = await obtener(`${contador}?leido=true`);
+    entrarComo('colectivo');
+    const deColectivo = await obtener(contador);
+    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.camila });
+    const ajeno = await obtener(contador);
+    salir();
+    const sinSesion = await obtener(contador);
+
+    expect(conQuery.status).toBe(400);
+    expect(conQuery.cuerpo.codigo).toBe('DATOS_INVALIDOS');
+    expect(deColectivo.status).toBe(403);
+    expect(ajeno.status).toBe(403);
+    expect(sinSesion.status).toBe(401);
   });
 
   test('un colectivo envía un mensaje: 201, con su colectivo y el remitente; sin aceptar mensajería, 422', async () => {

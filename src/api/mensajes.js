@@ -14,15 +14,18 @@ import {
  *
  *   useMensajes({ leido, pagina, limite, orden })  GET   /colaboradoras/:id/mensajes  el sobre paginado
  *                                                         (`leido` true|false filtra; el `total` ya sale filtrado)
- *   useMensajesNoLeidos()                          GET   …/mensajes?leido=false&limite=1  `data` es el total
- *                                                         (el contador del encabezado y de la bandeja)
+ *   useMensajesNoLeidos()                          GET   /colaboradoras/:id/mensajes/no-leidos  `data` es el total
+ *                                                         (X-11; el contador de la navegación y de la bandeja)
  *   useMarcarLeido()   mutate({ mensajeId, leido = true })
  *                                                  PATCH /colaboradoras/:id/mensajes/:mensajeId  { leido }
  *
- * OJO con `leido: false`: el hook lo acepta porque N-207 (D29, «Marcar como no leído») lo va a sumar, pero el
- * backend de hoy (origin/main 39b0251, `marcarLeidoSchema`) solo acepta `true` y responde 400 DATOS_INVALIDOS con
- * false. Los mocks ya lo aceptan. Hasta que N-207 llegue, ninguna pantalla ofrece «Marcar como no leído» contra la
- * API real.
+ * Contrato del backend (dev, ramas feat/contador-no-leidos 340741c y feat/mensaje-no-leido 6becac4):
+ * - GET …/mensajes/no-leidos responde 200 `{ total }` (entero ≥ 0, el mismo número que el `total` de
+ *   …/mensajes?leido=false). Solo la colaboradora misma: 401 sin sesión, 403 otra persona o un colectivo; 400 si
+ *   se manda cualquier parámetro de query; 404 si la colaboradora de la sesión ya no existe.
+ * - PATCH …/mensajes/:mensajeId con `{ leido: true }` o `{ leido: false }` (N-207, «Marcar como no leído»):
+ *   200 con el mensaje; repetir el mismo valor también es 200. 400 si falta `leido`, no es booleano o hay otros
+ *   campos, o el mensajeId está mal formado; 401, 403 como arriba; 404 si no existe o es de otra bandeja.
  *
  * Después de marcar (con éxito o con error) se invalidan la lista y el contador de no leídos de la persona: la
  * mutación termina cuando ya se volvieron a pedir, así el contador baja junto con la lista (U6).
@@ -55,18 +58,23 @@ export function useMensajes(filtros = {}, opciones = {}) {
   });
 }
 
-export function useMensajesNoLeidos(opciones = {}) {
+/**
+ * Cuántos mensajes sin leer tiene la persona con sesión (X-11). Solo pide si la sesión es de una persona
+ * colaboradora: un colectivo o la administración no tienen bandeja. `opciones.enabled` se suma a esa condición, no
+ * la reemplaza.
+ */
+export function useMensajesNoLeidos({ enabled = true, ...opciones } = {}) {
   const colaboradoraId = useColaboradoraId();
   return useQuery({
     queryKey: claves.mensajes.noLeidos(colaboradoraId),
-    queryFn: ({ signal }) =>
-      pedirMensajes(
-        colaboradoraId,
-        armarConsulta({ leido: false, limite: 1 }, FILTROS_DE_MENSAJES),
-        signal
-      ),
-    select: (sobre) => sobre.total,
-    enabled: Boolean(colaboradoraId),
+    queryFn: async ({ signal }) =>
+      (
+        await api.get(`/colaboradoras/${encodeURIComponent(colaboradoraId)}/mensajes/no-leidos`, {
+          signal,
+        })
+      ).data,
+    select: (conteo) => conteo.total,
+    enabled: Boolean(colaboradoraId) && enabled,
     ...opciones,
   });
 }

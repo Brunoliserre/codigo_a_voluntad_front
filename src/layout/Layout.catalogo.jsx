@@ -1,3 +1,8 @@
+import { http, HttpResponse } from 'msw';
+import MuestraDePantalla from '../catalogo/MuestraDePantalla.jsx';
+import { Rol } from '../lib/enums.js';
+import { escenarios } from '../mocks/escenarios.js';
+import { crearId } from '../mocks/fixtures/ids.js';
 import SesionProvider from '../sesion/SesionProvider.jsx';
 import Layout from './Layout.jsx';
 import { sesionColaboradora, sesionColectivo, sesionColectivoNombreLargo } from './muestras.js';
@@ -10,6 +15,33 @@ const Contenido = () => (
     interruptor de tema y los destinos bajan a la barra; desde 48em van arriba y la barra no está.
   </p>
 );
+
+/*
+ * Las variantes «Contador…» piden el número a la API como en la app (GET /colaboradoras/:id/mensajes/no-leidos,
+ * X-11), con MSW y <MuestraDePantalla>. Cada una usa su propia persona (un colaboradoraId distinto), así sus handlers
+ * no se pisan con los de otra variante ni con los de la bandeja.
+ */
+const idDePersona = (numero) => crearId('colaboradora', 9100 + numero);
+const rutaNoLeidos = (id) => `/api/colaboradoras/${id}/mensajes/no-leidos`;
+const personaDeMuestra = (numero) => ({
+  id: crearId('usuario', 9100 + numero),
+  email: 'persona@mail.example',
+  rol: Rol.COLABORADORA,
+  colectivoId: null,
+  colaboradoraId: idDePersona(numero),
+  nombre: 'Ana',
+});
+
+/** El Layout de una persona colaboradora sin `sinLeer`: el contador sale de `handlers`. */
+function ConContadorDeLaApi({ persona, handlers }) {
+  return (
+    <MuestraDePantalla ruta="/mensajes" usuario={personaDeMuestra(persona)} handlers={handlers}>
+      <Layout muestra rutaActual="/mensajes">
+        <Contenido />
+      </Layout>
+    </MuestraDePantalla>
+  );
+}
 
 export default {
   titulo: 'Layout',
@@ -63,6 +95,38 @@ export default {
             <Contenido />
           </Layout>
         </SesionProvider>
+      ),
+    },
+    {
+      nombre: 'Contador desde la API',
+      descripcion:
+        'Sin la prop sinLeer, el Layout pide GET /colaboradoras/:id/mensajes/no-leidos: «Mensajes» con la insignia 3, que se lee «Mensajes, 3 sin leer» (no solo el color). Se actualiza solo al marcar un mensaje leído o no leído en la bandeja.',
+      render: () => (
+        <ConContadorDeLaApi
+          persona={1}
+          handlers={[http.get(rutaNoLeidos(idDePersona(1)), () => HttpResponse.json({ total: 3 }))]}
+        />
+      ),
+    },
+    {
+      nombre: 'Contador sin mensajes sin leer',
+      descripcion: 'La API responde { total: 0 }: «Mensajes» sin insignia ni texto de más.',
+      render: () => (
+        <ConContadorDeLaApi
+          persona={2}
+          handlers={[http.get(rutaNoLeidos(idDePersona(2)), () => HttpResponse.json({ total: 0 }))]}
+        />
+      ),
+    },
+    {
+      nombre: 'Contador con error',
+      descripcion:
+        'El pedido del contador falla (500): «Mensajes» queda sin insignia y el resto del marco sigue igual. El error de la bandeja lo muestra la bandeja.',
+      render: () => (
+        <ConContadorDeLaApi
+          persona={3}
+          handlers={[escenarios.errorDelServidor(rutaNoLeidos(idDePersona(3)))]}
+        />
       ),
     },
   ],

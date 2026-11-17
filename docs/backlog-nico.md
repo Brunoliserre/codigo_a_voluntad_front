@@ -79,7 +79,7 @@ No son trabajo de Nico. Cada ítem del backlog dice cuáles lo frenan.
 | X-08 | Colaboración anónima visible para el colectivo dueño después de aceptar (D7)          | Tomás | Dice que lo subió en un push sin mergear; **sin verificar**           |
 | X-09 | Sesión en el front: login, `/auth/yo`, rutas privadas y manejo del 401                | Tomás | Sin empezar                                                           |
 | X-10 | Cliente de API y manejo global de errores                                             | Bruno | Sin empezar                                                           |
-| X-11 | Contador de mensajes no leídos                                                        | Tomás | No existe (extra)                                                     |
+| X-11 | Contador de mensajes no leídos                                                        | Tomás | Hecho (`GET …/mensajes/no-leidos` en `dev`; el front lo usa)          |
 | X-12 | Endpoint de cifras para la landing                                                    | Bruno | Hecho (`GET /cifras`, en `dev` del backend)                           |
 
 ## 4. Backlog
@@ -142,7 +142,7 @@ Repositorio: este. **Arranca cuando el bloque 0 del backend esté mergeado en `d
 | N-204 | P0   | M   | Confirmación de postulación (D8)                                                                                                                           | X-03, X-09, X-10                                 | Dice qué se comparte y cuándo; cada 409 muestra su frase                              |
 | N-205 | P0   | M   | Mi actividad: estructura con una ruta por sección y Mis postulaciones, con retiro confirmado por diálogo. La sección Mis colaboraciones la construye Tomás | X-02, X-09, X-10                                 | Los contadores salen del mismo dato que la lista (U6)                                 |
 | N-206 | P0   | M   | Bandeja: lista que se expande, marca leído al abrir y contador en la cabecera (D29)                                                                        | X-02, X-04, X-09, X-10; X-11 para el contador    | Sin leer y leído no se distinguen solo por color                                      |
-| N-207 | P2   | S   | Backend nuevo: `PATCH` del mensaje admite `leido: false`, con test y Swagger, y el botón «Marcar como no leído» en la bandeja (D29)                        | —                                                | PR al backend revisado por Tomás o Bruno                                              |
+| N-207 | P2   | S   | **Hecho.** Backend nuevo: `PATCH` del mensaje admite `leido: false`, con test y Swagger, y el botón «Marcar como no leído» en la bandeja (D29)             | —                                                | PR al backend revisado por Tomás o Bruno                                              |
 | N-208 | P0   | S   | Páginas de error (403, 404, red) y pantalla de sesión vencida (D9). El enganche con el manejo global del 401 se hace sobre lo que haya construido Tomás    | X-09, X-10                                       | Cada una dice qué pasó y ofrece un camino de vuelta                                   |
 | N-209 | P0   | —   | Revisión de UI de cada PR de pantallas de Tomás y Bruno (D27). Continuo                                                                                    | —                                                | Ningún PR de pantalla se mergea sin la lista completa                                 |
 

@@ -35,16 +35,23 @@ function Cargando() {
 /**
  * Bandeja de mensajes de la persona que colabora (N-206, D29), en /mensajes. Cada mensaje se abre en el lugar
  * (MessageItem) y, al abrir uno sin leer, se marca leído con useMarcarLeido; la lista y el contador de «sin leer»
- * se vuelven a pedir juntos (U6). No ofrece «Marcar como no leído»: el backend de hoy no lo acepta (N-207).
+ * (GET …/mensajes/no-leidos, X-11) se vuelven a pedir juntos (U6), y con ellos el contador de la navegación, que
+ * usa la misma clave.
+ *
+ * «Marcar como no leído» (N-207, D29) va en cada mensaje leído y abierto: PATCH con `{ leido: false }`. Si sale bien,
+ * MessageItem cierra el mensaje y lleva el foco a su fila (que ahora dice «Sin leer») y el contador de la bandeja,
+ * que es role="status", anuncia la cantidad nueva: no hace falta un Toast, que diría lo mismo dos veces. Si falla, el
+ * mensaje queda leído y abierto, el foco sigue en el botón y un Banner dice que no se pudo, con «Volver a marcar como
+ * no leído».
  *
  * Todos los datos salen de los hooks de src/api. Dibuja: cargando, con datos, vacío, error de red o del servidor
  * (con «Reintentar»), 403, 404, sesión vencida y sin sesión. Los errores del pedido van por ErrorDePantalla, dentro
  * del cuerpo y debajo del <h1> «Mensajes» (que sigue a la vista y es el título de la pestaña); la página pedida y su
  * corrección, por leerPagina y usePaginaEnRango (src/components/Pagination).
  *
- * Marcar leído usa `mutateAsync`: el resultado de cada mensaje se maneja en su propia llamada (no en callbacks de
- * `mutate`, que solo corren para la última) y, mientras hay un PATCH en curso para un mensaje, abrirlo otra vez no
- * manda otro. No maneja la sesión (X-09): lee `usuario` de
+ * Marcar (leído o no leído) usa `mutateAsync`: el resultado de cada mensaje se maneja en su propia llamada (no en
+ * callbacks de `mutate`, que solo corren para la última) y, mientras hay un PATCH en curso para un mensaje, abrirlo
+ * otra vez o volver a tocar «Marcar como no leído» no manda otro. No maneja la sesión (X-09): lee `usuario` de
  * useSesion() y, sin él, dice que hay que ingresar; la redirección es de RutaPrivada. El contador de la barra de
  * navegación es aparte: acá solo está el de la bandeja.
  *
@@ -67,27 +74,34 @@ export default function Inbox() {
   const { corrigiendo } = usePaginaEnRango(lista, busqueda);
   const noLeidos = useMensajesNoLeidos();
   const marcar = useMarcarLeido();
+  // { mensajeId, leido, frase }: el último PATCH que falló, con lo que se quería dejar (leído o no leído)
   const [falloAlMarcar, setFalloAlMarcar] = useState(null);
   // Los mensajes con un PATCH en curso: abrir uno otra vez antes de que vuelva no manda otro
   const marcandoRef = useRef(new Set());
 
-  async function marcarLeido(mensajeId) {
-    if (marcandoRef.current.has(mensajeId)) return;
+  /** Devuelve true si se guardó y false si falló (o si ya había un PATCH en curso para ese mensaje). */
+  async function marcarComo(mensajeId, leido) {
+    if (marcandoRef.current.has(mensajeId)) return false;
     marcandoRef.current.add(mensajeId);
     try {
-      await marcar.mutateAsync({ mensajeId });
+      await marcar.mutateAsync({ mensajeId, leido });
       // Solo se borra el aviso de este mensaje: el de otro que falló sigue a la vista
       setFalloAlMarcar((actual) => (actual?.mensajeId === mensajeId ? null : actual));
+      return true;
     } catch (error) {
-      setFalloAlMarcar({ mensajeId, frase: error?.frase ?? FRASES.INESPERADO });
+      setFalloAlMarcar({ mensajeId, leido, frase: error?.frase ?? FRASES.INESPERADO });
+      return false;
     } finally {
       marcandoRef.current.delete(mensajeId);
     }
   }
 
   function abrir(mensaje) {
-    if (!mensaje.leido) marcarLeido(mensaje.id);
+    if (!mensaje.leido) marcarComo(mensaje.id, true);
   }
+
+  // MessageItem cierra el mensaje y lleva el foco a su fila solo si esto devuelve true
+  const marcarNoLeido = (mensaje) => marcarComo(mensaje.id, false);
 
   // La lista y el contador se piden juntos: después de reintentar no queda uno con el dato de antes
   function reintentar() {
@@ -198,11 +212,11 @@ export default function Inbox() {
         ) : null}
         {falloAlMarcar ? (
           <Banner
-            titulo="No pudimos marcar el mensaje como leído"
-            onReintentar={() => marcarLeido(falloAlMarcar.mensajeId)}
-            textoReintentar="Volver a marcar como leído"
+            titulo={`No pudimos marcar el mensaje como ${falloAlMarcar.leido ? 'leído' : 'no leído'}`}
+            onReintentar={() => marcarComo(falloAlMarcar.mensajeId, falloAlMarcar.leido)}
+            textoReintentar={`Volver a marcar como ${falloAlMarcar.leido ? 'leído' : 'no leído'}`}
             reintentando={marcar.isPending}
-            textoReintentando="Marcando como leído…"
+            textoReintentando={`Marcando como ${falloAlMarcar.leido ? 'leído' : 'no leído'}…`}
           >
             <p>{falloAlMarcar.frase}</p>
           </Banner>
@@ -222,6 +236,7 @@ export default function Inbox() {
               mensaje={mensaje}
               nivelTitulo={nivelHijo}
               onAbrir={abrir}
+              onMarcarNoLeido={marcarNoLeido}
             />
           ))}
         </ul>
@@ -237,7 +252,8 @@ export default function Inbox() {
         Mensajes
       </Encabezado>
       <p className={styles.intro}>
-        Acá ves los mensajes que te mandaron los colectivos. Al abrir uno, queda como leído.
+        Acá ves los mensajes que te mandaron los colectivos. Al abrir uno, queda como leído; si
+        querés volver a él más tarde, lo podés marcar como no leído.
       </p>
       {contenido()}
     </div>

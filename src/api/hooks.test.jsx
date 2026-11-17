@@ -237,7 +237,7 @@ describe('mensajes de la persona', () => {
 
   test('marcar leído baja el contador y actualiza la lista filtrada', async () => {
     const usuario = entrarComo('colaboradora');
-    const pedidos = espiar('/api/colaboradoras/:id/mensajes');
+    const pedidos = espiar('/api/colaboradoras/:id/mensajes/no-leidos');
     const { result } = renderHookConQuery(
       () => ({
         noLeidos: useMensajesNoLeidos(),
@@ -253,8 +253,12 @@ describe('mensajes de la persona', () => {
     expect(result.current.noLeidos.data).toBe(antes);
     expect(result.current.lista.data.total).toBe(antes);
 
-    const contador = pedidos.find((url) => url.searchParams.get('limite') === '1').searchParams;
-    expect(contador.get('leido')).toBe('false');
+    // El contador es su propio endpoint (X-11), sin parámetros: el backend responde 400 si se manda alguno
+    expect(pedidos.length).toBeGreaterThan(0);
+    expect(pedidos[0].pathname).toBe(
+      `/api/colaboradoras/${ID.colaboradora.ana}/mensajes/no-leidos`
+    );
+    expect(pedidos[0].search).toBe('');
 
     await act(() =>
       result.current.marcar.mutateAsync({ mensajeId: ID.mensaje.anaDeComedorSinLeer })
@@ -269,6 +273,34 @@ describe('mensajes de la persona', () => {
     const { result } = renderHookConQuery(() => useMensajesNoLeidos());
     expect(result.current.fetchStatus).toBe('idle');
     expect(pedidos).toHaveLength(0);
+  });
+
+  test('un colectivo no tiene contador: no pide nada (X-11 es solo de la colaboradora)', () => {
+    const usuario = entrarComo('colectivo');
+    const pedidos = espiar('/api/colaboradoras/:id/mensajes/no-leidos');
+    const { result } = renderHookConQuery(() => useMensajesNoLeidos(), { usuario });
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(pedidos).toHaveLength(0);
+  });
+
+  test('marcar como no leído sube el contador (N-207)', async () => {
+    const usuario = entrarComo('colaboradora');
+    const { result } = renderHookConQuery(
+      () => ({ noLeidos: useMensajesNoLeidos(), marcar: useMarcarLeido() }),
+      { usuario }
+    );
+    await waitFor(() => expect(result.current.noLeidos.isSuccess).toBe(true));
+    const antes = result.current.noLeidos.data;
+
+    const mensaje = await act(() =>
+      result.current.marcar.mutateAsync({
+        mensajeId: ID.mensaje.anaDeComedorLeido,
+        leido: false,
+      })
+    );
+
+    expect(mensaje.leido).toBe(false);
+    await waitFor(() => expect(result.current.noLeidos.data).toBe(antes + 1));
   });
 
   test('un 403 llega con la frase del permiso', async () => {

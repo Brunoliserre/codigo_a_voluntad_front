@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../Button/Button.jsx';
 import Icon from '../Icon/Icon.jsx';
@@ -19,15 +19,18 @@ const NIVELES = [2, 3, 4];
  *
  * Al abrirlo se llama a `onAbrir(mensaje)` (cada vez que se abre, no al cerrar): la pantalla lo marca leído con
  * PATCH y vuelve a pasar el mensaje con `leido: true`. El componente no tiene estado de servidor propio.
- * «Marcar como no leído» aparece solo si el mensaje está leído y la pantalla pasa `onMarcarNoLeido` (N-207: hoy el
- * backend no acepta `leido: false`, así que la pantalla no lo pasa hasta que exista).
+ * «Marcar como no leído» (N-207) aparece solo si el mensaje está leído y la pantalla pasa `onMarcarNoLeido`. Mientras
+ * la promesa que devuelve está en curso, el botón queda «Marcando como no leído…» (con el foco). Si sale bien, el
+ * mensaje se cierra y el foco vuelve a su fila, que ahora dice «Sin leer» (el botón ya no está y el foco no se
+ * pierde en el <body>). Si `onMarcarNoLeido` devuelve `false` (o una promesa que termina en `false`), falló: el
+ * mensaje queda abierto y el foco sigue en el botón; el aviso del error lo da la pantalla.
  *
  * Props
  * - `mensaje` (obligatorio) el DTO de GET /api/colaboradoras/:id/mensajes (mensajeDTO en src/mocks/serializadores.js):
  *             id, colectivo { nombre } | null, proyecto { id, titulo } | null, perfil { descripcion } | null,
  *             contenido, fecha, leido.
  * - `onAbrir(mensaje)` se llama al abrirlo.
- * - `onMarcarNoLeido(mensaje)` opcional; sin él no hay botón.
+ * - `onMarcarNoLeido(mensaje)` opcional; sin él no hay botón. Puede devolver una promesa; `false` es que falló.
  * - `abiertoInicial` arranca abierto (por defecto no). Después manda la persona.
  * - `nivelTitulo` 2 | 3 (por defecto) | 4: nivel del encabezado que envuelve al botón.
  * - `className` y el resto de las props van al <li>.
@@ -42,6 +45,8 @@ export default function MessageItem({
   ...rest
 }) {
   const [abierto, setAbierto] = useState(abiertoInicial);
+  const [marcandoNoLeido, setMarcandoNoLeido] = useState(false);
+  const filaRef = useRef(null);
   const idCuerpo = `${useId()}-cuerpo`;
   const Titulo = `h${NIVELES.includes(nivelTitulo) ? nivelTitulo : 3}`;
   const sinLeer = !mensaje.leido;
@@ -54,6 +59,22 @@ export default function MessageItem({
     if (abrir) onAbrir?.(mensaje);
   }
 
+  async function marcarNoLeido() {
+    if (marcandoNoLeido) return;
+    setMarcandoNoLeido(true);
+    let resultado;
+    try {
+      resultado = await onMarcarNoLeido(mensaje);
+    } catch {
+      resultado = false;
+    } finally {
+      setMarcandoNoLeido(false);
+    }
+    if (resultado === false) return;
+    setAbierto(false);
+    filaRef.current?.focus();
+  }
+
   const clases = [styles.mensaje, sinLeer ? styles.sinLeer : styles.leido, className]
     .filter(Boolean)
     .join(' ');
@@ -62,6 +83,7 @@ export default function MessageItem({
     <li {...rest} className={clases} data-leido={sinLeer ? 'false' : 'true'}>
       <Titulo className={styles.titulo}>
         <button
+          ref={filaRef}
           type="button"
           className={styles.fila}
           aria-expanded={abierto}
@@ -105,7 +127,13 @@ export default function MessageItem({
             </Button>
           ) : null}
           {!sinLeer && onMarcarNoLeido ? (
-            <Button variante="contorno" tamano="chico" onClick={() => onMarcarNoLeido(mensaje)}>
+            <Button
+              variante="contorno"
+              tamano="chico"
+              cargando={marcandoNoLeido}
+              textoCargando="Marcando como no leído…"
+              onClick={marcarNoLeido}
+            >
               Marcar como no leído<span className="visually-hidden">: {asunto}</span>
             </Button>
           ) : null}

@@ -14,6 +14,7 @@ import Inbox from './Inbox.jsx';
 
 const RUTA_LISTA = '/api/colaboradoras/:id/mensajes';
 const RUTA_MENSAJE = '/api/colaboradoras/:id/mensajes/:mensajeId';
+const RUTA_NO_LEIDOS = '/api/colaboradoras/:id/mensajes/no-leidos';
 
 function montar({ usuario, ruta = '/mensajes' } = {}) {
   return renderConQuery(
@@ -52,6 +53,12 @@ const filaSinLeerDe = (idProyecto) =>
 
 const mensajeDeAna = (id) => db.mensajes.find((m) => m.id === id);
 
+// El botón de un mensaje leído del proyecto: dice el proyecto y no dice «Sin leer»
+const filaLeidaDe = (idProyecto) =>
+  screen.getByRole('button', {
+    name: (nombre) => nombre.includes(tituloDeProyecto(idProyecto)) && !nombre.includes('Sin leer'),
+  });
+
 describe('Bandeja', () => {
   test('camino feliz: la lista dice qué está sin leer con texto y, al abrir uno, se marca leído y baja el contador', async () => {
     const usuario = entrarComo('colaboradora');
@@ -66,7 +73,7 @@ describe('Bandeja', () => {
     expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
     // Sin leer se distingue por el texto, no solo por el color: «Sin leer» en los dos que lo están
     expect(within(lista).getAllByText('Sin leer')).toHaveLength(2);
-    // El backend de hoy no acepta volver a no leído (N-207): la pantalla no lo ofrece
+    // «Marcar como no leído» va dentro de cada mensaje leído: con todos cerrados no hay ninguno a la vista
     expect(screen.queryByRole('button', { name: /Marcar como no leído/ })).not.toBeInTheDocument();
 
     const fila = filaSinLeerDe(ID.proyecto.turnos);
@@ -266,7 +273,8 @@ describe('Bandeja', () => {
         const limite = Number(consulta.get('limite') ?? 10);
         const lista = consulta.get('leido') === 'false' ? [] : doce;
         return HttpResponse.json(paginar(lista, { pagina, limite }));
-      })
+      }),
+      http.get(RUTA_NO_LEIDOS, () => HttpResponse.json({ total: 0 }))
     );
     montar({ usuario, ruta: '/mensajes?pagina=2' });
 
@@ -457,5 +465,118 @@ describe('Bandeja', () => {
     ).toBeInTheDocument();
     expect(document.querySelector('[aria-busy="true"]')).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument();
+  });
+
+  test('el contador sale de GET …/mensajes/no-leidos, sin parámetros (X-11)', async () => {
+    const usuario = entrarComo('colaboradora');
+    const pedidos = [];
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname.endsWith('/no-leidos')) pedidos.push(url);
+    });
+    try {
+      montar({ usuario });
+      expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+      expect(pedidos.length).toBeGreaterThan(0);
+      expect(pedidos[0].pathname).toBe(
+        `/api/colaboradoras/${ID.colaboradora.ana}/mensajes/no-leidos`
+      );
+      expect(pedidos[0].search).toBe('');
+    } finally {
+      server.events.removeAllListeners();
+    }
+  });
+
+  test('si el contador falla, la lista se ve igual y no se inventa una cantidad', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.errorDelServidor(RUTA_NO_LEIDOS));
+    montar({ usuario });
+
+    expect(await screen.findByRole('list', { name: 'Mensajes recibidos' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(/sin leer$/)).not.toBeInTheDocument());
+    expect(screen.queryByText('No tenés mensajes sin leer')).not.toBeInTheDocument();
+  });
+
+  test('«Marcar como no leído» manda { leido: false }, cierra el mensaje, deja el foco en su fila y sube el contador (N-207)', async () => {
+    const usuario = entrarComo('colaboradora');
+    const cuerpos = [];
+    server.events.on('request:start', async ({ request }) => {
+      if (request.method === 'PATCH') cuerpos.push(await request.clone().json());
+    });
+    try {
+      montar({ usuario });
+      await screen.findByRole('list', { name: 'Mensajes recibidos' });
+      expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+
+      const fila = filaLeidaDe(ID.proyecto.catalogoBibliotecas);
+      await userEvent.click(fila);
+      // Abrir uno leído no manda nada
+      expect(cuerpos).toEqual([]);
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como no leído/ }));
+
+      expect(await screen.findByText('3 mensajes sin leer')).toBeInTheDocument();
+      expect(cuerpos).toEqual([{ leido: false }]);
+      expect(mensajeDeAna(ID.mensaje.anaDeBibliotecasLeido).leido).toBe(false);
+      expect(fila).toHaveFocus();
+      expect(fila).toHaveAttribute('aria-expanded', 'false');
+      expect(fila).toHaveAccessibleName(/Sin leer/);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      // Volver a abrirlo lo marca leído otra vez (D29)
+      await userEvent.click(fila);
+      expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+      expect(cuerpos).toEqual([{ leido: false }, { leido: true }]);
+    } finally {
+      server.events.removeAllListeners();
+    }
+  });
+
+  test('si falla marcar como no leído, sigue leído y abierto, el foco queda en el botón y se puede reintentar', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.errorDeRed(RUTA_MENSAJE, { metodo: 'patch' }));
+    montar({ usuario });
+    await screen.findByRole('list', { name: 'Mensajes recibidos' });
+    expect(await screen.findByText('2 mensajes sin leer')).toBeInTheDocument();
+
+    const fila = filaLeidaDe(ID.proyecto.catalogoBibliotecas);
+    await userEvent.click(fila);
+    const boton = screen.getByRole('button', { name: /^Marcar como no leído/ });
+    await userEvent.click(boton);
+
+    const aviso = await screen.findByRole('alert');
+    expect(
+      within(aviso).getByText('No pudimos marcar el mensaje como no leído')
+    ).toBeInTheDocument();
+    expect(within(aviso).getByText(FRASES.CORTE_AL_ENVIAR)).toBeInTheDocument();
+    expect(boton).toHaveFocus();
+    expect(fila).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('2 mensajes sin leer')).toBeInTheDocument();
+    expect(mensajeDeAna(ID.mensaje.anaDeBibliotecasLeido).leido).toBe(true);
+
+    server.resetHandlers();
+    entrarComo('colaboradora');
+    await userEvent.click(
+      within(aviso).getByRole('button', { name: 'Volver a marcar como no leído' })
+    );
+
+    expect(await screen.findByText('3 mensajes sin leer')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(mensajeDeAna(ID.mensaje.anaDeBibliotecasLeido).leido).toBe(false);
+  });
+
+  test('un 404 al marcar como no leído (ya no está en la bandeja) muestra su frase', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(escenarios.noEncontrado(RUTA_MENSAJE, { metodo: 'patch' }));
+    montar({ usuario });
+    await screen.findByRole('list', { name: 'Mensajes recibidos' });
+
+    await userEvent.click(filaLeidaDe(ID.proyecto.catalogoBibliotecas));
+    await userEvent.click(screen.getByRole('button', { name: /^Marcar como no leído/ }));
+
+    const aviso = await screen.findByRole('alert');
+    expect(
+      within(aviso).getByText('No pudimos marcar el mensaje como no leído')
+    ).toBeInTheDocument();
+    expect(within(aviso).queryByText(/NO_ENCONTRADO/)).not.toBeInTheDocument();
   });
 });

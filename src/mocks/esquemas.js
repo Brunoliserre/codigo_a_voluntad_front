@@ -153,6 +153,12 @@ export const consultaMensajes = z.strictObject({
   ...orden,
 });
 
+/**
+ * GET /colaboradoras/:id/mensajes/no-leidos (X-11): no admite ningún parámetro, ni siquiera ?leido= (400), como
+ * `contarNoLeidosQuerySchema` del backend.
+ */
+export const consultaNoLeidos = z.strictObject({});
+
 // --- Parámetros de la URL ---
 
 /** :id de GET /provincias/:id/localidades: el código de 2 dígitos de Geo (`provinciaParamsSchema` del backend). */
@@ -362,7 +368,8 @@ export const enviarMensaje = z.strictObject({
   contenido: texto().max(1000, 'Máximo 1000 caracteres'),
 });
 
-// N-207 / D29: el backend de hoy solo admite `leido: true`; con N-207 admite también `false` («Marcar como no leído»).
+// N-207 / D29: `leido: true` lo marca leído y `false` lo vuelve a dejar sin leer («Marcar como no leído»), como
+// `actualizarLeidoSchema` del backend. Sin `leido`, con otro tipo o con otros campos: 400.
 export const marcarLeido = z.strictObject({
   leido: z.boolean({ error: 'Debe ser verdadero o falso' }),
 });

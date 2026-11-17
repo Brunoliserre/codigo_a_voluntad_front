@@ -167,9 +167,11 @@ describe('navegación', () => {
       '/registro/colectivo?paso=dos',
     ]) {
       const vista = render(
-        <SesionProvider usuario={null}>
-          <RouterProvider router={createMemoryRouter(rutas, { initialEntries: [ruta] })} />
-        </SesionProvider>
+        <ProveedorDeConsultas client={crearQueryClientDePrueba()}>
+          <SesionProvider usuario={null}>
+            <RouterProvider router={createMemoryRouter(rutas, { initialEntries: [ruta] })} />
+          </SesionProvider>
+        </ProveedorDeConsultas>
       );
       expect(
         await within(screen.getByRole('main')).findByRole('heading', {
@@ -294,9 +296,11 @@ describe('errores al dibujar', () => {
       { initialEntries: ['/rompe'] }
     );
     render(
-      <SesionProvider usuario={colectivo}>
-        <RouterProvider router={router} />
-      </SesionProvider>
+      <ProveedorDeConsultas client={crearQueryClientDePrueba()}>
+        <SesionProvider usuario={colectivo}>
+          <RouterProvider router={router} />
+        </SesionProvider>
+      </ProveedorDeConsultas>
     );
 
     const main = screen.getByRole('main');
