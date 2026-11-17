@@ -2,7 +2,16 @@ import { Rol } from '../dominio.js';
 import { claves, db, nuevoId, sesion } from '../estado.js';
 import * as esquemas from '../esquemas.js';
 import { CLAVE_DE_PRUEBA } from '../fixtures/usuarios.js';
-import { fallar, get, json, leerJson, post, sinContenido, validar } from '../respuestas.js';
+import {
+  fallar,
+  get,
+  json,
+  leerConsulta,
+  leerJson,
+  post,
+  sinContenido,
+  validar,
+} from '../respuestas.js';
 import { usuarioDTO } from '../serializadores.js';
 import { exigirSesion } from '../sesion.js';
 import { crearColaboradoraEnLaBase } from './colaboradoras.js';
@@ -37,6 +46,12 @@ export const handlersDeAuth = [
     claves.set(usuario.id, datos.password);
     sesion.usuarioId = usuario.id;
     return json(usuarioDTO(usuario), 201);
+  }),
+
+  // Siempre 200: si el email (normalizado como en el registro) ya tiene cuenta, disponible es false
+  get('/auth/email-disponible', ({ request }) => {
+    const { email } = leerConsulta(request, esquemas.emailDisponible);
+    return json({ email, disponible: !emailEnUso(email) });
   }),
 
   // Mismo mensaje (CREDENCIALES_INVALIDAS) si el email no existe o la contraseña no coincide

@@ -160,6 +160,7 @@ describe('handlers de base', () => {
       [
         'GET /api/healthcheck',
         'POST /api/auth/registro',
+        'GET /api/auth/email-disponible',
         'POST /api/auth/login',
         'GET /api/auth/yo',
         'POST /api/auth/logout',

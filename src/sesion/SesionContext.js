@@ -14,6 +14,8 @@ import { createContext } from 'react';
  *   /sesion-vencida en vez de a /ingresar. Vuelve a `false` al entrar o salir.
  * - `entrar({ email, password })`: inicia la sesión (POST /api/auth/login) y resuelve con el usuario. Si los datos
  *   no coinciden, rechaza con un ErrorDeApi con status 401.
+ * - `registrar(datos)`: crea la cuenta con su perfil (POST /api/auth/registro, el body del backend) y deja la sesión
+ *   iniciada. Rechaza con un ErrorDeApi (409 si el email ya está en uso).
  * - `salir()`: cierra la sesión. Puede devolver una promesa; el layout la espera y después lleva a la portada.
  *   Si rechaza, el menú de cuenta muestra un Toast con FRASES.RED y no navega.
  */
@@ -23,6 +25,9 @@ export const VALOR_SIN_SESION = Object.freeze({
   vencida: false,
   entrar: async () => {
     throw new Error('entrar() necesita un <SesionProvider>');
+  },
+  registrar: async () => {
+    throw new Error('registrar() necesita un <SesionProvider>');
   },
   salir: async () => {},
 });

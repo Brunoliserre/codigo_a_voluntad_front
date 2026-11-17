@@ -1,0 +1,101 @@
+/* Registro en 3 pasos. Solo tokens. */
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: var(--ancho-parrafo);
+}
+
+.titulo {
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar: no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+/* Cada bloque del paso 2 y del resumen: un fieldset (o una sección) sin el marco del navegador */
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.leyenda {
+  padding: 0;
+  font-size: var(--texto-grande);
+  font-weight: 700;
+}
+
+.leyendaChica {
+  padding: 0;
+  font-weight: 600;
+}
+
+.bajada {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+/* Resumen: término arriba y valor debajo, que en el celular entra sin cortar */
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.dato dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.dato dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Error de un grupo de casillas (no debería verse: el front arma la lista). Nunca solo por color: lleva el texto */
+.errorDeGrupo {
+  color: var(--color-error);
+  font-size: var(--texto-chico);
+  font-weight: 600;
+}
+
+/* Enlace suelto, que no está dentro de un texto (como «Ingresar con ese email»): no cuenta como enlace en línea, así
+   que lleva el alto de toque, igual que los enlaces del Banner. */
+.enlaceSuelto {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}

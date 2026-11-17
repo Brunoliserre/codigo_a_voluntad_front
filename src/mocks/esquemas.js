@@ -217,6 +217,8 @@ export const registro = z.discriminatedUnion('tipo', [
   }),
 ]);
 
+export const emailDisponible = z.strictObject({ email: email() });
+
 export const login = z.strictObject({
   email: email(),
   password: z.string().min(1, 'No puede estar vacío'),

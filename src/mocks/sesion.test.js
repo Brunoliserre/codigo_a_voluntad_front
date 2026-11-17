@@ -175,3 +175,26 @@ describe('auth', () => {
     expect(cuerpo.errores.map((e) => e.campo).sort()).toEqual(['email', 'password']);
   });
 });
+
+describe('email disponible para registrarse', () => {
+  test('responde 200 con disponible, normalizando el email como el registro', async () => {
+    const libre = await obtener('/api/auth/email-disponible?email=nueva@mail.com');
+    const tomado = await obtener(
+      `/api/auth/email-disponible?email=${encodeURIComponent(' ANA@mail.com ')}`
+    );
+
+    expect(libre).toMatchObject({
+      status: 200,
+      cuerpo: { email: 'nueva@mail.com', disponible: true },
+    });
+    expect(tomado).toMatchObject({
+      status: 200,
+      cuerpo: { email: 'ana@mail.com', disponible: false },
+    });
+  });
+
+  test('sin email o con uno inválido responde 400', async () => {
+    expect((await obtener('/api/auth/email-disponible')).status).toBe(400);
+    expect((await obtener('/api/auth/email-disponible?email=ana')).status).toBe(400);
+  });
+});
