@@ -36,6 +36,11 @@
   text-align: start;
 }
 
+/* El ícono del rol, a la izquierda: un poco más grande que el texto, porque acompaña a dos líneas */
+.rolIcono {
+  font-size: var(--texto-grande);
+}
+
 .rolTitulo {
   font-weight: var(--peso-fuerte);
 }
