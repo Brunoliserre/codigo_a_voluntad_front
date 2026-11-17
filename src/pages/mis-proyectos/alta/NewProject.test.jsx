@@ -388,11 +388,28 @@ describe('Alta de proyecto: perfiles plegables', () => {
     expect(screen.queryByRole('heading', { name: 'Perfil 2' })).not.toBeInTheDocument();
   });
 
-  test('con un solo perfil, «Quitar este perfil» no aparece', async () => {
+  test('mientras se carga un perfil nuevo, «Quitar este perfil» no aparece', async () => {
     const user = userEvent.setup();
     await enElPaso2(user);
-
     expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
+
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await user.click(boton('Agregar otro perfil'));
+    await screen.findByRole('heading', { name: 'Perfil 2' });
+    expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
+  });
+
+  test('un perfil ya cargado se puede quitar aunque sea el único, y el foco va a «Agregar un perfil»', async () => {
+    const user = userEvent.setup();
+    await enElPaso2(user);
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await user.click(boton('Listo'));
+    await user.click(await screen.findByRole('button', { name: 'Editar el perfil Back-end' }));
+
+    await user.click(boton('Quitar este perfil'));
+
+    expect(screen.queryByRole('heading', { name: /^Perfil 1/ })).not.toBeInTheDocument();
+    await waitFor(() => expect(boton('Agregar un perfil')).toHaveFocus());
   });
 
   test('«Quitar este perfil» con dos lleva el foco al título del anterior', async () => {
@@ -401,10 +418,13 @@ describe('Alta de proyecto: perfiles plegables', () => {
     await completarPerfil(user, { nombre: 'Back-end' });
     await user.click(boton('Agregar otro perfil'));
     await screen.findByRole('heading', { name: 'Perfil 2' });
+    await completarPerfil(user, { nombre: 'Front-end' });
+    await user.click(boton('Listo'));
+    await user.click(await screen.findByRole('button', { name: 'Editar el perfil Front-end' }));
 
     await user.click(boton('Quitar este perfil'));
 
-    expect(screen.queryByRole('heading', { name: 'Perfil 2' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Perfil 2/ })).not.toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Perfil 1: Back-end' })).toHaveFocus()
     );
