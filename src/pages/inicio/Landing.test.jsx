@@ -213,7 +213,7 @@ describe('portada: camino feliz', () => {
     expect(within(destacados).queryByText(finalizado.titulo)).not.toBeInTheDocument();
     expect(
       within(destacados).getByRole('link', { name: 'Ver todos los proyectos' })
-    ).toHaveAttribute('href', '/proyectos');
+    ).toHaveAttribute('href', '/proyectos?vista=mapa');
   });
 
   test('el buscador lleva a Explorar con la búsqueda en la URL', async () => {
@@ -231,7 +231,7 @@ describe('portada: camino feliz', () => {
     expect(await screen.findByText('Explorar proyectos (prueba)')).toBeInTheDocument();
   });
 
-  test('buscar sin escribir nada lleva a Explorar entero (el mapa), sin «?q=» vacío', async () => {
+  test('buscar sin escribir nada lleva a Explorar entero (la vista por defecto del ancho), sin «?q=» vacío', async () => {
     const user = userEvent.setup();
     const { router } = montar();
 
@@ -317,7 +317,7 @@ describe('portada: estados', () => {
     ).toBeInTheDocument();
     expect(
       within(destacados).getByRole('link', { name: 'Ver todos los proyectos' })
-    ).toHaveAttribute('href', '/proyectos');
+    ).toHaveAttribute('href', '/proyectos?vista=mapa');
     expect(within(destacados).queryByRole('article')).not.toBeInTheDocument();
   });
 

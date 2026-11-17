@@ -21,6 +21,7 @@ import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import ProjectCard, { ListaDeProyectos } from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import useEscritorio from '../../layout/useEscritorio.js';
 import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
 import { EstadoProyecto, ORDENES, opciones, Rol } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
@@ -89,9 +90,12 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Si el reintento vuelve a fallar, el aviso (role="alert") es el mismo nodo con el mismo texto y no se vuelve a
  *   anunciar: cada falla repetida se dice en una región aria-live aparte, siempre montada, con un nodo nuevo por
  *   falla (`key`). El foco queda en «Reintentar».
- * - Vista Mapa o Lista (N-403, decisión 65): Explorar abre en el mapa (pedido de Nico). El grupo «Forma de ver los
- *   resultados» (dos botones con aria-pressed, como en la maqueta; «Mapa» primero, a la izquierda) escribe
- *   `?vista=lista` en la URL junto con los filtros (U9), con su entrada en el historial; el mapa no se escribe. El
+ * - Vista Mapa o Lista (N-403, decisiones 65 y 74): sin `?vista` en la URL, Explorar abre en la Lista en el celular y
+ *   en el Mapa desde 48em (vistaPorDefecto, con el mismo useEscritorio que MapaProyectos). El grupo «Forma de ver
+ *   los resultados» (dos botones con aria-pressed, como en la maqueta; «Mapa» primero, a la izquierda) escribe
+ *   siempre la vista elegida (`?vista=lista` o `?vista=mapa`) junto con los filtros (U9), con su entrada en el
+ *   historial. Si el ancho cambia con la página abierta y la URL no trae `vista`, la vista sigue al ancho: es un
+ *   pedido más (el de la otra vista) y el foco solo se mueve si estaba en algo que se desmontó. El
  *   mapa (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada
  *   provincia lleva a esta misma pantalla en la vista Lista (`vista=lista`), filtrada por esa provincia. En el mapa
  *   no se ven el orden, el contador de tramo ni el paginador, que son de la lista (`?pagina` queda en la URL y vale
@@ -126,7 +130,8 @@ export default function ExploreProjects() {
   const [franja, setFranja] = useState(null);
   const [buscador, setBuscador] = useState(null);
   useReservaDeFiltros(pantalla, buscador, franja);
-  const filtrosDeLaUrl = leerFiltros(parametros);
+  const escritorio = useEscritorio();
+  const filtrosDeLaUrl = leerFiltros(parametros, { escritorio });
   const { pathname } = useLocation();
   const enMapa = filtrosDeLaUrl.vista === VISTAS.MAPA;
   const destinoDeLaProvincia = useCallback(
@@ -251,17 +256,22 @@ export default function ExploreProjects() {
     if ((vista === VISTAS.MAPA) === enMapa) return;
     setParametros((actuales) => conVista(actuales, vista));
   };
-  // Al pasar del mapa a la lista (una provincia del mapa o de su lista, o «Ver la lista de proyectos») se desmonta el
-  // control que tenía el foco y el pathname no cambia, así que el Layout no lo mueve: si quedó en <body>, va al título
-  // de la lista, como al recuperarse de un error.
-  const vistaAnterior = useRef(enMapa);
+  // Al cambiar de vista puede desmontarse el control que tenía el foco: una provincia del mapa o de su lista, «Ver la
+  // lista de proyectos» o, si la vista cambió con el ancho (sin `vista` en la URL), una tarjeta, el orden o el
+  // paginador. El pathname no cambia, así que el Layout no lo mueve: si el foco estaba en algo y quedó en <body>, va
+  // al título de la lista, como al recuperarse de un error. Si no estaba en nada (se giró el teléfono leyendo), no se
+  // toca: moverlo desplazaría la página. Lo enfocado se anota al dibujar, antes de que el cambio desmonte nada
+  // (estado derivado, como `qVisto`).
+  const [cambioDeVista, setCambioDeVista] = useState({ enMapa, foco: null });
+  if (cambioDeVista.enMapa !== enMapa) {
+    setCambioDeVista({ enMapa, foco: document.activeElement });
+  }
   useLayoutEffect(() => {
-    const veniaDelMapa = vistaAnterior.current && !enMapa;
-    vistaAnterior.current = enMapa;
-    if (!veniaDelMapa) return;
+    const { foco } = cambioDeVista;
+    if (!foco || foco === document.body) return;
     const activo = document.activeElement;
     if (!activo || activo === document.body) tituloLista.current?.focus();
-  }, [enMapa]);
+  }, [cambioDeVista]);
   // Vista Mapa: cuántas provincias tienen proyectos (MapaProyectos avisa; null mientras carga y al desmontarse). El
   // contador lo anuncia al pasar al mapa y al cambiar un filtro. No se suman proyectos: los de alcance nacional
   // cuentan en todas.

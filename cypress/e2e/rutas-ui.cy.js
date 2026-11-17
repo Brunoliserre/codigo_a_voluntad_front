@@ -70,7 +70,9 @@ const datos = {};
 const RUTAS = [
   // ---------- Sin sesión ----------
   { id: 'inicio', ruta: '/', path: () => '/' },
-  { id: 'explorar', ruta: '/proyectos', path: () => '/proyectos' },
+  // Sin `vista`, Explorar abre en la lista en el celular y en el mapa desde 48em (decisión 74): el mapa se mide
+  // con `?vista=mapa` para verlo en todos los anchos; la lista, en «explorar-lista».
+  { id: 'explorar', ruta: '/proyectos', variante: 'mapa', path: () => '/proyectos?vista=mapa' },
   {
     id: 'explorar-lista',
     ruta: '/proyectos',

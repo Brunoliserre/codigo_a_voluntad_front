@@ -17,13 +17,16 @@ import { EstadoProyecto, ORDENES } from '../../lib/enums.js';
  * - `aceptaPostulaciones`: solo `true` (la casilla «Solo los que reciben postulaciones»). Otro valor se ignora.
  * - `provincia`: id de Geo de dos cifras ('14'). Otro formato se ignora.
  * - `orden`: solo se escribe si no es el del backend (`recientes`).
- * - `vista`: solo se escribe `lista` (N-403, decisión 65): Explorar abre en el mapa, así que sin el parámetro, o con
- *   otro valor (un `?vista=mapa` de un enlace viejo), es el mapa. No es un filtro: no cuenta en hayFiltros,
+ * - `vista`: `lista` o `mapa` (N-403, decisiones 65 y 74). Sin el parámetro, o con otro valor, vale la vista por
+ *   defecto del ancho (vistaPorDefecto): la Lista en el celular y el Mapa desde 48em, el mismo quiebre de
+ *   useEscritorio. Elegir una vista con el botón la escribe siempre explícita (conVista), así que un enlace
+ *   compartido abre en la vista elegida en cualquier pantalla. No es un filtro: no cuenta en hayFiltros,
  *   «Limpiar filtros» la conserva y no viaja a la API.
  * - `pagina`: desde 1, con la regla común de leerPagina (src/components/Pagination/paginas.js): lo que no es un
  *   número cuenta como la 1 y un decimal se trunca. Cambiar un filtro la borra (página 1). Una página más allá de
  *   la última la corrige usePaginaEnRango. Solo cuenta en la lista: en el mapa no viaja a la API y queda en la URL
- *   para volver a esa página al pasar a la lista (conVista). Un enlace viejo `?pagina=2` sin `vista` abre el mapa.
+ *   para volver a esa página al pasar a la lista (conVista). Un enlace `?pagina=2` sin `vista` abre en la vista por
+ *   defecto del ancho.
  */
 
 export const LIMITE = 12;
@@ -40,15 +43,32 @@ export const P = Object.freeze({
   VISTA: 'vista',
 });
 
-/** Formas de ver los resultados (N-403). El mapa es la vista por defecto y no va en la URL (decisión 65). */
+/** Formas de ver los resultados (N-403). */
 export const VISTAS = Object.freeze({ LISTA: 'lista', MAPA: 'mapa' });
+
+/**
+ * La vista con la que abre Explorar cuando la URL no trae `vista` (decisión 74): la Lista en el celular (a 375 px
+ * el mapa queda debajo de la lista de 24 provincias, unas tres pantallas abajo) y el Mapa desde 48em.
+ *
+ * @param {boolean} escritorio Lo que devuelve useEscritorio (`true` desde 48em).
+ */
+export const vistaPorDefecto = (escritorio) => (escritorio ? VISTAS.MAPA : VISTAS.LISTA);
+
+const VISTAS_VALIDAS = Object.values(VISTAS);
 
 const ORDENES_VALIDOS = Object.values(ORDENES);
 const ESTADOS_VALIDOS = Object.values(EstadoProyecto);
 const ID_DE_PROVINCIA = /^\d{2}$/;
 
-/** Lee los filtros de la URL. Lo inválido se descarta, nunca llega al backend. */
-export function leerFiltros(parametros) {
+/**
+ * Lee los filtros de la URL. Lo inválido se descarta, nunca llega al backend.
+ *
+ * @param {URLSearchParams} parametros
+ * @param {{ escritorio?: boolean }} [opciones] `escritorio` (useEscritorio) decide la vista cuando la URL no la
+ *   trae. Sin él vale `false`, como useEscritorio sin matchMedia: la vista del celular.
+ */
+export function leerFiltros(parametros, { escritorio = false } = {}) {
+  const vista = parametros.get(P.VISTA);
   const estado = parametros.get(P.ESTADO);
   const provincia = parametros.get(P.PROVINCIA);
   const orden = parametros.get(P.ORDEN);
@@ -61,7 +81,7 @@ export function leerFiltros(parametros) {
     provincia: provincia && ID_DE_PROVINCIA.test(provincia) ? provincia : null,
     orden: ORDENES_VALIDOS.includes(orden) ? orden : ORDENES.RECIENTES,
     pagina: leerPagina(parametros),
-    vista: parametros.get(P.VISTA) === VISTAS.LISTA ? VISTAS.LISTA : VISTAS.MAPA,
+    vista: VISTAS_VALIDAS.includes(vista) ? vista : vistaPorDefecto(escritorio),
   };
 }
 
@@ -144,18 +164,19 @@ export function conCambios(parametros, cambios) {
 
 /**
  * Cambia la forma de ver los resultados. Conserva la página (volver del mapa a la lista deja donde se estaba) y los
- * filtros. El mapa no se escribe: es la vista por defecto.
+ * filtros. La vista se escribe siempre, aunque coincida con la del ancho (decisión 74): la URL dice lo que se eligió
+ * y un enlace copiado en la computadora con el mapa abre el mapa también en el celular.
  */
 export const conVista = (parametros, vista) =>
   conCambios(parametros, {
-    [P.VISTA]: vista === VISTAS.LISTA ? VISTAS.LISTA : null,
+    [P.VISTA]: vista === VISTAS.LISTA ? VISTAS.LISTA : VISTAS.MAPA,
     [P.PAGINA]: parametros.get(P.PAGINA),
   });
 
 /**
  * La ruta de Explorar filtrada por una provincia, en la vista Lista y en la página 1, con los demás filtros y el
  * orden de `parametros`: el destino de cada provincia del mapa y de su lista equivalente. Escribe `vista=lista`:
- * sin el parámetro, la pantalla abriría otra vez en el mapa.
+ * sin el parámetro, desde 48em la pantalla abriría otra vez en el mapa.
  */
 export const rutaDeLaProvincia = (pathname, parametros, provinciaId) => {
   const busqueda = conCambios(parametros, {

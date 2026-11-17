@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
 import { entrarComo, escenarios, ID } from '../../mocks';
 import { db } from '../../mocks/estado.js';
@@ -18,10 +18,39 @@ beforeAll(() => {
   window.scrollTo = vi.fn();
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const DESDE_48EM = '(min-width: 48em)';
+
+/**
+ * Simula el ancho de la pantalla para useEscritorio: `true` desde 48em. Sin esto, jsdom no tiene matchMedia y la
+ * pantalla se comporta como en el celular. Devuelve una función para cambiar el ancho con la página abierta.
+ */
+function conAncho(escritorio) {
+  let actual = escritorio;
+  const avisos = new Set();
+  vi.stubGlobal('matchMedia', (consulta) => ({
+    media: consulta,
+    get matches() {
+      return consulta === DESDE_48EM ? actual : false;
+    },
+    addEventListener: (_, avisar) => consulta === DESDE_48EM && avisos.add(avisar),
+    removeEventListener: (_, avisar) => avisos.delete(avisar),
+  }));
+  return (siguiente) =>
+    act(() => {
+      actual = siguiente;
+      avisos.forEach((avisar) => avisar());
+    });
+}
+
 /**
  * La pantalla en /proyectos con un router de memoria: `router.state.location` es la URL. Con una lista de URL, el
- * historial empieza en la última. Sin `vista`, Explorar abre en el mapa (decisión 65): las pruebas de la lista
- * llevan `?vista=lista`.
+ * historial empieza en la última. Sin `vista`, Explorar abre en la vista del ancho (decisión 74): en jsdom, sin
+ * matchMedia, es el celular y abre en la lista. Las pruebas de la lista llevan igual `?vista=lista` y las del mapa
+ * `?vista=mapa`; las de la vista por defecto simulan el ancho con conAncho.
  */
 function montar(url = '/proyectos?vista=lista', { usuario } = {}) {
   const entradas = Array.isArray(url) ? url : [url];
@@ -507,11 +536,12 @@ describe('Explorar proyectos: errores', () => {
   });
 });
 
-describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
+describe('Explorar: vista Mapa o Lista (N-403, decisiones 65 y 74)', () => {
   const selector = () => screen.getByRole('group', { name: 'Forma de ver los resultados' });
 
-  test('sin ?vista abre en el mapa, con «Mapa» primero; «Lista» la escribe en la URL con los filtros y la página', async () => {
+  test('desde 48em, sin ?vista abre en el mapa, con «Mapa» primero; «Lista» la escribe en la URL con los filtros y la página', async () => {
     const user = userEvent.setup();
+    conAncho(true);
     const router = montar('/proyectos?estado=ACTIVO&pagina=2');
     expect(
       within(selector())
@@ -550,12 +580,88 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
     ).toBeInTheDocument();
   });
 
+  test('en el celular, sin ?vista abre en la lista; «Mapa» escribe ?vista=mapa y «atrás» vuelve a la lista', async () => {
+    const user = userEvent.setup();
+    conAncho(false);
+    const router = montar('/proyectos?estado=ACTIVO');
+    const mapa = within(selector()).getByRole('button', { name: 'Mapa' });
+    const lista = within(selector()).getByRole('button', { name: 'Lista' });
+    expect(lista).toHaveAttribute('aria-pressed', 'true');
+    expect(mapa).toHaveAttribute('aria-pressed', 'false');
+    expect(await screen.findByText(/^Mostrando 1 a/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Proyectos por provincia' })
+    ).not.toBeInTheDocument();
+
+    await user.click(mapa);
+    expect(parametros(router).get('vista')).toBe('mapa');
+    expect(parametros(router).get('estado')).toBe('ACTIVO');
+    expect(mapa).toHaveAttribute('aria-pressed', 'true');
+    expect(mapa).toHaveFocus();
+    expect(
+      await screen.findByRole('region', { name: 'Proyectos por provincia' })
+    ).toBeInTheDocument();
+
+    await act(() => router.navigate(-1));
+    expect(parametros(router).has('vista')).toBe(false);
+    expect(lista).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText(/^Mostrando 1 a/)).toBeInTheDocument();
+  });
+
+  test('?vista=lista y ?vista=mapa valen igual en cualquier ancho', async () => {
+    conAncho(true);
+    montar('/proyectos?vista=lista');
+    expect(within(selector()).getByRole('button', { name: 'Lista' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+  });
+
+  test('si el ancho cambia sin ?vista, la vista lo sigue con un solo pedido nuevo y sin mover el foco que no estaba en nada', async () => {
+    const pedidos = [];
+    const anotar = ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/proyectos' && !url.searchParams.has('provincia')) {
+        pedidos.push(url.searchParams);
+      }
+    };
+    server.events.on('request:start', anotar);
+    const cambiarAncho = conAncho(true);
+    const router = montar('/proyectos');
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Proyectos en/));
+    expect(pedidos.map((p) => p.get('limite'))).toEqual(['1']);
+
+    await cambiarAncho(false);
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+    server.events.removeListener('request:start', anotar);
+    expect(pedidos.map((p) => p.get('limite'))).toEqual(['1', '12']);
+    // La URL no se toca: sin `vista` sigue valiendo la del ancho
+    expect(router.state.location.search).toBe('');
+    expect(document.body).toHaveFocus();
+  });
+
+  test('si el ancho cambia con el foco en algo que se desmonta, el foco va al título de la lista', async () => {
+    const cambiarAncho = conAncho(false);
+    montar('/proyectos');
+    await screen.findByText('Mostrando 1 a 8 de 8 proyectos');
+    screen.getByRole('combobox', { name: 'Ordenar por' }).focus();
+
+    await cambiarAncho(true);
+    expect(
+      await screen.findByRole('region', { name: 'Proyectos por provincia' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Ordenar por' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toHaveFocus();
+  });
+
   test('al pasar al mapa, el contador dice en cuántas provincias hay proyectos, sin sumarlos', async () => {
     const user = userEvent.setup();
     const router = montar('/proyectos?vista=lista&estado=ACTIVO');
     await screen.findByText(/^Mostrando/);
     await user.click(within(selector()).getByRole('button', { name: 'Mapa' }));
-    expect(parametros(router).has('vista')).toBe(false);
+    expect(parametros(router).get('vista')).toBe('mapa');
     const conProyectos = db.provincias.filter(
       (p) => filtrarProyectos(db.proyectos, { estado: 'ACTIVO', provincia: p.id }).length > 0
     ).length;
@@ -569,6 +675,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
 
   test('tocar la vista que ya está elegida no suma una entrada al historial', async () => {
     const user = userEvent.setup();
+    conAncho(true);
     const router = montar('/proyectos');
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
     const antes = router.state.location.key;
@@ -576,7 +683,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
     expect(router.state.location.key).toBe(antes);
   });
 
-  test('un enlace viejo con ?vista=mapa sigue abriendo el mapa', async () => {
+  test('un enlace con ?vista=mapa abre el mapa también en el celular', async () => {
     montar('/proyectos?vista=mapa');
     expect(within(selector()).getByRole('button', { name: 'Mapa' })).toHaveAttribute(
       'aria-pressed',
@@ -596,7 +703,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
       }
     };
     server.events.on('request:start', anotar);
-    montar('/proyectos?estado=PAUSADO');
+    montar('/proyectos?vista=mapa&estado=PAUSADO');
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
     server.events.removeListener('request:start', anotar);
     expect(pedidos).toHaveLength(db.provincias.length);
@@ -607,7 +714,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
 
   test('una provincia de la lista equivalente lleva a la lista filtrada por esa provincia, con los demás filtros', async () => {
     const user = userEvent.setup();
-    const router = montar('/proyectos?aceptaPostulaciones=true');
+    const router = montar('/proyectos?vista=mapa&aceptaPostulaciones=true');
     const provincias = await screen.findByRole('region', { name: 'Proyectos por provincia' });
     await user.click(within(provincias).getByRole('link', { name: /^Córdoba:/ }));
 
@@ -632,7 +739,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
       }
     };
     server.events.on('request:start', anotar);
-    montar('/proyectos?estado=ACTIVO&orden=titulo&pagina=2');
+    montar('/proyectos?vista=mapa&estado=ACTIVO&orden=titulo&pagina=2');
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
     server.events.removeListener('request:start', anotar);
     expect(pedidos).toHaveLength(1);
@@ -644,7 +751,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
 
   test('en el mapa, un 403 de /proyectos sigue reemplazando la pantalla', async () => {
     server.use(escenarios.sinPermiso('/api/proyectos'));
-    montar('/proyectos');
+    montar('/proyectos?vista=mapa');
     expect(
       await screen.findByRole('heading', {
         level: 1,
@@ -672,7 +779,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
         return undefined;
       })
     );
-    montar('/proyectos');
+    montar('/proyectos?vista=mapa');
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Proyectos en/));
     expect(totalesDelMapa).toBe(1);
@@ -692,7 +799,7 @@ describe('Explorar: vista Mapa o Lista (N-403, decisión 65)', () => {
         new URL(request.url).searchParams.has('provincia') ? HttpResponse.error() : undefined
       )
     );
-    const router = montar('/proyectos');
+    const router = montar('/proyectos?vista=mapa');
     const aviso = await screen.findByRole('alert', {
       name: 'No pudimos cargar los proyectos por provincia',
     });
@@ -884,13 +991,13 @@ describe('Explorar: «Marcar mis habilidades»', () => {
   test('funciona igual en la vista Mapa: el filtro es común y la vista no cambia', async () => {
     const user = userEvent.setup();
     const usuario = entrarComo('colaboradora');
-    const router = montar('/proyectos', { usuario });
+    const router = montar('/proyectos?vista=mapa', { usuario });
     const panel = await abrirHabilidades(user);
     await user.click(
       await within(panel).findByRole('button', { name: 'Marcar mis habilidades (3)' })
     );
     expect(parametros(router).getAll('habilidades')).toEqual(codigosDeAna());
-    expect(parametros(router).has('vista')).toBe(false);
+    expect(parametros(router).get('vista')).toBe('mapa');
   });
 
   test('mientras llega el perfil, una línea de espera ocupa el lugar del botón', async () => {

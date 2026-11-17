@@ -34,6 +34,8 @@ import { LIMITE, VISTAS, filtrosParaLaApi, leerFiltros } from './filtrosDeExplor
  */
 
 const habilidades = () => db.habilidades.map(habilidadDTO);
+// Cada variante escribe `vista` en su URL: sin ella, la pantalla abriría en la vista del ancho de la ventana
+// (decisión 74) y la caché precargada, armada sin saber el ancho, no sería la que pide.
 const filtrosDe = (ruta) => leerFiltros(new URL(ruta, 'http://catalogo').searchParams);
 
 /** La clave exacta que pide la pantalla para esa URL. */
@@ -111,18 +113,18 @@ export default {
   titulo: 'Explorar proyectos',
   grupo: 'Pantallas',
   descripcion:
-    'Pantalla de /proyectos (N-202) en cada estado. Abre en el mapa; la lista va con ?vista=lista. Filtros, orden, página y vista van en la URL de cada muestra; si cambiás un filtro, la muestra pide los datos a MSW.',
+    'Pantalla de /proyectos (N-202) en cada estado. Sin ?vista abre en la lista en el celular y en el mapa desde 48em (decisión 74); cada muestra la escribe en su URL (?vista=mapa o ?vista=lista) para verse igual en cualquier ancho. Filtros, orden, página y vista van en la URL de cada muestra; si cambiás un filtro, la muestra pide los datos a MSW.',
   variantes: [
     {
       nombre: 'Vista de mapa',
       descripcion:
-        'La vista con la que abre Explorar (sin ?vista; decisión 65), acá con ?aceptaPostulaciones=true: un marcador por provincia con su cantidad (Leaflet se pide aparte) y la lista equivalente (en el celular, antes que el mapa). «Mapa» va primero en «Forma de ver los resultados». El contador dice «Proyectos en N provincias». Sin orden ni paginador.',
-      render: () => <Estado url="/proyectos?aceptaPostulaciones=true" mapa />,
+        'La vista con la que abre Explorar desde 48em (sin ?vista; decisiones 65 y 74), acá con ?vista=mapa&aceptaPostulaciones=true para verla en cualquier ancho: un marcador por provincia con su cantidad (Leaflet se pide aparte) y la lista equivalente (en el celular, antes que el mapa). «Mapa» va primero en «Forma de ver los resultados». El contador dice «Proyectos en N provincias». Sin orden ni paginador.',
+      render: () => <Estado url="/proyectos?vista=mapa&aceptaPostulaciones=true" mapa />,
     },
     {
       nombre: 'Con datos',
       descripcion:
-        'La vista Lista (?vista=lista) con los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos». Los chips se parten en líneas a cualquier ancho, sin deslizarse.',
+        'La vista Lista (?vista=lista; sin ?vista, la del celular) con los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos». Los chips se parten en líneas a cualquier ancho, sin deslizarse.',
       render: () => <Estado url="/proyectos?vista=lista" />,
     },
     {
@@ -191,12 +193,16 @@ export default {
     {
       nombre: 'Sin permiso (403)',
       descripcion: 'ErrorPage de sin permiso en lugar de la pantalla.',
-      render: () => <Estado url="/proyectos" listaConError={errorDeMuestra.sinPermiso()} />,
+      render: () => (
+        <Estado url="/proyectos?vista=mapa" listaConError={errorDeMuestra.sinPermiso()} />
+      ),
     },
     {
       nombre: 'No existe (404)',
       descripcion: 'ErrorPage de no existe, con Explorar e Inicio.',
-      render: () => <Estado url="/proyectos" listaConError={errorDeMuestra.noEncontrado()} />,
+      render: () => (
+        <Estado url="/proyectos?vista=mapa" listaConError={errorDeMuestra.noEncontrado()} />
+      ),
     },
     {
       nombre: 'Opciones de filtros sin cargar',
