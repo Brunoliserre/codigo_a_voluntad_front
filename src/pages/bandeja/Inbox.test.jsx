@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
 import { entrarComo, escenarios, fixtures, ID } from '../../mocks';
 import { db } from '../../mocks/estado.js';
-import { paginar } from '../../mocks/respuestas.js';
+import { paginar, respuestaDeError } from '../../mocks/respuestas.js';
 import { mensajeDTO } from '../../mocks/serializadores.js';
 import { server } from '../../mocks/server.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
@@ -215,7 +215,8 @@ describe('Bandeja', () => {
     montar({ usuario });
 
     await screen.findByRole('list', { name: 'Mensajes recibidos' });
-    await userEvent.click(filaSinLeerDe(ID.proyecto.turnos));
+    const fila = filaSinLeerDe(ID.proyecto.turnos);
+    await userEvent.click(fila);
 
     const aviso = await screen.findByRole('alert');
     expect(within(aviso).getByText('No pudimos marcar el mensaje como leído')).toBeInTheDocument();
@@ -233,6 +234,9 @@ describe('Bandeja', () => {
     expect(await screen.findByText('1 mensaje sin leer')).toBeInTheDocument();
     expect(screen.queryByText('No pudimos marcar el mensaje como leído')).not.toBeInTheDocument();
     expect(mensajeDeAna(ID.mensaje.anaDeComedorSinLeer).leido).toBe(true);
+    // El Banner se fue: el foco no queda en el <body>, va a la fila del mensaje
+    await waitFor(() => expect(fila).toHaveFocus());
+    expect(fila).toHaveAccessibleName(expect.not.stringContaining('Sin leer'));
   });
 
   test('un 409 al marcar muestra su frase y no el código', async () => {
@@ -562,6 +566,37 @@ describe('Bandeja', () => {
     expect(await screen.findByText('3 mensajes sin leer')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(mensajeDeAna(ID.mensaje.anaDeBibliotecasLeido).leido).toBe(false);
+    // Como al marcarlo desde el mensaje: se cierra y el foco va a su fila, que dice «Sin leer»
+    const filaSinLeer = filaSinLeerDe(ID.proyecto.catalogoBibliotecas);
+    await waitFor(() => expect(filaSinLeer).toHaveFocus());
+    expect(filaSinLeer).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('un 404 al marcar como no leído con el mensaje ya borrado: la fila desaparece y el foco va al título', async () => {
+    const usuario = entrarComo('colaboradora');
+    server.use(
+      http.patch(RUTA_MENSAJE, ({ params }) => {
+        // Lo borraron mientras estaba abierto: la lista que se vuelve a pedir ya no lo trae
+        const indice = db.mensajes.findIndex((m) => m.id === params.mensajeId);
+        if (indice >= 0) db.mensajes.splice(indice, 1);
+        return respuestaDeError('NO_ENCONTRADO');
+      })
+    );
+    montar({ usuario });
+    await screen.findByRole('list', { name: 'Mensajes recibidos' });
+
+    const fila = filaLeidaDe(ID.proyecto.catalogoBibliotecas);
+    await userEvent.click(fila);
+    await userEvent.click(screen.getByRole('button', { name: /^Marcar como no leído/ }));
+
+    const aviso = await screen.findByRole('alert');
+    expect(
+      within(aviso).getByText('No pudimos marcar el mensaje como no leído')
+    ).toBeInTheDocument();
+    await waitFor(() => expect(fila).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Mensajes' })).toHaveFocus()
+    );
   });
 
   test('un 404 al marcar como no leído (ya no está en la bandeja) muestra su frase', async () => {

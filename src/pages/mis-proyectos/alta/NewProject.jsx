@@ -175,6 +175,8 @@ export default function NewProject({
     const errores = erroresDelPaso(getValues(), numero, hoy);
     if (errores.length === 0) {
       setResumen(null);
+      // Salir del paso 2 con todo bien: el perfil abierto ya está cargado; al volver dice «Quitar este perfil»
+      if (numero === PASOS.PERFILES) setNuevo(null);
       return true;
     }
     anunciarErrores(errores);
@@ -217,7 +219,10 @@ export default function NewProject({
 
   function seguirConElBorrador() {
     reset(borradorPendiente);
-    abrirPerfil(0);
+    // El perfil 0 del borrador solo es nuevo si está vacío: si ya tiene datos, dice «Quitar este perfil»
+    const primero = borradorPendiente.perfiles?.[0];
+    setAbierto(0);
+    setNuevo(primero && esPerfilVacio(primero) ? 0 : null);
     setBorradorPendiente(null);
   }
 

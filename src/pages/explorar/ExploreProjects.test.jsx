@@ -673,11 +673,20 @@ describe('Explorar: vista Mapa o Lista (N-403, decisiones 65 y 74)', () => {
     );
   });
 
-  test('tocar la vista que ya está elegida no suma una entrada al historial', async () => {
+  test('tocar la vista que ya está elegida no suma una entrada al historial, pero la deja escrita en la URL', async () => {
     const user = userEvent.setup();
     conAncho(true);
     const router = montar('/proyectos');
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    expect(parametros(router).get('vista')).toBeNull();
+
+    await user.click(within(selector()).getByRole('button', { name: 'Mapa' }));
+
+    // Elegir una vista la deja explícita (decisión 74), reemplazando la entrada: «atrás» no vuelve al mismo mapa
+    expect(parametros(router).get('vista')).toBe('mapa');
+    expect(router.state.historyAction).toBe('REPLACE');
+
+    // Con la vista ya escrita, tocarla otra vez no navega
     const antes = router.state.location.key;
     await user.click(within(selector()).getByRole('button', { name: 'Mapa' }));
     expect(router.state.location.key).toBe(antes);
@@ -966,8 +975,11 @@ describe('Explorar: «Marcar mis habilidades»', () => {
     expect(marcadas).toEqual(codigosDeAna());
     const quitar = within(panel).getByRole('button', { name: 'Quitar mis habilidades (3)' });
     expect(quitar).toHaveFocus();
+    // El foco queda en el botón: la región viva del panel dice qué pasó
+    expect(within(panel).getByRole('status')).toHaveTextContent('Marcadas tus 3 habilidades');
     await user.click(quitar);
     expect(parametros(router).getAll('habilidades')).toEqual([]);
+    expect(within(panel).getByRole('status')).toHaveTextContent('Quitadas tus 3 habilidades');
     expect(within(panel).queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
     expect(
       within(panel).getByRole('button', { name: 'Marcar mis habilidades (3)' })

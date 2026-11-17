@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMarcarLeido, useMensajes, useMensajesNoLeidos } from '../../api/mensajes.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
@@ -21,6 +21,9 @@ import TituloDePestana from '../errores/TituloDePestana.jsx';
 import styles from './Inbox.module.css';
 
 const MENSAJES_POR_PAGINA = 10;
+
+/** El id del botón de la fila de un mensaje: sale del id del mensaje, así la pantalla le puede llevar el foco. */
+const idDeFila = (mensajeId) => `mensaje-${mensajeId}-fila`;
 
 function textoSinLeer(cantidad) {
   return cantidad === 0
@@ -48,6 +51,12 @@ function Cargando() {
  * (con «Reintentar»), 403, 404, sesión vencida y sin sesión. Los errores del pedido van por ErrorDePantalla, dentro
  * del cuerpo y debajo del <h1> «Mensajes» (que sigue a la vista y es el título de la pestaña); la página pedida y su
  * corrección, por leerPagina y usePaginaEnRango (src/components/Pagination).
+ *
+ * Reintentar desde ese Banner («Volver a marcar como no leído» o «… como leído») y que salga bien lo desmonta: el foco
+ * va a la fila del mensaje (por su id, idDeFila) o, si ya no está en la lista, al <h1>. En el caso del no leído,
+ * además el mensaje se cierra, como lo hace MessageItem. Si un PATCH falla y, al volver a pedir la lista, el mensaje
+ * ya no está (un 404: lo borraron), su fila desaparece con el foco adentro: el foco va al <h1> y no se pierde en el
+ * <body>.
  *
  * Marcar (leído o no leído) usa `mutateAsync`: el resultado de cada mensaje se maneja en su propia llamada (no en
  * callbacks de `mutate`, que solo corren para la última) y, mientras hay un PATCH en curso para un mensaje, abrirlo
@@ -78,6 +87,25 @@ export default function Inbox() {
   const [falloAlMarcar, setFalloAlMarcar] = useState(null);
   // Los mensajes con un PATCH en curso: abrir uno otra vez antes de que vuelva no manda otro
   const marcandoRef = useRef(new Set());
+  // Cuántas veces se cerró cada mensaje desde afuera: cambia su key y MessageItem vuelve a montarse cerrado
+  const [cierres, setCierres] = useState({});
+  // { mensajeId, exito, vez }: a dónde llevar el foco después del próximo dibujo (ver más abajo)
+  const [foco, setFoco] = useState(null);
+
+  // Después de dibujar, con la lista ya vuelta a pedir (la mutación termina cuando se volvió a pedir):
+  // - reintento que salió bien: a la fila del mensaje o, si ya no está, al <h1>;
+  // - falla: solo si la fila desapareció con el foco adentro (quedó en el <body>), al <h1>. Si la fila sigue,
+  //   el foco queda donde lo dejó MessageItem.
+  useEffect(() => {
+    if (!foco) return;
+    const fila = document.getElementById(idDeFila(foco.mensajeId));
+    if (foco.exito) (fila ?? tituloRef.current)?.focus();
+    else if (!fila && (!document.activeElement || document.activeElement === document.body)) {
+      tituloRef.current?.focus();
+    }
+  }, [foco]);
+  const pedirFoco = (mensajeId, exito) =>
+    setFoco((anterior) => ({ mensajeId, exito, vez: (anterior?.vez ?? 0) + 1 }));
 
   /** Devuelve true si se guardó y false si falló (o si ya había un PATCH en curso para ese mensaje). */
   async function marcarComo(mensajeId, leido) {
@@ -90,6 +118,7 @@ export default function Inbox() {
       return true;
     } catch (error) {
       setFalloAlMarcar({ mensajeId, leido, frase: error?.frase ?? FRASES.INESPERADO });
+      pedirFoco(mensajeId, false);
       return false;
     } finally {
       marcandoRef.current.delete(mensajeId);
@@ -102,6 +131,15 @@ export default function Inbox() {
 
   // MessageItem cierra el mensaje y lleva el foco a su fila solo si esto devuelve true
   const marcarNoLeido = (mensaje) => marcarComo(mensaje.id, false);
+
+  // Desde el Banner: si sale bien, el Banner se desmonta y el foco iría al <body>. Se lleva a la fila y, en el no
+  // leído, se cierra el mensaje como lo hace MessageItem.
+  async function reintentarMarcar({ mensajeId, leido }) {
+    if (!(await marcarComo(mensajeId, leido))) return;
+    if (!leido)
+      setCierres((actuales) => ({ ...actuales, [mensajeId]: (actuales[mensajeId] ?? 0) + 1 }));
+    pedirFoco(mensajeId, true);
+  }
 
   // La lista y el contador se piden juntos: después de reintentar no queda uno con el dato de antes
   function reintentar() {
@@ -213,7 +251,7 @@ export default function Inbox() {
         {falloAlMarcar ? (
           <Banner
             titulo={`No pudimos marcar el mensaje como ${falloAlMarcar.leido ? 'leído' : 'no leído'}`}
-            onReintentar={() => marcarComo(falloAlMarcar.mensajeId, falloAlMarcar.leido)}
+            onReintentar={() => reintentarMarcar(falloAlMarcar)}
             textoReintentar={`Volver a marcar como ${falloAlMarcar.leido ? 'leído' : 'no leído'}`}
             reintentando={marcar.isPending}
             textoReintentando={`Marcando como ${falloAlMarcar.leido ? 'leído' : 'no leído'}…`}
@@ -232,7 +270,8 @@ export default function Inbox() {
         <ul className={styles.lista} aria-label="Mensajes recibidos">
           {resultados.map((mensaje) => (
             <MessageItem
-              key={mensaje.id}
+              key={`${mensaje.id}-${cierres[mensaje.id] ?? 0}`}
+              idFila={idDeFila(mensaje.id)}
               mensaje={mensaje}
               nivelTitulo={nivelHijo}
               onAbrir={abrir}

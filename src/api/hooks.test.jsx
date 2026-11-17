@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { EstadoColaboracion, EstadoProyecto, ORDENES } from '../lib/enums.js';
 import { FRASES, FRASES_POR_CODIGO } from '../lib/errores.js';
 import { entrarComo, escenarios, fixtures, ID } from '../mocks';
+import { db } from '../mocks/estado.js';
 import { server } from '../mocks/server.js';
 import { renderHookConQuery } from '../test/conQuery.jsx';
 import { claves } from './claves.js';
@@ -301,6 +302,30 @@ describe('mensajes de la persona', () => {
 
     expect(mensaje.leido).toBe(false);
     await waitFor(() => expect(result.current.noLeidos.data).toBe(antes + 1));
+  });
+
+  test('al volver a la pestaña el contador se vuelve a pedir, y la lista no (decisión 87)', async () => {
+    const usuario = entrarComo('colaboradora');
+    const contador = espiar('/api/colaboradoras/:id/mensajes/no-leidos');
+    const lista = espiar('/api/colaboradoras/:id/mensajes');
+    const { result } = renderHookConQuery(
+      () => ({ noLeidos: useMensajesNoLeidos(), lista: useMensajes() }),
+      { usuario }
+    );
+    await waitFor(() => expect(result.current.noLeidos.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.lista.isSuccess).toBe(true));
+    const antes = result.current.noLeidos.data;
+    const pedidosDeLista = lista.length;
+    // Llegó un mensaje nuevo mientras la pestaña estaba en segundo plano (la marca de otra pestaña, por ejemplo)
+    db.mensajes.find((m) => m.id === ID.mensaje.anaDeComedorLeido).leido = false;
+
+    act(() => {
+      window.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await waitFor(() => expect(result.current.noLeidos.data).toBe(antes + 1));
+    expect(contador.length).toBeGreaterThan(1);
+    expect(lista).toHaveLength(pedidosDeLista);
   });
 
   test('un 403 llega con la frase del permiso', async () => {

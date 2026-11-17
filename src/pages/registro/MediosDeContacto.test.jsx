@@ -44,6 +44,13 @@ const casilla = (medio) =>
 const campo = (etiqueta) => screen.getByLabelText(new RegExp(`^${etiqueta}`));
 // El paso tiene otras regiones vivas (el Stepper, por ejemplo): se mira el texto de todas
 const regionesVivas = () => screen.getAllByRole('status').map((region) => region.textContent);
+// El nodo de la región viva que dice `texto` (cada anuncio es un nodo nuevo)
+const nodoAnunciado = (texto) =>
+  screen
+    .getAllByRole('status')
+    .map((region) => region.firstElementChild)
+    .find((nodo) => nodo?.textContent === texto);
+const YA_NO_WHATSAPP = 'WhatsApp ya no es tu medio preferido: el campo quedó vacío.';
 const CON_DOS_MEDIOS = { medioEmail: 'nueva@mail.com', medioWhatsapp: '+54 9 11 2332-4212' };
 
 describe('MediosDeContacto: el medio preferido', () => {
@@ -86,14 +93,22 @@ describe('MediosDeContacto: el medio preferido', () => {
 
     await user.click(casilla('SMS'));
     expect(casilla('SMS')).not.toBeChecked();
-    expect(casilla('SMS')).toHaveAttribute('aria-invalid', 'true');
-    expect(casilla('SMS')).toHaveAccessibleDescription(`Error: ${aviso}`);
-    // Se anuncia también en la región viva, porque el foco queda en la casilla
-    expect(regionesVivas()).toContain(aviso);
+    // No es un error (no hay nada mal escrito): va como ayuda junto a la casilla, sin aria-invalid
+    expect(casilla('SMS')).not.toHaveAttribute('aria-invalid');
+    expect(casilla('SMS')).toHaveAccessibleDescription(aviso);
+    expect(screen.queryByText(/^Error:/)).not.toBeInTheDocument();
+    // Se anuncia una sola vez, por la región viva, porque el foco queda en la casilla
+    expect(regionesVivas().filter((texto) => texto === aviso)).toHaveLength(1);
+
+    // Tocarla otra vez dibuja un nodo nuevo en la región, así el lector lo vuelve a decir
+    const primero = nodoAnunciado(aviso);
+    await user.click(casilla('SMS'));
+    expect(nodoAnunciado(aviso)).not.toBe(primero);
+    expect(primero).not.toBeInTheDocument();
 
     // Con el número escrito, el aviso se va y ya se puede marcar
     await user.type(campo('Teléfono para SMS'), '11 2332-4212');
-    expect(casilla('SMS')).not.toHaveAttribute('aria-invalid');
+    expect(casilla('SMS')).not.toHaveAccessibleDescription(aviso);
     expect(regionesVivas()).not.toContain(aviso);
     await user.click(casilla('SMS'));
     expect(casilla('SMS')).toBeChecked();
@@ -103,8 +118,11 @@ describe('MediosDeContacto: el medio preferido', () => {
     const { user } = montar(CON_DOS_MEDIOS);
 
     await user.click(casilla('WhatsApp'));
+    expect(regionesVivas()).not.toContain(YA_NO_WHATSAPP);
     await user.clear(campo('WhatsApp'));
     expect(casilla('WhatsApp')).not.toBeChecked();
+    // El foco está en el campo: la región viva dice que la casilla se desmarcó, una sola vez
+    expect(regionesVivas().filter((texto) => texto === YA_NO_WHATSAPP)).toHaveLength(1);
   });
 
   test('el pedido manda el medio preferido marcado y el resumen lo muestra', async () => {

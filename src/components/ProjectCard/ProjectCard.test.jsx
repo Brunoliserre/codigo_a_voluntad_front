@@ -34,6 +34,16 @@ function montar(dto, props) {
   );
 }
 
+// El texto de un nodo sin lo que se oculta a un lado o al otro: lo que se ve (sin .visually-hidden) y lo que oye un
+// lector de pantalla (sin aria-hidden)
+function textoSin(nodo, selector) {
+  const copia = nodo.cloneNode(true);
+  for (const oculto of copia.querySelectorAll(selector)) oculto.remove();
+  return copia.textContent.replace(/\s+/g, ' ').trim();
+}
+const textoALaVista = (nodo) => textoSin(nodo, '.visually-hidden');
+const textoParaLectores = (nodo) => textoSin(nodo, '[aria-hidden="true"]');
+
 describe('ProjectCard', () => {
   test('es un artículo con el título como encabezado y único enlace, a /proyectos/:id', () => {
     const dto = proyecto(ID.proyecto.turnos);
@@ -92,8 +102,18 @@ describe('ProjectCard', () => {
     const filas = within(lista).getAllByRole('listitem');
     // El de back-end tiene su único lugar ocupado: no se lista.
     expect(filas).toHaveLength(2);
-    expect(filas[0]).toHaveTextContent('Desarrollo de la interfaz de reserva con React · 1 libre');
-    expect(filas[1]).toHaveTextContent('Diseño de la experiencia de reserva · sin límite');
+    // Se ve «Nombre · cupo»; el «·» va oculto para el lector, que oye una coma
+    expect(textoALaVista(filas[0])).toContain(
+      'Desarrollo de la interfaz de reserva con React · 1 libre'
+    );
+    expect(textoALaVista(filas[1])).toContain('Diseño de la experiencia de reserva · sin límite');
+    expect(textoParaLectores(filas[0])).toContain(
+      'Desarrollo de la interfaz de reserva con React, 1 libre'
+    );
+    expect(textoParaLectores(filas[1])).toContain(
+      'Diseño de la experiencia de reserva, sin límite'
+    );
+    for (const fila of filas) expect(textoParaLectores(fila)).not.toContain('·');
     expect(lista).not.toHaveTextContent('API de turnos');
     // Lo que pide cada perfil va debajo, en texto, con su nombre para lectores de pantalla.
     expect(filas[0]).toHaveTextContent(`Pide: ${textoHabilidades(dto.perfiles[0])}`);

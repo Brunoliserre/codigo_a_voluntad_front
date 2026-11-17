@@ -151,6 +151,10 @@ function rotuloDelChip(etiqueta, elegidas) {
  * valores que no están en `opciones` no cuentan. El foco al abrir sigue yendo a la primera opción; el atajo está justo
  * antes (Shift+Tab). Mientras `cargando`, en su lugar va `textoCargando` con la misma altura, así nada salta al
  * llegar; sin valores, va `sinValores` (por ejemplo, un aviso con un enlace para cargarlos) o nada.
+ * Usar el atajo se anuncia en una región viva del panel (role="status", solo para lectores, como en Button y
+ * MediosDeContacto): `anuncioMarcar(n)` o `anuncioQuitar(n)`, «Marcadas tus 3 habilidades». El foco queda en el
+ * botón, que cambia de texto, y las casillas que cambian no se anuncian solas. Cada uso dibuja un nodo nuevo (`key`),
+ * así repetirlo lo vuelve a decir.
  *
  * El chip NO toca la URL: la pantalla recibe `onAplicar` y sincroniza ?filtros (N-202).
  *
@@ -180,6 +184,10 @@ function rotuloDelChip(etiqueta, elegidas) {
  * @param {boolean} [props.atajo.cargando] true mientras se averiguan los valores.
  * @param {string} [props.atajo.textoCargando] Lo que se ve mientras `cargando`. Por defecto, «Cargando…».
  * @param {import('react').ReactNode} [props.atajo.sinValores] Lo que va en lugar del botón si no hay valores.
+ * @param {(cantidad: number) => string} [props.atajo.anuncioMarcar] Lo que se anuncia al marcar. Por defecto,
+ *   «Marcadas N opciones».
+ * @param {(cantidad: number) => string} [props.atajo.anuncioQuitar] Lo que se anuncia al quitar. Por defecto,
+ *   «Quitadas N opciones».
  * @param {string} [props.className] Va al chip.
  */
 export default function FilterChip({
@@ -211,6 +219,8 @@ export default function FilterChip({
   const chipRef = useRef(null);
   // Al salir con Tab el foco ya se movió: que Radix no lo devuelva al chip al cerrar.
   const salioConTab = useRef(false);
+  // { texto, vez }: lo que dice la región viva del atajo. `vez` cambia la key, así el mismo texto se vuelve a anunciar
+  const [anuncioDelAtajo, setAnuncioDelAtajo] = useState(null);
 
   const aplicados = controlado ? valores : aplicadosPropios;
   const lista = opciones ?? [];
@@ -220,6 +230,7 @@ export default function FilterChip({
 
   function cambiarAbierto(siguiente) {
     if (siguiente) setBorrador(elegidas.map((opcion) => opcion.valor));
+    setAnuncioDelAtajo(null);
     setAbierto(siguiente);
   }
 
@@ -252,6 +263,11 @@ export default function FilterChip({
 
   function usarAtajo() {
     const siguiente = atajoMarcado ? enPanel.filter((v) => !delAtajo.has(v)) : [...valoresDelAtajo];
+    const cantidad = valoresDelAtajo.length;
+    const texto = atajoMarcado
+      ? (atajo.anuncioQuitar?.(cantidad) ?? `Quitadas ${cantidad} opciones`)
+      : (atajo.anuncioMarcar?.(cantidad) ?? `Marcadas ${cantidad} opciones`);
+    setAnuncioDelAtajo((anterior) => ({ texto, vez: (anterior?.vez ?? 0) + 1 }));
     setBorrador(siguiente);
     if (aplicarAlElegir) aplicar(siguiente, false);
   }
@@ -296,6 +312,11 @@ export default function FilterChip({
           ) : (
             atajo.sinValores
           )}
+          <span role="status" className="visually-hidden">
+            {anuncioDelAtajo ? (
+              <span key={anuncioDelAtajo.vez}>{anuncioDelAtajo.texto}</span>
+            ) : null}
+          </span>
         </div>
       )}
       {lista.map((opcion) =>

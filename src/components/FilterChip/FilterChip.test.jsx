@@ -675,6 +675,44 @@ describe.each(['desplegable', 'hoja'])('FilterChip con atajo, en modo %s', (modo
     ).toBeInTheDocument();
   });
 
+  test('usar el atajo se anuncia en una región viva del panel, cada vez', async () => {
+    const user = userEvent.setup();
+    render(
+      <Pantalla
+        modo={modo}
+        atajo={{
+          ...ATAJO,
+          anuncioMarcar: (n) => `Marcadas tus ${n} habilidades`,
+          anuncioQuitar: (n) => `Quitadas tus ${n} habilidades`,
+        }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    const region = within(panel).getByRole('status');
+    expect(region).toBeEmptyDOMElement();
+
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    expect(region).toHaveTextContent('Marcadas tus 2 habilidades');
+    await user.click(within(panel).getByRole('button', { name: 'Quitar mis habilidades (2)' }));
+    expect(region).toHaveTextContent('Quitadas tus 2 habilidades');
+    // El mismo texto otra vez es un nodo nuevo: el lector lo repite
+    const anterior = region.firstElementChild;
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    await user.click(within(panel).getByRole('button', { name: 'Quitar mis habilidades (2)' }));
+    expect(region).toHaveTextContent('Quitadas tus 2 habilidades');
+    expect(region.firstElementChild).not.toBe(anterior);
+  });
+
+  test('sin textos propios, el anuncio cuenta las opciones', async () => {
+    const user = userEvent.setup();
+    render(<Pantalla modo={modo} atajo={ATAJO} />);
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    expect(within(panel).getByRole('status')).toHaveTextContent('Marcadas 2 opciones');
+  });
+
   test('mientras carga, su texto de espera en lugar del botón', async () => {
     const user = userEvent.setup();
     render(

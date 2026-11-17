@@ -76,7 +76,8 @@ const opcionesDeOrden = opciones(ORDENES);
  * - «Marcar mis habilidades (N)» (pedido de Nico, segunda iteración): solo para la persona colaboradora con sesión,
  *   dentro del panel del chip «Habilidades», arriba de las opciones (el `atajo` de FilterChip). Marca exactamente las
  *   habilidades de su perfil (useColaboradora, el mismo pedido que Mi perfil) y se aplica como cualquier elección:
- *   queda en ?habilidades=, en la lista y en el mapa. Con todas marcadas dice «Quitar mis habilidades (N)». La API
+ *   queda en ?habilidades=, en la lista y en el mapa. Con todas marcadas dice «Quitar mis habilidades (N)». Usarlo se
+ *   anuncia en la región viva del panel («Marcadas tus 3 habilidades»). La API
  *   trae los proyectos que piden AL MENOS UNA de las habilidades elegidas, y la ayuda del chip lo dice. Sin
  *   habilidades cargadas, en lugar del botón va un aviso con el enlace a Mi perfil; mientras llega el perfil, una
  *   línea de espera de la misma altura; si el perfil no llega, no hay atajo (el resto del filtro sigue igual).
@@ -251,9 +252,16 @@ export default function ExploreProjects() {
   const conFiltros = hayFiltros(filtros);
   // En el mapa cada provincia cuenta la suya: la provincia del filtro no deja nada afuera
   const conFiltrosEnElMapa = hayFiltros({ ...filtros, provincia: null });
-  // Cambiar de vista suma una entrada al historial («atrás» vuelve a la otra) y deja el foco en el botón
+  // Cambiar de vista suma una entrada al historial («atrás» vuelve a la otra) y deja el foco en el botón. Tocar la que
+  // ya se ve no suma nada; si la URL no la decía (era la del ancho), la escribe sin sumar al historial: elegir una
+  // vista la deja siempre explícita (decisión 74)
   const cambiarVista = (vista) => {
-    if ((vista === VISTAS.MAPA) === enMapa) return;
+    if ((vista === VISTAS.MAPA) === enMapa) {
+      if (parametros.get(P.VISTA) !== vista) {
+        setParametros((actuales) => conVista(actuales, vista), { replace: true });
+      }
+      return;
+    }
     setParametros((actuales) => conVista(actuales, vista));
   };
   // Al cambiar de vista puede desmontarse el control que tenía el foco: una provincia del mapa o de su lista, «Ver la
@@ -296,6 +304,10 @@ export default function ExploreProjects() {
           textoCargando: 'Buscando las habilidades de tu perfil…',
           textoMarcar: 'Marcar mis habilidades',
           textoQuitar: 'Quitar mis habilidades',
+          anuncioMarcar: (n) =>
+            n === 1 ? 'Marcada tu habilidad' : `Marcadas tus ${n} habilidades`,
+          anuncioQuitar: (n) =>
+            n === 1 ? 'Quitada tu habilidad' : `Quitadas tus ${n} habilidades`,
           sinValores: (
             <p className={styles.sinHabilidades}>
               Todavía no cargaste habilidades en tu perfil.{' '}

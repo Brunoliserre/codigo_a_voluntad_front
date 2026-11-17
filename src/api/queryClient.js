@@ -12,6 +12,7 @@ import { QueryClient } from '@tanstack/react-query';
  * - `staleTime` corto (30 s): navegar entre pantallas no repite pedidos a cada paso, y después de un cambio
  *   propio los hooks de mutación invalidan lo que corresponde, así que los contadores no esperan a que venza.
  * - Sin recargar al volver a la pestaña: evita parpadeos en formularios largos; los datos se refrescan al montar.
+ *   La excepción es el contador de no leídos (useMensajesNoLeidos, src/api/mensajes.js), que sí se vuelve a pedir.
  *
  * El 401 (llevar a /sesion-vencida?volver=…) y el vaciado de la caché al cerrar la sesión (`queryClient.clear()`,
  * para que la próxima persona no vea datos de la anterior) los hace SesionProvider (src/sesion/SesionProvider.jsx):

@@ -33,6 +33,8 @@ const NIVELES = [2, 3, 4];
  * - `onMarcarNoLeido(mensaje)` opcional; sin él no hay botón. Puede devolver una promesa; `false` es que falló.
  * - `abiertoInicial` arranca abierto (por defecto no). Después manda la persona.
  * - `nivelTitulo` 2 | 3 (por defecto) | 4: nivel del encabezado que envuelve al botón.
+ * - `idFila` opcional: el id del botón de la fila. La pantalla lo deriva del id del mensaje para llevarle el foco
+ *   desde afuera (por ejemplo, después de reintentar desde un Banner).
  * - `className` y el resto de las props van al <li>.
  */
 export default function MessageItem({
@@ -41,6 +43,7 @@ export default function MessageItem({
   onMarcarNoLeido,
   abiertoInicial = false,
   nivelTitulo = 3,
+  idFila,
   className,
   ...rest
 }) {
@@ -84,6 +87,7 @@ export default function MessageItem({
       <Titulo className={styles.titulo}>
         <button
           ref={filaRef}
+          id={idFila}
           type="button"
           className={styles.fila}
           aria-expanded={abierto}

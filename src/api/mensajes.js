@@ -62,6 +62,10 @@ export function useMensajes(filtros = {}, opciones = {}) {
  * Cuántos mensajes sin leer tiene la persona con sesión (X-11). Solo pide si la sesión es de una persona
  * colaboradora: un colectivo o la administración no tienen bandeja. `opciones.enabled` se suma a esa condición, no
  * la reemplaza.
+ *
+ * Es la única consulta que se vuelve a pedir al volver a la pestaña (`refetchOnWindowFocus: true`; el resto de la app
+ * no lo hace, queryClient.js): así un mensaje que llegó mientras tanto suma en la navegación sin sondear (decisión
+ * 87). Como siempre, solo si el dato ya venció (`staleTime`, 30 s en la app).
  */
 export function useMensajesNoLeidos({ enabled = true, ...opciones } = {}) {
   const colaboradoraId = useColaboradoraId();
@@ -74,6 +78,7 @@ export function useMensajesNoLeidos({ enabled = true, ...opciones } = {}) {
         })
       ).data,
     select: (conteo) => conteo.total,
+    refetchOnWindowFocus: true,
     enabled: Boolean(colaboradoraId) && enabled,
     ...opciones,
   });

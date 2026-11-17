@@ -163,7 +163,11 @@ export default function ProjectCard({
                 return (
                   <li key={perfil.id}>
                     <span>
-                      <b>{perfil.descripcion}</b> · <b className={styles.cifra}>{cupoCorto}</b>
+                      {/* El «·» es de la vista: el lector oye una coma («Front-end, 1 libre») */}
+                      <b>{perfil.descripcion}</b>
+                      <span aria-hidden="true"> · </span>
+                      <span className="visually-hidden">, </span>
+                      <b className={styles.cifra}>{cupoCorto}</b>
                     </span>
                     {pide ? <span className={styles.pide}>Pide: {pide}</span> : null}
                   </li>

@@ -400,6 +400,20 @@ describe('Alta de proyecto: perfiles plegables', () => {
     expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
   });
 
+  test('al volver del paso 3, el perfil ya cargado dice «Quitar este perfil»', async () => {
+    const user = userEvent.setup();
+    await enElPaso2(user);
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await siguiente(user, 'Siguiente: convocatoria y revisión');
+    await screen.findByRole('heading', { level: 2, name: 'Paso 3 de 3: Convocatoria y revisión' });
+
+    await user.click(boton('Atrás'));
+
+    await screen.findByRole('heading', { level: 2, name: 'Paso 2 de 3: Perfiles y cupo' });
+    expect(boton('Quitar este perfil')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Descartar este perfil' })).not.toBeInTheDocument();
+  });
+
   test('«Descartar este perfil» saca el nuevo a medio cargar y el foco va al título del anterior', async () => {
     const user = userEvent.setup();
     await enElPaso2(user);
@@ -574,6 +588,43 @@ describe('Alta de proyecto: borrador', () => {
     expect(
       screen.queryByRole('status', { name: 'Tenés un proyecto sin publicar' })
     ).not.toBeInTheDocument();
+  });
+
+  test('al seguir con el borrador, el perfil ya cargado dice «Quitar este perfil»', async () => {
+    const user = userEvent.setup();
+    const primera = montar();
+    await completarDatos(user);
+    await siguiente(user, 'Siguiente: perfiles y cupo');
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await waitFor(() =>
+      expect(window.sessionStorage.getItem(claveDeBorrador(primera.usuario.colectivoId))).toContain(
+        'Back-end'
+      )
+    );
+    primera.unmount();
+    montar();
+
+    await user.click(await screen.findByRole('button', { name: 'Seguir con el borrador' }));
+    await siguiente(user, 'Siguiente: perfiles y cupo');
+
+    await screen.findByRole('heading', { level: 2, name: 'Paso 2 de 3: Perfiles y cupo' });
+    expect(campo(/^Nombre del perfil/)).toHaveValue('Back-end');
+    expect(boton('Quitar este perfil')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Descartar este perfil' })).not.toBeInTheDocument();
+  });
+
+  test('al seguir con un borrador sin perfil cargado, el perfil vacío dice «Descartar este perfil»', async () => {
+    const user = userEvent.setup();
+    const primera = montar();
+    await completarDatos(user);
+    primera.unmount();
+    montar();
+
+    await user.click(await screen.findByRole('button', { name: 'Seguir con el borrador' }));
+    await siguiente(user, 'Siguiente: perfiles y cupo');
+
+    await screen.findByRole('heading', { level: 2, name: 'Paso 2 de 3: Perfiles y cupo' });
+    expect(boton('Descartar este perfil')).toBeInTheDocument();
   });
 
   test('«Empezar de cero» descarta el borrador', async () => {
