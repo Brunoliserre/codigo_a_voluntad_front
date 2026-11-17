@@ -1,0 +1,128 @@
+Evidencia: prueba E2E del flujo postularse -> aceptar (cypress/e2e/postular-aceptar.cy.js)
+Fecha: 2026-11-17 10:41 (hora local). Front: http://localhost:5199 (Vite, /api -> http://localhost:3000, API local con la seed de demo).
+Comando: CYPRESS_BASE_URL=http://localhost:5199 npx cypress run --spec cypress/e2e/postular-aceptar.cy.js
+Dos corridas seguidas, sin tocar nada entre una y otra. Rutas absolutas recortadas.
+
+================================ Corrida 1 de 2 ================================
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.3.0                                                                         │
+  │ Browser:        Electron 150 (headless) (deprecated)                                           │
+  │ Node Version:   v26.8.2 (<node>)                            │
+  │ Specs:          1 found (postular-aceptar.cy.js)                                               │
+  │ Searched:       cypress/e2e/postular-aceptar.cy.js                                             │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  postular-aceptar.cy.js                                                          (1 of 1)
+
+
+  Flujo postularse → aceptar (E2E contra la API local)
+    ✓ la colaboradora se postula a un perfil con búsqueda abierta y ve su postulación pendiente (2663ms)
+    ✓ el colectivo dueño acepta la postulación y la persona aparece en el equipo (1215ms)
+    ✓ la colaboradora ve su postulación aceptada (1228ms)
+
+
+  3 passing (5s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        3                                                                                │
+  │ Passing:      3                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     5 seconds                                                                        │
+  │ Spec Ran:     postular-aceptar.cy.js                                                           │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped  
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✔  postular-aceptar.cy.js                   00:05        3        3        -        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✔  All specs passed!                        00:05        3        3        -        -        -  
+
+
+================================ Corrida 2 de 2 ================================
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.3.0                                                                         │
+  │ Browser:        Electron 150 (headless) (deprecated)                                           │
+  │ Node Version:   v26.8.2 (<node>)                            │
+  │ Specs:          1 found (postular-aceptar.cy.js)                                               │
+  │ Searched:       cypress/e2e/postular-aceptar.cy.js                                             │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  postular-aceptar.cy.js                                                          (1 of 1)
+
+
+  Flujo postularse → aceptar (E2E contra la API local)
+    ✓ la colaboradora se postula a un perfil con búsqueda abierta y ve su postulación pendiente (2147ms)
+    ✓ el colectivo dueño acepta la postulación y la persona aparece en el equipo (1228ms)
+    ✓ la colaboradora ve su postulación aceptada (1200ms)
+
+
+  3 passing (5s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        3                                                                                │
+  │ Passing:      3                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     4 seconds                                                                        │
+  │ Spec Ran:     postular-aceptar.cy.js                                                           │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped  
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✔  postular-aceptar.cy.js                   00:04        3        3        -        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✔  All specs passed!                        00:04        3        3        -        -        -  
+

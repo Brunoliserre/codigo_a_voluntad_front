@@ -36,7 +36,7 @@
 .leyenda {
   margin: 0;
   font-size: var(--texto-grande);
-  font-weight: 700;
+  font-weight: var(--peso-fuerte);
 }
 
 .datos {

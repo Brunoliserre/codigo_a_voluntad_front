@@ -5,7 +5,7 @@ import Encabezado from '../../catalogo/Encabezado.jsx';
 import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
 import { centroideDe } from '../../lib/centroides.js';
 import { FRASES } from '../../lib/errores.js';
-import { cantidadDe, numero } from '../../lib/formato.js';
+import { cantidadDe, numero, plural } from '../../lib/formato.js';
 import Banner from '../Banner/Banner.jsx';
 import Button from '../Button/Button.jsx';
 import EmptyState from '../EmptyState/EmptyState.jsx';
@@ -33,8 +33,16 @@ const cargarMapaDeLeaflet = () => import('./MapaLeaflet.jsx');
  * - Orden: por debajo de 48em la lista equivalente va ANTES que el mapa, en el DOM y a la vista (el foco recorre lista y
  *   después mapa). Desde 48em el mapa va primero, con la lista al lado, y antes del mapa un enlace de salto («Ir a la
  *   lista de provincias», el SkipLink del Layout: se ve al enfocarlo) para no recorrer los marcadores con Tab.
- * - La lista nombra primero las provincias con proyectos (en el orden de GET /provincias), cada una con su enlace, y
- *   cierra con una línea en texto con las que quedan en 0.
+ * - La lista (variante A del boceto de Nico, iteración 2) se ve como una tabla de dos columnas: el nombre a la izquierda
+ *   (lo único subrayado) y la cantidad a la derecha, en cifras tabulares; «Proyectos» va una sola vez, en un encabezado
+ *   solo visual. Es una LISTA DE ENLACES y no un <table>: cada fila es un único enlace, «‹Provincia›: N proyectos»
+ *   (el «:» y la unidad, ocultos a la vista), estirado sobre toda la fila con ::after. Así hay una parada de Tab por
+ *   provincia, el lector anuncia «lista, N elementos» y el nombre del enlace se entiende solo, sin repetir la cifra en
+ *   otra celda. Una tabla con el enlace en la primera celda haría leer el número aparte (o dos veces, si el enlace
+ *   también lo nombra) y sumaría navegación de tabla sin datos que cruzar.
+ * - Primero las provincias con proyectos (en el orden de GET /provincias). Las que quedan en 0 van al final, en un
+ *   <details> cerrado que dice cuántas son, con una lista con viñetas adentro (en una frase con comas se confundía con
+ *   «Tierra del Fuego, Antártida e Islas del Atlántico Sur»).
  * - `onResumen` recibe cuántas provincias tienen proyectos (o null mientras carga, mientras se actualiza, si falla y al
  *   desmontarse): Explorar lo anuncia en su contador. Al volver al mapa, el contador no repite la cifra de antes.
  *   No es una suma de proyectos, porque los de alcance nacional cuentan en todas.
@@ -155,38 +163,53 @@ export default function MapaProyectos({
         Proyectos por provincia
       </Encabezado>
       <p className={styles.ayuda}>
-        Cada provincia cuenta los proyectos de sus colectivos y también los de colectivos que
-        trabajan en todo el país, así que un mismo proyecto puede aparecer en varias. Se aplican los
-        mismos filtros que en la lista, salvo la provincia.
+        Cada provincia suma los proyectos de sus colectivos y los de colectivos que trabajan en todo
+        el país, así que un proyecto puede contar en varias. Se aplican los filtros de la lista,
+        salvo la provincia.
       </p>
       {conProyectos.length > 0 && (
-        <ul className={styles.lista}>
-          {conProyectos.map((fila) => (
-            <li key={fila.id} className={styles.fila}>
-              <Link
-                to={fila.href}
-                className={styles.enlace}
-                aria-current={fila.elegida ? 'true' : undefined}
-              >
-                <span className={styles.nombre}>{fila.nombre}</span>
-                <span className="visually-hidden">:</span>{' '}
-                <span className={styles.cantidad}>{fila.texto}</span>
-              </Link>
-              {fila.elegida && <span className={styles.elegida}>Provincia del filtro</span>}
-            </li>
-          ))}
-        </ul>
+        <div className={styles.tabla}>
+          {/* Encabezado solo visual: cada enlace ya dice «‹Provincia›: N proyectos» */}
+          <div className={styles.cabeza} aria-hidden="true">
+            <span>Provincia</span>
+            <span>Proyectos</span>
+          </div>
+          <ul className={styles.lista}>
+            {conProyectos.map((fila) => (
+              <li key={fila.id} className={styles.fila}>
+                <Link
+                  to={fila.href}
+                  className={styles.enlace}
+                  aria-current={fila.elegida ? 'true' : undefined}
+                >
+                  <span className={styles.nombre}>{fila.nombre}</span>
+                  <span className="visually-hidden">:</span>{' '}
+                  <span className={styles.cantidad}>
+                    {fila.numero}{' '}
+                    {/* El espacio va suelto: dentro del span oculto, el nombre accesible lo recorta */}
+                    <span className="visually-hidden">{plural(fila.total, 'proyecto')}</span>
+                  </span>
+                </Link>
+                {fila.elegida && <span className={styles.elegida}>Provincia del filtro</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {sinProyectos.length > 0 && (
-        <p className={styles.sinProyectos}>
-          {conFiltros ? 'Sin proyectos con estos filtros: ' : 'Sin proyectos: '}
-          {enumerar(
-            sinProyectos.map((fila) =>
-              fila.elegida ? `${fila.nombre} (provincia del filtro)` : fila.nombre
-            )
-          )}
-          .
-        </p>
+        <details className={styles.ceros}>
+          <summary className={styles.resumenCeros}>
+            {cantidadDe(sinProyectos.length, 'provincia')} sin proyectos
+            {conFiltros ? ' con estos filtros' : ''}
+          </summary>
+          <ul className={styles.listaCeros}>
+            {sinProyectos.map((fila) => (
+              <li key={fila.id}>
+                {fila.elegida ? `${fila.nombre} (provincia del filtro)` : fila.nombre}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </section>
   );
@@ -230,10 +253,6 @@ export default function MapaProyectos({
     </Skeleton>
   );
 }
-
-const formatoDeLista = new Intl.ListFormat('es', { type: 'conjunction' });
-/** «Catamarca, Chubut y Jujuy» */
-const enumerar = (nombres) => formatoDeLista.format(nombres);
 
 /**
  * Si el código del mapa no llega (sin red al pedir el módulo de Leaflet) o Leaflet falla al dibujar, queda un aviso

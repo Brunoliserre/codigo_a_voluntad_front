@@ -80,11 +80,13 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Si el reintento vuelve a fallar, el aviso (role="alert") es el mismo nodo con el mismo texto y no se vuelve a
  *   anunciar: cada falla repetida se dice en una región aria-live aparte, siempre montada, con un nodo nuevo por
  *   falla (`key`). El foco queda en «Reintentar».
- * - Vista Lista o Mapa (N-403): el grupo «Forma de ver los resultados» (dos botones con aria-pressed, como en la
- *   maqueta) escribe `?vista=mapa` en la URL junto con los filtros (U9), con su entrada en el historial. El mapa
- *   (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada provincia
- *   lleva a esta misma pantalla en la vista Lista, filtrada por esa provincia. En el mapa no se ven el orden, el
- *   contador de tramo ni el paginador, que son de la lista. Leaflet se carga recién al elegir el mapa. En el mapa el
+ * - Vista Mapa o Lista (N-403, decisión 65): Explorar abre en el mapa (pedido de Nico). El grupo «Forma de ver los
+ *   resultados» (dos botones con aria-pressed, como en la maqueta; «Mapa» primero, a la izquierda) escribe
+ *   `?vista=lista` en la URL junto con los filtros (U9), con su entrada en el historial; el mapa no se escribe. El
+ *   mapa (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada
+ *   provincia lleva a esta misma pantalla en la vista Lista (`vista=lista`), filtrada por esa provincia. En el mapa
+ *   no se ven el orden, el contador de tramo ni el paginador, que son de la lista (`?pagina` queda en la URL y vale
+ *   al volver a la lista). Leaflet se pide aparte (React.lazy) al dibujarse el mapa. En el mapa el
  *   contador (role="status") dice en cuántas provincias hay proyectos («Proyectos en N provincias»). El pedido de
  *   /proyectos de la pantalla sigue en el mapa, pero solo por el total (`limite=1`): es el que hace que un 401, 403
  *   o 404 reemplace la pantalla.
@@ -415,20 +417,20 @@ export default function ExploreProjects() {
               <button
                 type="button"
                 className={styles.botonVista}
-                aria-pressed={!enMapa}
-                onClick={() => cambiarVista(VISTAS.LISTA)}
-              >
-                <Icon nombre="lista" />
-                Lista
-              </button>
-              <button
-                type="button"
-                className={styles.botonVista}
                 aria-pressed={enMapa}
                 onClick={() => cambiarVista(VISTAS.MAPA)}
               >
                 <Icon nombre="mapa" />
                 Mapa
+              </button>
+              <button
+                type="button"
+                className={styles.botonVista}
+                aria-pressed={!enMapa}
+                onClick={() => cambiarVista(VISTAS.LISTA)}
+              >
+                <Icon nombre="lista" />
+                Lista
               </button>
             </div>
             {!enMapa && (

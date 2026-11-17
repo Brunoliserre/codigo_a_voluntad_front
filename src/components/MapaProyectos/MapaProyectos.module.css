@@ -159,6 +159,25 @@
   font-size: var(--texto-chico);
 }
 
+/* La lista de provincias se ve como una tabla de dos columnas (variante A del boceto): el nombre a la izquierda, lo
+   único subrayado, y la cantidad a la derecha en cifras tabulares. Es una lista de enlaces (MapaProyectos.jsx). */
+.tabla {
+  display: grid;
+  min-width: 0;
+}
+
+/* Encabezado solo visual (aria-hidden): «Proyectos» una sola vez, sobre la columna de las cantidades */
+.cabeza {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: 0 var(--esp-2) var(--esp-1);
+  border-bottom: var(--borde-medio) solid var(--color-borde-control);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-mini);
+  font-weight: var(--peso-fuerte);
+}
+
 .lista {
   display: grid;
   margin: 0;
@@ -166,74 +185,113 @@
   list-style: none;
 }
 
+/* La fila entera es el enlace: su ::after la cubre (también la marca «Provincia del filtro», que va fuera del enlace
+   para no sumarse a su nombre). Una sola parada de Tab por provincia. */
 .fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-1) var(--esp-3);
+  position: relative;
+  display: grid;
+  justify-items: start;
+  min-width: 0;
   border-bottom: var(--borde-fino) solid var(--color-borde);
 }
 
-.enlace,
-.sinEnlace {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--esp-1) var(--esp-2);
-  min-height: var(--toque-minimo);
-  margin: 0;
-  padding: var(--esp-2) 0;
-  min-width: 0;
+.fila:hover {
+  background: var(--color-superficie-alt);
 }
 
 .enlace {
-  color: var(--color-accion);
-  text-decoration: underline;
-  text-decoration-thickness: var(--subrayado-grosor);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  justify-self: stretch;
+  min-width: 0;
+  min-height: var(--toque-minimo);
+  padding: var(--esp-2);
+  color: var(--color-texto);
+  text-decoration: none;
 }
 
-.enlace:hover {
-  color: var(--color-accion-hover);
+.enlace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
+/* El foco se dibuja en la fila entera (el ::after), hacia adentro: no lo recorta nada ni pisa la fila vecina */
 .enlace:focus-visible {
+  outline: none;
+}
+
+.enlace:focus-visible::after {
   outline: var(--foco);
-  outline-offset: var(--foco-separacion-chica);
+  outline-offset: calc(var(--foco-ancho) * -1);
 }
 
 .nombre {
+  min-width: 0;
+  color: var(--color-accion);
   font-weight: var(--peso-medio);
+  text-decoration: underline;
+  text-decoration-thickness: var(--subrayado-grosor);
   overflow-wrap: anywhere;
+}
+
+.fila:hover .nombre {
+  color: var(--color-accion-hover);
 }
 
 .cantidad {
-  color: var(--color-texto-suave);
-  font-size: var(--texto-chico);
-}
-
-.enlace .cantidad {
-  color: inherit;
-}
-
-.sinEnlace {
-  color: var(--color-texto-suave);
-}
-
-/* Las provincias en 0, en una línea de texto al final de la lista. */
-.sinProyectos {
-  margin: 0;
-  max-width: var(--ancho-parrafo);
-  color: var(--color-texto-suave);
-  font-size: var(--texto-chico);
-  overflow-wrap: anywhere;
+  flex: none;
+  font-weight: var(--peso-fuerte);
+  font-variant-numeric: tabular-nums;
 }
 
 .elegida {
+  margin: calc(var(--esp-1) * -1) var(--esp-2) var(--esp-2);
   padding: 0 var(--esp-2);
   border: var(--borde-medio) solid var(--color-borde-control);
   border-radius: var(--radio-chico);
+  color: var(--color-texto);
   font-size: var(--texto-mini);
   font-weight: var(--peso-fuerte);
+}
+
+/* Las provincias en 0: un desplegable cerrado al final, con la cantidad en el resumen y una lista con viñetas */
+.ceros {
+  min-width: 0;
+}
+
+.resumenCeros {
+  display: list-item;
+  min-height: var(--toque-minimo);
+  padding: var(--esp-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  cursor: pointer;
+}
+
+/* El triángulo nativo (cambia de forma al abrir, no solo de color), con el color del texto */
+.resumenCeros::marker {
+  color: var(--color-texto);
+}
+
+.resumenCeros:hover {
+  color: var(--color-texto);
+}
+
+.resumenCeros:focus-visible {
+  outline: var(--foco);
+  outline-offset: calc(var(--foco-ancho) * -1);
+}
+
+.listaCeros {
+  margin: 0 0 var(--esp-2);
+  padding: 0 var(--esp-2) 0 calc(var(--esp-2) + var(--sangria-lista));
+  list-style: disc;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  overflow-wrap: anywhere;
 }
 
 /* Celular: una columna, la lista equivalente primero y el mapa debajo (el orden del DOM, MapaProyectos.jsx).

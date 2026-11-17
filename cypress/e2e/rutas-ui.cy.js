@@ -72,10 +72,16 @@ const RUTAS = [
   { id: 'inicio', ruta: '/', path: () => '/' },
   { id: 'explorar', ruta: '/proyectos', path: () => '/proyectos' },
   {
+    id: 'explorar-lista',
+    ruta: '/proyectos',
+    variante: 'lista',
+    path: () => '/proyectos?vista=lista',
+  },
+  {
     id: 'explorar-error-de-red',
     ruta: '/proyectos',
     variante: 'error de red',
-    path: () => '/proyectos',
+    path: () => '/proyectos?vista=lista',
     preparar: () => cy.intercept('GET', /\/api\/proyectos(\?.*)?$/, { forceNetworkError: true }),
   },
   {

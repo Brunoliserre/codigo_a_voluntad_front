@@ -12,7 +12,7 @@
 .nombre {
   margin: 0;
   min-width: 0;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   overflow-wrap: anywhere;
 }
 
@@ -22,7 +22,7 @@
 
 .rotulo {
   color: var(--color-texto-suave);
-  font-weight: 400;
+  font-weight: var(--peso-normal);
   font-size: var(--texto-chico);
 }
 

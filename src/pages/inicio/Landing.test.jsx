@@ -229,10 +229,12 @@ describe('portada: camino feliz', () => {
 
     expect(router.state.location.pathname).toBe('/proyectos');
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('turnos de comedor');
+    // Quien escribió un texto busca proyectos que lo nombren: lo lleva a la lista, no al mapa (decisión 65).
+    expect(new URLSearchParams(router.state.location.search).get('vista')).toBe('lista');
     expect(await screen.findByText('Explorar proyectos (prueba)')).toBeInTheDocument();
   });
 
-  test('buscar sin escribir nada lleva a la lista entera, sin «?q=» vacío', async () => {
+  test('buscar sin escribir nada lleva a Explorar entero (el mapa), sin «?q=» vacío', async () => {
     const user = userEvent.setup();
     const { router } = montar();
 

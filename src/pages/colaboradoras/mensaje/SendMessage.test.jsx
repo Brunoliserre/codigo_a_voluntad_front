@@ -228,6 +228,23 @@ describe('Enviar mensaje: validación', () => {
     const resumen = await screen.findByRole('group', { name: 'Revisá 2 campos antes de enviar.' });
     await waitFor(() => expect(resumen).toHaveFocus());
   });
+
+  test('el campo del mensaje no usa el id del contenido principal y el resumen enlaza con él', async () => {
+    const user = userEvent.setup();
+    conDosProyectos();
+    const { container } = montar();
+    await screen.findByRole('heading', { level: 1, name: /^Escribirle a/ });
+
+    expect(campoMensaje().id).not.toBe('contenido');
+    expect(container.querySelectorAll('#contenido')).toHaveLength(0);
+
+    await user.click(botonEnviar());
+    const resumen = await screen.findByRole('group', { name: 'Revisá 2 campos antes de enviar.' });
+    const enlace = within(resumen).getByRole('link', {
+      name: 'Escribí el mensaje antes de enviarlo.',
+    });
+    expect(enlace).toHaveAttribute('href', `#${campoMensaje().id}`);
+  });
 });
 
 describe('Enviar mensaje: cancelar y borrador', () => {

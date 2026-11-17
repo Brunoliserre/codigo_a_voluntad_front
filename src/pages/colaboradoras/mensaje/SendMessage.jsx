@@ -199,6 +199,13 @@ function Formulario({ persona, proyectos, colectivoId, titulo }) {
   const enviar = useEnviarMensaje(persona.id);
   const idBase = useId();
   const idContador = `${idBase}-contador`;
+  // El campo del mensaje no puede llamarse «contenido»: ese id es el del <main> del Layout (destino de
+  // «Saltar al contenido» y de «Volver arriba»). El resumen de errores enlaza con este mapa, no con el nombre.
+  const idDelCampo = {
+    proyectoId: 'proyectoId',
+    perfilId: 'perfilId',
+    contenido: `${idBase}-mensaje`,
+  };
   const nombre = persona.nombreVisible;
   const clave = claveDeBorrador(colectivoId, persona.id);
 
@@ -344,7 +351,7 @@ function Formulario({ persona, proyectos, colectivoId, titulo }) {
                 {resumen.campos.map((campo) => (
                   <li key={campo}>
                     <a
-                      href={`#${campo}`}
+                      href={`#${idDelCampo[campo]}`}
                       onClick={(evento) => {
                         evento.preventDefault();
                         setFocus(campo);
@@ -409,7 +416,7 @@ function Formulario({ persona, proyectos, colectivoId, titulo }) {
             <div className={styles.mensaje}>
               <Field
                 etiqueta="Mensaje"
-                id="contenido"
+                id={idDelCampo.contenido}
                 multilinea
                 rows={8}
                 required

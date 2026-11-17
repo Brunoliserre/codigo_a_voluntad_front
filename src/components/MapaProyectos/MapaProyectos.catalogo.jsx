@@ -7,10 +7,10 @@ import MapaProyectos from './MapaProyectos.jsx';
  * Vista de estados del mapa de Explorar (N-403). Cada variante va dentro de <MuestraDePantalla>, con su router y su
  * caché precargada SIN RED: las cantidades por provincia son el `total` que respondería GET /proyectos?provincia=<id>
  * &limite=1 con los fixtures, filtrados como el handler de MSW (incluye los de alcance nacional en cada provincia).
- * Los marcadores y la lista llevan a /proyectos?provincia=<id>, dentro de la muestra.
+ * Los marcadores y la lista llevan a /proyectos?provincia=<id>&vista=lista (la lista filtrada), dentro de la muestra.
  */
 
-const destinoDe = (id) => `/proyectos?provincia=${id}`;
+const destinoDe = (id) => `/proyectos?provincia=${id}&vista=lista`;
 const sinNada = () => {};
 
 function Estado({ filtros = {}, opciones, ...props }) {
@@ -41,13 +41,13 @@ export default {
     {
       nombre: 'Con datos',
       descripcion:
-        'Los fixtures sin filtros. Cada provincia suma los proyectos de alcance nacional; las que quedan en 0 no tienen marcador ni enlace y van al final, en una línea de texto. En el celular la lista va antes que el mapa; en escritorio, al lado, con «Ir a la lista de provincias» al enfocar.',
+        'Los fixtures sin filtros. La lista se ve como una tabla de dos columnas (provincia subrayada a la izquierda, cantidad en negrita a la derecha) y cada fila entera es un enlace, «Provincia: N proyectos». Cada provincia suma los proyectos de alcance nacional; las que quedan en 0 no tienen marcador ni enlace y van al final, en un desplegable. En el celular la lista va antes que el mapa; en escritorio, al lado, con «Ir a la lista de provincias» al enfocar.',
       render: () => <Estado />,
     },
     {
       nombre: 'Provincia elegida',
       descripcion:
-        'Con ?provincia=14 en Explorar: Córdoba se marca en la lista con texto y en el mapa con otra forma de marcador.',
+        'Con ?provincia=14 en Explorar: Córdoba se marca en la lista con texto («Provincia del filtro», fuera del nombre del enlace, que lleva aria-current) y en el mapa con otra forma de marcador.',
       render: () => <Estado provinciaElegida="14" />,
     },
     {
@@ -79,7 +79,7 @@ export default {
     {
       nombre: 'Con provincias en 0',
       descripcion:
-        'Con un filtro: primero las provincias con proyectos y, al final, una línea con las que quedan en 0.',
+        'Con un filtro: primero las provincias con proyectos y, al final, un desplegable cerrado «N provincias sin proyectos con estos filtros» (en singular si es una) con una lista con viñetas adentro.',
       render: () => <Estado filtros={{ estado: 'PAUSADO' }} conFiltros />,
     },
     {

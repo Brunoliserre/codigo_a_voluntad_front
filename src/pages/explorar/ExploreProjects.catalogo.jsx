@@ -98,70 +98,76 @@ export default {
   titulo: 'Explorar proyectos',
   grupo: 'Pantallas',
   descripcion:
-    'Pantalla de /proyectos (N-202) en cada estado. Filtros, orden y página van en la URL de cada muestra; si cambiás un filtro, la muestra pide los datos a MSW.',
+    'Pantalla de /proyectos (N-202) en cada estado. Abre en el mapa; la lista va con ?vista=lista. Filtros, orden, página y vista van en la URL de cada muestra; si cambiás un filtro, la muestra pide los datos a MSW.',
   variantes: [
+    {
+      nombre: 'Vista de mapa',
+      descripcion:
+        'La vista con la que abre Explorar (sin ?vista; decisión 65), acá con ?aceptaPostulaciones=true: un marcador por provincia con su cantidad (Leaflet se pide aparte) y la lista equivalente (en el celular, antes que el mapa). «Mapa» va primero en «Forma de ver los resultados». El contador dice «Proyectos en N provincias». Sin orden ni paginador.',
+      render: () => <Estado url="/proyectos?aceptaPostulaciones=true" mapa />,
+    },
     {
       nombre: 'Con datos',
       descripcion:
-        'Los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos». Los chips se parten en líneas a cualquier ancho, sin deslizarse.',
-      render: () => <Estado url="/proyectos" />,
+        'La vista Lista (?vista=lista) con los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos». Los chips se parten en líneas a cualquier ancho, sin deslizarse.',
+      render: () => <Estado url="/proyectos?vista=lista" />,
     },
     {
       nombre: 'Con filtros en la URL',
       descripcion:
-        '?provincia=14&aceptaPostulaciones=true: el chip y la casilla leen la URL. Córdoba incluye a los colectivos de alcance nacional.',
-      render: () => <Estado url="/proyectos?provincia=14&aceptaPostulaciones=true" />,
-    },
-    {
-      nombre: 'Vista de mapa',
-      descripcion:
-        '?vista=mapa&aceptaPostulaciones=true: un marcador por provincia con su cantidad (Leaflet se carga al elegir el mapa) y la lista equivalente (en el celular, antes que el mapa). El contador dice «Proyectos en N provincias». Sin orden ni paginador.',
-      render: () => <Estado url="/proyectos?vista=mapa&aceptaPostulaciones=true" mapa />,
+        '?provincia=14&aceptaPostulaciones=true&vista=lista (el destino de Córdoba en el mapa): el chip y la casilla leen la URL. Córdoba incluye a los colectivos de alcance nacional.',
+      render: () => <Estado url="/proyectos?provincia=14&aceptaPostulaciones=true&vista=lista" />,
     },
     {
       nombre: 'Varias páginas',
       descripcion: '30 proyectos, página 2 de 3: contador de tramo y paginador.',
       render: () => (
         <Estado
-          url="/proyectos?pagina=2"
+          url="/proyectos?vista=lista&pagina=2"
           lista={TREINTA}
-          paginas={['/proyectos?pagina=1', '/proyectos?pagina=3']}
+          paginas={['/proyectos?vista=lista&pagina=1', '/proyectos?vista=lista&pagina=3']}
         />
       ),
     },
     {
       nombre: 'Más allá de la última página',
       descripcion:
-        '?pagina=9 con 3 páginas: se muestra la última y la URL de la muestra pasa a ?pagina=3 (con replace).',
+        '?vista=lista&pagina=9 con 3 páginas: se muestra la última y la URL de la muestra pasa a ?pagina=3 (con replace).',
       render: () => (
-        <Estado url="/proyectos?pagina=9" lista={TREINTA} paginas={['/proyectos?pagina=3']} />
+        <Estado
+          url="/proyectos?vista=lista&pagina=9"
+          lista={TREINTA}
+          paginas={['/proyectos?vista=lista&pagina=3']}
+        />
       ),
     },
     {
       nombre: 'Sin resultados con filtros',
       descripcion: 'Vacío con un camino: quitar la búsqueda y los filtros.',
-      render: () => <Estado url="/proyectos?q=planetario&estado=PAUSADO" lista={[]} />,
+      render: () => <Estado url="/proyectos?vista=lista&q=planetario&estado=PAUSADO" lista={[]} />,
     },
     {
       nombre: 'Sin proyectos publicados',
       descripcion: 'Vacío sin filtros. Sin sesión invita a sumar un colectivo.',
-      render: () => <Estado url="/proyectos" lista={[]} />,
+      render: () => <Estado url="/proyectos?vista=lista" lista={[]} />,
     },
     {
       nombre: 'Sin proyectos publicados, con sesión',
       descripcion: 'Con sesión no se ofrece crear otra cuenta.',
-      render: () => <Estado url="/proyectos" lista={[]} usuario={colaboradora} />,
+      render: () => <Estado url="/proyectos?vista=lista" lista={[]} usuario={colaboradora} />,
     },
     {
       nombre: 'Cargando',
       descripcion:
         'La respuesta no llega: esqueleto después de 300 ms, con el título y los filtros a la vista.',
-      render: () => <Estado url="/proyectos" listaCargando />,
+      render: () => <Estado url="/proyectos?vista=lista" listaCargando />,
     },
     {
       nombre: 'Error de red',
       descripcion: 'Banner con la frase de la red y «Reintentar» (pide a MSW). Los filtros siguen.',
-      render: () => <Estado url="/proyectos?estado=ACTIVO" listaConError={errorDeMuestra.red()} />,
+      render: () => (
+        <Estado url="/proyectos?vista=lista&estado=ACTIVO" listaConError={errorDeMuestra.red()} />
+      ),
     },
     {
       nombre: 'Sin permiso (403)',
@@ -177,7 +183,7 @@ export default {
       nombre: 'Opciones de filtros sin cargar',
       descripcion:
         'Fallan las habilidades: la lista sigue, el chip de habilidades no se dibuja y un aviso ofrece reintentar.',
-      render: () => <Estado url="/proyectos" opcionesConError />,
+      render: () => <Estado url="/proyectos?vista=lista" opcionesConError />,
     },
   ],
 };

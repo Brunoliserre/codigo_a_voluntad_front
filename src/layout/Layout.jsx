@@ -75,6 +75,8 @@ function useAltoCabecera(cabeceraRef, activo) {
  * - En el celular reserva el alto de la barra: scroll-padding-bottom en <html> (el foco no queda tapado al tabular),
  *   aire al final del pie y la variable --reserva-nav-inferior, para que lo que se pega abajo (la barra
  *   Atrás/Siguiente del Stepper) quede arriba de ella.
+ * - En páginas cortas el pie baja hasta el borde de abajo: el marco mide como mínimo el alto de la pantalla y el
+ *   contenido crece para llenarlo (Layout.module.css). En páginas largas el pie va al final, en el flujo.
  * - Al navegar, el foco va al <h1> de la página nueva (o al <main>) y ScrollRestoration lleva la vista arriba o
  *   al ancla del hash. El <h1> tiene que estar en el primer dibujo de la página, también mientras carga (ver
  *   useFocoAlNavegar). Cada página pone su título de pestaña con useTituloDocumento (src/layout/useTituloDocumento.js).

@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Código a Voluntad</title>
+    <!-- Ícono de pestaña: las dos hojas de la portada. Los colores van escritos en el SVG porque un favicon no lee CSS.
+         El apple-touch-icon es el mismo dibujo en PNG de 180 px, a cuadro completo (iOS redondea las esquinas). -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Color de la barra del navegador: crema y fondo oscuro de src/styles/tokens.css (--color-fondo). -->
+    <meta name="theme-color" content="#f3f5ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121a16" media="(prefers-color-scheme: dark)" />
     <!-- Tema elegido (N-401): pone data-tema en <html> antes del CSS y de React, así no parpadea al cargar.
          La clave es CLAVE_TEMA de src/tema/tema.js (este script no puede importarla; tema.test.js lo comprueba).
          Si se activa una CSP, script-src tiene que llevar el hash sha256 de este script o vuelve el parpadeo. -->

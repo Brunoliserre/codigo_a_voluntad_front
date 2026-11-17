@@ -96,17 +96,37 @@
   font-weight: var(--peso-medio);
 }
 
-.cupos {
-  display: flex;
-  flex-wrap: wrap;
+/* Perfiles que buscan gente (boceto de tarjetas, variante 3): un renglón por perfil, con el nombre y el cupo corto
+   arriba y lo que pide debajo, en texto suave. La raya de la izquierda solo agrupa: el texto lo dice todo. */
+.perfiles {
+  display: grid;
   gap: var(--esp-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cupos > li {
-  max-width: 100%;
+.perfiles > li {
+  display: grid;
+  min-width: 0;
+  padding-inline-start: var(--esp-3);
+  box-shadow: inset var(--borde-medio) 0 0 var(--color-borde);
+  font-size: var(--texto-chico);
+}
+
+.cifra {
+  font-weight: var(--peso-fuerte);
+  color: var(--color-accion);
+  white-space: nowrap; /* «1 libre» no se parte en dos renglones */
+}
+
+.pide {
+  color: var(--color-texto-suave);
+}
+
+.perfiles > li.mas {
+  box-shadow: none;
+  color: var(--color-texto-suave);
 }
 
 .motivo {

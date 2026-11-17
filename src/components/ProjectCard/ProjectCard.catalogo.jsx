@@ -20,6 +20,32 @@ const cupoLleno = {
   perfiles: conBusqueda.perfiles.filter((p) => p.id === ID.perfil.turnosBackend),
 };
 
+// Cuatro perfiles que buscan gente (copias de los de interfaz y de diseño con otros nombres) y uno con la búsqueda
+// cerrada: la tarjeta muestra dos y «… y 2 perfiles más»; el cerrado no cuenta.
+const sinLimite = conBusqueda.perfiles.find((p) => p.cupo === null);
+const frontend = conBusqueda.perfiles.find((p) => p.cupo === 2);
+const muchosPerfiles = {
+  ...conBusqueda,
+  perfiles: [
+    frontend,
+    sinLimite,
+    { ...sinLimite, id: 'catalogo-perfil-3', descripcion: 'Pruebas con familias usuarias' },
+    {
+      ...frontend,
+      id: 'catalogo-perfil-4',
+      descripcion: 'Documentación para el comedor',
+      habilidadesRequeridas: [],
+    },
+    {
+      ...sinLimite,
+      id: 'catalogo-perfil-5',
+      descripcion: 'Perfil con la búsqueda cerrada',
+      busquedaAbierta: false,
+      aceptaPostulaciones: false,
+    },
+  ],
+};
+
 const largo = {
   ...proyecto(ID.proyecto.mapaHuertas),
   titulo:
@@ -52,7 +78,7 @@ export default {
     {
       nombre: 'Activo con búsqueda abierta',
       descripcion:
-        'Bajo «Perfiles y cupos», cada perfil dice el suyo con CupoChip: uno con lugar, uno completo y uno sin límite de lugares.',
+        'Bajo «Perfiles que buscan gente», solo los perfiles que reciben postulaciones y tienen lugar: nombre y cupo corto («1 libre», «sin límite») y, debajo, lo que pide. El perfil completo no se lista ni suma sus habilidades; el cupo largo queda en la página del proyecto.',
       render: () => (
         <div className={styles.columna}>
           <ProjectCard proyecto={conBusqueda} />
@@ -60,8 +86,19 @@ export default {
       ),
     },
     {
+      nombre: 'Más de dos perfiles que buscan gente',
+      descripcion:
+        'Cuatro perfiles abiertos y uno con la búsqueda cerrada: van dos y «… y 2 perfiles más». El cerrado no cuenta.',
+      render: () => (
+        <div className={styles.columna}>
+          <ProjectCard proyecto={muchosPerfiles} />
+        </div>
+      ),
+    },
+    {
       nombre: 'Sin búsqueda',
-      descripcion: 'Activo, con la convocatoria cerrada: no hay cupos y se dice por qué.',
+      descripcion:
+        'Activo, con la convocatoria cerrada: las habilidades van bajo «Habilidades» (no «que busca») y se dice por qué no recibe postulaciones.',
       render: () => (
         <div className={styles.columna}>
           <ProjectCard proyecto={sinBusqueda} />
@@ -70,7 +107,8 @@ export default {
     },
     {
       nombre: 'Cupo lleno',
-      descripcion: 'La búsqueda sigue abierta, pero todos los perfiles están completos.',
+      descripcion:
+        'La búsqueda sigue abierta, pero todos los perfiles están completos: no hay perfiles que buscan gente y se dice en palabras.',
       render: () => (
         <div className={styles.columna}>
           <ProjectCard proyecto={cupoLleno} />

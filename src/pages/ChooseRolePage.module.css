@@ -37,10 +37,10 @@
 }
 
 .rolTitulo {
-  font-weight: 700;
+  font-weight: var(--peso-fuerte);
 }
 
 .rolBajada {
   font-size: var(--texto-chico);
-  font-weight: 400;
+  font-weight: var(--peso-normal);
 }

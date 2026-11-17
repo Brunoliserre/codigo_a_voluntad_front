@@ -7,7 +7,7 @@ import { EstadoProyecto, ORDENES } from '../../lib/enums.js';
  * cambio la reescribe (sin «Aplicar»).
  *
  *   /proyectos?q=huerta&habilidades=diseno_ux_ui&habilidades=testing_automatizado&estado=ACTIVO
- *             &aceptaPostulaciones=true&provincia=14&orden=antiguos&pagina=2&vista=mapa
+ *             &aceptaPostulaciones=true&provincia=14&orden=antiguos&pagina=2&vista=lista
  *
  * - `q`: el texto tal como se escribió (hasta 100 caracteres, el máximo del backend); el hook lo recorta al pedir.
  * - `habilidades`: un parámetro por código (no ids), en el orden de las opciones. Un código que no está en el
@@ -17,11 +17,13 @@ import { EstadoProyecto, ORDENES } from '../../lib/enums.js';
  * - `aceptaPostulaciones`: solo `true` (la casilla «Solo los que reciben postulaciones»). Otro valor se ignora.
  * - `provincia`: id de Geo de dos cifras ('14'). Otro formato se ignora.
  * - `orden`: solo se escribe si no es el del backend (`recientes`).
- * - `vista`: solo se escribe `mapa` (N-403); sin el parámetro, o con otro valor, es la lista. No es un filtro: no
- *   cuenta en hayFiltros, «Limpiar filtros» la conserva y no viaja a la API.
+ * - `vista`: solo se escribe `lista` (N-403, decisión 65): Explorar abre en el mapa, así que sin el parámetro, o con
+ *   otro valor (un `?vista=mapa` de un enlace viejo), es el mapa. No es un filtro: no cuenta en hayFiltros,
+ *   «Limpiar filtros» la conserva y no viaja a la API.
  * - `pagina`: desde 1, con la regla común de leerPagina (src/components/Pagination/paginas.js): lo que no es un
  *   número cuenta como la 1 y un decimal se trunca. Cambiar un filtro la borra (página 1). Una página más allá de
- *   la última la corrige usePaginaEnRango.
+ *   la última la corrige usePaginaEnRango. Solo cuenta en la lista: en el mapa no viaja a la API y queda en la URL
+ *   para volver a esa página al pasar a la lista (conVista). Un enlace viejo `?pagina=2` sin `vista` abre el mapa.
  */
 
 export const LIMITE = 12;
@@ -38,7 +40,7 @@ export const P = Object.freeze({
   VISTA: 'vista',
 });
 
-/** Formas de ver los resultados (N-403). La lista es la de siempre y no va en la URL. */
+/** Formas de ver los resultados (N-403). El mapa es la vista por defecto y no va en la URL (decisión 65). */
 export const VISTAS = Object.freeze({ LISTA: 'lista', MAPA: 'mapa' });
 
 const ORDENES_VALIDOS = Object.values(ORDENES);
@@ -59,7 +61,7 @@ export function leerFiltros(parametros) {
     provincia: provincia && ID_DE_PROVINCIA.test(provincia) ? provincia : null,
     orden: ORDENES_VALIDOS.includes(orden) ? orden : ORDENES.RECIENTES,
     pagina: leerPagina(parametros),
-    vista: parametros.get(P.VISTA) === VISTAS.MAPA ? VISTAS.MAPA : VISTAS.LISTA,
+    vista: parametros.get(P.VISTA) === VISTAS.LISTA ? VISTAS.LISTA : VISTAS.MAPA,
   };
 }
 
@@ -142,22 +144,23 @@ export function conCambios(parametros, cambios) {
 
 /**
  * Cambia la forma de ver los resultados. Conserva la página (volver del mapa a la lista deja donde se estaba) y los
- * filtros. La lista no se escribe: es la vista por defecto.
+ * filtros. El mapa no se escribe: es la vista por defecto.
  */
 export const conVista = (parametros, vista) =>
   conCambios(parametros, {
-    [P.VISTA]: vista === VISTAS.MAPA ? VISTAS.MAPA : null,
+    [P.VISTA]: vista === VISTAS.LISTA ? VISTAS.LISTA : null,
     [P.PAGINA]: parametros.get(P.PAGINA),
   });
 
 /**
  * La ruta de Explorar filtrada por una provincia, en la vista Lista y en la página 1, con los demás filtros y el
- * orden de `parametros`: el destino de cada provincia del mapa y de su lista equivalente.
+ * orden de `parametros`: el destino de cada provincia del mapa y de su lista equivalente. Escribe `vista=lista`:
+ * sin el parámetro, la pantalla abriría otra vez en el mapa.
  */
 export const rutaDeLaProvincia = (pathname, parametros, provinciaId) => {
   const busqueda = conCambios(parametros, {
     [P.PROVINCIA]: provinciaId,
-    [P.VISTA]: null,
+    [P.VISTA]: VISTAS.LISTA,
   }).toString();
   return busqueda ? `${pathname}?${busqueda}` : pathname;
 };

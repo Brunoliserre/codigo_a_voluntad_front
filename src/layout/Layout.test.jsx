@@ -71,6 +71,29 @@ describe('Layout', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Código a Voluntad');
   });
 
+  test('cabecera, contenido, pie y barra inferior van en ese orden dentro del mismo marco', () => {
+    // El pie baja al fondo en páginas cortas porque el contenido crece dentro del marco: las cuatro piezas tienen que
+    // ser hermanas, y la barra ir después del pie (con texto grande deja de ser fija y queda al final, decisión 63).
+    montar();
+    const cabecera = screen.getByRole('banner');
+    const contenido = screen.getByRole('main');
+    const pie = screen.getByRole('contentinfo');
+    const barra = screen
+      .getAllByRole('navigation', { name: 'Principal' })
+      .find((nav) => !cabecera.contains(nav));
+    const marco = contenido.parentElement;
+
+    expect(cabecera.parentElement).toBe(marco);
+    expect(pie.parentElement).toBe(marco);
+    expect(marco).toContainElement(barra);
+    const orden = [cabecera, contenido, pie, barra];
+    for (let i = 1; i < orden.length; i += 1) {
+      expect(
+        orden[i - 1].compareDocumentPosition(orden[i]) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    }
+  });
+
   test('sin sesión también hay barra inferior, sin menú de cuenta (decisión 61)', () => {
     montar();
     const cabecera = screen.getByRole('banner');

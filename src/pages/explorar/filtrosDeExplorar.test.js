@@ -63,34 +63,46 @@ describe('esperaElCatalogo', () => {
   });
 });
 
-describe('la vista Lista o Mapa en la URL (N-403)', () => {
-  test('solo `vista=mapa` es el mapa; sin parámetro u otro valor, la lista', () => {
-    expect(leer('').vista).toBe(VISTAS.LISTA);
+describe('la vista Mapa o Lista en la URL (N-403, decisión 65)', () => {
+  test('solo `vista=lista` es la lista; sin parámetro u otro valor (un `vista=mapa` viejo), el mapa', () => {
+    expect(leer('').vista).toBe(VISTAS.MAPA);
+    expect(leer('vista=lista').vista).toBe(VISTAS.LISTA);
     expect(leer('vista=mapa').vista).toBe(VISTAS.MAPA);
-    expect(leer('vista=satelite').vista).toBe(VISTAS.LISTA);
+    expect(leer('vista=satelite').vista).toBe(VISTAS.MAPA);
+    expect(leer('pagina=2').vista).toBe(VISTAS.MAPA);
   });
 
   test('no es un filtro: no cuenta en hayFiltros, no viaja a la API y «Limpiar filtros» la conserva', () => {
-    expect(hayFiltros(leer('vista=mapa'))).toBe(false);
-    expect(filtrosParaLaApi(leer('vista=mapa&estado=ACTIVO'), [])).not.toHaveProperty('vista');
-    expect(sinFiltros(new URLSearchParams('vista=mapa&estado=ACTIVO')).toString()).toBe(
-      'vista=mapa'
+    expect(hayFiltros(leer('vista=lista'))).toBe(false);
+    expect(filtrosParaLaApi(leer('vista=lista&estado=ACTIVO'), [])).not.toHaveProperty('vista');
+    expect(sinFiltros(new URLSearchParams('vista=lista&estado=ACTIVO')).toString()).toBe(
+      'vista=lista'
     );
   });
 
-  test('conVista escribe solo el mapa y conserva los filtros y la página', () => {
-    const conMapa = conVista(new URLSearchParams('estado=ACTIVO&pagina=2'), VISTAS.MAPA);
-    expect(conMapa.toString()).toBe('estado=ACTIVO&vista=mapa&pagina=2');
-    expect(conVista(conMapa, VISTAS.LISTA).toString()).toBe('estado=ACTIVO&pagina=2');
+  test('la página solo viaja a la API en la lista; en el mapa se pide solo el total', () => {
+    expect(filtrosParaLaApi(leer('pagina=3&orden=antiguos'), [])).toEqual(
+      expect.objectContaining({ limite: 1 })
+    );
+    expect(filtrosParaLaApi(leer('pagina=3&orden=antiguos'), [])).not.toHaveProperty('pagina');
+    expect(filtrosParaLaApi(leer('vista=lista&pagina=3&orden=antiguos'), [])).toEqual(
+      expect.objectContaining({ pagina: 3, orden: 'antiguos', limite: 12 })
+    );
+  });
+
+  test('conVista escribe solo la lista y conserva los filtros y la página', () => {
+    const conLista = conVista(new URLSearchParams('estado=ACTIVO&pagina=2'), VISTAS.LISTA);
+    expect(conLista.toString()).toBe('estado=ACTIVO&vista=lista&pagina=2');
+    expect(conVista(conLista, VISTAS.MAPA).toString()).toBe('estado=ACTIVO&pagina=2');
   });
 
   test('rutaDeLaProvincia lleva a la lista de esa provincia, con los demás filtros y en la página 1', () => {
-    const parametros = new URLSearchParams('estado=ACTIVO&provincia=02&pagina=3&vista=mapa');
+    const parametros = new URLSearchParams('estado=ACTIVO&provincia=02&pagina=3');
     expect(rutaDeLaProvincia('/proyectos', parametros, '14')).toBe(
-      '/proyectos?estado=ACTIVO&provincia=14'
+      '/proyectos?estado=ACTIVO&provincia=14&vista=lista'
     );
     expect(rutaDeLaProvincia('/proyectos', new URLSearchParams(), '06')).toBe(
-      '/proyectos?provincia=06'
+      '/proyectos?provincia=06&vista=lista'
     );
   });
 });

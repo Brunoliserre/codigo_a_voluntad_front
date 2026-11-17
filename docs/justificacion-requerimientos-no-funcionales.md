@@ -255,7 +255,7 @@ Es la heurística 4 de Nielsen, consistencia y estándares: la misma acción se 
 ### Evidencia
 
 - **Búsqueda en todo `src/`** (sin `tokens.css`, el archivo de fuentes y el catálogo): 0 colores sueltos en hexadecimal, `rgb()` o `hsl()` en los CSS.
-- **Tres valores sueltos fuera de los tokens**, encontrados por esa misma búsqueda y todavía abiertos: `font-weight: 600` y `font-weight: 400` en `src/pages/mis-proyectos/CabeceraDeGestion.module.css:15` y `:25`, y `minmax(min(100%, 14rem), 1fr)` en `src/pages/mis-proyectos/alta/NewProject.module.css:108`.
+- **Valores sueltos fuera de los tokens:** los que encontró esa búsqueda (pesos de letra en `CabeceraDeGestion.module.css`, `ChooseRolePage.module.css`, `Registro.module.css` y `MiCuenta.module.css`, un borde de 1 px en `PerfilesYBusquedas.module.css` y la columna de 14rem de `NewProject.module.css`) pasaron a tokens (`--peso-*`, `--borde-fino`, `--opcion-col-min`). Queda uno sin token exacto: `max-width: 20rem` en `src/pages/mis-proyectos/postulaciones/Postulaciones.module.css:99`.
 - El chequeo del catálogo (63 entradas, 5 anchos, 2 temas) pasa 3 de 3 (`docs/evidencia/catalogo.txt:40`).
 - **No se comprueba de forma automática** que no haya valores sueltos: no hay una regla de lint para eso, y la búsqueda se hizo a mano.
 
@@ -273,8 +273,8 @@ Es la heurística 4 de Nielsen, consistencia y estándares: la misma acción se 
 - **Interacciones que escriben** (enviar, confirmar, avisos de éxito, errores de validación): no se ejecutaron en el navegador, para no alterar los datos de demo. Están cubiertas por los tests de integración con MSW.
 - **La acción principal a 360×640** y la **profundidad de navegación** no tienen medición automática.
 
-**Abierto en otras pantallas** (detectado en este cierre, no corregido):
+**Abierto en otras pantallas** (detectado en este cierre):
 
-- **Enviar mensaje a una colaboradora.** El campo del mensaje usa el mismo `id` que el contenido principal de la página: `id="contenido"` en `src/pages/colaboradoras/mensaje/SendMessage.jsx:412` y en el `<main>` de `src/layout/Layout.jsx:69` y `:80`. Por eso el campo queda sin nombre accesible. Con el método anterior (agrandar la fuente en `<html>`) también se vio que la grilla de dos columnas no colapsaba, pero eso no se reproduce con el 200 % real: las dos corridas dan esa ruta sin problemas en los 5 anchos.
-- **Valores fuera de los tokens** en `CabeceraDeGestion.module.css` y `NewProject.module.css` (ver la sección 6).
+- **Enviar mensaje a una colaboradora** (corregido después: el campo usa un `id` propio y el resumen de errores enlaza con él). Antes, el campo del mensaje usaba el mismo `id` que el contenido principal de la página: `id="contenido"` en `src/pages/colaboradoras/mensaje/SendMessage.jsx:412` y en el `<main>` de `src/layout/Layout.jsx:69` y `:80`. Por eso el campo quedaba sin nombre accesible. Con el método anterior (agrandar la fuente en `<html>`) también se vio que la grilla de dos columnas no colapsaba, pero eso no se reproduce con el 200 % real: las dos corridas dan esa ruta sin problemas en los 5 anchos.
+- **Valores fuera de los tokens** en `CabeceraDeGestion.module.css` y `NewProject.module.css`: corregidos después (ver la sección 6).
 - **Sugerencias menores:** con el texto al 200 %, algunos rótulos se parten a mitad de palabra en la barra inferior, en los pasos del alta y en las migas. En la página de proyecto en escritorio, elegir un ancla del índice no mueve el foco a la sección.
