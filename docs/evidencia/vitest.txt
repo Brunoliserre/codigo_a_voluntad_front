@@ -5,10 +5,10 @@ Not implemented: navigation to another Document
 
  Test Files  119 passed (119)
       Tests  2203 passed (2203)
-   Start at  02:45:32
-   Duration  9.52s (tests 51%, environment 25%, setup 13%, import 7%, transform 3%)
+   Start at  12:38:21
+   Duration  10.58s (tests 49%, environment 27%, setup 14%, import 7%, transform 4%)
 
-Environment  jsdom was created 119 times · 27.88s total, 25% of tracked time
+Environment  jsdom was created 119 times · 35.29s total, 27% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
