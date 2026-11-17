@@ -194,6 +194,32 @@ describe('filtros de los listados', () => {
     expect(porHabilidad.cuerpo.resultados.map((c) => c.id)).toEqual([ID.colaboradora.marti]);
     expect(porTexto.cuerpo.resultados.map((c) => c.id)).toEqual([ID.colaboradora.lucia]);
   });
+
+  test('colaboradoras filtra por aceptaMensajes como el backend: true, false o sin filtro', async () => {
+    const todas = await obtener('/api/colaboradoras?limite=50');
+    const aceptan = await obtener('/api/colaboradoras?aceptaMensajes=true&limite=50');
+    const noAceptan = await obtener('/api/colaboradoras?aceptaMensajes=false&limite=50');
+
+    expect(noAceptan.cuerpo.resultados.map((c) => c.id)).toEqual([ID.colaboradora.tomas]);
+    expect(aceptan.cuerpo.resultados.every((c) => c.aceptaMensajesInternos)).toBe(true);
+    expect(aceptan.cuerpo.total + noAceptan.cuerpo.total).toBe(todas.cuerpo.total);
+  });
+
+  test('aceptaMensajes se combina con el texto y el total cuenta con el filtro aplicado', async () => {
+    const { cuerpo } = await obtener('/api/colaboradoras?aceptaMensajes=false&q=tomi&limite=1');
+    const ninguna = await obtener('/api/colaboradoras?aceptaMensajes=true&q=tomi');
+
+    expect(cuerpo).toMatchObject({ total: 1, totalPaginas: 1 });
+    expect(ninguna.cuerpo.total).toBe(0);
+  });
+
+  test('un aceptaMensajes que no es true ni false responde 400 con su mensaje', async () => {
+    const { status, cuerpo } = await obtener('/api/colaboradoras?aceptaMensajes=si');
+
+    expect(status).toBe(400);
+    expect(cuerpo.codigo).toBe('DATOS_INVALIDOS');
+    expect(cuerpo.errores).toEqual([{ campo: 'aceptaMensajes', mensaje: 'Debe ser true o false' }]);
+  });
 });
 
 describe('?provincia= en los proyectos (X-05): los de la provincia y los de alcance nacional', () => {

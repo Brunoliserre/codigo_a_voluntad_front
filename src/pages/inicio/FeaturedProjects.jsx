@@ -1,7 +1,7 @@
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
-import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
+import ProjectCard, { ListaDeProyectos } from '../../components/ProjectCard/ProjectCard.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { Link } from 'react-router-dom';
 import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
@@ -11,7 +11,10 @@ import { fraseDeLaPortada } from './fraseDeLaPortada.js';
 import LandingSection from './LandingSection.jsx';
 import styles from './FeaturedProjects.module.css';
 
-const ENLACE_A_EXPLORAR = { texto: 'Ver todos los proyectos', ruta: '/proyectos' };
+// «Ver todos los proyectos» lleva al mapa en cualquier ancho (pedido de Nico): sin `vista`, en el celular Explorar
+// abriría en la lista (decisión 74).
+const RUTA_A_EXPLORAR = '/proyectos?vista=mapa';
+const ENLACE_A_EXPLORAR = { texto: 'Ver todos los proyectos', ruta: RUTA_A_EXPLORAR };
 
 /**
  * Proyectos destacados de la portada: «Búsquedas abiertas». Qué es un destacado está en destacados.js: los activos
@@ -59,19 +62,19 @@ export default function FeaturedProjects() {
             descripcion="Podés mirar todos los proyectos, también los que ya no buscan gente."
             nivel={nivelDeLasTarjetas}
           >
-            <Button as={Link} to="/proyectos" variante="principal">
+            <Button as={Link} to={RUTA_A_EXPLORAR} variante="principal">
               Ver todos los proyectos
             </Button>
           </EmptyState>
         )}
         {proyectos.length > 0 && (
-          <ul className={styles.grilla}>
+          <ListaDeProyectos className={styles.grilla}>
             {proyectos.map((proyecto) => (
               <li key={proyecto.id}>
                 <ProjectCard proyecto={proyecto} nivelTitulo={Math.min(4, nivelDeLasTarjetas)} />
               </li>
             ))}
-          </ul>
+          </ListaDeProyectos>
         )}
       </Skeleton>
     </LandingSection>

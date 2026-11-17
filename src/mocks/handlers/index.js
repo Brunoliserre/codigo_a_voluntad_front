@@ -15,7 +15,7 @@ import { handlersDeSistema } from './sistema.js';
  *   /api/auth/*                                                   -> auth.js
  *   /api/colectivos[/:id[/proyectos]]                             -> colectivos.js
  *   /api/colaboradoras[/:id[/contacto|/postulaciones]]            -> colaboradoras.js
- *   /api/colaboradoras/:id/mensajes[/:mensajeId]                  -> mensajes.js
+ *   /api/colaboradoras/:id/mensajes[/no-leidos|/:mensajeId]       -> mensajes.js
  *   /api/proyectos[/:id[/perfiles|/logros|/postulaciones]]        -> proyectos.js
  *   /api/colaboraciones[/:id]                                     -> colaboraciones.js
  *

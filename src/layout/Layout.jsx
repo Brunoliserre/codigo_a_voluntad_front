@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { useMensajesNoLeidos } from '../api/mensajes.js';
 import ToastProvider from '../components/Toast/ToastProvider.jsx';
 import VolverArriba from '../components/VolverArriba/VolverArriba.jsx';
 import useSesion from '../sesion/useSesion.js';
@@ -75,19 +76,28 @@ function useAltoCabecera(cabeceraRef, activo) {
  * - En el celular reserva el alto de la barra: scroll-padding-bottom en <html> (el foco no queda tapado al tabular),
  *   aire al final del pie y la variable --reserva-nav-inferior, para que lo que se pega abajo (la barra
  *   Atrás/Siguiente del Stepper) quede arriba de ella.
+ * - En páginas cortas el pie baja hasta el borde de abajo: el marco mide como mínimo el alto de la pantalla y el
+ *   contenido crece para llenarlo (Layout.module.css). En páginas largas el pie va al final, en el flujo.
  * - Al navegar, el foco va al <h1> de la página nueva (o al <main>) y ScrollRestoration lleva la vista arriba o
  *   al ancla del hash. El <h1> tiene que estar en el primer dibujo de la página, también mientras carga (ver
  *   useFocoAlNavegar). Cada página pone su título de pestaña con useTituloDocumento (src/layout/useTituloDocumento.js).
  *
  * Props
  * - `children` reemplaza al <Outlet /> (para /catalogo y tests).
- * - `sinLeer`  mensajes sin leer para el contador de Mensajes. TODO(X-11): hoy no hay endpoint y nadie lo pasa.
+ * - `sinLeer`  fija el contador de Mensajes (solo /catalogo y tests). Sin la prop, el Layout lo pide él mismo con
+ *              useMensajesNoLeidos() (GET /colaboradoras/:id/mensajes/no-leidos, X-11), solo si la sesión es de una
+ *              persona colaboradora: un colectivo y la administración no tienen bandeja, así que ni se pide. Se
+ *              actualiza solo cuando la bandeja marca un mensaje leído o no leído (useMarcarLeido invalida la misma
+ *              clave). Mientras carga, con 0 o si el primer pedido falla no hay insignia (si falla uno posterior queda el último dato): el contador es una ayuda y
+ *              la bandeja tiene su propio aviso de error.
  * - `muestra`  para /catalogo: el contenido va en un <div> (la vista del catálogo ya tiene su <main>), la barra
  *              inferior queda en su lugar y no se monta otro ToastProvider ni ScrollRestoration.
  * - `rutaActual` reemplaza la ruta del enrutador para marcar el destino actual (solo /catalogo).
  */
 export default function Layout({ children, sinLeer, muestra = false, rutaActual }) {
   const { usuario } = useSesion();
+  const contador = useMensajesNoLeidos({ enabled: sinLeer === undefined });
+  const cantidadSinLeer = sinLeer ?? contador.data;
   const contenidoRef = useRef(null);
   const cabeceraRef = useRef(null);
   const idMuestra = useId();
@@ -104,7 +114,7 @@ export default function Layout({ children, sinLeer, muestra = false, rutaActual 
       data-muestra={muestra || undefined}
     >
       <SkipLink destino={idContenido} muestra={muestra} />
-      <Header ref={cabeceraRef} sinLeer={sinLeer} rutaActual={rutaActual} fija={!muestra} />
+      <Header ref={cabeceraRef} sinLeer={cantidadSinLeer} rutaActual={rutaActual} fija={!muestra} />
       <Contenido
         id={idContenido}
         ref={contenidoRef}
@@ -114,7 +124,7 @@ export default function Layout({ children, sinLeer, muestra = false, rutaActual 
         {children ?? <Outlet />}
       </Contenido>
       <Footer conBarraInferior={conBarra} />
-      <MobileNav sinLeer={sinLeer} fija={!muestra} rutaActual={rutaActual} />
+      <MobileNav sinLeer={cantidadSinLeer} fija={!muestra} rutaActual={rutaActual} />
       {!muestra && <VolverArriba destino={idContenido} />}
     </div>
   );

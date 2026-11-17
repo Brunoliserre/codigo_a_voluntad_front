@@ -1,7 +1,12 @@
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import Button from '../../../components/Button/Button.jsx';
 import { PASOS, erroresDelPaso, perfilDeCampo, perfilVacio } from './esquemaDeAlta.js';
-import { idDeEditarPerfil, idDeTituloDePerfil, useAlta } from './contextoAlta.js';
+import {
+  idDeAgregarPerfil,
+  idDeEditarPerfil,
+  idDeTituloDePerfil,
+  useAlta,
+} from './contextoAlta.js';
 import PerfilAbierto from './PerfilAbierto.jsx';
 import PerfilPlegado from './PerfilPlegado.jsx';
 import styles from './NewProject.module.css';
@@ -14,7 +19,8 @@ import styles from './NewProject.module.css';
  *   va a su botón «Editar».
  * - «Editar» de otro perfil, y «Agregar otro perfil», validan primero el abierto como «Listo»: si falla, lo dejan
  *   abierto con el foco en el primer error.
- * - «Quitar este perfil» lleva el foco al título del perfil anterior.
+ * - «Quitar este perfil» aparece en los perfiles ya cargados, aunque sea el único (decisión 84); el que se está
+ *   cargando por primera vez dice «Descartar este perfil». Lleva el foco al título del perfil anterior; si no queda ninguno, a «Agregar un perfil».
  */
 export default function PasoPerfiles() {
   const {
@@ -24,7 +30,8 @@ export default function PasoPerfiles() {
     formState: { errors },
   } = useFormContext();
   const { fields, append, remove } = useFieldArray({ control, name: 'perfiles' });
-  const { abierto, abrirPerfil, pedirFoco, hoy, idBase } = useAlta();
+  const { abierto, nuevo, abrirPerfil, abrirPerfilNuevo, pedirFoco, hoy, idBase } = useAlta();
+  const idAgregar = idDeAgregarPerfil(idBase);
 
   // Valida el perfil `indice`; si falla, el foco va a su primer error. Devuelve si es válido.
   async function validarPerfil(indice) {
@@ -50,15 +57,20 @@ export default function PasoPerfiles() {
 
   async function agregar() {
     if (abierto !== null && !(await validarPerfil(abierto))) return;
-    const nuevo = fields.length;
+    const agregado = fields.length;
     append(perfilVacio());
-    abrirPerfil(nuevo);
-    pedirFoco({ campo: `perfiles.${nuevo}.nombre` });
+    abrirPerfilNuevo(agregado);
+    pedirFoco({ campo: `perfiles.${agregado}.nombre` });
   }
 
   function quitar(indice) {
-    const anterior = Math.max(0, indice - 1);
     remove(indice);
+    if (fields.length === 1) {
+      abrirPerfil(null);
+      pedirFoco({ id: idAgregar });
+      return;
+    }
+    const anterior = Math.max(0, indice - 1);
     abrirPerfil(anterior);
     pedirFoco({ id: idDeTituloDePerfil(idBase, anterior) });
   }
@@ -70,7 +82,7 @@ export default function PasoPerfiles() {
           {abierto === indice ? (
             <PerfilAbierto
               indice={indice}
-              unico={fields.length === 1}
+              quitable={nuevo !== indice}
               onListo={() => terminar(indice)}
               onQuitar={() => quitar(indice)}
             />
@@ -84,8 +96,8 @@ export default function PasoPerfiles() {
           {errors.perfiles?.root?.message ?? errors.perfiles?.message}
         </p>
       )}
-      <Button variante="contorno" onClick={agregar}>
-        Agregar otro perfil
+      <Button id={idAgregar} variante="contorno" onClick={agregar}>
+        {fields.length === 0 ? 'Agregar un perfil' : 'Agregar otro perfil'}
       </Button>
     </div>
   );

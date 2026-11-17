@@ -124,6 +124,26 @@ describe('Mi perfil: guardar', () => {
     });
   });
 
+  test('el medio preferido se cambia con su casilla: marcar WhatsApp desmarca el email', async () => {
+    const user = userEvent.setup();
+    const cuerpos = espiarGuardado();
+    montar();
+    await listo();
+    const preferido = (medio) =>
+      screen.getByRole('checkbox', { name: `Es mi medio preferido: ${medio}` });
+
+    expect(preferido('email')).toBeChecked();
+    expect(preferido('WhatsApp')).not.toBeChecked();
+    expect(screen.queryByRole('combobox', { name: /Medio preferido/ })).not.toBeInTheDocument();
+
+    await user.click(preferido('WhatsApp'));
+    expect(preferido('email')).not.toBeChecked();
+    await user.click(guardar());
+
+    await waitFor(() => expect(cuerpos).toHaveLength(1));
+    expect(cuerpos[0]).toEqual({ medioPreferido: 'WHATSAPP' });
+  });
+
   test('con la API de los mocks, el cambio queda guardado', async () => {
     const user = userEvent.setup();
     montar();

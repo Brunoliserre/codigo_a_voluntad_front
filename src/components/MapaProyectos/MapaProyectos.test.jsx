@@ -18,7 +18,7 @@ afterEach(() => {
   delete window.matchMedia;
 });
 
-const destinoDe = (id) => `/proyectos?provincia=${id}`;
+const destinoDe = (id) => `/proyectos?provincia=${id}&vista=lista`;
 
 /** El mapa en /proyectos?vista=mapa con un router de memoria: `router.state.location` dice adónde llevó cada enlace. */
 function montar(props = {}) {
@@ -108,7 +108,7 @@ describe('MapaProyectos: la lista equivalente', () => {
   test('una fila por provincia con proyectos, en el orden de GET /provincias, con la cantidad en texto', async () => {
     montar();
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
-    const filas = within(lista()).getAllByRole('listitem');
+    const filas = within(within(lista()).getAllByRole('list')[0]).getAllByRole('listitem');
     const conProyectos = db.provincias.filter((p) => totalDe(p.id) > 0);
     expect(filas.map((fila) => fila.textContent)).toEqual(
       conProyectos.map((p) => `${p.nombre}: ${textoCantidad(totalDe(p.id))}`)
@@ -119,14 +119,16 @@ describe('MapaProyectos: la lista equivalente', () => {
     const enlace = within(lista()).getByRole('link', {
       name: `Córdoba: ${textoCantidad(cordoba)}`,
     });
-    expect(enlace).toHaveAttribute('href', '/proyectos?provincia=14');
+    expect(enlace).toHaveAttribute('href', '/proyectos?provincia=14&vista=lista');
   });
 
   test('dice que los de alcance nacional cuentan en todas las provincias', async () => {
     montar();
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
     expect(
-      within(lista()).getByText(/también los de colectivos que trabajan en todo el país/)
+      within(lista()).getByText(
+        /suma los proyectos de sus colectivos y los de colectivos que trabajan en todo el país/
+      )
     ).toBeInTheDocument();
   });
 
@@ -148,36 +150,121 @@ describe('MapaProyectos: la lista equivalente', () => {
   }
   const nombresEnCero = () =>
     db.provincias.filter((p) => !['14', '50'].includes(p.id)).map((p) => p.nombre);
-  const enumerar = (nombres) => new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres);
 
-  test('las provincias sin proyectos van al final, en una línea de texto y sin enlace', async () => {
+  test('cada fila es un único enlace con la cantidad en cifras y el nombre «Provincia: N proyectos»', async () => {
     soloDosProvincias();
     montar();
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
-    expect(
-      within(lista())
-        .getAllByRole('link')
-        .map((enlace) => enlace.textContent)
-    ).toEqual(['Córdoba: 3 proyectos', 'Mendoza: 1 proyecto']);
-    const linea = within(lista()).getByText(/^Sin proyectos: /);
-    expect(linea.tagName).toBe('P');
-    expect(linea).toHaveTextContent(`Sin proyectos: ${enumerar(nombresEnCero())}.`);
-    // La línea va después de la lista de enlaces
-    expect(
-      within(lista()).getByRole('list').compareDocumentPosition(linea) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    const tabla = within(lista()).getAllByRole('list')[0];
+    const filas = within(tabla).getAllByRole('listitem');
+    expect(filas).toHaveLength(2);
+    // Un enlace por fila (una sola parada de Tab), con su nombre completo y sin texto repetido
+    expect(filas.map((fila) => within(fila).getAllByRole('link'))).toEqual([
+      [within(tabla).getByRole('link', { name: 'Córdoba: 3 proyectos' })],
+      [within(tabla).getByRole('link', { name: 'Mendoza: 1 proyecto' })],
+    ]);
+    expect(filas.map((fila) => fila.textContent)).toEqual([
+      'Córdoba: 3 proyectos',
+      'Mendoza: 1 proyecto',
+    ]);
+    // «Proyectos» se ve una sola vez, en el encabezado, que el lector de pantalla no lee
+    const encabezado = within(lista()).getByText('Proyectos', { exact: true });
+    expect(encabezado.closest('[aria-hidden="true"]')).not.toBeNull();
+    // Las provincias en 0 no tienen enlace
+    expect(within(lista()).getAllByRole('link')).toHaveLength(2);
   });
 
-  test('con filtros, la línea dice que son las de 0 con estos filtros; la provincia del filtro se nombra', async () => {
+  test('con el teclado, Tab pasa de provincia en provincia y Enter lleva a la lista filtrada', async () => {
     soloDosProvincias();
+    const user = userEvent.setup();
+    const { router } = montar();
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    const cordoba = within(lista()).getByRole('link', { name: 'Córdoba: 3 proyectos' });
+    const mendoza = within(lista()).getByRole('link', { name: 'Mendoza: 1 proyecto' });
+    act(() => cordoba.focus());
+    await user.tab();
+    expect(mendoza).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(router.state.location.search).toBe('?provincia=50&vista=lista');
+  });
+
+  test('las provincias en 0 van al final, en un desplegable cerrado que dice cuántas son', async () => {
+    soloDosProvincias();
+    const user = userEvent.setup();
+    montar();
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    const ceros = nombresEnCero();
+    const resumen = within(lista()).getByText(`${ceros.length} provincias sin proyectos`);
+    const desplegable = resumen.closest('details');
+    expect(desplegable).not.toBeNull();
+    expect(desplegable).not.toHaveAttribute('open');
+    // Va después de la lista de enlaces
+    const tabla = within(lista()).getAllByRole('list')[0];
+    expect(
+      tabla.compareDocumentPosition(desplegable) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    await user.click(resumen);
+    expect(desplegable).toHaveAttribute('open');
+    // Una lista con viñetas: un elemento por provincia, así la coma de «Tierra del Fuego, Antártida…» no confunde
+    const items = within(within(desplegable).getByRole('list')).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(ceros);
+    expect(within(desplegable).queryByRole('link')).toBeNull();
+  });
+
+  test('con filtros, el desplegable dice «con estos filtros» y nombra la provincia del filtro', async () => {
+    soloDosProvincias();
+    const user = userEvent.setup();
     montar({ conFiltros: true, provinciaElegida: '10' });
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
-    const linea = within(lista()).getByText(/^Sin proyectos con estos filtros: /);
-    const nombres = nombresEnCero().map((nombre) =>
-      nombre === 'Catamarca' ? 'Catamarca (provincia del filtro)' : nombre
+    const ceros = nombresEnCero();
+    const resumen = within(lista()).getByText(
+      `${ceros.length} provincias sin proyectos con estos filtros`
     );
-    expect(linea).toHaveTextContent(`Sin proyectos con estos filtros: ${enumerar(nombres)}.`);
+    await user.click(resumen);
+    const nombres = within(resumen.closest('details'))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(nombres).toEqual(
+      ceros.map((nombre) => (nombre === 'Catamarca' ? 'Catamarca (provincia del filtro)' : nombre))
+    );
+  });
+
+  test('con una sola provincia en 0, el resumen va en singular', async () => {
+    const enCero = db.provincias[0];
+    server.use(
+      http.get('/api/proyectos', ({ request }) => {
+        const provincia = new URL(request.url).searchParams.get('provincia');
+        const total = provincia === enCero.id ? 0 : 2;
+        return HttpResponse.json({
+          resultados: [],
+          pagina: 1,
+          limite: 1,
+          total,
+          totalPaginas: total,
+        });
+      })
+    );
+    const user = userEvent.setup();
+    montar({ conFiltros: true });
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    const resumen = within(lista()).getByText('1 provincia sin proyectos con estos filtros');
+    await user.click(resumen);
+    expect(within(resumen.closest('details')).getByRole('listitem')).toHaveTextContent(
+      enCero.nombre
+    );
+  });
+
+  test('sin provincias en 0 no hay desplegable', async () => {
+    server.use(
+      http.get('/api/proyectos', () =>
+        HttpResponse.json({ resultados: [], pagina: 1, limite: 1, total: 1, totalPaginas: 1 })
+      )
+    );
+    montar();
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    expect(within(lista()).queryByText(/sin proyectos/)).toBeNull();
+    expect(within(lista()).getAllByRole('link')).toHaveLength(db.provincias.length);
   });
 
   test('avisa cuántas provincias tienen proyectos (onResumen), y null mientras carga', async () => {
@@ -231,7 +318,15 @@ describe('MapaProyectos: la lista equivalente', () => {
     await screen.findByRole('region', { name: 'Proyectos por provincia' });
     const fila = within(lista()).getByText('Córdoba').closest('li');
     expect(within(fila).getByText('Provincia del filtro')).toBeInTheDocument();
-    expect(within(fila).getByRole('link')).toHaveAttribute('aria-current', 'true');
+    // aria-current solo en la provincia del filtro; la marca va fuera del enlace y no cambia su nombre
+    const enlace = within(fila).getByRole('link');
+    expect(enlace).toHaveAttribute('aria-current', 'true');
+    expect(enlace).toHaveAccessibleName(`Córdoba: ${textoCantidad(totalDe('14'))}`);
+    expect(
+      within(lista())
+        .getAllByRole('link')
+        .filter((otro) => otro.hasAttribute('aria-current'))
+    ).toEqual([enlace]);
   });
 });
 
@@ -373,7 +468,7 @@ describe('MapaProyectos: el mapa de Leaflet', () => {
     });
     // El número se ve dentro del marcador, no solo el color o el tamaño
     expect(marcador).toHaveTextContent(String(cordoba));
-    expect(marcador).toHaveAttribute('href', '/proyectos?provincia=14');
+    expect(marcador).toHaveAttribute('href', '/proyectos?provincia=14&vista=lista');
     // Una sola parada de foco por marcador: Leaflet no le pone su tabindex ni role al ícono
     expect(marcador.closest('.leaflet-marker-icon')).not.toHaveAttribute('tabindex');
     expect(marcador.closest('.leaflet-marker-icon')).not.toHaveAttribute('role');
@@ -389,7 +484,7 @@ describe('MapaProyectos: el mapa de Leaflet', () => {
     for (let i = 0; i < 40 && document.activeElement !== cordoba; i += 1) await user.tab();
     expect(cordoba).toHaveFocus();
     await user.keyboard('{Enter}');
-    expect(router.state.location.search).toBe('?provincia=14');
+    expect(router.state.location.search).toBe('?provincia=14&vista=lista');
   });
 
   test('el clic en un marcador navega con el enrutador, sin recargar', async () => {
@@ -397,7 +492,7 @@ describe('MapaProyectos: el mapa de Leaflet', () => {
     const { router } = montar();
     const region = await mapa();
     await user.click(await within(region).findByRole('link', { name: /^Córdoba:/ }));
-    expect(router.state.location.search).toBe('?provincia=14');
+    expect(router.state.location.search).toBe('?provincia=14&vista=lista');
   });
 
   test('los botones de zoom dicen qué hacen, en español', async () => {
@@ -584,7 +679,7 @@ describe('MapaProyectos en /catalogo', () => {
       'Vacío con búsqueda':
         'Probá con otras palabras o quitá algún filtro para ver más proyectos en el mapa.',
       'Vacío solo con filtros': 'Quitá algún filtro para ver más proyectos en el mapa.',
-      'Con provincias en 0': /^Sin proyectos con estos filtros: /,
+      'Con provincias en 0': /^\d+ provincias? sin proyectos con estos filtros$/,
       'Sin proyectos publicados': 'Todavía no hay proyectos publicados',
       'Error de red': 'No pudimos cargar los proyectos por provincia',
       'El mapa no carga': 'No pudimos mostrar el mapa',

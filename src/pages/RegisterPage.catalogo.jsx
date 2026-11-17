@@ -73,7 +73,7 @@ export default {
     {
       nombre: 'Paso 2 de quien colabora',
       descripcion:
-        'Cómo la ven, habilidades (de GET /habilidades), GitHub y GitLab, y mensajes y contacto con los tres medios fijos.',
+        'Cómo la ven, habilidades (de GET /habilidades), GitHub y GitLab, y mensajes y contacto con los tres medios fijos, cada uno con su casilla «Es mi medio preferido» (acá, WhatsApp). Marcar una desmarca la otra; sin dato no se marca y dice qué falta.',
       render: () => <Muestra rol={Rol.COLABORADORA} pasoInicial={2} valoresIniciales={perfil} />,
     },
     {

@@ -10,7 +10,7 @@ import FilterChip from '../../components/FilterChip/FilterChip.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
 import { tramoDe } from '../../components/Pagination/paginas.js';
 import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
-import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
+import ProjectCard, { ListaDeProyectos } from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
@@ -210,7 +210,7 @@ export default function MyProjects() {
               )
             ) : (
               <>
-                <ul className={styles.lista}>
+                <ListaDeProyectos className={styles.lista}>
                   {sobre?.resultados.map((proyecto) => (
                     <li key={proyecto.id}>
                       <ProjectCard
@@ -221,7 +221,7 @@ export default function MyProjects() {
                       />
                     </li>
                   ))}
-                </ul>
+                </ListaDeProyectos>
                 <Pagination
                   total={sobre?.totalPaginas ?? 0}
                   actual={filtros.pagina}

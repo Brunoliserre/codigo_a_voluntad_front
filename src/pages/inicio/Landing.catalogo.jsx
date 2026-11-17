@@ -108,7 +108,7 @@ export default {
     {
       nombre: 'Con datos',
       descripcion:
-        'Sin sesión. Las cuatro cifras salen de GET /cifras, con su período y su fuente («Al día de hoy, según los registros de la plataforma»); los destacados son los activos que reciben postulaciones, los más recientes primero (hasta 3).',
+        'Sin sesión. Las cuatro cifras salen de GET /cifras, sin nota de período y fuente (decisión 80); los destacados son los activos que reciben postulaciones, los más recientes primero (hasta 3).',
       render: () => <Muestra escenario="conDatos" />,
     },
     {

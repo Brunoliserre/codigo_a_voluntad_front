@@ -63,8 +63,7 @@ export const rutas = [
       // Acepta ?paso=N (1 a 3). Para Tomás (ficha de N-114), decisión de Nico del 14/11/2026: cada paso del
       // Stepper va en la URL, así «atrás» del navegador vuelve un paso y recargar no pierde el paso. Avanzar
       // agrega una entrada al historial (setSearchParams({ paso }), sin replace). El borrador se sigue guardando
-      // en sessionStorage. Hoy la página provisoria solo muestra «Paso N de 3» (sin ?paso o con un valor fuera
-      // de 1 a 3, el paso 1).
+      // en sessionStorage. Sin ?paso, o con un valor fuera de 1 a 3, se muestra el paso 1.
       { path: 'registro/:rol', element: <RegisterPage /> },
       { path: 'sesion-vencida', element: <SessionExpiredPage /> },
 

@@ -16,15 +16,14 @@ import {
   post,
   validar,
 } from '../respuestas.js';
-import { mensajeDTO } from '../serializadores.js';
+import { mensajeDTO, noLeidosDTO } from '../serializadores.js';
 import { exigirColaboradora, exigirRol } from '../sesion.js';
 
 /** Bandeja de mensajes internos: la lee la colaboradora y los envía el colectivo. */
 
 export const handlersDeMensajes = [
   // Solo la propia colaboradora, paginado como en origin/main (39b0251, X-02), con `?pagina=`, `?limite=` y
-  // `?orden=` (por defecto el más nuevo primero, por fecha). ?leido=true|false filtra y el `total` ya sale filtrado:
-  // `?leido=false&limite=1` da la cantidad de no leídos (X-11)
+  // `?orden=` (por defecto el más nuevo primero, por fecha). ?leido=true|false filtra y el `total` ya sale filtrado
   get('/colaboradoras/:id/mensajes', ({ request, params }) => {
     exigirColaboradora(params.id);
     buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
@@ -33,6 +32,16 @@ export const handlersDeMensajes = [
       .filter((m) => m.colaboradoraId === params.id)
       .filter((m) => consulta.leido === undefined || m.leido === consulta.leido);
     return json(paginar(ordenarPorFecha(suyos, consulta.orden).map(mensajeDTO), consulta));
+  }),
+
+  // X-11 (backend feat/contador-no-leidos 340741c): `{ total }` de no leídos, sin traer los mensajes. Mismo orden
+  // que el backend: sesión de la colaboradora misma (401/403), ningún parámetro de query (400) y que la colaboradora
+  // exista (404). En el backend la ruta va antes de /:mensajeId; acá no hace falta porque el PATCH es otro método.
+  get('/colaboradoras/:id/mensajes/no-leidos', ({ request, params }) => {
+    exigirColaboradora(params.id);
+    leerConsulta(request, esquemas.consultaNoLeidos);
+    buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');
+    return json(noLeidosDTO(db.mensajes, params.id));
   }),
 
   // Solo un colectivo, que tiene que ser el dueño del proyecto indicado. El remitente es el usuario con sesión.
@@ -73,7 +82,8 @@ export const handlersDeMensajes = [
     return json(mensajeDTO(mensaje), 201);
   }),
 
-  // D29: al abrir se marca leído y se puede volver a marcar como no leído (N-207 es el backend nuevo)
+  // D29: al abrir se marca leído y se puede volver a marcar como no leído (N-207, backend feat/mensaje-no-leido
+  // 6becac4). Repetir el mismo valor responde 200; uno ajeno o inexistente, el mismo 404
   patch('/colaboradoras/:id/mensajes/:mensajeId', async ({ request, params }) => {
     exigirColaboradora(params.id);
     buscarPorId(db.colaboradoras, idDe(params.id), 'la colaboradora');

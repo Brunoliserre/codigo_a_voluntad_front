@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { EstadoColaboracion, EstadoProyecto, ORDENES } from '../lib/enums.js';
 import { FRASES, FRASES_POR_CODIGO } from '../lib/errores.js';
 import { entrarComo, escenarios, fixtures, ID } from '../mocks';
+import { db } from '../mocks/estado.js';
 import { server } from '../mocks/server.js';
 import { renderHookConQuery } from '../test/conQuery.jsx';
 import { claves } from './claves.js';
@@ -237,7 +238,7 @@ describe('mensajes de la persona', () => {
 
   test('marcar leído baja el contador y actualiza la lista filtrada', async () => {
     const usuario = entrarComo('colaboradora');
-    const pedidos = espiar('/api/colaboradoras/:id/mensajes');
+    const pedidos = espiar('/api/colaboradoras/:id/mensajes/no-leidos');
     const { result } = renderHookConQuery(
       () => ({
         noLeidos: useMensajesNoLeidos(),
@@ -253,8 +254,12 @@ describe('mensajes de la persona', () => {
     expect(result.current.noLeidos.data).toBe(antes);
     expect(result.current.lista.data.total).toBe(antes);
 
-    const contador = pedidos.find((url) => url.searchParams.get('limite') === '1').searchParams;
-    expect(contador.get('leido')).toBe('false');
+    // El contador es su propio endpoint (X-11), sin parámetros: el backend responde 400 si se manda alguno
+    expect(pedidos.length).toBeGreaterThan(0);
+    expect(pedidos[0].pathname).toBe(
+      `/api/colaboradoras/${ID.colaboradora.ana}/mensajes/no-leidos`
+    );
+    expect(pedidos[0].search).toBe('');
 
     await act(() =>
       result.current.marcar.mutateAsync({ mensajeId: ID.mensaje.anaDeComedorSinLeer })
@@ -269,6 +274,58 @@ describe('mensajes de la persona', () => {
     const { result } = renderHookConQuery(() => useMensajesNoLeidos());
     expect(result.current.fetchStatus).toBe('idle');
     expect(pedidos).toHaveLength(0);
+  });
+
+  test('un colectivo no tiene contador: no pide nada (X-11 es solo de la colaboradora)', () => {
+    const usuario = entrarComo('colectivo');
+    const pedidos = espiar('/api/colaboradoras/:id/mensajes/no-leidos');
+    const { result } = renderHookConQuery(() => useMensajesNoLeidos(), { usuario });
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(pedidos).toHaveLength(0);
+  });
+
+  test('marcar como no leído sube el contador (N-207)', async () => {
+    const usuario = entrarComo('colaboradora');
+    const { result } = renderHookConQuery(
+      () => ({ noLeidos: useMensajesNoLeidos(), marcar: useMarcarLeido() }),
+      { usuario }
+    );
+    await waitFor(() => expect(result.current.noLeidos.isSuccess).toBe(true));
+    const antes = result.current.noLeidos.data;
+
+    const mensaje = await act(() =>
+      result.current.marcar.mutateAsync({
+        mensajeId: ID.mensaje.anaDeComedorLeido,
+        leido: false,
+      })
+    );
+
+    expect(mensaje.leido).toBe(false);
+    await waitFor(() => expect(result.current.noLeidos.data).toBe(antes + 1));
+  });
+
+  test('al volver a la pestaña el contador se vuelve a pedir, y la lista no (decisión 87)', async () => {
+    const usuario = entrarComo('colaboradora');
+    const contador = espiar('/api/colaboradoras/:id/mensajes/no-leidos');
+    const lista = espiar('/api/colaboradoras/:id/mensajes');
+    const { result } = renderHookConQuery(
+      () => ({ noLeidos: useMensajesNoLeidos(), lista: useMensajes() }),
+      { usuario }
+    );
+    await waitFor(() => expect(result.current.noLeidos.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.lista.isSuccess).toBe(true));
+    const antes = result.current.noLeidos.data;
+    const pedidosDeLista = lista.length;
+    // Llegó un mensaje nuevo mientras la pestaña estaba en segundo plano (la marca de otra pestaña, por ejemplo)
+    db.mensajes.find((m) => m.id === ID.mensaje.anaDeComedorLeido).leido = false;
+
+    act(() => {
+      window.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await waitFor(() => expect(result.current.noLeidos.data).toBe(antes + 1));
+    expect(contador.length).toBeGreaterThan(1);
+    expect(lista).toHaveLength(pedidosDeLista);
   });
 
   test('un 403 llega con la frase del permiso', async () => {

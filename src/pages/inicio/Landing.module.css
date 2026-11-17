@@ -48,12 +48,16 @@
   height: auto;
 }
 
+/* Decisión 93: dos ramas de un grafo de git, cada una con su hoja, que se unen en un commit. Contraste medido contra
+   --color-fondo: las ramas y los nodos (--color-texto) 15,0:1 en claro y 15,3:1 en oscuro; la hoja verde 5,8:1 y
+   9,2:1. La hoja de apoyo usa --color-apoyo, como el logo (decisión 92): miel en claro (5,3:1) y mostaza en oscuro
+   (9,3:1). La mostaza en claro quedaba en 1,7:1. */
 .hojaVerde {
   fill: var(--color-accion);
 }
 
-.hojaMostaza {
-  fill: var(--color-resalte);
+.hojaApoyo {
+  fill: var(--color-apoyo);
 }
 
 .nervio {
@@ -67,11 +71,30 @@
   fill: var(--color-exito-fondo);
 }
 
-.tallo {
+.suelo {
   fill: none;
   stroke: var(--color-superficie-fuerte);
   stroke-width: var(--borde-pestana);
   stroke-linecap: round;
+}
+
+.rama {
+  fill: none;
+  stroke: var(--color-texto);
+  stroke-width: var(--ilustracion-trazo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Un commit: hueco (del color del fondo) con el contorno de la rama; el de la unión va relleno. */
+.nodo {
+  fill: var(--color-fondo);
+  stroke: var(--color-texto);
+  stroke-width: var(--ilustracion-trazo);
+}
+
+.nodo.union {
+  fill: var(--color-texto);
 }
 
 @media (min-width: 48em) {

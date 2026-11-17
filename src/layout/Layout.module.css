@@ -1,5 +1,22 @@
 /* Marco de la página. Solo tokens. */
 
+/* Pie al fondo en páginas cortas: el marco ocupa como mínimo el alto de la pantalla y el contenido crece para
+   llenarlo, así el pie baja hasta el borde de abajo en vez de quedar a la mitad. En páginas largas no cambia nada:
+   el pie va al final, en el flujo (no es un pie fijo). 100dvh (con 100vh de respaldo) es el alto visible real del
+   celular, con la barra del navegador: si la página entra justo, no aparece scroll. Todo lo que tapa abajo ya está
+   adentro del marco: la reserva de la barra inferior es el padding del pie (Footer.module.css, .conBarra) y, con
+   texto grande (menos de 20em, decisión 63), la barra estática va después del pie, también adentro. */
+.marco:not([data-muestra]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.marco:not([data-muestra]) .contenido {
+  flex: 1 0 auto;
+}
+
 .contenido {
   padding-block: var(--esp-5);
 }

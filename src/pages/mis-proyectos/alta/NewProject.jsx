@@ -13,17 +13,18 @@ import useToast from '../../../components/Toast/useToast.js';
 import useSesion from '../../../sesion/useSesion.js';
 import TituloDePestana from '../../errores/TituloDePestana.jsx';
 import { borrarBorrador, claveDeBorrador, guardarBorrador, leerBorrador } from './borrador.js';
-import { ContextoAlta } from './contextoAlta.js';
+import { ContextoAlta, idDeAgregarPerfil } from './contextoAlta.js';
 import { avisoDeCorte, avisoDeHabilidadInexistente, avisoDeServidor } from './avisosDelAlta.jsx';
 import { clasificarErrorDeEnvio } from './erroresDelAlta.js';
 import {
-  CAMPOS_DEL_PASO,
-  PASOS,
   aCuerpo,
+  CAMPOS_DEL_PASO,
   erroresDelPaso,
+  esPerfilVacio,
   esquemaDeAlta,
   hoyComoFecha,
   pasoDeCampo,
+  PASOS,
   perfilDeCampo,
   tieneContenido,
   valoresVacios,
@@ -113,6 +114,21 @@ export default function NewProject({
 
   const [paso, setPaso] = useState(pasoInicial);
   const [abierto, setAbierto] = useState(abiertoInicial);
+  // El perfil que se está cargando por primera vez (todavía no se plegó nunca): no muestra «Quitar este perfil»
+  // (decisión 84). Al arrancar lo es el abierto si está vacío.
+  const [nuevo, setNuevo] = useState(() => {
+    const perfil = (valoresIniciales ?? valoresVacios()).perfiles?.[abiertoInicial ?? -1];
+    return perfil && esPerfilVacio(perfil) ? abiertoInicial : null;
+  });
+  // Abrir otro perfil, o plegarlos a todos, deja de tratar como nuevo al que se estaba cargando
+  const abrirPerfil = (indice) => {
+    setAbierto(indice);
+    setNuevo((actual) => (actual === indice ? actual : null));
+  };
+  const abrirPerfilNuevo = (indice) => {
+    setAbierto(indice);
+    setNuevo(indice);
+  };
   const [resumen, setResumen] = useState(null);
   const [aviso, setAviso] = useState(avisoInicial);
   const [borradorPendiente, setBorradorPendiente] = useState(
@@ -138,8 +154,9 @@ export default function NewProject({
 
   function irAlCampo(campo) {
     const perfil = perfilDeCampo(campo);
-    if (perfil !== null) setAbierto(perfil);
-    pedirFoco({ campo });
+    if (perfil !== null) abrirPerfil(perfil);
+    // Sin perfiles no hay campo: el foco va a «Agregar un perfil»
+    pedirFoco(campo === 'perfiles' ? { id: idDeAgregarPerfil(idBase) } : { campo });
   }
 
   // Un error: foco en su campo. Dos o más: el resumen con un enlace a cada uno (se vuelve a montar en cada intento,
@@ -158,6 +175,8 @@ export default function NewProject({
     const errores = erroresDelPaso(getValues(), numero, hoy);
     if (errores.length === 0) {
       setResumen(null);
+      // Salir del paso 2 con todo bien: el perfil abierto ya está cargado; al volver dice «Quitar este perfil»
+      if (numero === PASOS.PERFILES) setNuevo(null);
       return true;
     }
     anunciarErrores(errores);
@@ -200,7 +219,10 @@ export default function NewProject({
 
   function seguirConElBorrador() {
     reset(borradorPendiente);
+    // El perfil 0 del borrador solo es nuevo si está vacío: si ya tiene datos, dice «Quitar este perfil»
+    const primero = borradorPendiente.perfiles?.[0];
     setAbierto(0);
+    setNuevo(primero && esPerfilVacio(primero) ? 0 : null);
     setBorradorPendiente(null);
   }
 
@@ -251,7 +273,9 @@ export default function NewProject({
     hoy,
     idBase,
     abierto,
-    abrirPerfil: setAbierto,
+    nuevo,
+    abrirPerfil,
+    abrirPerfilNuevo,
     pedirFoco,
     irAlCampo,
   };

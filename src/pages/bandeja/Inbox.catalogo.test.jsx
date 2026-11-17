@@ -21,6 +21,7 @@ const CASOS = {
   'Cuenta de un colectivo': () =>
     screen.findByRole('heading', { name: 'Tu cuenta no tiene bandeja de mensajes' }),
   'Falla al marcar como leído': () => screen.findByText('2 mensajes sin leer'),
+  'Falla al marcar como no leído': () => screen.findByText('2 mensajes sin leer'),
 };
 
 function montar(variante) {
@@ -69,5 +70,22 @@ describe('Bandeja en /catalogo', () => {
     const lista = await screen.findByRole('list', { name: 'Mensajes recibidos' });
     await userEvent.click(within(lista).getAllByRole('button', { name: /Sin leer/ })[0]);
     expect(await screen.findByText('No pudimos marcar el mensaje como leído')).toBeInTheDocument();
+  });
+
+  test('«Falla al marcar como no leído» avisa, deja el mensaje leído y el foco en el botón', async () => {
+    montar(entrada.variantes.find((v) => v.nombre === 'Falla al marcar como no leído'));
+    const lista = await screen.findByRole('list', { name: 'Mensajes recibidos' });
+    const leidos = within(lista)
+      .getAllByRole('button', { expanded: false })
+      .filter((fila) => !/Sin leer/.test(fila.textContent));
+    await userEvent.click(leidos[0]);
+    const boton = screen.getByRole('button', { name: /^Marcar como no leído/ });
+    await userEvent.click(boton);
+
+    expect(
+      await screen.findByText('No pudimos marcar el mensaje como no leído')
+    ).toBeInTheDocument();
+    expect(boton).toHaveFocus();
+    expect(screen.getByText('2 mensajes sin leer')).toBeInTheDocument();
   });
 });

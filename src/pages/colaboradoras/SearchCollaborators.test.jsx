@@ -1,9 +1,10 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
 import { entrarComo, escenarios } from '../../mocks';
+import { enCantidad } from '../../mocks/escenarios.js';
 import { db } from '../../mocks/estado.js';
 import { server } from '../../mocks/server.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
@@ -105,6 +106,156 @@ describe('Buscar personas: camino feliz', () => {
   });
 });
 
+describe('Buscar personas: filtro de mensajes', () => {
+  const aceptan = () => db.colaboradoras.filter((c) => c.aceptaMensajesInternos);
+  const noAceptan = () => db.colaboradoras.filter((c) => !c.aceptaMensajesInternos);
+  const nombreDe = (c) => c.nickname ?? `${c.nombre} ${c.apellido}`;
+
+  /** Guarda la query de cada pedido a /api/colaboradoras (sin responder: sigue el handler de base). */
+  function espiarPedidos() {
+    const pedidos = [];
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/colaboradoras') pedidos.push(url.searchParams);
+    });
+    return pedidos;
+  }
+
+  afterEach(() => server.events.removeAllListeners());
+
+  test.each([
+    ['true', 'Pueden recibir mensajes', aceptan],
+    ['false', 'No reciben mensajes', noAceptan],
+  ])(
+    '?aceptaMensajes=%s de la URL filtra, se manda igual y el chip dice «%s»',
+    async (valor, rotulo, esperadas) => {
+      const pedidos = espiarPedidos();
+      montar(`/colaboradoras?aceptaMensajes=${valor}`);
+
+      await waitFor(() => expect(nombres()).toHaveLength(esperadas().length));
+      expect(nombres().sort()).toEqual(esperadas().map(nombreDe).sort());
+      expect(pedidos.at(-1).get('aceptaMensajes')).toBe(valor);
+      expect(screen.getByRole('button', { name: `Mensajes: ${rotulo}` })).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Limpiar filtros' }).length).toBeGreaterThan(0);
+    }
+  );
+
+  test('sin el parámetro (o con un valor inválido) no se manda ni cuenta como filtro', async () => {
+    const pedidos = espiarPedidos();
+    montar('/colaboradoras?aceptaMensajes=si');
+
+    expect(
+      await screen.findByText(`Mostrando 1 a ${TOTAL} de ${TOTAL} personas`)
+    ).toBeInTheDocument();
+    expect(pedidos.length).toBeGreaterThan(0);
+    expect(pedidos.every((query) => !query.has('aceptaMensajes'))).toBe(true);
+    expect(screen.getByRole('button', { name: 'Mensajes' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
+  });
+
+  test('con «No reciben mensajes» cada tarjeta lleva su nota y «Enviar mensaje» inactivo', async () => {
+    montar('/colaboradoras?aceptaMensajes=false');
+    const [persona] = noAceptan();
+    const nombre = nombreDe(persona);
+
+    const boton = await screen.findByRole('button', { name: `Enviar mensaje a ${nombre}` });
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    expect(boton).toHaveAccessibleDescription(`${nombre} no recibe mensajes por la plataforma.`);
+  });
+
+  test('elegir una opción la aplica sola, la deja en la URL y vuelve a la página 1', async () => {
+    // Más de una página: 7 de los fixtures y 10 copias que aceptan mensajes
+    db.colaboradoras.push(
+      ...enCantidad(aceptan(), 10).map((c) => ({ ...c, aceptaMensajesInternos: true }))
+    );
+    const user = userEvent.setup();
+    const router = montar('/colaboradoras?pagina=2');
+    await screen.findByText(/Mostrando 10 a/);
+
+    await user.click(screen.getByRole('button', { name: 'Mensajes' }));
+    const hoja = await screen.findByRole('dialog', {
+      name: 'Mensajes por la plataforma',
+    });
+    expect(
+      within(hoja).getByText('Sin elegir, se muestran todas las personas.')
+    ).toBeInTheDocument();
+    await user.click(within(hoja).getByRole('radio', { name: 'No reciben mensajes' }));
+    expect(parametros(router).get('aceptaMensajes')).toBe('false');
+    expect(parametros(router).has('pagina')).toBe(false);
+    await user.click(within(hoja).getByRole('button', { name: 'Listo' }));
+
+    await waitFor(() => expect(nombres()).toEqual(noAceptan().map(nombreDe)));
+    const chip = screen.getByRole('button', { name: 'Mensajes: No reciben mensajes' });
+    expect(chip).toHaveFocus();
+
+    // Cambiar a la otra opción también la reemplaza en la URL
+    await user.click(chip);
+    const otra = await screen.findByRole('dialog', {
+      name: 'Mensajes por la plataforma',
+    });
+    await user.click(within(otra).getByRole('radio', { name: 'Pueden recibir mensajes' }));
+    expect(parametros(router).getAll('aceptaMensajes')).toEqual(['true']);
+  });
+
+  test('«Limpiar» del panel vuelve a todas', async () => {
+    const user = userEvent.setup();
+    const router = montar('/colaboradoras?aceptaMensajes=true');
+    await waitFor(() => expect(nombres()).toHaveLength(aceptan().length));
+
+    await user.click(screen.getByRole('button', { name: 'Mensajes: Pueden recibir mensajes' }));
+    const hoja = await screen.findByRole('dialog', {
+      name: 'Mensajes por la plataforma',
+    });
+    await user.click(within(hoja).getByRole('button', { name: 'Limpiar' }));
+
+    expect(parametros(router).has('aceptaMensajes')).toBe(false);
+    await waitFor(() => expect(nombres()).toHaveLength(TOTAL));
+    expect(screen.getByRole('button', { name: 'Mensajes' })).toHaveFocus();
+  });
+
+  test('«Limpiar filtros» lo quita junto con la búsqueda y la página, y el foco va al título de la lista', async () => {
+    const user = userEvent.setup();
+    const router = montar('/colaboradoras?aceptaMensajes=false&q=tomi&pagina=1');
+    await waitFor(() => expect(nombres()).toHaveLength(1));
+
+    // El de la fila de chips solo se ve desde 48em; el del contador, en el celular (jsdom no aplica el CSS)
+    const limpiar = screen.getAllByRole('button', { name: 'Limpiar filtros' });
+    await user.click(limpiar.at(-1));
+
+    expect(parametros(router).toString()).toBe('');
+    expect(screen.getByRole('heading', { level: 2, name: 'Personas' })).toHaveFocus();
+    await waitFor(() => expect(nombres()).toHaveLength(TOTAL));
+    expect(screen.getByRole('button', { name: 'Mensajes' })).toBeInTheDocument();
+  });
+
+  test('con teclado: Enter abre, el foco va a la primera opción, Espacio la elige y Esc vuelve al chip', async () => {
+    const user = userEvent.setup();
+    const router = montar();
+    await screen.findByText(/Mostrando/);
+
+    const chip = screen.getByRole('button', { name: 'Mensajes' });
+    chip.focus();
+    await user.keyboard('{Enter}');
+    const hoja = await screen.findByRole('dialog', {
+      name: 'Mensajes por la plataforma',
+    });
+    const primera = within(hoja).getByRole('radio', { name: 'Pueden recibir mensajes' });
+    await waitFor(() => expect(primera).toHaveFocus());
+
+    await user.keyboard(' ');
+    expect(parametros(router).get('aceptaMensajes')).toBe('true');
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Mensajes: Pueden recibir mensajes' })
+      ).toHaveFocus()
+    );
+    // Cerrar deja lo elegido: ya estaba aplicado
+    expect(parametros(router).get('aceptaMensajes')).toBe('true');
+  });
+});
+
 describe('Buscar personas: vacíos', () => {
   test('sin resultados con filtros ofrece limpiarlos', async () => {
     const user = userEvent.setup();
@@ -113,7 +264,7 @@ describe('Buscar personas: vacíos', () => {
     expect(
       await screen.findByRole('region', { name: 'No encontramos personas con esos filtros' })
     ).toBeInTheDocument();
-    expect(screen.getByText('Probá con menos habilidades o con otra palabra.')).toBeInTheDocument();
+    expect(screen.getByText('Probá con menos filtros o con otra palabra.')).toBeInTheDocument();
 
     const vacio = screen.getByRole('region', { name: 'No encontramos personas con esos filtros' });
     await user.click(within(vacio).getByRole('button', { name: 'Limpiar filtros' }));

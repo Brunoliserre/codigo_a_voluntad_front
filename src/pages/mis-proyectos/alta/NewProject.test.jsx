@@ -388,15 +388,59 @@ describe('Alta de proyecto: perfiles plegables', () => {
     expect(screen.queryByRole('heading', { name: 'Perfil 2' })).not.toBeInTheDocument();
   });
 
-  test('con un solo perfil, «Quitar este perfil» queda deshabilitado y lo explica', async () => {
+  test('mientras se carga un perfil nuevo dice «Descartar este perfil» y no «Quitar»', async () => {
     const user = userEvent.setup();
     await enElPaso2(user);
+    expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
+    expect(boton('Descartar este perfil')).toBeInTheDocument();
 
-    const quitar = boton('Quitar este perfil');
-    expect(quitar).toHaveAttribute('aria-disabled', 'true');
-    expect(quitar).toHaveAccessibleDescription('Un proyecto necesita al menos un perfil.');
-    await user.click(quitar);
-    expect(screen.getByRole('heading', { name: 'Perfil 1' })).toBeInTheDocument();
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await user.click(boton('Agregar otro perfil'));
+    await screen.findByRole('heading', { name: 'Perfil 2' });
+    expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
+  });
+
+  test('al volver del paso 3, el perfil ya cargado dice «Quitar este perfil»', async () => {
+    const user = userEvent.setup();
+    await enElPaso2(user);
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await siguiente(user, 'Siguiente: convocatoria y revisión');
+    await screen.findByRole('heading', { level: 2, name: 'Paso 3 de 3: Convocatoria y revisión' });
+
+    await user.click(boton('Atrás'));
+
+    await screen.findByRole('heading', { level: 2, name: 'Paso 2 de 3: Perfiles y cupo' });
+    expect(boton('Quitar este perfil')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Descartar este perfil' })).not.toBeInTheDocument();
+  });
+
+  test('«Descartar este perfil» saca el nuevo a medio cargar y el foco va al título del anterior', async () => {
+    const user = userEvent.setup();
+    await enElPaso2(user);
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await user.click(boton('Agregar otro perfil'));
+    await screen.findByRole('heading', { name: 'Perfil 2' });
+    await user.type(campo(/^Nombre del perfil/), 'Front');
+
+    await user.click(boton('Descartar este perfil'));
+
+    expect(screen.queryByRole('heading', { name: /^Perfil 2/ })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Perfil 1: Back-end' })).toHaveFocus()
+    );
+  });
+
+  test('un perfil ya cargado se puede quitar aunque sea el único, y el foco va a «Agregar un perfil»', async () => {
+    const user = userEvent.setup();
+    await enElPaso2(user);
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await user.click(boton('Listo'));
+    await user.click(await screen.findByRole('button', { name: 'Editar el perfil Back-end' }));
+
+    await user.click(boton('Quitar este perfil'));
+
+    expect(screen.queryByRole('heading', { name: /^Perfil 1/ })).not.toBeInTheDocument();
+    await waitFor(() => expect(boton('Agregar un perfil')).toHaveFocus());
   });
 
   test('«Quitar este perfil» con dos lleva el foco al título del anterior', async () => {
@@ -405,10 +449,13 @@ describe('Alta de proyecto: perfiles plegables', () => {
     await completarPerfil(user, { nombre: 'Back-end' });
     await user.click(boton('Agregar otro perfil'));
     await screen.findByRole('heading', { name: 'Perfil 2' });
+    await completarPerfil(user, { nombre: 'Front-end' });
+    await user.click(boton('Listo'));
+    await user.click(await screen.findByRole('button', { name: 'Editar el perfil Front-end' }));
 
     await user.click(boton('Quitar este perfil'));
 
-    expect(screen.queryByRole('heading', { name: 'Perfil 2' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Perfil 2/ })).not.toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Perfil 1: Back-end' })).toHaveFocus()
     );
@@ -541,6 +588,43 @@ describe('Alta de proyecto: borrador', () => {
     expect(
       screen.queryByRole('status', { name: 'Tenés un proyecto sin publicar' })
     ).not.toBeInTheDocument();
+  });
+
+  test('al seguir con el borrador, el perfil ya cargado dice «Quitar este perfil»', async () => {
+    const user = userEvent.setup();
+    const primera = montar();
+    await completarDatos(user);
+    await siguiente(user, 'Siguiente: perfiles y cupo');
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await waitFor(() =>
+      expect(window.sessionStorage.getItem(claveDeBorrador(primera.usuario.colectivoId))).toContain(
+        'Back-end'
+      )
+    );
+    primera.unmount();
+    montar();
+
+    await user.click(await screen.findByRole('button', { name: 'Seguir con el borrador' }));
+    await siguiente(user, 'Siguiente: perfiles y cupo');
+
+    await screen.findByRole('heading', { level: 2, name: 'Paso 2 de 3: Perfiles y cupo' });
+    expect(campo(/^Nombre del perfil/)).toHaveValue('Back-end');
+    expect(boton('Quitar este perfil')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Descartar este perfil' })).not.toBeInTheDocument();
+  });
+
+  test('al seguir con un borrador sin perfil cargado, el perfil vacío dice «Descartar este perfil»', async () => {
+    const user = userEvent.setup();
+    const primera = montar();
+    await completarDatos(user);
+    primera.unmount();
+    montar();
+
+    await user.click(await screen.findByRole('button', { name: 'Seguir con el borrador' }));
+    await siguiente(user, 'Siguiente: perfiles y cupo');
+
+    await screen.findByRole('heading', { level: 2, name: 'Paso 2 de 3: Perfiles y cupo' });
+    expect(boton('Descartar este perfil')).toBeInTheDocument();
   });
 
   test('«Empezar de cero» descarta el borrador', async () => {
@@ -680,7 +764,7 @@ describe('vista de estados en /catalogo', () => {
   const ESPERADO = {
     'Paso 1: datos del proyecto': 'Paso 1 de 3: Datos del proyecto',
     'Paso 1 con errores': 'Revisá 2 campos antes de seguir.',
-    'Paso 2: un perfil abierto': 'Un proyecto necesita al menos un perfil.',
+    'Paso 2: un perfil abierto': 'Agregar otro perfil',
     'Paso 2: perfiles plegados': 'Editar el perfil Diseño UX/UI',
     'Paso 2 con errores': 'Revisá 4 campos antes de seguir.',
     'Paso 2: habilidades sin cargar': 'No pudimos cargar las habilidades.',

@@ -95,6 +95,50 @@ describe('Administración en /catalogo', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  test('cambio de nombre abierto: el campo con el nombre actual, sin robar el foco', async () => {
+    mostrar('Cambio de nombre abierto');
+    const campo = await screen.findByRole('textbox', { name: /Nombre nuevo/ });
+    expect(campo).toHaveValue('Accesibilidad web');
+    expect(campo).not.toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Guardar el nombre' })).toBeInTheDocument();
+    // Las demás habilidades siguen con su botón
+    expect(
+      screen.getByRole('button', { name: 'Editar el nombre de «Bases de datos»' })
+    ).toBeInTheDocument();
+  });
+
+  test('cambio de nombre a uno que ya existe: el error va junto al campo y lo escrito sigue', async () => {
+    mostrar('Cambio de nombre a uno que ya existe');
+    const campo = await screen.findByRole('textbox', { name: /Nombre nuevo/ });
+    expect(campo).toHaveValue('testing  AUTOMATIZADO');
+    await waitFor(() => expect(campo).toHaveAttribute('aria-invalid', 'true'));
+    expect(screen.getByText(MENSAJES.duplicadaAlRenombrar)).toBeInTheDocument();
+  });
+
+  test('cambio de nombre que se puede probar: guarda con la sesión de administración aunque otra muestra la haya cambiado', async () => {
+    const user = userEvent.setup();
+    mostrar('Cambio de nombre que se puede probar');
+    await user.click(
+      await screen.findByRole('button', { name: 'Editar el nombre de «Bases de datos»' })
+    );
+    salir();
+
+    const campo = screen.getByRole('textbox', { name: /Nombre nuevo/ });
+    await user.clear(campo);
+    await user.type(campo, 'Bases de datos relacionales');
+    await user.click(screen.getByRole('button', { name: 'Guardar el nombre' }));
+    await user.click(await screen.findByRole('button', { name: 'Cambiar el nombre' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByText(
+          'Cambiaste el nombre de «Bases de datos» a «Bases de datos relacionales».'
+        ).length
+      ).toBeGreaterThan(0)
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   test('sin permiso: la pantalla entera se reemplaza', async () => {
     mostrar('Sin permiso');
     expect(await screen.findByRole('heading', { level: 3, name: /permiso/ })).toBeInTheDocument();

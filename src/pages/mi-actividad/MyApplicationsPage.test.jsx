@@ -122,7 +122,10 @@ describe('Mis postulaciones: con datos', () => {
       expect(principal().getByText('1 aceptada, 1 finalizada y 1 cancelada')).toBeInTheDocument();
       expect(principal().queryByText(/\d pendiente/)).not.toBeInTheDocument();
 
-      const lecturas = pedidos.filter((pedido) => pedido.startsWith('GET '));
+      // El contador de no leídos de la navegación (X-11) es del Layout, no de esta pantalla
+      const lecturas = pedidos.filter(
+        (pedido) => pedido.startsWith('GET ') && !pedido.endsWith('/mensajes/no-leidos')
+      );
       expect(new Set(lecturas).size).toBe(1);
       expect(lecturas[0]).toMatch(/^GET \/api\/colaboradoras\/[0-9a-f-]+\/postulaciones$/);
       expect(pedidos.filter((pedido) => pedido.startsWith('PATCH '))).toHaveLength(1);

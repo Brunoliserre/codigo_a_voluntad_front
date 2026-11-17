@@ -38,13 +38,6 @@
   overflow-wrap: anywhere;
 }
 
-.nota {
-  margin: var(--esp-4) auto 0;
-  color: var(--color-texto-suave);
-  font-size: var(--texto-chico);
-  text-align: center;
-}
-
 @media (min-width: 48em) {
   .cifras {
     grid-template-columns: repeat(4, minmax(0, 1fr));

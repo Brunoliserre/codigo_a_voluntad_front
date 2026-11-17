@@ -83,7 +83,7 @@ function CartelDeRol({ cartel }) {
           </li>
         ))}
       </ol>
-      <Button as={Link} to={cartel.ruta} variante={cartel.variante}>
+      <Button as={Link} to={cartel.ruta} variante={cartel.variante} className={styles.accion}>
         {cartel.boton}
       </Button>
     </article>

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { ID } from './fixtures/index.js';
 import { obtener, pedir } from './pedir.js';
-import { entrarComo } from './sesion.js';
+import { entrarComo, salir } from './sesion.js';
 
 const proyecto = (id, resto = '') => `/api/proyectos/${id}${resto}`;
 
@@ -529,6 +529,59 @@ describe('mensajes', () => {
     expect(noLeido.cuerpo.leido).toBe(false);
   });
 
+  test('marcar como no leído es idempotente y un body que no es { leido: booleano } responde 400 (N-207)', async () => {
+    entrarComo('colaboradora');
+    const url = `${bandeja}/${ID.mensaje.anaDeComedorSinLeer}`;
+
+    const repetido = await pedir('PATCH', url, { leido: false });
+    const comoTexto = await pedir('PATCH', url, { leido: 'false' });
+    const deMas = await pedir('PATCH', url, { leido: false, contenido: 'otro' });
+    const ajeno = await pedir(
+      'PATCH',
+      `/api/colaboradoras/${ID.colaboradora.ana}/mensajes/${ID.inexistente}`,
+      { leido: false }
+    );
+
+    expect(repetido.status).toBe(200);
+    expect(repetido.cuerpo.leido).toBe(false);
+    expect(comoTexto.status).toBe(400);
+    expect(deMas.status).toBe(400);
+    expect(ajeno.status).toBe(404);
+  });
+
+  test('el contador de no leídos (X-11): { total }, igual al total de ?leido=false, y baja al marcar leído', async () => {
+    entrarComo('colaboradora');
+    const contador = `${bandeja}/no-leidos`;
+
+    const antes = await obtener(contador);
+    const filtrado = await obtener(`${bandeja}?leido=false&limite=1`);
+    await pedir('PATCH', `${bandeja}/${ID.mensaje.anaDeComedorSinLeer}`, { leido: true });
+    const despues = await obtener(contador);
+
+    expect(antes.status).toBe(200);
+    expect(antes.cuerpo).toEqual({ total: filtrado.cuerpo.total });
+    expect(antes.cuerpo.total).toBe(2);
+    expect(despues.cuerpo).toEqual({ total: 1 });
+  });
+
+  test('el contador no admite query (400) y es solo de la colaboradora misma (401, 403)', async () => {
+    const contador = `${bandeja}/no-leidos`;
+    entrarComo('colaboradora');
+    const conQuery = await obtener(`${contador}?leido=true`);
+    entrarComo('colectivo');
+    const deColectivo = await obtener(contador);
+    entrarComo({ rol: 'COLABORADORA', colaboradoraId: ID.colaboradora.camila });
+    const ajeno = await obtener(contador);
+    salir();
+    const sinSesion = await obtener(contador);
+
+    expect(conQuery.status).toBe(400);
+    expect(conQuery.cuerpo.codigo).toBe('DATOS_INVALIDOS');
+    expect(deColectivo.status).toBe(403);
+    expect(ajeno.status).toBe(403);
+    expect(sinSesion.status).toBe(401);
+  });
+
   test('un colectivo envía un mensaje: 201, con su colectivo y el remitente; sin aceptar mensajería, 422', async () => {
     entrarComo('colectivo');
     const enviado = await pedir('POST', bandeja, {
@@ -614,5 +667,85 @@ describe('perfiles de colaboradoras y colectivos', () => {
     });
 
     expect(alta).toMatchObject({ status: 409, cuerpo: { codigo: 'HABILIDAD_DUPLICADA' } });
+  });
+});
+
+describe('cambiar el nombre de una habilidad (PATCH /habilidades/:id, PR #60 del backend)', () => {
+  const url = (id = ID.habilidad.react) => `/api/habilidades/${id}`;
+
+  test('el ADMIN cambia el título; el código y lo que abarca no cambian', async () => {
+    entrarComo('admin');
+    const cambio = await pedir('PATCH', url(), { titulo: 'React para la web' });
+
+    expect(cambio.status).toBe(200);
+    expect(cambio.cuerpo).toMatchObject({
+      id: ID.habilidad.react,
+      titulo: 'React para la web',
+      codigo: 'desarrollo_web_con_react',
+    });
+    expect((await obtener(url())).cuerpo.titulo).toBe('React para la web');
+  });
+
+  test('puede volver a poner su propio título con otras mayúsculas y espacios', async () => {
+    entrarComo('admin');
+    expect((await pedir('PATCH', url(), { titulo: 'desarrollo web  CON react' })).status).toBe(200);
+  });
+
+  test('el título de otra habilidad, normalizado, responde 409 HABILIDAD_DUPLICADA', async () => {
+    entrarComo('admin');
+    const cambio = await pedir('PATCH', url(), { titulo: 'testing   AUTOMATIZADO' });
+
+    expect(cambio).toMatchObject({ status: 409, cuerpo: { codigo: 'HABILIDAD_DUPLICADA' } });
+  });
+
+  test('el código de una ya renombrada sigue tomado, y su título nuevo también (también para el alta)', async () => {
+    entrarComo('admin');
+    await pedir('PATCH', url(ID.habilidad.node), { titulo: 'Node.js' });
+
+    expect((await pedir('PATCH', url(), { titulo: 'Desarrollo backend con Node' })).status).toBe(
+      409
+    );
+    expect((await pedir('PATCH', url(), { titulo: 'node.js' })).status).toBe(409);
+    expect(
+      (await pedir('POST', '/api/habilidades', { titulo: 'NODE.JS', descripcion: 'x' })).status
+    ).toBe(409);
+  });
+
+  test('una habilidad que no existe responde 404 y un id mal formado, 400', async () => {
+    entrarComo('admin');
+    expect((await pedir('PATCH', url(ID.inexistente), { titulo: 'Otra' })).status).toBe(404);
+    expect((await pedir('PATCH', url('no-es-un-id'), { titulo: 'Otra' })).status).toBe(400);
+  });
+
+  test.each([
+    ['el cuerpo vacío', {}],
+    ['un título vacío', { titulo: '   ' }],
+    ['un título que no es texto', { titulo: 3 }],
+    ['un campo extra', { titulo: 'Otra', codigo: 'otra' }],
+    ['la descripción', { titulo: 'Otra', descripcion: 'No se edita' }],
+    ['un título de más de 100 caracteres', { titulo: 'a'.repeat(101) }],
+  ])('con %s responde 400 DATOS_INVALIDOS', async (_descripcion, cuerpo) => {
+    entrarComo('admin');
+    const cambio = await pedir('PATCH', url(), cuerpo);
+
+    expect(cambio).toMatchObject({ status: 400, cuerpo: { codigo: 'DATOS_INVALIDOS' } });
+  });
+
+  test('100 caracteres justos se aceptan, también en el alta', async () => {
+    entrarComo('admin');
+    expect((await pedir('PATCH', url(), { titulo: 'a'.repeat(100) })).status).toBe(200);
+    expect(
+      (await pedir('POST', '/api/habilidades', { titulo: 'b'.repeat(101), descripcion: 'x' }))
+        .status
+    ).toBe(400);
+  });
+
+  test('sin sesión responde 401 y con otro rol, 403, antes de mirar el cuerpo', async () => {
+    salir();
+    expect((await pedir('PATCH', url(), {})).status).toBe(401);
+    entrarComo('colaboradora');
+    expect((await pedir('PATCH', url(), {})).status).toBe(403);
+    entrarComo('colectivo');
+    expect((await pedir('PATCH', url(), { titulo: 'Otra' })).status).toBe(403);
   });
 });

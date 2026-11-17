@@ -23,8 +23,8 @@ import styles from './MobileNav.module.css';
  * Atrás/Siguiente del Stepper).
  *
  * Props
- * - `sinLeer`    mensajes sin leer de la persona colaboradora. TODO(X-11): hoy no hay endpoint del contador, así que
- *                nadie lo pasa y no se dibuja insignia. Cuando exista, lo pasa el Layout.
+ * - `sinLeer`    mensajes sin leer de la persona colaboradora. Lo pasa el Layout, que lo pide a
+ *                GET /colaboradoras/:id/mensajes/no-leidos (X-11). Con 0 o sin dato no se dibuja insignia.
  * - `fija`       false la dibuja en su lugar y visible en cualquier ancho, en vez de fija abajo (solo /catalogo).
  * - `rutaActual` reemplaza la ruta del enrutador para marcar el destino actual (solo /catalogo y tests).
  */

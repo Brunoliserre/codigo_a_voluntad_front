@@ -55,8 +55,8 @@ function Destino({ destino, ruta, sinLeer }) {
  * Lee la sesión con useSesion(). Va dentro de un Router.
  *
  * Props
- * - `sinLeer`    mensajes sin leer de la persona colaboradora, para el contador de «Mensajes». TODO(X-11): hoy no
- *                lo pasa nadie.
+ * - `sinLeer`    mensajes sin leer de la persona colaboradora, para el contador de «Mensajes». Lo pasa el Layout,
+ *                que lo pide a GET /colaboradoras/:id/mensajes/no-leidos (X-11). Con 0 o sin dato no hay insignia.
  * - `rutaActual` reemplaza la ruta del enrutador para marcar el destino actual (solo /catalogo y tests).
  * - `fija`       la cabecera flota: queda pegada arriba al desplazarse (la pasa el Layout fuera de /catalogo). Con
  *                alto chico o texto grande vuelve al flujo (Header.module.css).

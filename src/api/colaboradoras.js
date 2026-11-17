@@ -16,6 +16,9 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  *   q                    texto en el nickname, el nombre, el apellido o la presentación (hasta 100 caracteres)
  *   habilidades          lista de CÓDIGOS de habilidad (no ids); va como array JSON. Trae a las personas con
  *                        ALGUNA de esas habilidades, no con todas (`$in` en colaboradora.repository.js del backend)
+ *   aceptaMensajes       true: solo las que aceptan mensajes internos; false: solo las que no. Va como 'true' o 'false'
+ *                        (otro valor es 400 «Debe ser true o false», buscarColaboradorasQuerySchema del backend); sin él
+ *                        (undefined o null) no se filtra
  *   pagina, limite       desde 1; limite hasta 50 (el backend usa 10 si no se manda)
  *
  * El perfil público (useColaboradora y cada persona del listado) trae los medios de contacto solo con su tipo, nunca
@@ -27,7 +30,12 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  * Las postulaciones y los mensajes de la persona con sesión están en src/api/postulaciones.js y src/api/mensajes.js.
  */
 
-const FILTROS_DE_COLABORADORAS = Object.freeze(['q', 'habilidades', ...PAGINACION_Y_ORDEN]);
+const FILTROS_DE_COLABORADORAS = Object.freeze([
+  'q',
+  'habilidades',
+  'aceptaMensajes',
+  ...PAGINACION_Y_ORDEN,
+]);
 
 export const consultaDeColaboradoras = (filtros) =>
   armarConsulta(filtros, FILTROS_DE_COLABORADORAS);

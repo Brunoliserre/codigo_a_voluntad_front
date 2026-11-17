@@ -6,6 +6,8 @@
   gap: var(--esp-2);
   min-width: 0;
   padding: var(--esp-4);
+  /* Borde para que se distinga del fondo de la página (en /admin va directo sobre él; decisión 88) */
+  border: var(--borde-fino) solid var(--color-borde);
   border-radius: var(--radio);
   background: var(--color-fondo);
   color: var(--color-texto);

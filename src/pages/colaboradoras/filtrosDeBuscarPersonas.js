@@ -6,12 +6,16 @@ import { EstadoProyecto } from '../../lib/enums.js';
  * (src/pages/explorar/filtrosDeExplorar.js): la URL es la única fuente de verdad; recargar, compartir la dirección
  * o volver con «atrás» conserva la búsqueda, las habilidades y la página.
  *
- *   /colaboradoras?q=react&habilidad=desarrollo_web_con_react&habilidad=accesibilidad_web&pagina=2
+ *   /colaboradoras?q=react&habilidad=desarrollo_web_con_react&habilidad=accesibilidad_web&aceptaMensajes=true&pagina=2
  *
  * - `q`: el texto tal como se escribió (hasta 100 caracteres, el máximo del backend); el hook lo recorta al pedir.
  * - `habilidad`: un parámetro por código (no ids), como dice la ficha. El front arma la lista JSON para la API
  *   (`habilidades`, en src/api/consulta.js). Un código que no está en el catálogo de habilidades no cuenta como
  *   filtro ni viaja a la API: ver depurarFiltros.
+ * - `aceptaMensajes`: `true` (solo las que pueden recibir mensajes) o `false` (solo las que no). Sin el parámetro,
+ *   todas. Mismo nombre y valores que la API (`?aceptaMensajes=` de GET /colaboradoras, buscarColaboradorasQuerySchema
+ *   del backend) y que `aceptaPostulaciones` en Explorar. Otro valor se ignora, como en Explorar: el backend lo
+ *   rechazaría con 400.
  * - `pagina`: desde 1, con la regla común de leerPagina. Cambiar un filtro la borra (página 1). Una página más
  *   allá de la última la corrige usePaginaEnRango.
  *
@@ -19,7 +23,7 @@ import { EstadoProyecto } from '../../lib/enums.js';
  * (X-02 abierto). Tampoco hay ubicación de la persona en la API, así que no hay filtro por provincia.
  */
 
-export const LIMITE = 10;
+export const LIMITE = 9;
 
 /**
  * Los proyectos activos del colectivo con sesión (GET /colectivos/:id/proyectos?estado=ACTIVO&limite=50): Buscar
@@ -35,14 +39,24 @@ export const MAX_BUSQUEDA = 100;
 export const P = Object.freeze({
   Q: 'q',
   HABILIDAD: 'habilidad',
+  ACEPTA_MENSAJES: 'aceptaMensajes',
   PAGINA: 'pagina',
 });
+
+/** `aceptaMensajes` de la URL: true, false o null (sin filtro, también con un valor inválido). */
+function leerAceptaMensajes(parametros) {
+  const valor = parametros.get(P.ACEPTA_MENSAJES);
+  if (valor === 'true') return true;
+  if (valor === 'false') return false;
+  return null;
+}
 
 /** Lee los filtros de la URL. Lo inválido se descarta, nunca llega al backend. */
 export function leerFiltros(parametros) {
   return {
     q: (parametros.get(P.Q) ?? '').slice(0, MAX_BUSQUEDA),
     habilidades: [...new Set(parametros.getAll(P.HABILIDAD).filter(Boolean))],
+    aceptaMensajes: leerAceptaMensajes(parametros),
     pagina: leerPagina(parametros),
   };
 }
@@ -68,12 +82,22 @@ export const esperaElCatalogo = (filtros, habilidades) =>
   filtros.habilidades.length > 0 && habilidades.isPending;
 
 /** Si hay búsqueda o algún filtro. Va con los filtros ya depurados. */
-export const hayFiltros = (filtros) => filtros.q.trim() !== '' || filtros.habilidades.length > 0;
+export const hayFiltros = (filtros) =>
+  filtros.q.trim() !== '' || filtros.habilidades.length > 0 || filtros.aceptaMensajes !== null;
 
-/** Los filtros tal como los espera useColaboradoras (src/api/colaboradoras.js), depurados. */
+/**
+ * Los filtros tal como los espera useColaboradoras (src/api/colaboradoras.js), depurados. `aceptaMensajes` en null no
+ * se manda (armarConsulta descarta el null); true o false viajan como 'true' o 'false'.
+ */
 export function filtrosParaLaApi(filtros, codigosConocidos) {
   const { habilidades } = depurarFiltros(filtros, codigosConocidos);
-  return { q: filtros.q, habilidades, pagina: filtros.pagina, limite: LIMITE };
+  return {
+    q: filtros.q,
+    habilidades,
+    aceptaMensajes: filtros.aceptaMensajes,
+    pagina: filtros.pagina,
+    limite: LIMITE,
+  };
 }
 
 /**
@@ -93,6 +117,6 @@ export function conCambios(parametros, cambios) {
   return siguientes;
 }
 
-/** Quita la búsqueda y las habilidades (y vuelve a la página 1). */
+/** Quita la búsqueda, las habilidades y el filtro de mensajes (y vuelve a la página 1). */
 export const sinFiltros = (parametros) =>
-  conCambios(parametros, { [P.Q]: null, [P.HABILIDAD]: null });
+  conCambios(parametros, { [P.Q]: null, [P.HABILIDAD]: null, [P.ACEPTA_MENSAJES]: null });

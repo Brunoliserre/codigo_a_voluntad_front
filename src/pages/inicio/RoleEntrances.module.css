@@ -90,8 +90,30 @@
   }
 }
 
+/* El botón no se estira si su fila queda más alta (por ejemplo, si el otro botón ocupa dos renglones). */
+.accion {
+  align-self: start;
+}
+
+/* Lado a lado, los dos carteles alinean título, texto, pasos y botón: el texto de arriba de cada uno tiene distinto
+   largo y, sin esto, un botón quedaba más abajo que el otro. Con subgrid, cada cartel ocupa cuatro filas de la grilla
+   de afuera y las comparte con el otro. Sin subgrid, la fila de los pasos se lleva el alto que sobra y el botón queda
+   abajo de todo en los dos (las tarjetas de una misma fila ya tienen el mismo alto). Apilados, en el celular, cada
+   cartel sigue con su alto natural. */
 @media (min-width: 48em) {
   .carteles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cartel {
+    grid-template-rows: auto auto 1fr auto;
+    align-content: stretch;
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .cartel {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
   }
 }

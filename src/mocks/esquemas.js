@@ -135,10 +135,11 @@ export const consultaProyectos = z.strictObject({
   ...ordenDeProyectos,
 });
 
-/** GET /colaboradoras. */
+/** GET /colaboradoras. `aceptaMensajes` filtra por `aceptaMensajesInternos` (buscarColaboradorasQuerySchema). */
 export const consultaColaboradoras = z.strictObject({
   q: busqueda().optional(),
   habilidades: codigosEnQuery().optional(),
+  aceptaMensajes: verdaderoOFalso().optional(),
   ...paginacion,
   ...orden,
 });
@@ -152,6 +153,12 @@ export const consultaMensajes = z.strictObject({
   ...paginacion,
   ...orden,
 });
+
+/**
+ * GET /colaboradoras/:id/mensajes/no-leidos (X-11): no admite ningún parámetro, ni siquiera ?leido= (400), como
+ * `contarNoLeidosQuerySchema` del backend.
+ */
+export const consultaNoLeidos = z.strictObject({});
 
 // --- Parámetros de la URL ---
 
@@ -254,7 +261,11 @@ export const actualizarColectivo = z
   })
   .refine(algunCampo, MENSAJE_ALGUN_CAMPO);
 
-export const crearHabilidad = z.strictObject({ titulo: texto(), descripcion: texto() });
+// Como `tituloDeHabilidad` del backend (src/schemas/habilidad.schema.js): obligatorio y hasta 100 caracteres
+const tituloDeHabilidad = () => texto().max(100, 'Debe tener como máximo 100 caracteres');
+export const crearHabilidad = z.strictObject({ titulo: tituloDeHabilidad(), descripcion: texto() });
+// PATCH /habilidades/:id (`actualizarHabilidadSchema`): solo el título; el código queda el de alta
+export const actualizarHabilidad = z.strictObject({ titulo: tituloDeHabilidad() });
 
 // --- Proyectos, perfiles y logros ---
 
@@ -362,7 +373,8 @@ export const enviarMensaje = z.strictObject({
   contenido: texto().max(1000, 'Máximo 1000 caracteres'),
 });
 
-// N-207 / D29: el backend de hoy solo admite `leido: true`; con N-207 admite también `false` («Marcar como no leído»).
+// N-207 / D29: `leido: true` lo marca leído y `false` lo vuelve a dejar sin leer («Marcar como no leído»), como
+// `actualizarLeidoSchema` del backend. Sin `leido`, con otro tipo o con otros campos: 400.
 export const marcarLeido = z.strictObject({
   leido: z.boolean({ error: 'Debe ser verdadero o falso' }),
 });

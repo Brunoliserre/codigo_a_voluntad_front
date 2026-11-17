@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useHabilidades, useProvincias } from '../../api/catalogos.js';
+import { useColaboradora } from '../../api/colaboradoras.js';
 import { useProyectos } from '../../api/proyectos.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
 import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
@@ -17,11 +18,12 @@ import MapaProyectos from '../../components/MapaProyectos/MapaProyectos.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
 import { tramoDe } from '../../components/Pagination/paginas.js';
 import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
-import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
+import ProjectCard, { ListaDeProyectos } from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import useEscritorio from '../../layout/useEscritorio.js';
 import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
-import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
+import { EstadoProyecto, ORDENES, opciones, Rol } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
 import { cantidadDe, textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
@@ -71,7 +73,16 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Las habilidades de la URL se depuran contra el catálogo (depurarFiltros): un código desconocido no cuenta como
  *   filtro ni se manda. Si la URL trae habilidades, la lista espera a que llegue el catálogo.
  * - «Limpiar filtros» (el del contador y el del vacío) desaparece al usarlo: el foco pasa al <h2> «Proyectos».
- * - Los datos salen solo de los hooks de src/api (N-200): useProyectos, useHabilidades y useProvincias.
+ * - «Marcar mis habilidades (N)» (pedido de Nico, segunda iteración): solo para la persona colaboradora con sesión,
+ *   dentro del panel del chip «Habilidades», arriba de las opciones (el `atajo` de FilterChip). Marca exactamente las
+ *   habilidades de su perfil (useColaboradora, el mismo pedido que Mi perfil) y se aplica como cualquier elección:
+ *   queda en ?habilidades=, en la lista y en el mapa. Con todas marcadas dice «Quitar mis habilidades (N)». Usarlo se
+ *   anuncia en la región viva del panel («Marcadas tus 3 habilidades»). La API
+ *   trae los proyectos que piden AL MENOS UNA de las habilidades elegidas, y la ayuda del chip lo dice. Sin
+ *   habilidades cargadas, en lugar del botón va un aviso con el enlace a Mi perfil; mientras llega el perfil, una
+ *   línea de espera de la misma altura; si el perfil no llega, no hay atajo (el resto del filtro sigue igual).
+ * - Los datos salen solo de los hooks de src/api (N-200): useProyectos, useHabilidades, useProvincias y, con sesión
+ *   de colaboradora, useColaboradora.
  * - Los errores van con ErrorDePantalla: 401, 403 y 404 reemplazan la pantalla (la página de error trae su <h1> y
  *   su título de pestaña); la red caída o un 5xx van en un aviso dentro de la lista y el resto sigue a la vista.
  * - «Reintentar» no se desmonta mientras reintenta: sin datos previos, TanStack Query pasa la consulta a `pending`
@@ -80,11 +91,16 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Si el reintento vuelve a fallar, el aviso (role="alert") es el mismo nodo con el mismo texto y no se vuelve a
  *   anunciar: cada falla repetida se dice en una región aria-live aparte, siempre montada, con un nodo nuevo por
  *   falla (`key`). El foco queda en «Reintentar».
- * - Vista Lista o Mapa (N-403): el grupo «Forma de ver los resultados» (dos botones con aria-pressed, como en la
- *   maqueta) escribe `?vista=mapa` en la URL junto con los filtros (U9), con su entrada en el historial. El mapa
- *   (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada provincia
- *   lleva a esta misma pantalla en la vista Lista, filtrada por esa provincia. En el mapa no se ven el orden, el
- *   contador de tramo ni el paginador, que son de la lista. Leaflet se carga recién al elegir el mapa. En el mapa el
+ * - Vista Mapa o Lista (N-403, decisiones 65 y 74): sin `?vista` en la URL, Explorar abre en la Lista en el celular y
+ *   en el Mapa desde 48em (vistaPorDefecto, con el mismo useEscritorio que MapaProyectos). El grupo «Forma de ver
+ *   los resultados» (dos botones con aria-pressed, como en la maqueta; «Mapa» primero, a la izquierda) escribe
+ *   siempre la vista elegida (`?vista=lista` o `?vista=mapa`) junto con los filtros (U9), con su entrada en el
+ *   historial. Si el ancho cambia con la página abierta y la URL no trae `vista`, la vista sigue al ancho: es un
+ *   pedido más (el de la otra vista) y el foco solo se mueve si estaba en algo que se desmontó. El
+ *   mapa (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada
+ *   provincia lleva a esta misma pantalla en la vista Lista (`vista=lista`), filtrada por esa provincia. En el mapa
+ *   no se ven el orden, el contador de tramo ni el paginador, que son de la lista (`?pagina` queda en la URL y vale
+ *   al volver a la lista). Leaflet se pide aparte (React.lazy) al dibujarse el mapa. En el mapa el
  *   contador (role="status") dice en cuántas provincias hay proyectos («Proyectos en N provincias»). El pedido de
  *   /proyectos de la pantalla sigue en el mapa, pero solo por el total (`limite=1`): es el que hace que un 401, 403
  *   o 404 reemplace la pantalla.
@@ -115,7 +131,8 @@ export default function ExploreProjects() {
   const [franja, setFranja] = useState(null);
   const [buscador, setBuscador] = useState(null);
   useReservaDeFiltros(pantalla, buscador, franja);
-  const filtrosDeLaUrl = leerFiltros(parametros);
+  const escritorio = useEscritorio();
+  const filtrosDeLaUrl = leerFiltros(parametros, { escritorio });
   const { pathname } = useLocation();
   const enMapa = filtrosDeLaUrl.vista === VISTAS.MAPA;
   const destinoDeLaProvincia = useCallback(
@@ -123,6 +140,10 @@ export default function ExploreProjects() {
     [pathname, parametros]
   );
   const { usuario } = useSesion();
+  const idDeColaboradora =
+    usuario?.rol === Rol.COLABORADORA ? (usuario.colaboradoraId ?? null) : null;
+  // Sin id (sin sesión, otro rol) queda deshabilitado: no sale a la red
+  const perfil = useColaboradora(idDeColaboradora);
 
   const habilidades = useHabilidades();
   const provincias = useProvincias();
@@ -231,22 +252,38 @@ export default function ExploreProjects() {
   const conFiltros = hayFiltros(filtros);
   // En el mapa cada provincia cuenta la suya: la provincia del filtro no deja nada afuera
   const conFiltrosEnElMapa = hayFiltros({ ...filtros, provincia: null });
-  // Cambiar de vista suma una entrada al historial («atrás» vuelve a la otra) y deja el foco en el botón
+  // Cambiar de vista suma una entrada al historial («atrás» vuelve a la otra) y deja el foco en el botón. Tocar la que
+  // ya se ve no suma nada; si la URL no la decía (era la del ancho), la escribe sin sumar al historial: elegir una
+  // vista la deja siempre explícita (decisión 74)
   const cambiarVista = (vista) => {
-    if ((vista === VISTAS.MAPA) === enMapa) return;
+    if ((vista === VISTAS.MAPA) === enMapa) {
+      if (parametros.get(P.VISTA) !== vista) {
+        // Sin mover la página: lo que se ve no cambia
+        setParametros((actuales) => conVista(actuales, vista), {
+          replace: true,
+          preventScrollReset: true,
+        });
+      }
+      return;
+    }
     setParametros((actuales) => conVista(actuales, vista));
   };
-  // Al pasar del mapa a la lista (una provincia del mapa o de su lista, o «Ver la lista de proyectos») se desmonta el
-  // control que tenía el foco y el pathname no cambia, así que el Layout no lo mueve: si quedó en <body>, va al título
-  // de la lista, como al recuperarse de un error.
-  const vistaAnterior = useRef(enMapa);
+  // Al cambiar de vista puede desmontarse el control que tenía el foco: una provincia del mapa o de su lista, «Ver la
+  // lista de proyectos» o, si la vista cambió con el ancho (sin `vista` en la URL), una tarjeta, el orden o el
+  // paginador. El pathname no cambia, así que el Layout no lo mueve: si el foco estaba en algo y quedó en <body>, va
+  // al título de la lista, como al recuperarse de un error. Si no estaba en nada (se giró el teléfono leyendo), no se
+  // toca: moverlo desplazaría la página. Lo enfocado se anota al dibujar, antes de que el cambio desmonte nada
+  // (estado derivado, como `qVisto`).
+  const [cambioDeVista, setCambioDeVista] = useState({ enMapa, foco: null });
+  if (cambioDeVista.enMapa !== enMapa) {
+    setCambioDeVista({ enMapa, foco: document.activeElement });
+  }
   useLayoutEffect(() => {
-    const veniaDelMapa = vistaAnterior.current && !enMapa;
-    vistaAnterior.current = enMapa;
-    if (!veniaDelMapa) return;
+    const { foco } = cambioDeVista;
+    if (!foco || foco === document.body) return;
     const activo = document.activeElement;
     if (!activo || activo === document.body) tituloLista.current?.focus();
-  }, [enMapa]);
+  }, [cambioDeVista]);
   // Vista Mapa: cuántas provincias tienen proyectos (MapaProyectos avisa; null mientras carga y al desmontarse). El
   // contador lo anuncia al pasar al mapa y al cambiar un filtro. No se suman proyectos: los de alcance nacional
   // cuentan en todas.
@@ -262,6 +299,29 @@ export default function ExploreProjects() {
   }));
   const opcionesDeProvincia = provincias.data?.map((p) => ({ valor: p.id, rotulo: p.nombre }));
   const fallaronLasOpciones = habilidades.isError || provincias.isError;
+  // El atajo «Marcar mis habilidades»: solo para la colaboradora con sesión y si su perfil no falló
+  const atajoDeHabilidades =
+    idDeColaboradora && !perfil.isError
+      ? {
+          valores: perfil.data?.habilidades.map((h) => h.codigo) ?? [],
+          cargando: perfil.isPending,
+          textoCargando: 'Buscando las habilidades de tu perfil…',
+          textoMarcar: 'Marcar mis habilidades',
+          textoQuitar: 'Quitar mis habilidades',
+          anuncioMarcar: (n) =>
+            n === 1 ? 'Marcada tu habilidad' : `Marcadas tus ${n} habilidades`,
+          anuncioQuitar: (n) =>
+            n === 1 ? 'Quitada tu habilidad' : `Quitadas tus ${n} habilidades`,
+          sinValores: (
+            <p className={styles.sinHabilidades}>
+              Todavía no cargaste habilidades en tu perfil.{' '}
+              <Link to="/perfil" className={styles.enlaceAlPerfil}>
+                Cargalas en Mi perfil
+              </Link>
+            </p>
+          ),
+        }
+      : undefined;
 
   const tramo = tramoDe(sobre);
   const cargando = proyectos.isPending || corrigiendo;
@@ -323,6 +383,8 @@ export default function ExploreProjects() {
                 opciones={opcionesDeHabilidades}
                 valores={filtros.habilidades}
                 onAplicar={(valores) => cambiar({ [P.HABILIDADES]: valores })}
+                ayuda="Muestra los proyectos que piden al menos una de las habilidades elegidas."
+                atajo={atajoDeHabilidades}
               />
             )}
             <FilterChip
@@ -415,20 +477,20 @@ export default function ExploreProjects() {
               <button
                 type="button"
                 className={styles.botonVista}
-                aria-pressed={!enMapa}
-                onClick={() => cambiarVista(VISTAS.LISTA)}
-              >
-                <Icon nombre="lista" />
-                Lista
-              </button>
-              <button
-                type="button"
-                className={styles.botonVista}
                 aria-pressed={enMapa}
                 onClick={() => cambiarVista(VISTAS.MAPA)}
               >
                 <Icon nombre="mapa" />
                 Mapa
+              </button>
+              <button
+                type="button"
+                className={styles.botonVista}
+                aria-pressed={!enMapa}
+                onClick={() => cambiarVista(VISTAS.LISTA)}
+              >
+                <Icon nombre="lista" />
+                Lista
               </button>
             </div>
             {!enMapa && (
@@ -508,13 +570,13 @@ export default function ExploreProjects() {
               )
             ) : (
               <>
-                <ul className={styles.lista}>
+                <ListaDeProyectos className={styles.lista}>
                   {sobre?.resultados.map((proyecto) => (
                     <li key={proyecto.id}>
                       <ProjectCard proyecto={proyecto} nivelTitulo={nivelDeTarjeta} />
                     </li>
                   ))}
-                </ul>
+                </ListaDeProyectos>
                 <Pagination
                   total={sobre?.totalPaginas ?? 0}
                   actual={filtros.pagina}

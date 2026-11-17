@@ -17,15 +17,27 @@ const leer = (query) => leerFiltros(new URLSearchParams(query));
 
 describe('leerFiltros', () => {
   test('sin parámetros: sin búsqueda, sin habilidades y en la página 1', () => {
-    expect(leer('')).toEqual({ q: '', habilidades: [], pagina: 1 });
+    expect(leer('')).toEqual({ q: '', habilidades: [], aceptaMensajes: null, pagina: 1 });
   });
 
   test('lee la búsqueda, una habilidad por parámetro y la página', () => {
     expect(leer(`q=ana&habilidad=${REACT}&habilidad=${NODE}&pagina=2`)).toEqual({
       q: 'ana',
       habilidades: [REACT, NODE],
+      aceptaMensajes: null,
       pagina: 2,
     });
+  });
+
+  test.each([
+    ['aceptaMensajes=true', true],
+    ['aceptaMensajes=false', false],
+    ['', null],
+    ['aceptaMensajes=si', null],
+    ['aceptaMensajes=TRUE', null],
+    ['aceptaMensajes=', null],
+  ])('?%s se lee como %s: otro valor que true o false no filtra', (query, esperado) => {
+    expect(leer(query).aceptaMensajes).toBe(esperado);
   });
 
   test('descarta habilidades repetidas o vacías', () => {
@@ -44,9 +56,15 @@ describe('depurarFiltros y filtrosParaLaApi', () => {
     expect(filtrosParaLaApi(filtros, [REACT, NODE])).toEqual({
       q: '',
       habilidades: [REACT],
+      aceptaMensajes: null,
       pagina: 1,
       limite: LIMITE,
     });
+  });
+
+  test('aceptaMensajes viaja tal cual a la API (true o false)', () => {
+    expect(filtrosParaLaApi(leer('aceptaMensajes=true'), []).aceptaMensajes).toBe(true);
+    expect(filtrosParaLaApi(leer('aceptaMensajes=false'), []).aceptaMensajes).toBe(false);
   });
 
   test('sin catálogo no queda ninguna habilidad', () => {
@@ -66,6 +84,12 @@ describe('hayFiltros', () => {
     expect(hayFiltros(leer('q=%20%20'))).toBe(false);
     expect(hayFiltros(leer('q=ana'))).toBe(true);
     expect(hayFiltros(leer(`habilidad=${REACT}`))).toBe(true);
+  });
+
+  test('cuenta aceptaMensajes con true y con false, pero no con un valor inválido', () => {
+    expect(hayFiltros(leer('aceptaMensajes=true'))).toBe(true);
+    expect(hayFiltros(leer('aceptaMensajes=false'))).toBe(true);
+    expect(hayFiltros(leer('aceptaMensajes=si'))).toBe(false);
   });
 });
 
@@ -87,8 +111,19 @@ describe('conCambios y sinFiltros', () => {
     expect(despues.has('q')).toBe(false);
   });
 
-  test('sinFiltros quita la búsqueda, las habilidades y la página', () => {
-    const despues = sinFiltros(new URLSearchParams(`q=ana&habilidad=${REACT}&pagina=2`));
+  test('sinFiltros quita la búsqueda, las habilidades, el filtro de mensajes y la página', () => {
+    const despues = sinFiltros(
+      new URLSearchParams(`q=ana&habilidad=${REACT}&aceptaMensajes=false&pagina=2`)
+    );
     expect(despues.toString()).toBe('');
+  });
+
+  test('cambiar aceptaMensajes vuelve a la página 1 y conserva los otros filtros', () => {
+    const antes = new URLSearchParams(`q=ana&aceptaMensajes=true&pagina=3`);
+    const despues = conCambios(antes, { aceptaMensajes: 'false' });
+    expect(despues.get('aceptaMensajes')).toBe('false');
+    expect(despues.get('q')).toBe('ana');
+    expect(despues.has('pagina')).toBe(false);
+    expect(conCambios(antes, { aceptaMensajes: null }).has('aceptaMensajes')).toBe(false);
   });
 });

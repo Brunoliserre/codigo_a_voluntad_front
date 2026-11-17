@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -116,6 +116,47 @@ describe('MessageItem', () => {
 
     await user.click(screen.getByRole('button', { name: /^Marcar como no leído/ }));
     expect(fila).toHaveAccessibleName(/Sin leer/);
+  });
+
+  test('al marcar como no leído se cierra y el foco vuelve a la fila, que dice «Sin leer»', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Bandeja inicial={mensaje(M.anaDeComedorLeido)} />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole('button', { expanded: false }));
+    await user.click(screen.getByRole('button', { name: /^Marcar como no leído/ }));
+
+    const fila = screen.getByRole('button', { name: /Sin leer/ });
+    expect(fila).toHaveFocus();
+    expect(fila).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: /Marcar como no leído/ })).toBeNull();
+  });
+
+  test('mientras se marca dice «Marcando como no leído…» y, si falla (false), queda abierto con el foco en el botón', async () => {
+    const user = userEvent.setup();
+    let terminar;
+    const onMarcarNoLeido = vi.fn(
+      () =>
+        new Promise((resolver) => {
+          terminar = resolver;
+        })
+    );
+    montar({ mensaje: mensaje(M.anaDeComedorLeido), abiertoInicial: true, onMarcarNoLeido });
+
+    const boton = screen.getByRole('button', { name: /^Marcar como no leído/ });
+    await user.click(boton);
+    expect(boton).toHaveAttribute('aria-busy', 'true');
+    expect(boton).toHaveTextContent('Marcando como no leído…');
+    await user.click(boton);
+    expect(onMarcarNoLeido).toHaveBeenCalledTimes(1);
+
+    await act(async () => terminar(false));
+    expect(boton).not.toHaveAttribute('aria-busy');
+    expect(boton).toHaveFocus();
+    expect(screen.getByRole('button', { expanded: true })).toBeInTheDocument();
   });
 
   test('sin onMarcarNoLeido no hay acción de no leído (N-207 es opcional)', async () => {

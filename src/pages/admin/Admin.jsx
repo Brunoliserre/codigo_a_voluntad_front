@@ -26,7 +26,8 @@ const TITULO = 'Administración';
  * - Colectivos: todos los registrados, paginados (GET /colectivos), lo último dado de alta primero.
  * - Personas registradas para colaborar: todas, paginadas (GET /colaboradoras), con la tarjeta de Buscar personas sin
  *   acciones (el perfil público y los mensajes son del colectivo).
- * - Habilidades: el alta (POST /habilidades) y la lista completa (GET /habilidades, sin paginar).
+ * - Habilidades: el alta (POST /habilidades), la lista completa (GET /habilidades, sin paginar) y el cambio de
+ *   nombre de cada una (PATCH /habilidades/:id, decisión 91). No se borran ni se edita lo que abarcan.
  *
  * Sin alta de colectivos ni de personas: lo creado no tendría una cuenta que lo edite (decisión 62).
  *
@@ -34,11 +35,13 @@ const TITULO = 'Administración';
  * backend: no piden sesión ni rol, así que no protegen nada. La protección de /admin es RutaPrivada (src/rutas.jsx,
  * solo ADMIN). Si igual una consulta falla con 401 o 403, por defensa, la pantalla entera se reemplaza
  * (ErrorDePantalla), como en Buscar personas; la red caída o un 5xx van en un aviso dentro de la sección y lo demás
- * sigue a la vista. De esta pantalla, el único pedido que el backend reserva a ADMIN es POST /habilidades.
+ * sigue a la vista. De esta pantalla, los pedidos que el backend reserva a ADMIN son POST /habilidades y PATCH
+ * /habilidades/:id.
  *
- * Props, solo para /catalogo y los tests: `formularioDeHabilidad` (las de FormularioDeHabilidad).
+ * Props, solo para /catalogo y los tests: `formularioDeHabilidad` (las de FormularioDeHabilidad) y
+ * `edicionDeHabilidad` (`{ id, titulo, error }`, ver SeccionDeHabilidades).
  */
-export default function Admin({ formularioDeHabilidad }) {
+export default function Admin({ formularioDeHabilidad, edicionDeHabilidad }) {
   const { pathname } = useLocation();
   const busqueda = useSearchParams();
   const seccion = leerSeccion(busqueda[0]);
@@ -138,6 +141,7 @@ export default function Admin({ formularioDeHabilidad }) {
           consulta={habilidades}
           titulo={titulo}
           formulario={formularioDeHabilidad}
+          edicion={edicionDeHabilidad}
         />
       )}
     </div>

@@ -110,13 +110,10 @@ describe('portada: camino feliz', () => {
       '312personas registradas para colaborar',
       '1.234colaboraciones aceptadas o finalizadas',
     ]);
+    // Sin nota visible de período y fuente (decisión 80): el período queda en el título oculto de la sección
     expect(
-      within(cifras).getByText(/Al día de hoy, según los registros de la plataforma\./)
-    ).toBeInTheDocument();
-    // Lo que no cuenta, dicho: las postulaciones sin acuerdo no son colaboraciones
-    expect(
-      within(cifras).getByText(/no incluyen las postulaciones pendientes, rechazadas ni canceladas/)
-    ).toBeInTheDocument();
+      within(cifras).queryByText(/según los registros de la plataforma/)
+    ).not.toBeInTheDocument();
     // Nadie dice «colaboradoras» en la interfaz (voz neutra, D22)
     expect(screen.queryByText(/colaboradoras/i)).not.toBeInTheDocument();
     await esperarLosDestacados();
@@ -216,7 +213,7 @@ describe('portada: camino feliz', () => {
     expect(within(destacados).queryByText(finalizado.titulo)).not.toBeInTheDocument();
     expect(
       within(destacados).getByRole('link', { name: 'Ver todos los proyectos' })
-    ).toHaveAttribute('href', '/proyectos');
+    ).toHaveAttribute('href', '/proyectos?vista=mapa');
   });
 
   test('el buscador lleva a Explorar con la búsqueda en la URL', async () => {
@@ -229,10 +226,12 @@ describe('portada: camino feliz', () => {
 
     expect(router.state.location.pathname).toBe('/proyectos');
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('turnos de comedor');
+    // Quien escribió un texto busca proyectos que lo nombren: lo lleva a la lista, no al mapa (decisión 74).
+    expect(new URLSearchParams(router.state.location.search).get('vista')).toBe('lista');
     expect(await screen.findByText('Explorar proyectos (prueba)')).toBeInTheDocument();
   });
 
-  test('buscar sin escribir nada lleva a la lista entera, sin «?q=» vacío', async () => {
+  test('buscar sin escribir nada lleva a Explorar entero (la vista por defecto del ancho), sin «?q=» vacío', async () => {
     const user = userEvent.setup();
     const { router } = montar();
 
@@ -318,7 +317,7 @@ describe('portada: estados', () => {
     ).toBeInTheDocument();
     expect(
       within(destacados).getByRole('link', { name: 'Ver todos los proyectos' })
-    ).toHaveAttribute('href', '/proyectos');
+    ).toHaveAttribute('href', '/proyectos?vista=mapa');
     expect(within(destacados).queryByRole('article')).not.toBeInTheDocument();
   });
 
@@ -433,7 +432,7 @@ describe('portada dentro del Layout', () => {
   });
 });
 
-describe('portada: ilustración de las hojas', () => {
+describe('portada: ilustración de las ramas que se unen', () => {
   test('va arriba del título, es decorativa y no recibe foco', async () => {
     const { container } = montar();
     const ilustracion = container.querySelector('svg').parentElement;

@@ -29,8 +29,9 @@ const CIFRAS = Object.freeze([
 
 /**
  * Cifras de la plataforma (N-402). Salen de GET /cifras (useCifras, src/api/cifras.js), el endpoint público del
- * backend (X-12): reemplazan a las derivadas de los totales de los listados (D23). Llevan período y fuente (lineamientos 5.2,
- * punto 10): «Al día de hoy, según los registros de la plataforma».
+ * backend (X-12): reemplazan a las derivadas de los totales de los listados (D23). Sin nota visible de período y
+ * fuente (decisión 80, pedido de Nico): el período queda en el título de la sección, oculto a la vista
+ * («Cifras de la plataforma, al día de hoy»), y cada rótulo dice qué cuenta.
  *
  * Estados:
  *   · cargando: el esqueleto de siempre (aparece si la espera pasa de 300 ms);
@@ -50,20 +51,14 @@ export default function PlatformFigures() {
     <LandingSection titulo="Cifras de la plataforma, al día de hoy" nivel={2} tituloOculto>
       <Skeleton cargando={isPending} etiqueta="Cargando cifras…" forma="lineas" cantidad={2}>
         {data !== undefined && (
-          <>
-            <ul className={styles.cifras}>
-              {CIFRAS.map(({ campo, rotulo }) => (
-                <li key={campo} className={styles.cifra}>
-                  <span className={styles.valor}>{numero(data[campo])}</span>
-                  <span className={styles.rotulo}>{rotulo(data[campo])}</span>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.nota}>
-              Al día de hoy, según los registros de la plataforma. Las colaboraciones no incluyen
-              las postulaciones pendientes, rechazadas ni canceladas.
-            </p>
-          </>
+          <ul className={styles.cifras}>
+            {CIFRAS.map(({ campo, rotulo }) => (
+              <li key={campo} className={styles.cifra}>
+                <span className={styles.valor}>{numero(data[campo])}</span>
+                <span className={styles.rotulo}>{rotulo(data[campo])}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </Skeleton>
     </LandingSection>

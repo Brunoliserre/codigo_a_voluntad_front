@@ -28,6 +28,7 @@ import Inbox from './Inbox.jsx';
 const idDePersona = (numero) => crearId('colaboradora', 9000 + numero);
 const rutaLista = (id) => `/api/colaboradoras/${id}/mensajes`;
 const rutaMensaje = (id) => `${rutaLista(id)}/:mensajeId`;
+const rutaNoLeidos = (id) => `${rutaLista(id)}/no-leidos`;
 
 const usuarioDe = (id, rol = Rol.COLABORADORA) => ({
   id: crearId('usuario', 9000),
@@ -39,8 +40,8 @@ const usuarioDe = (id, rol = Rol.COLABORADORA) => ({
 });
 
 /**
- * Una bandeja con su propio estado: lista (con ?leido=, ?pagina= y ?limite=) y marcar leído (PATCH), para una
- * persona de las de arriba. `mensajes` son DTO de mensajeDTO.
+ * Una bandeja con su propio estado: lista (con ?leido=, ?pagina= y ?limite=), contador de no leídos (X-11) y
+ * marcar leído o no leído (PATCH), para una persona de las de arriba. `mensajes` son DTO de mensajeDTO.
  */
 function bandejaEnMemoria(id, mensajes) {
   const actuales = mensajes.map((mensaje) => ({ ...mensaje }));
@@ -54,6 +55,9 @@ function bandejaEnMemoria(id, mensajes) {
         leido === null ? actuales : actuales.filter((mensaje) => String(mensaje.leido) === leido);
       return HttpResponse.json(paginar(filtrados, { pagina, limite }));
     }),
+    http.get(rutaNoLeidos(id), () =>
+      HttpResponse.json({ total: actuales.filter((mensaje) => !mensaje.leido).length })
+    ),
     http.patch(rutaMensaje(id), async ({ request, params }) => {
       const { leido } = await request.json();
       const mensaje = actuales.find((candidato) => candidato.id === params.mensajeId);
@@ -101,7 +105,7 @@ export default {
     {
       nombre: 'Con datos',
       descripcion:
-        'Los mensajes de Ana: dos sin leer (punto, negrita y «Sin leer» en texto) y dos leídos. Al abrir uno sin leer se marca leído y el contador baja. Cambia los datos de los fixtures de esta sesión de /catalogo; se restablecen al recargar.',
+        'Los mensajes de Ana: dos sin leer (punto, negrita y «Sin leer» en texto) y dos leídos. Al abrir uno sin leer se marca leído y el contador baja; en uno leído y abierto, «Marcar como no leído» lo cierra, lleva el foco a su fila y el contador sube. Cambia los datos de los fixtures de esta sesión de /catalogo; se restablecen al recargar.',
       render: () => <Bandeja usuario={sesionColaboradora} sesionMock="colaboradora" />,
     },
     {
@@ -180,6 +184,20 @@ export default {
           handlers={[
             escenarios.errorDeRed(rutaMensaje(idDePersona(8)), { metodo: 'patch' }),
             ...bandejaEnMemoria(idDePersona(8), deAna()),
+          ]}
+        />
+      ),
+    },
+    {
+      nombre: 'Falla al marcar como no leído',
+      descripcion:
+        'Abrí un mensaje leído y tocá «Marcar como no leído»: el pedido se corta, el mensaje sigue leído y abierto, el foco queda en el botón y un Banner ofrece «Volver a marcar como no leído».',
+      render: () => (
+        <Bandeja
+          persona={10}
+          handlers={[
+            escenarios.errorDeRed(rutaMensaje(idDePersona(10)), { metodo: 'patch' }),
+            ...bandejaEnMemoria(idDePersona(10), deAna()),
           ]}
         />
       ),

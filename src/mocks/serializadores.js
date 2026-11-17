@@ -295,6 +295,14 @@ export const mensajeDTO = (mensaje) => {
   };
 };
 
+/**
+ * Lo que responde GET /colaboradoras/:id/mensajes/no-leidos (X-11): solo la cantidad. El backend no tiene DTO para
+ * esto (`mensajeService.contarNoLeidos` devuelve `{ total }`); acá se centraliza la forma.
+ */
+export const noLeidosDTO = (mensajes, colaboradoraId) => ({
+  total: mensajes.filter((m) => m.colaboradoraId === colaboradoraId && !m.leido).length,
+});
+
 export const provinciaDTO = (provincia) => ({ id: provincia.id, nombre: provincia.nombre });
 export const localidadDTO = (localidad) => ({
   id: localidad.id,

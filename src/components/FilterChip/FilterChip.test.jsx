@@ -645,3 +645,147 @@ describe('FilterBar', () => {
     });
   });
 });
+
+describe.each(['desplegable', 'hoja'])('FilterChip con atajo, en modo %s', (modo) => {
+  const ATAJO = {
+    // 'no_esta' no es una opción: no cuenta ni se aplica
+    valores: ['testing', 'no_esta', 'react'],
+    textoMarcar: 'Marcar mis habilidades',
+    textoQuitar: 'Quitar mis habilidades',
+  };
+
+  test('marca exactamente los valores del atajo, en el orden de las opciones, y el mismo botón los quita', async () => {
+    const user = userEvent.setup();
+    const onAplicar = vi.fn();
+    render(<Pantalla modo={modo} onAplicar={onAplicar} atajo={ATAJO} valoresIniciales={['ux']} />);
+    await user.click(screen.getByRole('button', { name: 'Habilidades: Diseño UX/UI' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    // El foco va a la primera opción, no al atajo; el atajo queda antes, dentro del mismo grupo
+    expect(within(panel).getByRole('checkbox', { name: 'Desarrollo web con React' })).toHaveFocus();
+    const grupo = within(panel).getByRole('group', { name: 'Habilidades' });
+    await user.click(within(grupo).getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    expect(onAplicar).toHaveBeenLastCalledWith(['react', 'testing']);
+    expect(within(panel).getByRole('checkbox', { name: 'Diseño UX/UI' })).not.toBeChecked();
+    // Con todos marcados, quita solo los del atajo: lo que se sumó después queda
+    await user.click(within(panel).getByRole('checkbox', { name: 'Diseño UX/UI' }));
+    await user.click(within(panel).getByRole('button', { name: 'Quitar mis habilidades (2)' }));
+    expect(onAplicar).toHaveBeenLastCalledWith(['ux']);
+    expect(
+      within(panel).getByRole('button', { name: 'Marcar mis habilidades (2)' })
+    ).toBeInTheDocument();
+  });
+
+  test('usar el atajo se anuncia en una región viva del panel, cada vez', async () => {
+    const user = userEvent.setup();
+    render(
+      <Pantalla
+        modo={modo}
+        atajo={{
+          ...ATAJO,
+          anuncioMarcar: (n) => `Marcadas tus ${n} habilidades`,
+          anuncioQuitar: (n) => `Quitadas tus ${n} habilidades`,
+        }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    const region = within(panel).getByRole('status');
+    expect(region).toBeEmptyDOMElement();
+
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    expect(region).toHaveTextContent('Marcadas tus 2 habilidades');
+    await user.click(within(panel).getByRole('button', { name: 'Quitar mis habilidades (2)' }));
+    expect(region).toHaveTextContent('Quitadas tus 2 habilidades');
+    // El mismo texto otra vez es un nodo nuevo: el lector lo repite
+    const anterior = region.firstElementChild;
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    await user.click(within(panel).getByRole('button', { name: 'Quitar mis habilidades (2)' }));
+    expect(region).toHaveTextContent('Quitadas tus 2 habilidades');
+    expect(region.firstElementChild).not.toBe(anterior);
+  });
+
+  test('sin textos propios, el anuncio cuenta las opciones', async () => {
+    const user = userEvent.setup();
+    render(<Pantalla modo={modo} atajo={ATAJO} />);
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    expect(within(panel).getByRole('status')).toHaveTextContent('Marcadas 2 opciones');
+  });
+
+  test('sin textos propios y con una sola opción, el anuncio va en singular', async () => {
+    const user = userEvent.setup();
+    render(<Pantalla modo={modo} atajo={{ ...ATAJO, valores: ['testing'] }} />);
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    await user.click(within(panel).getByRole('button', { name: 'Marcar mis habilidades (1)' }));
+    expect(within(panel).getByRole('status')).toHaveTextContent('Marcada 1 opción');
+    await user.click(within(panel).getByRole('button', { name: 'Quitar mis habilidades (1)' }));
+    expect(within(panel).getByRole('status')).toHaveTextContent('Quitada 1 opción');
+  });
+
+  test('mientras carga, su texto de espera en lugar del botón', async () => {
+    const user = userEvent.setup();
+    render(
+      <Pantalla
+        modo={modo}
+        atajo={{ ...ATAJO, valores: undefined, cargando: true, textoCargando: 'Buscando…' }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    expect(within(panel).getByText('Buscando…')).toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: /mis habilidades/ })).toBeNull();
+  });
+
+  test('sin valores que estén entre las opciones, dibuja `sinValores` y no el botón', async () => {
+    const user = userEvent.setup();
+    render(
+      <Pantalla
+        modo={modo}
+        atajo={{ ...ATAJO, valores: ['no_esta'], sinValores: <p>No cargaste ninguna.</p> }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    const panel = screen.getByRole('dialog', { name: 'Habilidades' });
+    expect(within(panel).getByText('No cargaste ninguna.')).toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: /mis habilidades/ })).toBeNull();
+  });
+
+  test('con borrador, el atajo cambia el borrador y se aplica con «Aplicar»', async () => {
+    const user = userEvent.setup();
+    const onAplicar = vi.fn();
+    render(<Pantalla modo={modo} onAplicar={onAplicar} atajo={ATAJO} aplicarAlElegir={false} />);
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    await user.click(screen.getByRole('button', { name: 'Marcar mis habilidades (2)' }));
+    expect(onAplicar).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    expect(onAplicar).toHaveBeenLastCalledWith(['react', 'testing']);
+  });
+
+  test('con una sola opción (multiple en false) no se dibuja', async () => {
+    const user = userEvent.setup();
+    render(<Pantalla modo={modo} multiple={false} atajo={ATAJO} />);
+    await user.click(screen.getByRole('button', { name: 'Habilidades' }));
+    expect(screen.queryByRole('button', { name: /mis habilidades/ })).toBeNull();
+  });
+});
+
+describe('FilterChip con atajo: teclado en el desplegable', () => {
+  test('Shift+Tab desde la primera opción va al atajo y desde el atajo vuelve al chip', async () => {
+    const user = userEvent.setup();
+    render(
+      <Pantalla
+        modo="desplegable"
+        atajo={{ valores: ['ux'], textoMarcar: 'Marcar mis habilidades', textoQuitar: 'Quitar' }}
+      />
+    );
+    const chip = screen.getByRole('button', { name: 'Habilidades' });
+    await user.click(chip);
+    await user.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Marcar mis habilidades (1)' })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(chip).toHaveFocus();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});

@@ -230,9 +230,9 @@ export const CAMPOS_POR_PASO = {
       'medioEmail',
       'medioWhatsapp',
       'medioSms',
+      'medioPreferido',
       'aceptaMensajesInternos',
       'aceptaNotificacionesExternas',
-      'medioPreferido',
     ],
   },
   [Rol.COLECTIVO]: {

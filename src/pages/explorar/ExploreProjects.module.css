@@ -110,6 +110,20 @@
   margin: 0;
 }
 
+/* Atajo del chip «Habilidades» para una colaboradora sin habilidades cargadas: el aviso y el enlace a Mi perfil. El
+   enlace llega a la altura de toque mínima (subrayado de base.css: el color no es la única señal). */
+.sinHabilidades {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.enlaceAlPerfil {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
+
 .resultados {
   display: grid;
   gap: var(--esp-4);

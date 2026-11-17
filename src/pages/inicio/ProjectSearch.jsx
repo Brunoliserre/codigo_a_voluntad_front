@@ -4,9 +4,11 @@ import Field from '../../components/Field/Field.jsx';
 import styles from './ProjectSearch.module.css';
 
 /**
- * Buscador de la portada (patrón de ecommerce: buscador arriba). Lleva a Explorar con la búsqueda en la URL:
- * `/proyectos?q=turnos`. Sin texto lleva a `/proyectos`, a la lista entera (nunca a `?q=` vacío). Es un <form>
- * con rol de búsqueda; el envío lo resuelve el enrutador, sin recargar la página.
+ * Buscador de la portada (patrón de ecommerce: buscador arriba). Lleva a Explorar con la búsqueda en la URL y en
+ * la vista Lista: `/proyectos?q=turnos&vista=lista` (decisión 74). Quien escribió un texto busca proyectos que lo
+ * nombren: la lista muestra cuáles son, con su título y su descripción, y el mapa solo diría cuántos hay en cada
+ * provincia. Sin texto lleva a `/proyectos` (nunca a `?q=` vacío), como el enlace a Explorar de la cabecera: abre en
+ * la vista por defecto del ancho (la Lista en el celular, el Mapa desde 48em; decisión 74). Es un <form> con rol de búsqueda; el envío lo resuelve el enrutador, sin recargar la página.
  *
  * El texto se busca en el título y en la descripción del proyecto (filtro `q` de GET /proyectos): la ayuda lo dice,
  * así nadie espera que encuentre un colectivo o una provincia. El filtro por provincia (`?provincia=` de GET
@@ -21,7 +23,9 @@ export default function ProjectSearch({ conAyuda = false }) {
   function buscar(evento) {
     evento.preventDefault();
     const texto = String(new FormData(evento.currentTarget).get('q') ?? '').trim();
-    navigate(texto ? `/proyectos?${createSearchParams({ q: texto })}` : '/proyectos');
+    navigate(
+      texto ? `/proyectos?${createSearchParams({ q: texto, vista: 'lista' })}` : '/proyectos'
+    );
   }
 
   return (

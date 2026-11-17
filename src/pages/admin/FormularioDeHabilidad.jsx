@@ -13,6 +13,8 @@ import useToast from '../../components/Toast/useToast.js';
 import {
   AccionDeAviso,
   CAMPOS,
+  LARGO_MAXIMO_DEL_NOMBRE,
+  MENSAJES,
   VALORES_INICIALES,
   aHabilidadNueva,
   clasificarErrorDeHabilidad,
@@ -27,9 +29,9 @@ import styles from './Admin.module.css';
  *
  * - Valida al enviar con las reglas del backend (habilidad.js); el error va junto a su campo y el foco al primero.
  *   Si falta algo, no se pregunta nada.
- * - Con los datos completos, un diálogo de confirmación (ConfirmDialog) con el nombre: la API no deja cambiar ni
- *   borrar una habilidad, así que se confirma antes. «Volver a revisar» cierra, el foco vuelve a «Agregar habilidad»
- *   y lo escrito sigue. «Agregar la habilidad» la crea con el diálogo abierto («Agregando la habilidad…»).
+ * - Con los datos completos, un diálogo de confirmación (ConfirmDialog) con el nombre: después solo se le puede
+ *   cambiar el nombre (decisión 91); lo que abarca no se edita y la API no deja borrarla, así que se confirma antes.
+ *   «Volver a revisar» cierra, el foco vuelve a «Agregar habilidad» y lo escrito sigue. «Agregar la habilidad» la crea con el diálogo abierto («Agregando la habilidad…»).
  * - Al crearla: el aviso breve «Agregaste la habilidad «…».» (Toast, sin mover el foco), el formulario queda vacío y
  *   el listado se actualiza solo (useCrearHabilidad invalida la lista de habilidades).
  * - Si falla, el diálogo se cierra y el error va al formulario. Ya existe (409): en «Nombre», con qué hacer, y el
@@ -190,7 +192,7 @@ export default function FormularioDeHabilidad({
         <Field
           etiqueta="Nombre"
           required
-          ayuda="No puede repetirse: «React» y «react» son el mismo."
+          ayuda={`Hasta ${LARGO_MAXIMO_DEL_NOMBRE} caracteres. No puede repetirse: «React» y «react» son el mismo.`}
           autoComplete="off"
           {...register('titulo')}
           error={errors.titulo?.message}
@@ -222,7 +224,7 @@ export default function FormularioDeHabilidad({
         abierto={confirmando}
         onAbiertoChange={setConfirmando}
         titulo={`¿Agregar la habilidad «${porAgregar?.titulo ?? ''}»?`}
-        descripcion="Después no se puede cambiar ni borrar desde la app."
+        descripcion={MENSAJES.despuesDelAlta}
         textoConfirmar="Agregar la habilidad"
         textoConfirmando="Agregando la habilidad…"
         textoCancelar="Volver a revisar"

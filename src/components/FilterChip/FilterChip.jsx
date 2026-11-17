@@ -144,6 +144,18 @@ function rotuloDelChip(etiqueta, elegidas) {
  * BottomSheet (debajo del título); en el desplegable, un párrafo debajo de la leyenda, conectado con aria-describedby.
  * Es para avisos que van con el filtro («Incluye a los colectivos de alcance nacional»), no para errores.
  *
+ * Atajo (`atajo`, solo con `multiple`): un botón arriba de las opciones, dentro del mismo grupo, que marca de una vez
+ * un conjunto conocido de valores (Explorar: «Marcar mis habilidades (N)», las del perfil de la persona colaboradora).
+ * Deja marcados exactamente esos valores (reemplaza lo elegido) y se aplica como cualquier otra elección. Si ya
+ * están todos marcados, el mismo botón dice `textoQuitar` y los desmarca (quedan los demás que se hayan sumado). Los
+ * valores que no están en `opciones` no cuentan. El foco al abrir sigue yendo a la primera opción; el atajo está justo
+ * antes (Shift+Tab). Mientras `cargando`, en su lugar va `textoCargando` con la misma altura, así nada salta al
+ * llegar; sin valores, va `sinValores` (por ejemplo, un aviso con un enlace para cargarlos) o nada.
+ * Usar el atajo se anuncia en una región viva del panel (role="status", solo para lectores, como en Button y
+ * MediosDeContacto): `anuncioMarcar(n)` o `anuncioQuitar(n)`, «Marcadas tus 3 habilidades». El foco queda en el
+ * botón, que cambia de texto, y las casillas que cambian no se anuncian solas. Cada uso dibuja un nodo nuevo (`key`),
+ * así repetirlo lo vuelve a decir.
+ *
  * El chip NO toca la URL: la pantalla recibe `onAplicar` y sincroniza ?filtros (N-202).
  *
  * Controlado o no: con `valores` manda la pantalla (lo aplicado, por ejemplo leído de la URL) y tiene que actualizarlo
@@ -165,6 +177,17 @@ function rotuloDelChip(etiqueta, elegidas) {
  * @param {string} [props.textoAplicar] Solo con `aplicarAlElegir={false}`. Por defecto, «Aplicar».
  * @param {string} [props.textoLimpiar] Por defecto, «Limpiar».
  * @param {string} [props.textoListo] Por defecto, «Listo» (el pie con `aplicarAlElegir`).
+ * @param {object} [props.atajo] Ver arriba. Sin él (o con `multiple={false}`), el panel no lo dibuja.
+ * @param {string[]} [props.atajo.valores] Los valores que marca. Vacío: se muestra `sinValores`.
+ * @param {string} props.atajo.textoMarcar «Marcar mis habilidades»; el botón suma la cantidad: «… (3)».
+ * @param {string} props.atajo.textoQuitar «Quitar mis habilidades», cuando ya están todos marcados.
+ * @param {boolean} [props.atajo.cargando] true mientras se averiguan los valores.
+ * @param {string} [props.atajo.textoCargando] Lo que se ve mientras `cargando`. Por defecto, «Cargando…».
+ * @param {import('react').ReactNode} [props.atajo.sinValores] Lo que va en lugar del botón si no hay valores.
+ * @param {(cantidad: number) => string} [props.atajo.anuncioMarcar] Lo que se anuncia al marcar. Por defecto,
+ *   «Marcadas N opciones».
+ * @param {(cantidad: number) => string} [props.atajo.anuncioQuitar] Lo que se anuncia al quitar. Por defecto,
+ *   «Quitadas N opciones».
  * @param {string} [props.className] Va al chip.
  */
 export default function FilterChip({
@@ -181,6 +204,7 @@ export default function FilterChip({
   textoAplicar = 'Aplicar',
   textoLimpiar = 'Limpiar',
   textoListo = 'Listo',
+  atajo,
   className,
 }) {
   // null cuenta como «sin valores»: un parámetro de URL ausente no vuelve controlado al chip ni lo rompe.
@@ -195,6 +219,8 @@ export default function FilterChip({
   const chipRef = useRef(null);
   // Al salir con Tab el foco ya se movió: que Radix no lo devuelva al chip al cerrar.
   const salioConTab = useRef(false);
+  // { texto, vez }: lo que dice la región viva del atajo. `vez` cambia la key, así el mismo texto se vuelve a anunciar
+  const [anuncioDelAtajo, setAnuncioDelAtajo] = useState(null);
 
   const aplicados = controlado ? valores : aplicadosPropios;
   const lista = opciones ?? [];
@@ -204,6 +230,7 @@ export default function FilterChip({
 
   function cambiarAbierto(siguiente) {
     if (siguiente) setBorrador(elegidas.map((opcion) => opcion.valor));
+    setAnuncioDelAtajo(null);
     setAbierto(siguiente);
   }
 
@@ -223,6 +250,26 @@ export default function FilterChip({
     } else {
       siguiente = [valor];
     }
+    setBorrador(siguiente);
+    if (aplicarAlElegir) aplicar(siguiente, false);
+  }
+
+  // El atajo: sus valores que están entre las opciones, en el orden de las opciones.
+  const conAtajo = multiple && atajo != null;
+  const delAtajo = new Set(atajo?.valores ?? []);
+  const valoresDelAtajo = lista.map((opcion) => opcion.valor).filter((v) => delAtajo.has(v));
+  const atajoMarcado =
+    valoresDelAtajo.length > 0 && valoresDelAtajo.every((v) => enPanel.includes(v));
+
+  function usarAtajo() {
+    const siguiente = atajoMarcado ? enPanel.filter((v) => !delAtajo.has(v)) : [...valoresDelAtajo];
+    const cantidad = valoresDelAtajo.length;
+    const texto = atajoMarcado
+      ? (atajo.anuncioQuitar?.(cantidad) ??
+        (cantidad === 1 ? 'Quitada 1 opción' : `Quitadas ${cantidad} opciones`))
+      : (atajo.anuncioMarcar?.(cantidad) ??
+        (cantidad === 1 ? 'Marcada 1 opción' : `Marcadas ${cantidad} opciones`));
+    setAnuncioDelAtajo((anterior) => ({ texto, vez: (anterior?.vez ?? 0) + 1 }));
     setBorrador(siguiente);
     if (aplicarAlElegir) aplicar(siguiente, false);
   }
@@ -255,6 +302,24 @@ export default function FilterChip({
         <p id={ayudaId} className={styles.ayuda}>
           {ayuda}
         </p>
+      )}
+      {conAtajo && (
+        <div className={styles.atajo}>
+          {atajo.cargando ? (
+            <p className={styles.atajoEspera}>{atajo.textoCargando ?? 'Cargando…'}</p>
+          ) : valoresDelAtajo.length > 0 ? (
+            <Button variante="sutil" tamano="chico" onClick={usarAtajo}>
+              {`${atajoMarcado ? atajo.textoQuitar : atajo.textoMarcar} (${valoresDelAtajo.length})`}
+            </Button>
+          ) : (
+            atajo.sinValores
+          )}
+          <span role="status" className="visually-hidden">
+            {anuncioDelAtajo ? (
+              <span key={anuncioDelAtajo.vez}>{anuncioDelAtajo.texto}</span>
+            ) : null}
+          </span>
+        </div>
       )}
       {lista.map((opcion) =>
         multiple ? (
@@ -346,6 +411,15 @@ export default function FilterChip({
     }
   }
 
+  // Como la hoja (BottomSheet): el foco va a la primera opción aunque antes esté el atajo.
+  function alAbrirFoco(evento) {
+    const opcion = evento.currentTarget.querySelector('input:not([disabled])');
+    if (opcion) {
+      evento.preventDefault();
+      opcion.focus();
+    }
+  }
+
   function alCerrarFoco(evento) {
     if (salioConTab.current) {
       salioConTab.current = false;
@@ -363,6 +437,7 @@ export default function FilterChip({
           aria-labelledby={leyendaId}
           aria-describedby={ayuda ? ayudaId : undefined}
           onKeyDown={alTeclearEnPanel}
+          onOpenAutoFocus={alAbrirFoco}
           onCloseAutoFocus={alCerrarFoco}
         >
           {campos}

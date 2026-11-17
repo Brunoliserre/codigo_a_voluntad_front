@@ -35,6 +35,9 @@ export const perfilVacio = () => ({
   cupo: '',
 });
 
+/** Si el perfil está tal como lo deja «Agregar otro perfil»: nada escrito ni elegido. */
+export const esPerfilVacio = (perfil) => JSON.stringify(perfil) === JSON.stringify(perfilVacio());
+
 export const valoresVacios = () => ({
   titulo: '',
   descripcion: '',

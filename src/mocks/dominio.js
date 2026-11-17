@@ -135,7 +135,10 @@ export const ERRORES = Object.freeze({
     message: 'No se puede quitar el perfil porque tiene colaboraciones registradas',
   },
   EMAIL_EN_USO: { status: 409, message: 'Ya existe una cuenta con ese email' },
-  HABILIDAD_DUPLICADA: { status: 409, message: 'Ya existe una habilidad con ese código' },
+  HABILIDAD_DUPLICADA: {
+    status: 409,
+    message: 'Ya existe una habilidad con ese título o código',
+  },
   ESTADO_COLABORACION_INVALIDO: {
     status: 409,
     message: 'La colaboración no está en un estado que admita ese cambio',

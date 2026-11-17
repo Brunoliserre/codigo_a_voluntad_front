@@ -231,6 +231,49 @@ export default {
       ),
     },
     {
+      nombre: 'Con atajo',
+      descripcion:
+        'atajo: un botón arriba de las opciones que marca de una vez un conjunto (en Explorar, las habilidades del perfil de la colaboradora con sesión). Deja marcados exactamente esos valores; con todos marcados dice «Quitar…». A la derecha, mientras carga (misma altura) y sin valores (el aviso que manda la pantalla). Al abrir, el foco va a la primera opción; el atajo está justo antes.',
+      render: () => (
+        <div className={estilos.fila}>
+          <ConAviso>
+            {(avisar) => (
+              <FilterChip
+                etiqueta="Habilidades"
+                opciones={opcionesDeHabilidades}
+                onAplicar={avisar}
+                atajo={{
+                  valores: [opcionesDeHabilidades[0].valor, opcionesDeHabilidades[3].valor],
+                  textoMarcar: 'Marcar mis habilidades',
+                  textoQuitar: 'Quitar mis habilidades',
+                }}
+              />
+            )}
+          </ConAviso>
+          <FilterChip
+            etiqueta="Habilidades (cargando)"
+            opciones={opcionesDeHabilidades}
+            atajo={{
+              cargando: true,
+              textoCargando: 'Buscando las habilidades de tu perfil…',
+              textoMarcar: 'Marcar mis habilidades',
+              textoQuitar: 'Quitar mis habilidades',
+            }}
+          />
+          <FilterChip
+            etiqueta="Habilidades (sin valores)"
+            opciones={opcionesDeHabilidades}
+            atajo={{
+              valores: [],
+              textoMarcar: 'Marcar mis habilidades',
+              textoQuitar: 'Quitar mis habilidades',
+              sinValores: <p>Todavía no cargaste habilidades en tu perfil.</p>,
+            }}
+          />
+        </div>
+      ),
+    },
+    {
       nombre: 'Barra sin «Limpiar» en el celular',
       descripcion:
         'limpiarEnCelular={false}: el botón de la barra se ve solo desde 48em. En el celular, la pantalla pone el suyo debajo del contador de resultados (decisión 10). Achicá la ventana por debajo de 48em: el botón desaparece de la fila y el de abajo toma su lugar.',

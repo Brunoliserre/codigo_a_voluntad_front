@@ -31,7 +31,7 @@ const largo = {
 const borrado = { ...leido, colectivo: null, proyecto: null, perfil: null };
 
 /** Como la pantalla: al abrir se marca leído y, si la pantalla lo permite, se puede volver a no leído. */
-function Bandeja({ mensajes, conNoLeido = true, abiertoInicial = false }) {
+function Bandeja({ mensajes, conNoLeido = true, abiertoInicial = false, fallaNoLeido = false }) {
   const [lista, setLista] = useState(mensajes);
   const cambiar = (id, leidoNuevo) =>
     setLista((actual) => actual.map((m) => (m.id === id ? { ...m, leido: leidoNuevo } : m)));
@@ -43,7 +43,16 @@ function Bandeja({ mensajes, conNoLeido = true, abiertoInicial = false }) {
           mensaje={m}
           abiertoInicial={abiertoInicial}
           onAbrir={() => cambiar(m.id, true)}
-          onMarcarNoLeido={conNoLeido ? () => cambiar(m.id, false) : undefined}
+          onMarcarNoLeido={
+            conNoLeido
+              ? () => {
+                  // Como la pantalla cuando el PATCH falla: no cambia nada y avisa que falló
+                  if (fallaNoLeido) return false;
+                  cambiar(m.id, false);
+                  return true;
+                }
+              : undefined
+          }
         />
       ))}
     </ul>
@@ -68,13 +77,18 @@ export default {
     {
       nombre: 'Abierto con «Marcar como no leído»',
       descripcion:
-        'La acción aparece solo si la pantalla pasa onMarcarNoLeido (N-207, depende del backend).',
+        'La acción aparece solo si el mensaje está leído y la pantalla pasa onMarcarNoLeido (N-207). Al tocarla, el mensaje se cierra y el foco vuelve a su fila, que dice «Sin leer».',
       render: () => <Bandeja mensajes={[leido]} abiertoInicial />,
     },
     {
-      nombre: 'Abierto sin «Marcar como no leído»',
+      nombre: 'Falla al marcar como no leído',
       descripcion:
-        'Mientras el backend no acepte volver a no leído, la pantalla no pasa la acción.',
+        'onMarcarNoLeido devuelve false: el mensaje sigue leído y abierto, y el foco queda en el botón. El aviso del error lo pone la pantalla (ver Bandeja de mensajes).',
+      render: () => <Bandeja mensajes={[leido]} abiertoInicial fallaNoLeido />,
+    },
+    {
+      nombre: 'Abierto sin «Marcar como no leído»',
+      descripcion: 'Sin onMarcarNoLeido no hay acción: el componente no la ofrece por su cuenta.',
       render: () => <Bandeja mensajes={[sinPerfil]} conNoLeido={false} abiertoInicial />,
     },
     {
