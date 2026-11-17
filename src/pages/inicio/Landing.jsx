@@ -38,20 +38,29 @@ export default function Landing() {
     <>
       <section className={styles.hero} aria-labelledby={idTitulo}>
         <div className={styles.ilustracion} aria-hidden="true">
-          {/* Dos hojas, en verde y mostaza: son decorativas y toman el color de los tokens. */}
+          {/* Decisión 93, «Ramas que se unen»: un grafo de git en el que dos ramas, cada una con su hoja (verde y
+              mostaza), se juntan en un mismo commit. Es decorativa y toma el color de los tokens. */}
           <svg viewBox="0 0 320 200" focusable="false">
+            <circle className={styles.sol} cx="160" cy="40" r="22" />
+            <path className={styles.suelo} d="M20 186h280" />
+            <path className={styles.rama} d="M160 186V150" />
+            <path className={styles.rama} d="M160 150C160 126 104 136 104 104" />
+            <path className={styles.rama} d="M160 150C160 126 216 136 216 104" />
             <path
               className={styles.hojaVerde}
-              d="M40 170C40 100 90 50 160 46c-4 70-54 120-120 124z"
+              d="M104 104C121.5 70.6 80.9 27.7 34 30C36.5 69.7 77.1 112.6 104 104z"
             />
-            <path className={styles.nervio} d="M46 166c30-40 60-70 108-114" />
+            <path className={styles.nervio} d="M99.8 99.6L46.6 43.3" />
             <path
               className={styles.hojaMostaza}
-              d="M166 178c20-60 70-90 134-86-10 62-60 100-134 86z"
+              d="M216 104C241.6 113.8 283.4 74.4 288 36C242.6 31.2 200.8 70.6 216 104z"
             />
-            <path className={styles.nervio} d="M172 174c40-30 80-55 122-78" />
-            <circle className={styles.sol} cx="262" cy="42" r="22" />
-            <path className={styles.tallo} d="M20 186h280" />
+            <path className={styles.nervio} d="M220.3 99.9L275 48.2" />
+            <circle className={styles.nodo} cx="104" cy="104" r="7" />
+            <circle className={styles.nodo} cx="216" cy="104" r="7" />
+            {/* El commit de la unión (merge), relleno; debajo, el anterior en el tronco. */}
+            <circle className={`${styles.nodo} ${styles.union}`} cx="160" cy="150" r="9" />
+            <circle className={styles.nodo} cx="160" cy="176" r="7" />
           </svg>
         </div>
         <div className={styles.texto}>

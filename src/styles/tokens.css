@@ -179,6 +179,7 @@
   --salto-fuera: -100%;
   --icono-alineacion: -2px; /* ícono en línea con el texto */
   --marca-tamano: 36px; /* lado del logo (Logo.jsx) */
+  --ilustracion-trazo: 4px; /* ramas y nodos de la ilustración de la portada (viewBox de 320, decisión 93) */
   --avatar-tamano: 40px;
   /* Interruptor de tema de la cabecera (N-401): pastilla con sol y luna. Compacta en el celular, un poco más grande
      desde 48em. El área de toque es el botón, de --toque-minimo de alto o más. */

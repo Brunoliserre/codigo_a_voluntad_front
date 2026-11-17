@@ -432,7 +432,7 @@ describe('portada dentro del Layout', () => {
   });
 });
 
-describe('portada: ilustración de las hojas', () => {
+describe('portada: ilustración de las ramas que se unen', () => {
   test('va arriba del título, es decorativa y no recibe foco', async () => {
     const { container } = montar();
     const ilustracion = container.querySelector('svg').parentElement;
