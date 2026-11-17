@@ -40,6 +40,24 @@ export function armarConsulta(valores = {}, permitidas) {
   return consulta;
 }
 
+/**
+ * Pide TODAS las páginas de un listado paginado y devuelve los resultados juntos, en el orden de la API. Para las
+ * pantallas que necesitan la lista entera para contar y agrupar (Postulaciones recibidas, Equipo, Mis colaboraciones):
+ * los contadores salen del mismo dato que se dibuja (U6). Pide de a 50, el máximo del backend.
+ *
+ * @param {import('axios').AxiosInstance} cliente
+ * @param {string} ruta
+ * @param {{ orden?: string, signal?: AbortSignal }} [opciones]
+ */
+export async function pedirTodasLasPaginas(cliente, ruta, { orden = 'antiguos', signal } = {}) {
+  const resultados = [];
+  for (let pagina = 1; ; pagina += 1) {
+    const { data } = await cliente.get(ruta, { params: { pagina, limite: 50, orden }, signal });
+    resultados.push(...data.resultados);
+    if (pagina >= (data.totalPaginas ?? 1)) return resultados;
+  }
+}
+
 /** Las de paginación y orden, comunes a todos los listados paginados (`paginacionQuery` y `ordenQuery`). */
 export const PAGINACION_Y_ORDEN = Object.freeze(['pagina', 'limite', 'orden']);
 

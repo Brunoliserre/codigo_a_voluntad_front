@@ -43,6 +43,9 @@ function enfocable(elemento) {
  * @param {boolean} [props.peligro] Botón de confirmar en variante `peligro-lleno` (acciones destructivas); si no, `principal`.
  * @param {string} [props.error] Error de envío que se muestra dentro del diálogo. Lo decide la pantalla.
  * @param {import('react').RefObject<HTMLElement>} [props.focoAlCerrar] Destino del foco al cerrar, si no sirve el de origen.
+ * @param {boolean} [props.sinConfirmar] Saca el botón de confirmar: queda solo la opción segura. Para cuando el error
+ *   dice que la acción ya no tiene sentido (un 409: la otra parte ya dio la baja) y lo único que se puede hacer es
+ *   cerrar y volver a la lista (fichas de equipo y de postulaciones). Con `textoCancelar` se le pone el texto.
  */
 export default function ConfirmDialog({
   abierto,
@@ -58,6 +61,7 @@ export default function ConfirmDialog({
   peligro = false,
   error,
   focoAlCerrar,
+  sinConfirmar = false,
 }) {
   const controlado = abierto !== undefined;
   const [abiertoPropio, setAbiertoPropio] = useState(false);
@@ -168,14 +172,16 @@ export default function ConfirmDialog({
             >
               {textoCancelar}
             </Button>
-            <Button
-              variante={peligro ? 'peligro-lleno' : 'principal'}
-              cargando={enviando}
-              textoCargando={textoConfirmando}
-              onClick={confirmar}
-            >
-              {textoConfirmar}
-            </Button>
+            {sinConfirmar ? null : (
+              <Button
+                variante={peligro ? 'peligro-lleno' : 'principal'}
+                cargando={enviando}
+                textoCargando={textoConfirmando}
+                onClick={confirmar}
+              >
+                {textoConfirmar}
+              </Button>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
