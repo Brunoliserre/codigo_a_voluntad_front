@@ -128,7 +128,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-4);
   min-width: 0;
-  scroll-margin-top: var(--indice-alto);
+  /* Sin scroll-margin-top: al ir a #perfiles, #equipo o #avance, el scroll-padding-top de <html> (SectionNav.module.css)
+     ya deja libres la cabecera y el índice; sumar acá --indice-alto dejaba ~60 px de más. */
 }
 
 /* Un escalón debajo del título de la página (si no, «Perfiles» mide lo mismo que el <h1> de las otras pantallas). */

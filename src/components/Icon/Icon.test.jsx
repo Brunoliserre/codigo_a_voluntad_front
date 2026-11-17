@@ -39,10 +39,20 @@ describe('Icon', () => {
   test('junta los íconos de todas las pantallas de la maqueta, sin duplicar', () => {
     const nombres = Object.keys(ICONOS);
 
-    expect(nombres).toHaveLength(19);
+    expect(nombres).toHaveLength(20);
     expect(new Set(nombres).size).toBe(nombres.length);
     expect(nombres).toEqual(
-      expect.arrayContaining(['pin', 'luna', 'sol', 'lista', 'mapa', 'check', 'abajo', 'persona'])
+      expect.arrayContaining([
+        'pin',
+        'luna',
+        'sol',
+        'lista',
+        'mapa',
+        'check',
+        'abajo',
+        'arriba',
+        'persona',
+      ])
     );
   });
 

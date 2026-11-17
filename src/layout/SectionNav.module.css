@@ -77,9 +77,10 @@
 
 /* ---------- Índice de anclas (escritorio, página de proyecto) ---------- */
 
+/* Se pega debajo de la cabecera flotante (--reserva-cabecera, 0px si la cabecera no flota). */
 .indice {
   position: sticky;
-  top: 0;
+  top: var(--reserva-cabecera);
   z-index: var(--capa-pegajosa);
   background: var(--color-fondo);
   box-shadow: 0 var(--borde-fino) 0 var(--color-borde);
@@ -117,7 +118,13 @@
   border-radius: var(--radio-pildora);
 }
 
-/* El índice fijo no tapa el foco ni el destino de un ancla. */
+/* El índice fijo y la cabecera flotante no tapan el foco ni el destino de un ancla. */
 :global(html):has(.indice) {
-  scroll-padding-top: calc(var(--indice-alto) + var(--esp-2));
+  scroll-padding-top: calc(var(--reserva-cabecera) + var(--indice-alto) + var(--esp-2));
+}
+
+/* El scroll-padding de arriba también corre a los enlaces del propio índice: al enfocarlos con Tab la página saltaba
+   ~370 px. Un margen negativo igual lo cancela (como .fija * en Header.module.css). */
+.indice * {
+  scroll-margin-top: calc(-1 * (var(--reserva-cabecera) + var(--indice-alto) + var(--esp-2)));
 }

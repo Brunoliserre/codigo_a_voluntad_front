@@ -198,6 +198,20 @@
     var(--toque-minimo) + 2 * var(--esp-2)
   ); /* índice de anclas de la página de proyecto */
 
+  /* Cabecera flotante (pedido de Nico, paso 4): la cabecera queda pegada arriba al desplazarse.
+     --cabecera-alto es su alto. Este valor es el de una fila (44 px de toque y 8 px arriba y abajo, más el borde);
+     el Layout lo pisa en <html> con el alto medido (ResizeObserver), porque cambia si la fila se parte (con sesión
+     entre 48em y ~853 px, o con el texto agrandado).
+     --reserva-cabecera es lo que la cabecera tapa arriba: 0px si no flota (por defecto, /catalogo, alto chico o texto
+     grande); el Layout la sube a --cabecera-alto mientras flota. Lo que se pega arriba debajo de la cabecera usa
+     top: var(--reserva-cabecera), y el scroll-padding-top de <html> (base.css) la suma para que el foco y las anclas
+     no queden debajo.
+     --reserva-filtros no se define acá: la publica useReservaDeFiltros (src/layout) en la raíz de cada pantalla con
+     filtros flotantes (el alto de lo que flota, 0px si no flota), y lo que sigue a los filtros la usa como
+     scroll-margin-top, con respaldo var(--reserva-filtros, 0px). */
+  --cabecera-alto: calc(var(--toque-minimo) + 2 * var(--esp-2) + var(--borde-fino));
+  --reserva-cabecera: 0px;
+
   /* Barra inferior del celular, con y sin sesión (N-002, D13, decisión 61) */
   --nav-inferior-alto: 4rem; /* alto de la barra inferior, sin el área segura del sistema */
   /* lo que la barra inferior tapa abajo, con el área segura. 0px sin barra (desde 48em); el Layout lo sube en el
@@ -237,7 +251,7 @@
   /* Capas (z-index). Los mismos niveles que usa la maqueta, con nombre. Radix monta Dialog, DropdownMenu y Popover
      en un portal al final del body: van con --capa-velo (fondo) y --capa-hoja (contenido). */
   --capa-pegada: 1; /* barra fija de Atrás/Siguiente dentro de su tarjeta */
-  --capa-encabezado: 2;
+  --capa-encabezado: 8; /* cabecera flotante: encima de lo pegajoso (5), debajo de la barra inferior y los diálogos */
   --capa-pegajosa: 5; /* índice de anclas y barra de Postularme */
   --capa-nav-inferior: 10;
   --capa-velo: 20; /* fondo velado de diálogos y hojas; también un desplegable de escritorio */
@@ -273,11 +287,33 @@
                                            por debajo solo se llega con texto más grande o zoom (375 px con el texto
                                            al 200 % son ~11,7em). Ahí los rótulos de la barra inferior se parten en
                                            varias líneas, la barra crece más allá de --nav-inferior-alto y deja de ser
-                                           fija: pasa al final de la página y no reserva nada. */
+                                           fija: pasa al final de la página y no reserva nada. La cabecera
+                                           flotante también deja de flotar ahí.
+     Y dos de alto, para lo que flota arriba (pedido de Nico, paso 4). El criterio: la cabecera y lo que flota debajo
+     de ella no pasan juntos de un tercio de la pantalla. Cada uno va junto con el de texto grande, siempre así:
+       @media (max-height: 29.99em), (max-width: 19.99em) { … }
+           Cabecera (--medida-quiebre-alto-chico, 30em). La cabecera mide de 61 px (una fila) a ~112 px (dos filas).
+           Sola no pasaría del tercio hasta ~336 px, pero con menos de 480 px de alto (un celular apaisado son ~23em,
+           uno de 812 px de alto con el texto al 200 % ~25em) quedan menos de 370 px de lectura y cualquier cosa que
+           flote debajo (el índice de la página de proyecto) la llevaría más allá. Ahí deja de flotar y
+           --reserva-cabecera vale 0px. El mapa de
+           Explorar, que flota al costado de la lista y no encima, usa este mismo corte.
+       @media (max-height: 39.99em), (max-width: 19.99em) { … }
+           Filtros flotantes de Explorar, Mis proyectos y Buscar personas (--medida-quiebre-alto-filtros, 40em). Lo
+           que flota mide de ~60 px (Mis proyectos) a ~150 px (el buscador de Explorar y de Buscar personas): con la
+           cabecera son ~211 px, el tercio de 640 px (un celular de 360 × 640 justo entra; 375 × 667 también). Por
+           debajo los filtros vuelven al flujo y useReservaDeFiltros publica 0px; la cabecera sigue flotando sola
+           entre 30 y 40em. En la tableta (48em a 64em de ancho) la franja apila buscador y chips (~230 px) y la
+           cabecera puede ir en dos filas: ahí los filtros de Explorar y Buscar personas flotan solo desde 64em de
+           alto (se agrega «(min-width: 48em) and (max-width: 63.99em) and (max-height: 63.99em)» al corte).
+     Lo que dependa de la cabecera flotante usa, mejor, --reserva-cabecera, y lo que siga a los filtros
+     --reserva-filtros: ya valen 0px donde no flotan. */
   --medida-quiebre-chico: 30em;
   --medida-quiebre-medio: 48em;
   --medida-quiebre-ancho: 64em;
   --medida-quiebre-texto-grande: 20em;
+  --medida-quiebre-alto-chico: 30em;
+  --medida-quiebre-alto-filtros: 40em;
 }
 
 /* En pantallas angostas el texto chico sube a 16 px, como en la maqueta. 29.99em y no 30em: a exactamente 30em ya

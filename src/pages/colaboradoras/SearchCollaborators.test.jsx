@@ -172,6 +172,12 @@ describe('Buscar personas: errores', () => {
 
     expect(await screen.findByText('No pudimos cargar las habilidades.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Habilidades/ })).not.toBeInTheDocument();
+    // El aviso va fuera del buscador, que flota: no se pega arriba con él
+    expect(
+      within(screen.getByRole('search', { name: 'Buscar y filtrar personas' })).queryByText(
+        'No pudimos cargar las habilidades.'
+      )
+    ).not.toBeInTheDocument();
     // La lista sigue andando
     expect(await screen.findByText(/Mostrando 1 a/)).toBeInTheDocument();
   });

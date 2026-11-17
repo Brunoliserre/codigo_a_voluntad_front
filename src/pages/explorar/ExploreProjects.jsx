@@ -9,6 +9,7 @@ import Button from '../../components/Button/Button.jsx';
 import Checkbox from '../../components/Checkbox/Checkbox.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import Field from '../../components/Field/Field.jsx';
+import { Ayuda } from '../../components/Field/PartesCampo.jsx';
 import FilterBar from '../../components/FilterChip/FilterBar.jsx';
 import FilterChip from '../../components/FilterChip/FilterChip.jsx';
 import Icon from '../../components/Icon/Icon.jsx';
@@ -19,6 +20,7 @@ import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
 import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
 import { cantidadDe, textoTramo } from '../../lib/formato.js';
@@ -89,6 +91,15 @@ const opcionesDeOrden = opciones(ORDENES);
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
  *   useNivelDeTitulo bajan dos niveles en la muestra); TituloDePestana y las páginas de error ya no tocan la
  *   pestaña ni el foco ahí.
+ * - Buscador y filtros flotantes (pedido de Nico, paso 4): desde 48em la franja del buscador y los chips queda pegada
+ *   debajo de la cabecera mientras se desplazan los resultados. En el celular los chips se parten en dos o tres
+ *   líneas (decisión 66) y la franja entera pasaría de un tercio de la pantalla: ahí flota solo el formulario de
+ *   búsqueda y los chips quedan en el flujo. Por eso los chips van fuera del <form role="search">, en su grupo
+ *   «Filtros» (FilterBar), y la franja que los junta es un <div> sin rol que en el celular no dibuja caja
+ *   (display: contents): así el formulario se pega respecto de toda la pantalla. El aviso de opciones que no
+ *   cargaron va fuera de la franja: no flota. Con alto chico o texto grande nada flota (ExploreProjects.module.css).
+ *   El alto de lo que flota lo publica useReservaDeFiltros en --reserva-filtros, en la pantalla: lo usan el
+ *   scroll-margin-top de lo que sigue (el foco no queda debajo) y el `top` del mapa.
  */
 export default function ExploreProjects() {
   const nivelDeVacio = useNivelDeTitulo(3);
@@ -98,7 +109,12 @@ export default function ExploreProjects() {
   const [parametros, setParametros] = busqueda;
   // useId: en /catalogo hay varias pantallas en la misma página
   const idTituloLista = `explorar-${useId()}-proyectos`;
+  const idAyudaBusqueda = `explorar-${useId()}-ayuda`;
   const tituloLista = useRef(null);
+  const [pantalla, setPantalla] = useState(null);
+  const [franja, setFranja] = useState(null);
+  const [buscador, setBuscador] = useState(null);
+  useReservaDeFiltros(pantalla, buscador, franja);
   const filtrosDeLaUrl = leerFiltros(parametros);
   const { pathname } = useLocation();
   const enMapa = filtrosDeLaUrl.vista === VISTAS.MAPA;
@@ -252,7 +268,7 @@ export default function ExploreProjects() {
   const actualizando = proyectos.isPlaceholderData;
 
   return (
-    <div className={styles.pantalla}>
+    <div ref={setPantalla} className={styles.pantalla}>
       <TituloDePestana titulo={TITULO} />
       <div className={styles.cabeza}>
         <Encabezado nivel={1} className={styles.titulo}>
@@ -264,24 +280,33 @@ export default function ExploreProjects() {
         </p>
       </div>
 
-      <form
-        role="search"
-        aria-label="Buscar y filtrar proyectos"
-        className={styles.filtros}
-        onSubmit={alBuscar}
-      >
-        <Field
-          className={styles.buscador}
-          type="search"
-          etiqueta="Buscar proyectos"
-          ayuda="Se busca en el título y la descripción de cada proyecto."
-          name={P.Q}
-          value={texto}
-          onChange={alEscribir}
-          maxLength={MAX_BUSQUEDA}
-          autoComplete="off"
-          enterKeyHint="search"
-        />
+      <div ref={setFranja} className={styles.filtros}>
+        <form
+          ref={setBuscador}
+          role="search"
+          aria-label="Buscar proyectos"
+          className={styles.formulario}
+          onSubmit={alBuscar}
+        >
+          <Field
+            className={styles.buscador}
+            type="search"
+            etiqueta="Buscar proyectos"
+            aria-describedby={idAyudaBusqueda}
+            name={P.Q}
+            value={texto}
+            onChange={alEscribir}
+            maxLength={MAX_BUSQUEDA}
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+        </form>
+
+        {/* La ayuda va fuera del formulario: en el celular flota solo el campo y la ayuda se va con el
+            desplazamiento (ya se leyó; el lector la sigue anunciando por aria-describedby). */}
+        <Ayuda id={idAyudaBusqueda} className={styles.ayudaBusqueda}>
+          Se busca en el título y la descripción de cada proyecto.
+        </Ayuda>
 
         <div className={styles.chips}>
           <FilterBar
@@ -328,24 +353,24 @@ export default function ExploreProjects() {
             />
           </FilterBar>
         </div>
+      </div>
 
-        {fallaronLasOpciones && (
-          <Banner
-            tipo="aviso"
-            titulo="No pudimos cargar todas las opciones de los filtros"
-            onReintentar={() => {
-              if (habilidades.isError) habilidades.refetch();
-              if (provincias.isError) provincias.refetch();
-            }}
-            reintentando={habilidades.isFetching || provincias.isFetching}
-          >
-            <p>
-              Podés seguir buscando por texto y por estado. Para filtrar por habilidades o por
-              provincia, volvé a intentar.
-            </p>
-          </Banner>
-        )}
-      </form>
+      {fallaronLasOpciones && (
+        <Banner
+          tipo="aviso"
+          titulo="No pudimos cargar todas las opciones de los filtros"
+          onReintentar={() => {
+            if (habilidades.isError) habilidades.refetch();
+            if (provincias.isError) provincias.refetch();
+          }}
+          reintentando={habilidades.isFetching || provincias.isFetching}
+        >
+          <p>
+            Podés seguir buscando por texto y por estado. Para filtrar por habilidades o por
+            provincia, volvé a intentar.
+          </p>
+        </Banner>
+      )}
 
       <section
         aria-labelledby={idTituloLista}

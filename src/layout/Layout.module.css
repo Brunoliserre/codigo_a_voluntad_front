@@ -48,3 +48,16 @@
     scroll-padding-bottom: 0;
   }
 }
+
+/* Cabecera flotante (Header.module.css, .fija): mientras flota tapa su alto arriba. --reserva-cabecera lo publica
+   para el scroll-padding-top de <html> (base.css) y para lo que se pega debajo (índice de SectionNav, filtros). */
+:global(html):has(.conBarra) {
+  --reserva-cabecera: var(--cabecera-alto);
+}
+
+/* Alto chico o texto grande en pantalla angosta: la cabecera vuelve al flujo y no reserva nada. */
+@media (max-height: 29.99em), (max-width: 19.99em) {
+  :global(html):has(.conBarra) {
+    --reserva-cabecera: 0px;
+  }
+}

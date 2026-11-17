@@ -203,7 +203,9 @@ describe('navegación', () => {
     const user = userEvent.setup();
     montar('/');
 
-    await user.click(screen.getByRole('link', { name: 'Explorar proyectos' }));
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Explorar proyectos' })
+    );
     expect(screen.getByRole('heading', { level: 1, name: 'Explorar proyectos' })).toHaveFocus();
     expect(document.title).toBe('Explorar proyectos · Código a Voluntad');
   });
