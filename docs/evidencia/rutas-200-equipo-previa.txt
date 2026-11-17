@@ -1,4 +1,4 @@
-# Corrida al 200 % (fuente del navegador en 32px) con las pantallas de registro, mi cuenta, postulaciones recibidas y equipo ya medidas de fondo, antes del arreglo de Equipo. Se sacaron del log usuarios, teléfonos y rutas locales.
+# Corrida al 200 % (fuente del navegador en 32px) con las pantallas de registro, mi cuenta, postulaciones recibidas y equipo ya medidas de fondo, antes del arreglo de Equipo. Es anterior a que el spec ocultara solo los textos con sesión: el usuario y el medio de contacto se reemplazaron a mano, y se sacaron las rutas del disco (quedan las URLs de localhost del corredor de pruebas).
 
 ================================================================================
 
