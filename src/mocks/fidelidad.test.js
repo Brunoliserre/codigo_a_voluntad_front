@@ -524,3 +524,39 @@ describe('guards del proyecto: primero la sesión, después el id (esDuenoDelPro
     expect(inexistente.status).toBe(404);
   });
 });
+
+describe('GET /api/cifras: pública y solo conteos (cifras.service.js, X-12)', () => {
+  test('sin sesión, cuenta proyectos ACTIVOS y participaciones ACEPTADA o FINALIZADA, no las demás', async () => {
+    const { status, cuerpo } = await obtener('/api/cifras');
+
+    expect(status).toBe(200);
+    expect(Object.keys(cuerpo).sort()).toEqual(
+      ['colaboraciones', 'colaboradoras', 'colectivos', 'proyectosActivos'].sort()
+    );
+    // Los fixtures tienen proyectos pausados, cancelados y finalizados, y postulaciones pendientes, rechazadas y
+    // canceladas: ninguna entra en la cuenta
+    expect(db.proyectos.length).toBeGreaterThan(cuerpo.proyectosActivos);
+    expect(db.colaboraciones.length).toBeGreaterThan(cuerpo.colaboraciones);
+    expect(cuerpo).toEqual({
+      proyectosActivos: 5,
+      colectivos: db.colectivos.length,
+      colaboradoras: db.colaboradoras.length,
+      colaboraciones: 8,
+    });
+  });
+
+  test('una plataforma sin datos responde todo en 0', async () => {
+    for (const tabla of ['proyectos', 'colectivos', 'colaboradoras', 'colaboraciones']) {
+      db[tabla].length = 0;
+    }
+    const { status, cuerpo } = await obtener('/api/cifras');
+
+    expect(status).toBe(200);
+    expect(cuerpo).toEqual({
+      proyectosActivos: 0,
+      colectivos: 0,
+      colaboradoras: 0,
+      colaboraciones: 0,
+    });
+  });
+});

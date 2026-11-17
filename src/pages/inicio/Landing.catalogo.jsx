@@ -12,7 +12,7 @@ import { db } from '../../mocks/estado.js';
 import { usuarios } from '../../mocks/fixtures/usuarios.js';
 import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { ordenar, paginar } from '../../mocks/respuestas.js';
-import { proyectoDTO } from '../../mocks/serializadores.js';
+import { cifrasDTO, proyectoDTO } from '../../mocks/serializadores.js';
 import { FILTROS_DE_DESTACADOS, LIMITE_DE_DESTACADOS } from './destacados.js';
 import Landing from './Landing.jsx';
 
@@ -25,20 +25,20 @@ import Landing from './Landing.jsx';
  * worker, así que un escenario («GET /api/proyectos nunca responde») le cambiaría la respuesta a las demás
  * variantes. Con una caché propia por variante cada una es independiente y no depende del orden en que se abran:
  *   · con datos y vacío: la caché ya tiene la respuesta, armada con los fixtures y los mismos serializadores y
- *     filtros que usan los handlers de MSW (contrato final), y con las mismas claves que usan los hooks de src/api;
+ *     filtros que usan los handlers de MSW (contrato final), y con las mismas claves que usan los hooks de src/api
+ *     (las cifras son GET /cifras, N-402: `cifrasDTO`);
  *   · cargando: ponerCargando, la respuesta no llega nunca;
- *   · error de red, 403 y 404: la consulta queda en estado de error con un ErrorDeApi real (errorDeMuestra).
+ *   · error de red, 403 y 404: la consulta queda en estado de error con un ErrorDeApi real (errorDeMuestra). Los
+ *     destacados dibujan su aviso; las cifras NO se muestran (sin sección y sin aviso).
  * Ninguna variante hace pedidos al abrirse. Si se toca «Reintentar», ese pedido sí sale, contra el worker de MSW
  * que /catalogo ya tiene activo, y responde con los datos de base: así se ve el paso de error a datos.
  */
 
 const DESTACADOS = consultaDeProyectos(FILTROS_DE_DESTACADOS);
-const SOLO_EL_TOTAL = consultaDeProyectos({ limite: 1 });
 const claveDeDestacados = claves.proyectos.listado(DESTACADOS);
-const claveDelTotalDeProyectos = claves.proyectos.listado(SOLO_EL_TOTAL);
-const claveDelTotalDePersonas = claves.colaboradoras.total();
+const claveDeLasCifras = claves.cifras.todo();
 
-// Lo que respondería GET /proyectos con el filtro de los destacados, o con limite=1 para el total
+// Lo que respondería GET /proyectos con el filtro de los destacados
 const destacados = () =>
   paginar(
     ordenar(filtrarProyectos(db.proyectos, { aceptaPostulaciones: true }), DESTACADOS.orden).map(
@@ -46,27 +46,28 @@ const destacados = () =>
     ),
     { pagina: 1, limite: LIMITE_DE_DESTACADOS }
   );
-const sobreDeTotal = (lista) => paginar(lista, { pagina: 1, limite: 1 });
 
-const CLAVES = [claveDeDestacados, claveDelTotalDeProyectos, claveDelTotalDePersonas];
+const CLAVES = [claveDeDestacados, claveDeLasCifras];
 
 const ESCENARIOS = {
   conDatos(client) {
     ponerDatos(client, claveDeDestacados, destacados());
-    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
-    ponerDatos(client, claveDelTotalDePersonas, sobreDeTotal(db.colaboradoras));
+    ponerDatos(client, claveDeLasCifras, cifrasDTO());
   },
   // Sin búsquedas abiertas, pero con la plataforma en marcha: las cifras siguen siendo reales
   sinBusquedasAbiertas(client) {
     ponerDatos(client, claveDeDestacados, paginar([], { pagina: 1, limite: LIMITE_DE_DESTACADOS }));
-    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
-    ponerDatos(client, claveDelTotalDePersonas, sobreDeTotal(db.colaboradoras));
+    ponerDatos(client, claveDeLasCifras, cifrasDTO());
   },
-  // La plataforma recién estrenada: ni proyectos ni personas, y las cifras dicen cero
+  // La plataforma recién estrenada: GET /cifras responde todo en 0 y se muestra
   plataformaVacia(client) {
     ponerDatos(client, claveDeDestacados, paginar([], { pagina: 1, limite: LIMITE_DE_DESTACADOS }));
-    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal([]));
-    ponerDatos(client, claveDelTotalDePersonas, sobreDeTotal([]));
+    ponerDatos(client, claveDeLasCifras, {
+      proyectosActivos: 0,
+      colectivos: 0,
+      colaboradoras: 0,
+      colaboraciones: 0,
+    });
   },
   cargando(client) {
     for (const clave of CLAVES) ponerCargando(client, clave);
@@ -80,11 +81,10 @@ const ESCENARIOS = {
   noExiste(client) {
     for (const clave of CLAVES) ponerError(client, clave, errorDeMuestra.noEncontrado());
   },
-  // Falla solo la cifra de personas: la de proyectos y los destacados se ven
-  falloUnaCifra(client) {
+  // Falla solo GET /cifras: la sección de cifras no se dibuja (ni título ni aviso) y el resto se ve
+  sinCifras(client) {
     ponerDatos(client, claveDeDestacados, destacados());
-    ponerDatos(client, claveDelTotalDeProyectos, sobreDeTotal(db.proyectos.map(proyectoDTO)));
-    ponerError(client, claveDelTotalDePersonas, errorDeMuestra.red());
+    ponerError(client, claveDeLasCifras, errorDeMuestra.red());
   },
 };
 
@@ -103,12 +103,12 @@ export default {
   titulo: 'Portada',
   grupo: 'Pantallas',
   descripcion:
-    'Ruta «/» (N-201): buscador, cifras de la plataforma al día de hoy, accesos por rol y proyectos destacados. Una variante por estado; cada una tiene su propia caché de consultas y no hace pedidos.',
+    'Ruta «/» (N-201): buscador, cifras de la plataforma al día de hoy (GET /cifras), accesos por rol y proyectos destacados. Una variante por estado; cada una tiene su propia caché de consultas y no hace pedidos.',
   variantes: [
     {
       nombre: 'Con datos',
       descripcion:
-        'Sin sesión. Las cifras salen del total de GET /proyectos y GET /colaboradoras; los destacados son los activos que reciben postulaciones, los más recientes primero (hasta 3).',
+        'Sin sesión. Las cuatro cifras salen de GET /cifras, con su período y su fuente («Al día de hoy, según los registros de la plataforma»); los destacados son los activos que reciben postulaciones, los más recientes primero (hasta 3).',
       render: () => <Muestra escenario="conDatos" />,
     },
     {
@@ -133,7 +133,7 @@ export default {
     {
       nombre: 'Plataforma sin datos',
       descripcion:
-        'Sin proyectos ni personas registradas: las cifras dicen cero, que también es un dato.',
+        'GET /cifras responde todo en 0 (sin proyectos activos, colectivos, personas ni colaboraciones): las cuatro cifras dicen cero, que también es un dato.',
       render: () => <Muestra escenario="plataformaVacia" />,
     },
     {
@@ -145,24 +145,26 @@ export default {
     {
       nombre: 'Error de red',
       descripcion:
-        'Un aviso por sección, con «Reintentar». El resto de la portada sigue entera. «Reintentar» sale a la red y responde con los datos de base.',
+        'Los destacados dibujan su aviso, con «Reintentar». Las cifras no se muestran: sin sección y sin aviso. El resto de la portada sigue entera. «Reintentar» sale a la red y responde con los datos de base.',
       render: () => <Muestra escenario="errorDeRed" />,
     },
     {
       nombre: 'Sin permiso (403)',
-      descripcion: 'Si la API responde 403, el aviso dice la frase del error, no el número.',
+      descripcion:
+        'Si la API responde 403, el aviso de los destacados dice la frase del error, no el número. Las cifras no se muestran.',
       render: () => <Muestra escenario="sinPermiso" />,
     },
     {
       nombre: 'No existe (404)',
-      descripcion: 'Si la API responde 404, el aviso dice la frase del error, no el número.',
+      descripcion:
+        'Si la API responde 404, el aviso de los destacados dice la frase del error, no el número. Las cifras no se muestran.',
       render: () => <Muestra escenario="noExiste" />,
     },
     {
-      nombre: 'Falla una sola cifra',
+      nombre: 'Sin cifras',
       descripcion:
-        'La cifra de proyectos y los destacados se ven; el aviso dice que falta una cifra y deja reintentar.',
-      render: () => <Muestra escenario="falloUnaCifra" />,
+        'GET /cifras falla y lo demás anda: la sección de cifras no se muestra, ni su título ni un aviso de error. Los destacados y los accesos se ven.',
+      render: () => <Muestra escenario="sinCifras" />,
     },
   ],
 };
