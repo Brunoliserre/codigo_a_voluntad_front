@@ -301,3 +301,15 @@ export const localidadDTO = (localidad) => ({
   nombre: localidad.nombre,
   municipio: localidad.municipio ? { ...localidad.municipio } : null,
 });
+
+/**
+ * Las cifras de la portada (GET /api/cifras, X-12 en origin/dev del backend: `obtenerCifras` de cifras.service.js).
+ * Solo conteos: proyectos en estado ACTIVO, colectivos, personas registradas para colaborar y participaciones
+ * (ACEPTADA o FINALIZADA; las postulaciones pendientes, rechazadas o canceladas no cuentan). Una base vacía da todo 0.
+ */
+export const cifrasDTO = () => ({
+  proyectosActivos: db.proyectos.filter((p) => p.estado === EstadoProyecto.ACTIVO).length,
+  colectivos: db.colectivos.length,
+  colaboradoras: db.colaboradoras.length,
+  colaboraciones: db.colaboraciones.filter(esParticipacion).length,
+});
