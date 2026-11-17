@@ -7,7 +7,7 @@
  *
  * Qué hace:
  *   1. Crea una cuenta de colaboradora nueva con cy.request (POST /api/auth/registro), con un alias distinto en cada
- *      corrida. Así el flujo se puede repetir sin reiniciar la seed: una persona no puede volver a postularse al
+ *      corrida y las habilidades que pide el perfil (sin ellas el backend no la deja postularse). Así el flujo se puede repetir sin reiniciar la seed: una persona no puede volver a postularse al
  *      mismo proyecto.
  *   2. Con esa cuenta, entra a la página del proyecto, toca «Postularme a ‹perfil›» y confirma la postulación.
  *   3. Con la cuenta del colectivo dueño, entra a Postulaciones recibidas y acepta la postulación de esa persona.
@@ -87,20 +87,26 @@ describe('Postularse y aceptar', () => {
         })
       );
 
-    // La persona que se postula: una cuenta nueva, con un email de contacto para que el colectivo lo vea al aceptar
+    // La persona que se postula: una cuenta nueva, con las habilidades que pide el perfil (si no, el backend rechaza
+    // la postulación con 422 HABILIDAD_INCOMPATIBLE) y un email de contacto para que el colectivo lo vea al aceptar.
+    // Va dentro de cy.then: el cuerpo necesita el perfil, que recién se conoce cuando responde la API de arriba
     cy.clearAllCookies();
-    cy.request('POST', '/api/auth/registro', {
-      tipo: 'COLABORADORA',
-      email: PERSONA.email,
-      password: CLAVE_DEMO,
-      colaboradora: {
-        nickname: PERSONA.alias,
-        aceptaMensajesInternos: true,
-        mediosDeContacto: [{ tipo: 'EMAIL', valor: PERSONA.email }],
-      },
-    })
-      .its('status')
-      .should('eq', 201);
+    cy.then(() =>
+      cy
+        .request('POST', '/api/auth/registro', {
+          tipo: 'COLABORADORA',
+          email: PERSONA.email,
+          password: CLAVE_DEMO,
+          colaboradora: {
+            nickname: PERSONA.alias,
+            aceptaMensajesInternos: true,
+            mediosDeContacto: [{ tipo: 'EMAIL', valor: PERSONA.email }],
+            habilidadIds: datos.perfil.habilidadesRequeridas.map((habilidad) => habilidad.id),
+          },
+        })
+        .its('status')
+        .should('eq', 201)
+    );
   });
 
   it('la persona se postula desde la página del proyecto', () => {
