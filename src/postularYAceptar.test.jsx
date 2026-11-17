@@ -17,8 +17,8 @@ import SesionProvider from './sesion/SesionProvider.jsx';
  * es la que acepta el siguiente.
  *
  * Los pasos van en un solo test porque dependen uno del otro y los mocks se reinician entre tests (setup.js).
- * Cada pantalla se pasa además por axe, como en Landing.test.jsx; el contraste no se mide acá porque jsdom no
- * calcula colores (lo mide Cypress en /catalogo).
+ * El <main> de cada pantalla se pasa además por axe, como en Landing.test.jsx; el contraste no se mide acá porque
+ * jsdom no calcula colores (lo mide Cypress en /catalogo).
  */
 
 // «Tablero de la feria de la vendimia»: activo, sin colaboraciones y con un perfil abierto, sin cupo, que pide
@@ -51,8 +51,11 @@ function montar(ruta, usuario) {
   return router;
 }
 
+// axe revisa el <main>, que es la pantalla. La cabecera y la barra inferior quedan afuera: en jsdom no se aplica el
+// CSS, así que el <nav> «Principal» de escritorio y el del celular se ven los dos a la vez (en el navegador hay uno
+// por ancho) y axe marcaría «landmark-unique» por algo que no pasa
 async function sinProblemasDeAxe() {
-  const { violations } = await axe.run(document.body, {
+  const { violations } = await axe.run(screen.getByRole('main'), {
     rules: { 'color-contrast': { enabled: false } },
   });
   expect(violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
