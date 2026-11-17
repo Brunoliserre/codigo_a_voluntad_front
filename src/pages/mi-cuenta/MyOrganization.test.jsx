@@ -121,6 +121,20 @@ describe('Mi organización: guardar', () => {
     await waitFor(() => expect(cuerpos).toEqual([{ localidadId: null }]));
   });
 
+  test('al elegir otra provincia, avisa al lector de pantalla cuando ya se puede elegir la localidad', async () => {
+    const user = userEvent.setup();
+    montar();
+    await listo();
+
+    // Al abrir, con la ubicación guardada, no hay nada que anunciar
+    expect(screen.queryByText('Ya podés elegir la localidad.')).not.toBeInTheDocument();
+
+    await user.selectOptions(campo(/^Provincia/), '14');
+
+    expect(await screen.findByText('Ya podés elegir la localidad.')).toBeInTheDocument();
+    expect(campo(/^Localidad/)).toBeEnabled();
+  });
+
   test('una provincia sin localidad no se guarda y lo dice junto a Localidad', async () => {
     const user = userEvent.setup();
     const cuerpos = espiarGuardado();

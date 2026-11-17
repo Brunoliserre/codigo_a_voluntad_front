@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import Field from '../../components/Field/Field.jsx';
 import Select from '../../components/Select/Select.jsx';
@@ -33,6 +33,17 @@ export default function PasoColectivo() {
   useEffect(() => {
     if (cuantasLocalidades > 0) setValue('localidadId', getValues('localidadId'));
   }, [cuantasLocalidades, setValue, getValues]);
+
+  // Cuando la persona elige una provincia y llegan sus localidades, el lector de pantalla dice que ya puede elegir
+  // (ficha de Mi organización). Solo después de elegirla a mano: al abrir la pantalla con una ubicación guardada no
+  // hay nada que anunciar. La key con la provincia arma un nodo nuevo, así se vuelve a anunciar al cambiarla
+  const [eligioProvincia, setEligioProvincia] = useState(false);
+  const localidadesListas =
+    eligioProvincia &&
+    Boolean(provinciaId) &&
+    !localidades.cargando &&
+    !localidades.error &&
+    cuantasLocalidades > 0;
 
   const sinGeo = Boolean(provincias.error || localidades.error);
   const ayudaLocalidad = !provinciaId
@@ -87,7 +98,12 @@ export default function PasoColectivo() {
           placeholder="Sin elegir"
           disabled={provincias.cargando || Boolean(provincias.error)}
           opciones={provincias.datos.map((p) => ({ valor: p.id, rotulo: p.nombre }))}
-          {...register('provinciaId', { onChange: () => setValue('localidadId', '') })}
+          {...register('provinciaId', {
+            onChange: () => {
+              setValue('localidadId', '');
+              setEligioProvincia(true);
+            },
+          })}
           error={errors.provinciaId?.message}
         />
         <Select
@@ -100,6 +116,9 @@ export default function PasoColectivo() {
           {...register('localidadId')}
           error={errors.localidadId?.message}
         />
+        <p className="visually-hidden" aria-live="polite">
+          {localidadesListas ? <span key={provinciaId}>Ya podés elegir la localidad.</span> : null}
+        </p>
       </fieldset>
     </div>
   );
