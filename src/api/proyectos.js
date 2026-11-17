@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { claves } from './claves.js';
 import { api } from './cliente.js';
 import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
@@ -7,7 +13,8 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  * Proyectos (N-200). Ninguna pantalla pide /proyectos por fuera de estos hooks.
  *
  *   useProyectos(filtros)        GET /proyectos           el sobre { resultados, pagina, limite, total, totalPaginas }
- *   useTotalDeProyectos(filtros) GET /proyectos?limite=1  solo `total` (cifras de la landing, D23)
+ *   useTotalDeProyectos(filtros) GET /proyectos?limite=1  solo `total`
+ *   useCantidadesPorProvincia(filtros, provincias)  GET /proyectos?provincia=…&limite=1 por provincia (mapa, N-403)
  *   useProyecto(id)              GET /proyectos/:id       el proyecto, con perfiles, logros y colaboraciones
  *   useProyectosDelColectivo(id, filtros)  GET /colectivos/:id/proyectos   el sobre de sus proyectos (Mis proyectos)
  *   useCrearProyecto()           POST /proyectos          publica un proyecto con sus perfiles (alta, colectivo con sesión)
@@ -78,6 +85,50 @@ export function useTotalDeProyectos(filtros = {}, opciones = {}) {
     queryFn: ({ signal }) => pedirProyectos(consulta, signal),
     select: (sobre) => sobre.total,
     ...opciones,
+  });
+}
+
+/**
+ * Cuántos proyectos hay en cada provincia con los filtros de Explorar (N-403). Cada cantidad es el `total` de
+ * GET /proyectos?provincia=<id>&limite=1 con los demás filtros activos: sale de la API, el front no la calcula.
+ *
+ * ?provincia= trae los proyectos de colectivos de esa provincia MÁS los de alcance nacional (X-05): un proyecto
+ * nacional cuenta en todas las provincias. Por eso las cantidades no se suman entre sí.
+ *
+ * La clave es la de useTotalDeProyectos: `claves.proyectos.listado(consulta)` con la consulta
+ * ya normalizada. Sin orden ni página, que no cambian el total.
+ */
+
+/** La consulta exacta que se pide para una provincia. La usan el hook y la vista de estados de /catalogo. */
+export const consultaDeCantidad = (filtros, provinciaId) =>
+  consultaDeProyectos({
+    ...filtros,
+    provincia: provinciaId,
+    orden: undefined,
+    pagina: undefined,
+    limite: 1,
+  });
+
+/**
+ * @param {object} filtros los de useProyectos (filtrosParaLaApi de Explorar); `provincia`, `orden`, `pagina` y
+ *   `limite` se ignoran.
+ * @param {{ id: string }[] | undefined} provincias las de useProvincias. Sin provincias no se pide nada.
+ * @param {{ habilitado?: boolean }} [opciones] `habilitado: false` para esperar (por ejemplo, al catálogo de
+ *   habilidades). Sin él no se pasa `enabled`: en /catalogo la caché de la muestra decide.
+ * @returns {import('@tanstack/react-query').UseQueryResult<number>[]} una consulta por provincia, en el mismo orden.
+ */
+export function useCantidadesPorProvincia(filtros, provincias, { habilitado = true } = {}) {
+  return useQueries({
+    queries: (provincias ?? []).map((provincia) => {
+      const consulta = consultaDeCantidad(filtros, provincia.id);
+      return {
+        queryKey: claves.proyectos.listado(consulta),
+        queryFn: ({ signal }) => pedirProyectos(consulta, signal),
+        select: (sobre) => sobre.total,
+        placeholderData: keepPreviousData,
+        ...(habilitado ? {} : { enabled: false }),
+      };
+    }),
   });
 }
 

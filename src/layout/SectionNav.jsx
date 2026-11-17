@@ -36,7 +36,8 @@ function Contador({ cantidad, texto }) {
  * - `items`    (obligatorio) `[{ texto, ruta }]` en modo rutas o `[{ texto, id }]` en modo anclas. Opcionales:
  *              `contador` (número que se ve al lado) y `textoContador` (qué cuenta, se lee: «pendientes»).
  * - `modo`     'rutas' | 'anclas'.
- * - `rutaActual` reemplaza la ruta del enrutador en modo rutas (solo /catalogo y tests).
+ * - `rutaActual` reemplaza la ruta del enrutador en modo rutas (/catalogo, tests y
+ *   Administración, que marca la sección elegida con `/admin?seccion=…`).
  *
  *   <SectionNav etiqueta="Secciones de Mi actividad" items={[
  *     { texto: 'Mis postulaciones', ruta: '/mi-actividad/postulaciones' },

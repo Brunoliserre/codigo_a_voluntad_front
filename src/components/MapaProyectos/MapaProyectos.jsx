@@ -11,7 +11,7 @@ import Button from '../Button/Button.jsx';
 import EmptyState from '../EmptyState/EmptyState.jsx';
 import useSesion from '../../sesion/useSesion.js';
 import Skeleton from '../Skeleton/Skeleton.jsx';
-import { useCantidadesPorProvincia } from './cantidadesPorProvincia.js';
+import { useCantidadesPorProvincia } from '../../api/proyectos.js';
 import styles from './MapaProyectos.module.css';
 
 /** Leaflet (JS y CSS) viaja en este import: se pide recién cuando la vista Mapa se dibuja. */

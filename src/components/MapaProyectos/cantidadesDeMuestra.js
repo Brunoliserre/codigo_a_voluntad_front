@@ -4,7 +4,7 @@ import { db } from '../../mocks/estado.js';
 import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { paginar } from '../../mocks/respuestas.js';
 import { provinciaDTO, proyectoDTO } from '../../mocks/serializadores.js';
-import { consultaDeCantidad } from './cantidadesPorProvincia.js';
+import { consultaDeCantidad } from '../../api/proyectos.js';
 
 /*
  * Solo para las vistas de estados de /catalogo (MapaProyectos y Explorar en la vista Mapa): precarga SIN RED lo que

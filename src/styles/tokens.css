@@ -157,7 +157,6 @@
   --ancho-max: 70rem;
   --ancho-parrafo: 36rem;
   --ancho-medidor: 28rem; /* bloque de texto + barra */
-  --ancho-cifras: 36rem; /* landing: con solo dos cifras (D23) el bloque no se estira a todo el ancho */
   --ancho-tarjeta-min: 18rem;
   --dialogo-ancho-max: 32rem; /* ConfirmDialog: una columna de lectura cómoda para título, texto y botones */
   --toast-ancho-max: 30rem; /* aviso breve: entra una línea de mensaje con su botón de cerrar */

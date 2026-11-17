@@ -40,7 +40,7 @@ import RutaPrivada from './sesion/RutaPrivada.jsx';
  * tocar este archivo. Sin sesión llevará a Ingresar con la ruta de origen; con otro rol, «Sin permiso (403)».
  *
  * Inicio de cada rol (D28): /mi-actividad/postulaciones (persona colaboradora), /mis-proyectos (colectivo) y
- * /admin (administración, provisoria: decisión de Nico del 14/11/2026).
+ * /admin (administración: panel de la decisión 62, N-404).
  * Lo calcula inicioDe(rol) en src/layout/destinos.js.
  *
  * El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la URL.
@@ -116,9 +116,9 @@ export const rutas = [
         ],
       },
 
-      // ---------- Privadas: administración (provisoria) ----------
-      // Decisión de Nico del 14/11/2026: después de ingresar, el rol ADMIN llega acá. Sin pantallas de
-      // administración en el alcance de la Entrega 3: la página solo dice que es provisoria.
+      // ---------- Privadas: administración ----------
+      // Después de ingresar, el rol ADMIN llega acá (decisión de Nico del 14/11/2026). Panel de la decisión 62 (N-404):
+      // colectivos, personas y habilidades, con la sección en ?seccion= dentro de la misma ruta.
       // TODO(X-09, Tomás): la protege RutaPrivada como a los demás grupos; no hace falta tocar este archivo.
       {
         element: <RutaPrivada roles={[Rol.ADMIN]} />,

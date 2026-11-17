@@ -113,12 +113,10 @@ describe('mapa de rutas', () => {
     ).toBeInTheDocument();
   });
 
-  test('/admin es el inicio provisorio de la administración y lo dice', () => {
+  test('/admin abre el panel de administración con sus secciones', async () => {
     montar('/admin', admin);
     expect(
-      screen.getByText(
-        'Pantalla provisoria: la administración queda fuera del alcance de la Entrega 3.'
-      )
+      await screen.findByRole('navigation', { name: 'Secciones de administración' })
     ).toBeInTheDocument();
     expect(document.title).toBe('Administración · Código a Voluntad');
   });

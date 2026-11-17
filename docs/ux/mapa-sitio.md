@@ -252,7 +252,7 @@ Una ruta es **fijada** si la fija un documento, y **propuesta** si la propone es
 | Ruta              | Pantalla                | Estado                          | Nota                                                                                                                                                   |
 | ----------------- | ----------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/`               | Portada                 | Propuesta                       | Buscador, accesos por rol, proyectos destacados y cifras (N-201)                                                                                       |
-| `/proyectos`      | Explorar proyectos      | Propuesta                       | Filtros, orden y página en la query string                                                                                                             |
+| `/proyectos`      | Explorar proyectos      | Propuesta                       | Filtros, orden, página y vista (`?vista=mapa`, decisión 65) en la query string. Desde el mapa, cada provincia lleva a la lista con `?provincia=<id>`   |
 | `/proyectos/:id`  | Página de proyecto      | **Fijada** (decisión 23, N-003) | Una sola ruta. Secciones por hash: `#perfiles` (la de entrada), `#equipo` y `#avance`. La decisión 23 nombra `#equipo`; los otros dos siguen el boceto |
 | `/ingresar`       | Ingresar                | Propuesta                       | Un solo formulario para los dos roles: la cuenta ya sabe cuál es el suyo                                                                               |
 | `/registro`       | Elegir rol              | Propuesta                       | Se elige «Sumarme para colaborar» o «Sumar mi colectivo», los textos de la portada (decisión 15, D20)                                                  |
@@ -265,9 +265,9 @@ El 403 y el error de red no tienen ruta: reemplazan a la pantalla sin cambiar la
 
 ### Administración
 
-| Ruta     | Pantalla       | Estado                  | Nota                                                                                                                                                                                                                                          |
-| -------- | -------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/admin` | Administración | Propuesta (decisión 62) | Rol `ADMIN`. Inicio de la cuenta de administración después de ingresar. Panel con los colectivos y las personas colaboradoras registradas, y habilidades con listado y alta (N-404). Hasta que se construya, la página dice que es provisoria |
+| Ruta     | Pantalla       | Estado                  | Nota                                                                                                                                                                                                                                                                                          |
+| -------- | -------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin` | Administración | Propuesta (decisión 62) | Rol `ADMIN`. Inicio de la cuenta de administración después de ingresar. Panel con los colectivos y las personas colaboradoras registradas, y habilidades con listado y alta (N-404). La sección va en `?seccion=colectivos`, `personas` o `habilidades` y la página del listado en `?pagina=` |
 
 ### Persona colaboradora
 
