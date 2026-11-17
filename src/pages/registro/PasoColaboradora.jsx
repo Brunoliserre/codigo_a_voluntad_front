@@ -14,12 +14,35 @@ import styles from './Registro.module.css';
 const AYUDA_CUENTA = 'Solo tu usuario, sin la dirección.';
 const AYUDA_TELEFONO = 'Con código de área, por ejemplo +54 9 11 2332-4212.';
 
+// Lo que cambia entre el registro y Mi perfil (ficha tomas-mi-perfil.md)
+const TEXTOS = {
+  registro: {
+    leyendaPerfil: 'Cómo te ven',
+    habilidadesSinCargar: 'Podés seguir y sumarlas después desde Mi perfil.',
+  },
+  edicion: {
+    leyendaPerfil: 'Tu perfil público',
+    habilidadesSinCargar: 'Las que ya tenías quedan como están.',
+  },
+};
+
+// Una ayuda y, si hay, la nota de un medio repetido que se quita al guardar: las dos se leen con el campo
+const conNota = (ayuda, nota) => [ayuda, nota].filter(Boolean).join(' ') || undefined;
+
 /**
  * Paso 2 de 3 de quien colabora, «Tu perfil»: cómo la ven, habilidades, GitHub y GitLab, y mensajes y contacto. Los
- * medios son tres campos fijos, uno por tipo (decisión 58), como en Mi perfil.
+ * medios son tres campos fijos, uno por tipo (decisión 58). Mi perfil dibuja este mismo paso (`modo: 'edicion'`).
  */
 export default function PasoColaboradora() {
-  const { idDe, habilidades } = useRegistro();
+  const {
+    idDe,
+    habilidades,
+    modo = 'registro',
+    avisosDeMedios = {},
+    sinHabilidades = false,
+    sinMedios = false,
+  } = useRegistro();
+  const textos = TEXTOS[modo];
   const {
     register,
     control,
@@ -32,7 +55,7 @@ export default function PasoColaboradora() {
       <ResumenDeErrores paso={2} />
 
       <fieldset className={styles.bloque}>
-        <legend className={styles.leyenda}>Cómo te ven</legend>
+        <legend className={styles.leyenda}>{textos.leyendaPerfil}</legend>
         <p className={styles.bajada}>
           Esto es público: lo puede ver cualquier persona que entre a tu perfil. Completá un alias,
           o tu nombre y tu apellido.
@@ -97,14 +120,20 @@ export default function PasoColaboradora() {
 
       <fieldset className={styles.bloque}>
         <legend className={styles.leyenda}>Habilidades (opcional)</legend>
-        <p className={styles.bajada}>Ayudan a los colectivos a encontrarte.</p>
+        <p className={styles.bajada}>
+          {sinHabilidades
+            ? 'Todavía no marcaste habilidades. Ayudan a los colectivos a encontrarte.'
+            : 'Ayudan a los colectivos a encontrarte.'}
+        </p>
         {habilidades.error ? (
           <Banner
             titulo="No pudimos cargar las habilidades"
             onReintentar={habilidades.reintentar}
             anuncio="estado"
           >
-            <p>{FRASES.RED} Podés seguir y sumarlas después desde Mi perfil.</p>
+            <p>
+              {FRASES.RED} {textos.habilidadesSinCargar}
+            </p>
           </Banner>
         ) : (
           <Skeleton cargando={habilidades.cargando} etiqueta="Cargando habilidades…" forma="lineas">
@@ -154,12 +183,14 @@ export default function PasoColaboradora() {
           Tus medios de contacto los ve un colectivo solo mientras formás parte del equipo de uno de
           sus proyectos.
         </p>
+        {sinMedios && <p className={styles.bajada}>Todavía no cargaste medios de contacto.</p>}
         <Field
           id={idDe('medioEmail')}
           etiqueta="Email de contacto"
           type="email"
           opcional
           autoComplete="email"
+          ayuda={conNota(undefined, avisosDeMedios.medioEmail)}
           {...register('medioEmail')}
           error={errors.medioEmail?.message}
         />
@@ -170,7 +201,7 @@ export default function PasoColaboradora() {
           inputMode="tel"
           opcional
           autoComplete="tel"
-          ayuda={AYUDA_TELEFONO}
+          ayuda={conNota(AYUDA_TELEFONO, avisosDeMedios.medioWhatsapp)}
           {...register('medioWhatsapp')}
           error={errors.medioWhatsapp?.message}
         />
@@ -181,7 +212,7 @@ export default function PasoColaboradora() {
           inputMode="tel"
           opcional
           autoComplete="tel"
-          ayuda={AYUDA_TELEFONO}
+          ayuda={conNota(AYUDA_TELEFONO, avisosDeMedios.medioSms)}
           {...register('medioSms')}
           error={errors.medioSms?.message}
         />

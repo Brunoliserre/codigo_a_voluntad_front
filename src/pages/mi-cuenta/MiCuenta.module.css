@@ -1,0 +1,88 @@
+/* Mi perfil y Mi organización (fichas tomas-mi-perfil.md y tomas-mi-organizacion.md). Solo tokens. Los campos son los
+   del registro (Registro.module.css); acá va lo de la pantalla. */
+
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.bajada {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+/* El título del bloque «Cuenta» se ve igual que la leyenda de los bloques del formulario (Registro.module.css) */
+.leyenda {
+  margin: 0;
+  font-size: var(--texto-grande);
+  font-weight: 700;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+}
+
+.datos dt {
+  color: var(--color-texto-suave);
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+/* «Guardar cambios» queda pegado abajo mientras el formulario es largo, como las acciones del Stepper (ficha: en el
+   celular puede quedar fijo abajo, encima de la barra inferior del rol y sin taparla, decisión 61). */
+.acciones {
+  position: sticky;
+  bottom: var(--reserva-nav-inferior);
+  z-index: var(--capa-pegada);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+  padding-top: var(--esp-4);
+  padding-bottom: calc(
+    var(--esp-3) + max(var(--reserva-nav-inferior), env(safe-area-inset-bottom)) -
+      var(--reserva-nav-inferior)
+  );
+  border-top: var(--borde-fino) solid var(--color-borde);
+  background: var(--color-fondo);
+}
+
+.notaChica {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

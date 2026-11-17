@@ -1,22 +1,38 @@
+import { useEffect } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import Field from '../../components/Field/Field.jsx';
 import Select from '../../components/Select/Select.jsx';
 import { opciones, TipoColectivo } from '../../lib/enums.js';
 import { useRegistro } from './contexto.js';
 import ResumenDeErrores from './ResumenDeErrores.jsx';
-import { AVISO_SIN_UBICACION } from './textos.js';
+import { AVISO_SIN_UBICACION, AVISO_SIN_UBICACION_AL_EDITAR } from './textos.js';
 import styles from './Registro.module.css';
 
-/** Paso 2 de 3 del colectivo, «El colectivo»: nombre, tipo de organización, qué hace y la ubicación opcional. */
+/**
+ * Paso 2 de 3 del colectivo, «El colectivo»: nombre, tipo de organización, qué hace y la ubicación opcional. Mi
+ * organización dibuja este mismo paso (`modo: 'edicion'`).
+ */
 export default function PasoColectivo() {
-  const { idDe, provincias, localidades } = useRegistro();
+  const { idDe, provincias, localidades, modo = 'registro' } = useRegistro();
   const {
     register,
     setValue,
+    getValues,
     control,
     formState: { errors },
   } = useFormContext();
   const provinciaId = useWatch({ control, name: 'provinciaId' });
+
+  // Una provincia o una localidad que ya venía elegida (el borrador, o lo guardado en Mi organización) se marca en
+  // el Select recién cuando llegan sus opciones: antes el navegador no tiene la opción y lo muestra sin elegir
+  const cuantasProvincias = provincias.datos.length;
+  const cuantasLocalidades = localidades.datos.length;
+  useEffect(() => {
+    if (cuantasProvincias > 0) setValue('provinciaId', getValues('provinciaId'));
+  }, [cuantasProvincias, setValue, getValues]);
+  useEffect(() => {
+    if (cuantasLocalidades > 0) setValue('localidadId', getValues('localidadId'));
+  }, [cuantasLocalidades, setValue, getValues]);
 
   const sinGeo = Boolean(provincias.error || localidades.error);
   const ayudaLocalidad = !provinciaId
@@ -59,9 +75,11 @@ export default function PasoColectivo() {
       <fieldset className={styles.bloque}>
         <legend className={styles.leyenda}>Ubicación (opcional)</legend>
         <p className={styles.bajada}>
-          {sinGeo
-            ? AVISO_SIN_UBICACION
-            : 'Si no elegís una localidad, el colectivo figura con alcance nacional.'}
+          {!sinGeo
+            ? 'Si no elegís una localidad, el colectivo figura con alcance nacional.'
+            : modo === 'edicion'
+              ? AVISO_SIN_UBICACION_AL_EDITAR
+              : AVISO_SIN_UBICACION}
         </p>
         <Select
           id={idDe('provinciaId')}
