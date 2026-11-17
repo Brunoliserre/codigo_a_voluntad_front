@@ -204,6 +204,17 @@ export default function ExploreProjects() {
     if ((vista === VISTAS.MAPA) === enMapa) return;
     setParametros((actuales) => conVista(actuales, vista));
   };
+  // Al pasar del mapa a la lista (una provincia del mapa o de su lista, o «Ver la lista de proyectos») se desmonta el
+  // control que tenía el foco y el pathname no cambia, así que el Layout no lo mueve: si quedó en <body>, va al título
+  // de la lista, como al recuperarse de un error.
+  const vistaAnterior = useRef(enMapa);
+  useLayoutEffect(() => {
+    const veniaDelMapa = vistaAnterior.current && !enMapa;
+    vistaAnterior.current = enMapa;
+    if (!veniaDelMapa) return;
+    const activo = document.activeElement;
+    if (!activo || activo === document.body) tituloLista.current?.focus();
+  }, [enMapa]);
   const textoLimpiar = filtros.q.trim() ? 'Limpiar búsqueda y filtros' : 'Limpiar filtros';
 
   // La página de error pone su <h1> y su título de pestaña: acá no se pone el de Explorar, que lo taparía

@@ -4,6 +4,9 @@ import { useEffect, useRef } from 'react';
 import { LIMITES_DE_ARGENTINA } from '../../lib/centroides.js';
 import styles from './MapaProyectos.module.css';
 
+/** Lo que se suma al z-index de un marcador para dejarlo sobre los otros 23 (Leaflet usa la latitud en px). */
+const SOBRE_LOS_DEMAS = 10000;
+
 /**
  * El mapa de Leaflet de MapaProyectos (N-403). Este módulo es el ÚNICO que importa Leaflet (JS y CSS) y se carga con
  * React.lazy recién cuando se elige la vista Mapa: Leaflet no entra en el bundle inicial.
@@ -57,8 +60,7 @@ export default function MapaLeaflet({ marcadores, onNavegar }) {
     instancia.attributionControl.setPrefix(false);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>',
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(instancia);
     capa.current = L.layerGroup().addTo(instancia);
     mapa.current = instancia;
@@ -77,15 +79,22 @@ export default function MapaLeaflet({ marcadores, onNavegar }) {
     if (!grupo) return;
     grupo.clearLayers();
     for (const marcador of JSON.parse(firma)) {
-      L.marker(marcador.centro, {
-        icon: L.divIcon({
-          html: enlaceDelMarcador(marcador, (href) => navegar.current(href)),
-          className: styles.marcadorLeaflet,
-          iconSize: [0, 0],
-        }),
+      const enlace = enlaceDelMarcador(marcador, (href) => navegar.current(href));
+      const pin = L.marker(marcador.centro, {
+        icon: L.divIcon({ html: enlace, className: styles.marcadorLeaflet, iconSize: [0, 0] }),
         keyboard: false,
         interactive: false,
       }).addTo(grupo);
+      // Con el mapa entero a la vista los marcadores se pisan: el que tiene el foco o el puntero pasa adelante, así
+      // su contorno de foco se ve entero y el clic le llega a él (Leaflet ordena por latitud con z-index en línea).
+      const alFrente = () => pin.setZIndexOffset(SOBRE_LOS_DEMAS);
+      const enSuLugar = () => pin.setZIndexOffset(0);
+      enlace.addEventListener('focus', alFrente);
+      enlace.addEventListener('blur', enSuLugar);
+      enlace.addEventListener('pointerenter', alFrente);
+      enlace.addEventListener('pointerleave', () => {
+        if (document.activeElement !== enlace) enSuLugar();
+      });
     }
   }, [firma]);
 

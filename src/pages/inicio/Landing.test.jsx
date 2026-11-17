@@ -108,7 +108,7 @@ describe('portada: camino feliz', () => {
       '5proyectos activos',
       '7colectivos',
       '312personas registradas para colaborar',
-      '1.234colaboraciones aceptadas y finalizadas',
+      '1.234colaboraciones aceptadas o finalizadas',
     ]);
     expect(
       within(cifras).getByText(/Al día de hoy, según los registros de la plataforma\./)
@@ -181,7 +181,7 @@ describe('portada: camino feliz', () => {
       '0proyectos activos',
       '3colectivos',
       '0personas registradas para colaborar',
-      '0colaboraciones aceptadas y finalizadas',
+      '0colaboraciones aceptadas o finalizadas',
     ]);
     await esperarLosDestacados();
   });
@@ -478,7 +478,7 @@ describe('vista de estados de /catalogo', () => {
         '0proyectos activos',
         '0colectivos',
         '0personas registradas para colaborar',
-        '0colaboraciones aceptadas y finalizadas',
+        '0colaboraciones aceptadas o finalizadas',
       ]);
     },
     Cargando: () => screen.findByText('Cargando proyectos…'),

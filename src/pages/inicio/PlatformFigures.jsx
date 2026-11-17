@@ -12,7 +12,7 @@ const personasRegistradas = (cantidad) =>
 //   proyectosActivos  «Proyectos en estado ACTIVO»
 //   colectivos        «Colectivos registrados»
 //   colaboradoras     «Personas registradas para colaborar»
-//   colaboraciones    «Colaboraciones aceptadas y finalizadas», sin las postulaciones pendientes, rechazadas ni canceladas
+//   colaboraciones    «Colaboraciones aceptadas o finalizadas», sin las postulaciones pendientes, rechazadas ni canceladas
 const CIFRAS = Object.freeze([
   {
     campo: 'proyectosActivos',
@@ -23,7 +23,7 @@ const CIFRAS = Object.freeze([
   {
     campo: 'colaboraciones',
     rotulo: (n) =>
-      plural(n, 'colaboración aceptada o finalizada', 'colaboraciones aceptadas y finalizadas'),
+      plural(n, 'colaboración aceptada o finalizada', 'colaboraciones aceptadas o finalizadas'),
   },
 ]);
 

@@ -95,8 +95,8 @@ export default function FormularioDeHabilidad({
         Agregar una habilidad
       </Encabezado>
       <p className={styles.nota}>
-        Aparece enseguida en las listas para elegir habilidades: la de los perfiles de un proyecto y
-        la de cada persona registrada para colaborar.
+        Queda para elegir en los perfiles de un proyecto y en el de cada persona registrada para
+        colaborar. Desde acá no se puede cambiar ni borrar: revisá el nombre antes de agregarla.
       </p>
 
       {aviso && (

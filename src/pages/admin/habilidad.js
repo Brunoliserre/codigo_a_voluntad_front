@@ -36,7 +36,7 @@ export const aHabilidadNueva = ({ titulo, descripcion }) => ({
 
 /** Un error del servidor sin campos (un 5xx): no se guardó, lo escrito sigue y se puede volver a intentar. */
 export const avisoDeServidorDeHabilidad = (frase) => ({
-  titulo: 'No pudimos agregar la habilidad.',
+  titulo: 'No pudimos agregar la habilidad',
   detalle: [frase, 'Lo que escribiste sigue acá.'],
   accion: 'reintentar',
 });

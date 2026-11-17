@@ -62,7 +62,7 @@ describe('clasificarErrorDeHabilidad', () => {
     expect(sinPermiso).toEqual({ tipo: 'aviso', aviso: { titulo: FRASES.SIN_PERMISO } });
     const servidor = clasificarErrorDeHabilidad(errorDeMuestra.delServidor());
     expect(servidor.aviso).toMatchObject({
-      titulo: 'No pudimos agregar la habilidad.',
+      titulo: 'No pudimos agregar la habilidad',
       accion: 'reintentar',
     });
   });

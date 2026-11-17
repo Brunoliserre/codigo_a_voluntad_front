@@ -11,7 +11,7 @@ import { api } from './cliente.js';
  *   proyectosActivos   proyectos en estado ACTIVO
  *   colectivos         colectivos registrados
  *   colaboradoras      personas registradas para colaborar (en la interfaz nunca se dice «colaboradoras», D22)
- *   colaboraciones     colaboraciones aceptadas y finalizadas; no cuenta las postulaciones pendientes, rechazadas
+ *   colaboraciones     colaboraciones aceptadas o finalizadas; no cuenta las postulaciones pendientes, rechazadas
  *                      ni canceladas
  *
  * Una plataforma sin datos responde todo en 0, y un 0 es un dato real. Un error llega como `ErrorDeApi`
