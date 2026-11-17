@@ -388,15 +388,11 @@ describe('Alta de proyecto: perfiles plegables', () => {
     expect(screen.queryByRole('heading', { name: 'Perfil 2' })).not.toBeInTheDocument();
   });
 
-  test('con un solo perfil, «Quitar este perfil» queda deshabilitado y lo explica', async () => {
+  test('con un solo perfil, «Quitar este perfil» no aparece', async () => {
     const user = userEvent.setup();
     await enElPaso2(user);
 
-    const quitar = boton('Quitar este perfil');
-    expect(quitar).toHaveAttribute('aria-disabled', 'true');
-    expect(quitar).toHaveAccessibleDescription('Un proyecto necesita al menos un perfil.');
-    await user.click(quitar);
-    expect(screen.getByRole('heading', { name: 'Perfil 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
   });
 
   test('«Quitar este perfil» con dos lleva el foco al título del anterior', async () => {
@@ -680,7 +676,7 @@ describe('vista de estados en /catalogo', () => {
   const ESPERADO = {
     'Paso 1: datos del proyecto': 'Paso 1 de 3: Datos del proyecto',
     'Paso 1 con errores': 'Revisá 2 campos antes de seguir.',
-    'Paso 2: un perfil abierto': 'Un proyecto necesita al menos un perfil.',
+    'Paso 2: un perfil abierto': 'Agregar otro perfil',
     'Paso 2: perfiles plegados': 'Editar el perfil Diseño UX/UI',
     'Paso 2 con errores': 'Revisá 4 campos antes de seguir.',
     'Paso 2: habilidades sin cargar': 'No pudimos cargar las habilidades.',

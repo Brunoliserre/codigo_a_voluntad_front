@@ -19,7 +19,7 @@ import { EstadoProyecto } from '../../lib/enums.js';
  * (X-02 abierto). Tampoco hay ubicación de la persona en la API, así que no hay filtro por provincia.
  */
 
-export const LIMITE = 10;
+export const LIMITE = 9;
 
 /**
  * Los proyectos activos del colectivo con sesión (GET /colectivos/:id/proyectos?estado=ACTIVO&limite=50): Buscar
