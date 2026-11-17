@@ -1,9 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Las dos hojas de la portada, simplificadas. Los colores van escritos como valores
-       (fondo oscuro, acción oscura y mostaza de src/styles/tokens.css) porque un favicon
-       no lee el CSS de la página. El fondo redondeado da contraste en pestañas claras y oscuras.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- El logo de la cabecera y el pie, «la barra que brota» (decisión 92): la barra del código es el tallo, con la
+       hoja verde arriba y la mostaza abajo. Va en una ficha oscura y con los colores escritos como valores (fondo,
+       texto, acción y apoyo del tema oscuro de src/styles/tokens.css) porque un favicon no lee el CSS de la página.
+       La ficha da el mismo contraste en pestañas claras y oscuras.
        Ojo: en un comentario XML no puede haber dos guiones seguidos. -->
-  <rect width="64" height="64" rx="14" fill="#121a16" />
-  <path d="M31 52C12 50 8 31 10 13c19 2 23 19 21 39z" fill="#6fcbb6" />
-  <path d="M34 54c-2-17 4-30 20-34 2 18-4 32-20 34z" fill="#e5b544" />
+  <rect width="32" height="32" rx="7" fill="#121a16" />
+  <g transform="translate(2 2) scale(.875)">
+    <path d="M21 3.5 11 28.5" fill="none" stroke="#eaf0ea" stroke-width="3" stroke-linecap="round" />
+    <path d="M17.9 11.5C12 14.5 5.5 12 2.5 4.5 9.5 2.5 15.5 5 17.9 11.5z" fill="#6fcbb6" />
+    <path d="M14.1 20.5c6-3 12.5-.5 15.4 6.5-7 2.5-13-.3-15.4-6.5z" fill="#e5b544" />
+  </g>
 </svg>

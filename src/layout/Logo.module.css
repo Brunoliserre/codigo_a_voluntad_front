@@ -1,19 +1,23 @@
-/* Logo compartido de la cabecera y el pie: el mismo círculo de .logo de Header.module.css. Solo tokens. */
+/* Logo compartido de la cabecera y el pie (decisión 92): suelto, sin ficha, del mismo tamaño que tenía el círculo.
+   Solo tokens. Contraste de cada parte contra el fondo de la cabecera (--color-superficie) y del pie
+   (--color-superficie-alt), medido en los dos temas: el tallo 11,7:1 o más, la hoja verde 5,3:1 o más y la de apoyo
+   (miel en claro, mostaza en oscuro) 4,9:1 o más. */
 
 .logo {
   flex: none;
   width: var(--marca-tamano);
   height: var(--marca-tamano);
-  padding: var(--marca-relleno);
-  border-radius: var(--radio-circulo);
-  background: var(--color-accion);
 }
 
-.trazo {
+.tallo {
   fill: none;
-  stroke: var(--color-accion-texto);
+  stroke: var(--color-texto);
 }
 
-.punto {
-  fill: var(--color-resalte);
+.hojaVerde {
+  fill: var(--color-accion);
+}
+
+.hojaApoyo {
+  fill: var(--color-apoyo);
 }

@@ -178,8 +178,7 @@
      no en px. Con texto al 200 % el enlace crece más de 100 px y un -100px fijo lo dejaba asomando sobre la cabecera. */
   --salto-fuera: -100%;
   --icono-alineacion: -2px; /* ícono en línea con el texto */
-  --marca-tamano: 36px; /* círculo del logo */
-  --marca-relleno: 5px;
+  --marca-tamano: 36px; /* lado del logo (Logo.jsx) */
   --avatar-tamano: 40px;
   /* Interruptor de tema de la cabecera (N-401): pastilla con sol y luna. Compacta en el celular, un poco más grande
      desde 48em. El área de toque es el botón, de --toque-minimo de alto o más. */
