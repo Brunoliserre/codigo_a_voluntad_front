@@ -21,7 +21,7 @@ import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
-import { textoTramo } from '../../lib/formato.js';
+import { cantidadDe, textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
 import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
 import TituloDePestana from '../errores/TituloDePestana.jsx';
@@ -48,6 +48,13 @@ export const ESPERA_BUSQUEDA_MS = 400;
 const TITULO = 'Explorar proyectos';
 
 const opcionesDeEstado = opciones(EstadoProyecto);
+
+/** El contador en la vista Mapa: «Proyectos en 3 provincias». Vacío mientras no se sabe. */
+function textoDelMapa(provincias) {
+  if (provincias === null) return '';
+  if (provincias === 0) return 'Ninguna provincia tiene proyectos';
+  return `Proyectos en ${cantidadDe(provincias, 'provincia')}`;
+}
 const opcionesDeOrden = opciones(ORDENES);
 
 /**
@@ -75,7 +82,8 @@ const opcionesDeOrden = opciones(ORDENES);
  *   maqueta) escribe `?vista=mapa` en la URL junto con los filtros (U9), con su entrada en el historial. El mapa
  *   (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada provincia
  *   lleva a esta misma pantalla en la vista Lista, filtrada por esa provincia. En el mapa no se ven el orden, el
- *   contador de tramo ni el paginador, que son de la lista. Leaflet se carga recién al elegir el mapa.
+ *   contador de tramo ni el paginador, que son de la lista. Leaflet se carga recién al elegir el mapa. En el mapa el
+ *   contador (role="status") dice en cuántas provincias hay proyectos («Proyectos en N provincias»).
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
  *   useNivelDeTitulo bajan dos niveles en la muestra); TituloDePestana y las páginas de error ya no tocan la
  *   pestaña ni el foco ahí.
@@ -215,6 +223,9 @@ export default function ExploreProjects() {
     const activo = document.activeElement;
     if (!activo || activo === document.body) tituloLista.current?.focus();
   }, [enMapa]);
+  // Vista Mapa: cuántas provincias tienen proyectos (MapaProyectos avisa; null mientras carga). El contador lo
+  // anuncia al pasar al mapa y al cambiar un filtro. No se suman proyectos: los de alcance nacional cuentan en todas.
+  const [provinciasConProyectos, setProvinciasConProyectos] = useState(null);
   const textoLimpiar = filtros.q.trim() ? 'Limpiar búsqueda y filtros' : 'Limpiar filtros';
 
   // La página de error pone su <h1> y su título de pestaña: acá no se pone el de Explorar, que lo taparía
@@ -344,7 +355,11 @@ export default function ExploreProjects() {
               Proyectos
             </Encabezado>
             <p role="status" className={styles.contador}>
-              {tramo && !cargando && !enMapa ? textoTramo(tramo, 'proyecto') : ''}
+              {enMapa
+                ? textoDelMapa(provinciasConProyectos)
+                : tramo && !cargando
+                  ? textoTramo(tramo, 'proyecto')
+                  : ''}
             </p>
             {conFiltros && (
               <Button
@@ -421,6 +436,7 @@ export default function ExploreProjects() {
             onLimpiarFiltros={limpiarYVolverALaLista}
             textoLimpiar={textoLimpiar}
             onVerLista={() => cambiarVista(VISTAS.LISTA)}
+            onResumen={setProvinciasConProyectos}
             habilitado={!esperando}
           />
         ) : errorDeLaLista ? (

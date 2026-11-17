@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useId, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProvincias } from '../../api/catalogos.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
@@ -9,6 +9,8 @@ import { cantidadDe, numero } from '../../lib/formato.js';
 import Banner from '../Banner/Banner.jsx';
 import Button from '../Button/Button.jsx';
 import EmptyState from '../EmptyState/EmptyState.jsx';
+import useEscritorio from '../../layout/useEscritorio.js';
+import SkipLink from '../../layout/SkipLink.jsx';
 import useSesion from '../../sesion/useSesion.js';
 import Skeleton from '../Skeleton/Skeleton.jsx';
 import { useCantidadesPorProvincia } from '../../api/proyectos.js';
@@ -28,6 +30,13 @@ const cargarMapaDeLeaflet = () => import('./MapaLeaflet.jsx');
  * - La provincia elegida en el filtro no limita el mapa (cada provincia cuenta la suya): se marca en la lista con
  *   texto y en el mapa con otra forma de marcador, no solo con color.
  * - Leaflet se carga con React.lazy (MapaLeaflet.jsx). Mientras carga, un esqueleto; si falla, un aviso y la lista.
+ * - Orden: por debajo de 48em la lista equivalente va ANTES que el mapa, en el DOM y a la vista (el foco recorre lista y
+ *   después mapa). Desde 48em el mapa va primero, con la lista al lado, y antes del mapa un enlace de salto («Ir a la
+ *   lista de provincias», el SkipLink del Layout: se ve al enfocarlo) para no recorrer los marcadores con Tab.
+ * - La lista nombra primero las provincias con proyectos (en el orden de GET /provincias), cada una con su enlace, y
+ *   cierra con una línea en texto con las que quedan en 0.
+ * - `onResumen` recibe cuántas provincias tienen proyectos (o null mientras carga o si falla): Explorar lo anuncia en su
+ *   contador. No es una suma de proyectos, porque los de alcance nacional cuentan en todas.
  * - Estados: cargando (esqueleto), con datos, vacío (ninguna provincia tiene proyectos) y error (aviso con
  *   «Reintentar» y «Ver la lista de proyectos»). Los 401, 403 y 404 de /proyectos ya los atiende la lista de Explorar,
  *   que pide el mismo recurso.
@@ -36,10 +45,12 @@ const cargarMapaDeLeaflet = () => import('./MapaLeaflet.jsx');
  * - `filtros`            los de useProyectos (filtrosParaLaApi de Explorar). Se ignoran provincia, orden y página.
  * - `provinciaElegida`   el id de la provincia del filtro, o null.
  * - `destinoDe(id)`      la ruta (con su query) de Explorar filtrado por esa provincia, en la vista Lista.
- * - `conFiltros`         si hay filtros que dejan proyectos afuera (sin contar la provincia): elige el vacío.
+ * - `conFiltros`         si hay filtros que dejan proyectos afuera (sin contar la provincia): elige el vacío. Si además
+ *                        hay texto buscado (`filtros.q`), el vacío sugiere probar con otras palabras.
  * - `onLimpiarFiltros`   el «Limpiar filtros» del vacío con filtros.
  * - `textoLimpiar`       su texto. Por defecto, «Limpiar filtros».
  * - `onVerLista`         vuelve a la vista Lista (la salida del error).
+ * - `onResumen(n)`       opcional: cuántas provincias tienen proyectos con estos filtros, o null si todavía no se sabe.
  * - `habilitado`         false para no pedir todavía las cantidades (Explorar espera al catálogo de habilidades).
  * - `cargarMapa`         solo para /catalogo y los tests: reemplaza el import de MapaLeaflet.jsx.
  */
@@ -51,11 +62,13 @@ export default function MapaProyectos({
   onLimpiarFiltros,
   textoLimpiar = 'Limpiar filtros',
   onVerLista,
+  onResumen,
   habilitado = true,
   cargarMapa = cargarMapaDeLeaflet,
 }) {
   const nivelDeVacio = useNivelDeTitulo(3);
   const idTituloLista = `mapa-${useId()}-provincias`;
+  const escritorio = useEscritorio();
   const navegar = useNavigate();
   const { usuario } = useSesion();
   const [MapaDeLeaflet] = useState(() => lazy(cargarMapa));
@@ -79,10 +92,18 @@ export default function MapaProyectos({
     };
   });
   const marcadores = filas.filter((fila) => fila.centro && fila.total > 0);
+  const conProyectos = filas.filter((fila) => fila.total > 0);
+  const sinProyectos = filas.filter((fila) => !(fila.total > 0));
 
   const fallaron = [provincias, ...cantidades].filter((consulta) => consulta.isError);
   const cargando = provincias.isPending || cantidades.some((consulta) => consulta.isPending);
   const actualizando = cantidades.some((consulta) => consulta.isPlaceholderData);
+
+  // Mientras carga, se actualiza o falla no hay resumen: el contador de Explorar queda vacío y se anuncia al llegar
+  const resumen = fallaron.length > 0 || cargando || actualizando ? null : conProyectos.length;
+  useEffect(() => {
+    onResumen?.(resumen);
+  }, [onResumen, resumen]);
 
   if (fallaron.length > 0) {
     return (
@@ -103,6 +124,60 @@ export default function MapaProyectos({
   }
 
   const vacio = !cargando && filas.every((fila) => !fila.total);
+  const hayBusqueda = Boolean(filtros?.q?.trim());
+
+  const mapa = (
+    <div key="mapa" className={styles.marco}>
+      {escritorio && <SkipLink destino={idTituloLista}>Ir a la lista de provincias</SkipLink>}
+      <MapaQuePuedeFallar>
+        <Suspense fallback={<Skeleton cargando etiqueta="Cargando el mapa…" forma="tarjeta" />}>
+          <MapaDeLeaflet marcadores={marcadores} onNavegar={navegar} />
+        </Suspense>
+      </MapaQuePuedeFallar>
+    </div>
+  );
+
+  const lista = (
+    <section key="lista" aria-labelledby={idTituloLista} className={styles.provincias}>
+      <Encabezado nivel={3} id={idTituloLista} tabIndex={-1} className={styles.tituloLista}>
+        Proyectos por provincia
+      </Encabezado>
+      <p className={styles.ayuda}>
+        Cada provincia cuenta los proyectos de sus colectivos y también los de colectivos que
+        trabajan en todo el país, así que un mismo proyecto puede aparecer en varias. Se aplican los
+        mismos filtros que en la lista, salvo la provincia.
+      </p>
+      {conProyectos.length > 0 && (
+        <ul className={styles.lista}>
+          {conProyectos.map((fila) => (
+            <li key={fila.id} className={styles.fila}>
+              <Link
+                to={fila.href}
+                className={styles.enlace}
+                aria-current={fila.elegida ? 'true' : undefined}
+              >
+                <span className={styles.nombre}>{fila.nombre}</span>
+                <span className="visually-hidden">:</span>{' '}
+                <span className={styles.cantidad}>{fila.texto}</span>
+              </Link>
+              {fila.elegida && <span className={styles.elegida}>Provincia del filtro</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {sinProyectos.length > 0 && (
+        <p className={styles.sinProyectos}>
+          {conFiltros ? 'Sin proyectos con estos filtros: ' : 'Sin proyectos: '}
+          {enumerar(
+            sinProyectos.map((fila) =>
+              fila.elegida ? `${fila.nombre} (provincia del filtro)` : fila.nombre
+            )
+          )}
+          .
+        </p>
+      )}
+    </section>
+  );
 
   return (
     <Skeleton cargando={cargando} etiqueta="Cargando los proyectos por provincia…" forma="lineas">
@@ -111,7 +186,11 @@ export default function MapaProyectos({
           <EmptyState
             nivel={nivelDeVacio}
             titulo="Ninguna provincia tiene proyectos con estos filtros"
-            descripcion="Probá con otras palabras o quitá algún filtro para ver más proyectos en el mapa."
+            descripcion={
+              hayBusqueda
+                ? 'Probá con otras palabras o quitá algún filtro para ver más proyectos en el mapa.'
+                : 'Quitá algún filtro para ver más proyectos en el mapa.'
+            }
           >
             <Button variante="principal" onClick={onLimpiarFiltros}>
               {textoLimpiar}
@@ -132,55 +211,17 @@ export default function MapaProyectos({
         )
       ) : (
         <div className={styles.vista} aria-busy={actualizando ? 'true' : undefined}>
-          <div className={styles.marco}>
-            <MapaQuePuedeFallar>
-              <Suspense
-                fallback={<Skeleton cargando etiqueta="Cargando el mapa…" forma="tarjeta" />}
-              >
-                <MapaDeLeaflet marcadores={marcadores} onNavegar={navegar} />
-              </Suspense>
-            </MapaQuePuedeFallar>
-          </div>
-
-          <section aria-labelledby={idTituloLista} className={styles.provincias}>
-            <Encabezado nivel={3} id={idTituloLista} className={styles.tituloLista}>
-              Proyectos por provincia
-            </Encabezado>
-            <p className={styles.ayuda}>
-              Cada provincia cuenta los proyectos de sus colectivos y también los de colectivos que
-              trabajan en todo el país, así que un mismo proyecto puede aparecer en varias. Se
-              aplican los mismos filtros que en la lista, salvo la provincia.
-            </p>
-            <ul className={styles.lista}>
-              {filas.map((fila) => (
-                <li key={fila.id} className={styles.fila}>
-                  {fila.total > 0 ? (
-                    <Link
-                      to={fila.href}
-                      className={styles.enlace}
-                      aria-current={fila.elegida ? 'true' : undefined}
-                    >
-                      <span className={styles.nombre}>{fila.nombre}</span>
-                      <span className="visually-hidden">:</span>{' '}
-                      <span className={styles.cantidad}>{fila.texto}</span>
-                    </Link>
-                  ) : (
-                    <p className={styles.sinEnlace}>
-                      <span className={styles.nombre}>{fila.nombre}</span>
-                      <span className="visually-hidden">:</span>{' '}
-                      <span className={styles.cantidad}>{fila.texto}</span>
-                    </p>
-                  )}
-                  {fila.elegida && <span className={styles.elegida}>Provincia del filtro</span>}
-                </li>
-              ))}
-            </ul>
-          </section>
+          {/* Con `key`, React mueve los dos bloques al cambiar de ancho, sin volver a montar el mapa */}
+          {escritorio ? [mapa, lista] : [lista, mapa]}
         </div>
       )}
     </Skeleton>
   );
 }
+
+const formatoDeLista = new Intl.ListFormat('es', { type: 'conjunction' });
+/** «Catamarca, Chubut y Jujuy» */
+const enumerar = (nombres) => formatoDeLista.format(nombres);
 
 /**
  * Si el código del mapa no llega (sin red al pedir el módulo de Leaflet) o Leaflet falla al dibujar, queda un aviso

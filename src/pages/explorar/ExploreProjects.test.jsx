@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
 import { escenarios } from '../../mocks';
 import { db } from '../../mocks/estado.js';
+import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { paginar } from '../../mocks/respuestas.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
 import { server } from '../../mocks/server.js';
@@ -535,6 +536,22 @@ describe('Explorar: vista Lista o Mapa (N-403)', () => {
     expect(await screen.findByText(/^Mostrando/)).toBeInTheDocument();
   });
 
+  test('al pasar al mapa, el contador dice en cuántas provincias hay proyectos, sin sumarlos', async () => {
+    const user = userEvent.setup();
+    montar('/proyectos?estado=ACTIVO');
+    await screen.findByText(/^Mostrando/);
+    await user.click(within(selector()).getByRole('button', { name: 'Mapa' }));
+    const conProyectos = db.provincias.filter(
+      (p) => filtrarProyectos(db.proyectos, { estado: 'ACTIVO', provincia: p.id }).length > 0
+    ).length;
+    expect(conProyectos).toBeGreaterThan(1);
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        `Proyectos en ${conProyectos} provincias`
+      )
+    );
+  });
+
   test('tocar la vista que ya está elegida no suma una entrada al historial', async () => {
     const user = userEvent.setup();
     const router = montar('/proyectos');
@@ -605,7 +622,7 @@ describe('vista de estados en /catalogo', () => {
   const ESPERADO = {
     'Con datos': 'Mostrando 1 a 8 de 8 proyectos',
     'Con filtros en la URL': 'Mostrando 1 a 1 de 1 proyecto',
-    'Vista de mapa': 'Proyectos por provincia',
+    'Vista de mapa': /^Proyectos en \d+ provincias$/,
     'Varias páginas': 'Mostrando 13 a 24 de 30 proyectos',
     'Más allá de la última página': 'Mostrando 25 a 30 de 30 proyectos',
     'Sin resultados con filtros': 'No hay proyectos con esta búsqueda y estos filtros',

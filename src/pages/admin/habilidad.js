@@ -34,16 +34,49 @@ export const aHabilidadNueva = ({ titulo, descripcion }) => ({
   descripcion: descripcion.trim(),
 });
 
+/** Qué salida lleva un aviso (lineamientos 5.2: todo error dice cómo seguir). FormularioDeHabilidad dibuja cada una. */
+export const AccionDeAviso = Object.freeze({
+  /** «Reintentar»: vuelve a mandar lo mismo. */
+  REINTENTAR: 'reintentar',
+  /** «Ingresar de nuevo»: a /ingresar con la vuelta a la sección de habilidades. */
+  INGRESAR: 'ingresar',
+  /** «Ir al inicio». */
+  INICIO: 'inicio',
+});
+
 /** Un error del servidor sin campos (un 5xx): no se guardó, lo escrito sigue y se puede volver a intentar. */
 export const avisoDeServidorDeHabilidad = (frase) => ({
   titulo: 'No pudimos agregar la habilidad',
   detalle: [frase, 'Lo que escribiste sigue acá.'],
-  accion: 'reintentar',
+  accion: AccionDeAviso.REINTENTAR,
 });
 
 /**
+ * Un 401: la sesión venció y la habilidad no se agregó. Ingresar lleva a otra pantalla y el formulario no guarda un
+ * borrador, así que se avisa que lo escrito se pierde.
+ */
+export const avisoDeSesionVencidaDeHabilidad = () => ({
+  titulo: FRASES.SESION_VENCIDA,
+  detalle: [
+    'La habilidad no se agregó. Al ingresar volvés a esta sección, pero lo que escribiste no se guarda: vas a tener que escribirlo de nuevo.',
+  ],
+  accion: AccionDeAviso.INGRESAR,
+});
+
+/** Un 403: la cuenta ya no es de administración. La habilidad no se agregó. */
+export const avisoSinPermisoDeHabilidad = () => ({
+  titulo: FRASES.SIN_PERMISO,
+  detalle: ['La habilidad no se agregó.'],
+  accion: AccionDeAviso.INICIO,
+});
+
+/** Si dos altas mandan los mismos textos (ya recortados). */
+export const mismaHabilidad = (una, otra) =>
+  Boolean(una && otra) && una.titulo === otra.titulo && una.descripcion === otra.descripcion;
+
+/**
  * Qué pasó al dar de alta y cómo se cuenta. Los avisos son `{ titulo, detalle?, accion? }`, como los de la edición
- * de un proyecto (avisosDeEdicion.js).
+ * de un proyecto (avisosDeEdicion.js); `accion` es una de AccionDeAviso.
  *
  *   { tipo: 'campos', campos: [{ campo: 'titulo', mensaje }] }   409 HABILIDAD_DUPLICADA, o 400 con `errores[]`
  *   { tipo: 'aviso', aviso }                                      todo lo demás
@@ -55,9 +88,8 @@ export function clasificarErrorDeHabilidad(error) {
   if (error?.status === 409) {
     return { tipo: 'campos', campos: [{ campo: 'titulo', mensaje: MENSAJES.duplicada }] };
   }
-  if (error?.status === 401 || error?.status === 403) {
-    return { tipo: 'aviso', aviso: avisoSimple(frase) };
-  }
+  if (error?.status === 401) return { tipo: 'aviso', aviso: avisoDeSesionVencidaDeHabilidad() };
+  if (error?.status === 403) return { tipo: 'aviso', aviso: avisoSinPermisoDeHabilidad() };
   if (error?.status === 400 && error?.codigo === CodigoDeError.DATOS_INVALIDOS) {
     const errores = Array.isArray(error.cuerpo?.errores) ? error.cuerpo.errores : [];
     const campos = [];

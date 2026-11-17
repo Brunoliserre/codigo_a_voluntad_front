@@ -35,10 +35,11 @@
   font-size: var(--texto-grande);
 }
 
-/* Decorativa. En el celular se oculta para que el buscador se vea sin desplazarse (lineamientos 6.3). */
+/* Decorativa y visible a todos los anchos, arriba del título como en la maqueta. En el celular mide la mitad del ancho
+   del token, para que el buscador se vea sin desplazarse (lineamientos 6.3): ningún token de ancho más chico sirve,
+   así que se parte el mismo. */
 .ilustracion {
-  display: none;
-  width: min(100%, var(--ancho-tarjeta-min));
+  width: min(100%, calc(var(--ancho-tarjeta-min) / 2));
 }
 
 .ilustracion svg {
@@ -75,6 +76,6 @@
 
 @media (min-width: 48em) {
   .ilustracion {
-    display: block;
+    width: min(100%, var(--ancho-tarjeta-min));
   }
 }

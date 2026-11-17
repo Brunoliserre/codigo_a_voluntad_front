@@ -2,8 +2,11 @@ import { describe, expect, test } from 'vitest';
 import { errorDeMuestra } from '../../catalogo/estadosDeConsulta.js';
 import { FRASES } from '../../lib/errores.js';
 import {
+  AccionDeAviso,
   MENSAJES,
   aHabilidadNueva,
+  avisoDeSesionVencidaDeHabilidad,
+  mismaHabilidad,
   clasificarErrorDeHabilidad,
   esquemaDeHabilidad,
   ordenarHabilidades,
@@ -54,18 +57,44 @@ describe('clasificarErrorDeHabilidad', () => {
     });
   });
 
-  test('sin respuesta no afirma si se guardó; un 403 es un aviso sin botones; un 5xx ofrece reintentar', () => {
+  test('sin respuesta no afirma si se guardó; un 5xx ofrece reintentar', () => {
     expect(clasificarErrorDeHabilidad(errorDeMuestra.corteAlEnviar()).aviso.titulo).toBe(
       FRASES.CORTE_AL_ENVIAR
     );
-    const sinPermiso = clasificarErrorDeHabilidad(errorDeMuestra.sinPermiso());
-    expect(sinPermiso).toEqual({ tipo: 'aviso', aviso: { titulo: FRASES.SIN_PERMISO } });
     const servidor = clasificarErrorDeHabilidad(errorDeMuestra.delServidor());
     expect(servidor.aviso).toMatchObject({
       titulo: 'No pudimos agregar la habilidad',
-      accion: 'reintentar',
+      accion: AccionDeAviso.REINTENTAR,
     });
   });
+
+  test('cada error dice cómo seguir: un 401 lleva a ingresar de nuevo y un 403 al inicio', () => {
+    const sinSesion = clasificarErrorDeHabilidad(errorDeMuestra.sinSesion());
+    expect(sinSesion).toEqual({ tipo: 'aviso', aviso: avisoDeSesionVencidaDeHabilidad() });
+    expect(sinSesion.aviso).toMatchObject({
+      titulo: FRASES.SESION_VENCIDA,
+      accion: AccionDeAviso.INGRESAR,
+    });
+    // Ingresar lleva a otra pantalla y el formulario no guarda borrador: se avisa que lo escrito se pierde
+    expect(sinSesion.aviso.detalle.join(' ')).toMatch(/no se guarda/);
+
+    const sinPermiso = clasificarErrorDeHabilidad(errorDeMuestra.sinPermiso());
+    expect(sinPermiso).toEqual({
+      tipo: 'aviso',
+      aviso: {
+        titulo: FRASES.SIN_PERMISO,
+        detalle: ['La habilidad no se agregó.'],
+        accion: AccionDeAviso.INICIO,
+      },
+    });
+  });
+});
+
+test('mismaHabilidad compara los dos textos', () => {
+  const rust = { titulo: 'Rust', descripcion: 'Sistemas' };
+  expect(mismaHabilidad(rust, { ...rust })).toBe(true);
+  expect(mismaHabilidad(rust, { ...rust, descripcion: 'Otra' })).toBe(false);
+  expect(mismaHabilidad(rust, null)).toBe(false);
 });
 
 test('ordenarHabilidades ordena por título sin cambiar la lista recibida', () => {

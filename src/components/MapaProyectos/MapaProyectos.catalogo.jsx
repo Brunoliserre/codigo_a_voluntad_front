@@ -41,7 +41,7 @@ export default {
     {
       nombre: 'Con datos',
       descripcion:
-        'Los fixtures sin filtros. Cada provincia suma los proyectos de alcance nacional; las que quedan en 0 no tienen marcador ni enlace.',
+        'Los fixtures sin filtros. Cada provincia suma los proyectos de alcance nacional; las que quedan en 0 no tienen marcador ni enlace y van al final, en una línea de texto. En el celular la lista va antes que el mapa; en escritorio, al lado, con «Ir a la lista de provincias» al enfocar.',
       render: () => <Estado />,
     },
     {
@@ -56,8 +56,9 @@ export default {
       render: () => <Estado opciones={{ cargando: true }} />,
     },
     {
-      nombre: 'Vacío con filtros',
-      descripcion: 'Ninguna provincia tiene proyectos con estos filtros: se ofrece limpiarlos.',
+      nombre: 'Vacío con búsqueda',
+      descripcion:
+        'Ninguna provincia tiene proyectos con la búsqueda: sugiere otras palabras y ofrece limpiar búsqueda y filtros.',
       render: () => (
         <Estado
           filtros={{ q: 'planetario' }}
@@ -66,6 +67,20 @@ export default {
           textoLimpiar="Limpiar búsqueda y filtros"
         />
       ),
+    },
+    {
+      nombre: 'Vacío solo con filtros',
+      descripcion:
+        'Sin texto buscado y con un filtro que no deja nada: solo sugiere quitar algún filtro.',
+      render: () => (
+        <Estado filtros={{ estado: 'PAUSADO' }} opciones={{ vacio: true }} conFiltros />
+      ),
+    },
+    {
+      nombre: 'Con provincias en 0',
+      descripcion:
+        'Con un filtro: primero las provincias con proyectos y, al final, una línea con las que quedan en 0.',
+      render: () => <Estado filtros={{ estado: 'PAUSADO' }} conFiltros />,
     },
     {
       nombre: 'Sin proyectos publicados',

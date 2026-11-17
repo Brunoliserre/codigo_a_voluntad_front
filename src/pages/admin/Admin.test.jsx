@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import ToastProvider from '../../components/Toast/ToastProvider.jsx';
 import { entrarComo, escenarios } from '../../mocks';
+import { FRASES } from '../../lib/errores.js';
 import { db } from '../../mocks/estado.js';
 import { server } from '../../mocks/server.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
@@ -134,30 +136,95 @@ describe('Administración: habilidades', () => {
     ).toBeInTheDocument();
   });
 
-  test('sin datos, cada campo dice qué falta y el foco va al primero', async () => {
+  const nombre = () => screen.getByRole('textbox', { name: /Nombre/ });
+  const queAbarca = () => screen.getByRole('textbox', { name: /Qué abarca/ });
+  const agregar = () => screen.getByRole('button', { name: 'Agregar habilidad' });
+  const dialogo = () => screen.queryByRole('dialog');
+
+  async function completar(user, titulo, descripcion) {
+    await user.type(nombre(), titulo);
+    await user.type(queAbarca(), descripcion);
+    await user.click(agregar());
+  }
+
+  /** Completa, toca «Agregar habilidad» y confirma en el diálogo. */
+  async function completarYConfirmar(user, titulo, descripcion) {
+    await completar(user, titulo, descripcion);
+    const confirmacion = await screen.findByRole('dialog');
+    await user.click(within(confirmacion).getByRole('button', { name: 'Agregar la habilidad' }));
+  }
+
+  test('sin datos, cada campo dice qué falta, el foco va al primero y no se abre la confirmación', async () => {
     const user = userEvent.setup();
     montar('/admin?seccion=habilidades');
 
-    await user.click(screen.getByRole('button', { name: 'Agregar habilidad' }));
+    await user.click(agregar());
 
     expect(await screen.findByText(MENSAJES.titulo)).toBeInTheDocument();
     expect(screen.getByText(MENSAJES.descripcion)).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /Nombre/ })).toHaveFocus();
+    expect(nombre()).toHaveFocus();
+    expect(dialogo()).toBeNull();
   });
 
-  test('crea la habilidad, lo confirma con un aviso y el listado la muestra', async () => {
+  test('antes de crear pide confirmar con el nombre y avisa que después no se puede cambiar ni borrar', async () => {
+    const user = userEvent.setup();
+    const crear = vi.fn();
+    server.use(
+      http.post('/api/habilidades', () => {
+        crear();
+      })
+    );
+    montar('/admin?seccion=habilidades');
+
+    await completar(user, '  Testing con Cypress ', 'Pruebas de punta a punta.');
+
+    const confirmacion = await screen.findByRole('dialog', {
+      name: '¿Agregar la habilidad «Testing con Cypress»?',
+    });
+    expect(confirmacion).toHaveAccessibleDescription(
+      'Después no se puede cambiar ni borrar desde la app.'
+    );
+    expect(within(confirmacion).getByRole('button', { name: 'Volver a revisar' })).toHaveFocus();
+    expect(crear).not.toHaveBeenCalled();
+  });
+
+  test('«Volver a revisar» no crea nada, devuelve el foco a «Agregar habilidad» y conserva lo escrito', async () => {
+    const user = userEvent.setup();
+    montar('/admin?seccion=habilidades');
+    const antes = db.habilidades.length;
+
+    await completar(user, 'Rust', 'Programación de sistemas.');
+    await user.click(await screen.findByRole('button', { name: 'Volver a revisar' }));
+
+    await waitFor(() => expect(dialogo()).toBeNull());
+    expect(agregar()).toHaveFocus();
+    expect(nombre()).toHaveValue('Rust');
+    expect(queAbarca()).toHaveValue('Programación de sistemas.');
+    expect(db.habilidades).toHaveLength(antes);
+  });
+
+  test('con Enter desde un campo, al cancelar el foco también vuelve a «Agregar habilidad»', async () => {
+    const user = userEvent.setup();
+    montar('/admin?seccion=habilidades');
+
+    await user.type(queAbarca(), 'Programación de sistemas.');
+    await user.type(nombre(), 'Rust{Enter}');
+    await screen.findByRole('dialog');
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(dialogo()).toBeNull());
+    expect(agregar()).toHaveFocus();
+    expect(nombre()).toHaveValue('Rust');
+  });
+
+  test('al confirmar crea la habilidad, lo confirma con un aviso y el listado la muestra', async () => {
     const user = userEvent.setup();
     montar('/admin?seccion=habilidades');
     const lista = await screen.findByRole('region', { name: 'Habilidades cargadas' });
     await waitFor(() => expect(titulosEn(lista, 4)).toHaveLength(db.habilidades.length));
     const antes = db.habilidades.length;
 
-    await user.type(screen.getByRole('textbox', { name: /Nombre/ }), '  Testing con Cypress ');
-    await user.type(
-      screen.getByRole('textbox', { name: /Qué abarca/ }),
-      'Pruebas de punta a punta.'
-    );
-    await user.click(screen.getByRole('button', { name: 'Agregar habilidad' }));
+    await completarYConfirmar(user, '  Testing con Cypress ', 'Pruebas de punta a punta.');
 
     // El aviso va en la región viva (lo anuncia el lector) y en el Toast visible
     await waitFor(() =>
@@ -167,22 +234,74 @@ describe('Administración: habilidades', () => {
     );
     await waitFor(() => expect(titulosEn(lista, 4)).toContain('Testing con Cypress'));
     expect(titulosEn(lista, 4)).toHaveLength(antes + 1);
-    expect(screen.getByRole('textbox', { name: /Nombre/ })).toHaveValue('');
+    expect(nombre()).toHaveValue('');
+    await waitFor(() => expect(dialogo()).toBeNull());
   });
 
-  test('si ya existe, lo dice junto al nombre y no borra lo escrito', async () => {
+  test('si ya existe, lo dice junto al nombre, no borra lo escrito y el foco va al nombre', async () => {
     const user = userEvent.setup();
     montar('/admin?seccion=habilidades');
 
-    const nombre = screen.getByRole('textbox', { name: /Nombre/ });
-    await user.type(nombre, 'DESARROLLO WEB CON REACT');
-    await user.type(screen.getByRole('textbox', { name: /Qué abarca/ }), 'Otra vez.');
-    await user.click(screen.getByRole('button', { name: 'Agregar habilidad' }));
+    await completarYConfirmar(user, 'DESARROLLO WEB CON REACT', 'Otra vez.');
 
     expect(await screen.findByText(MENSAJES.duplicada)).toBeInTheDocument();
-    expect(nombre).toHaveAttribute('aria-invalid', 'true');
-    expect(nombre).toHaveValue('DESARROLLO WEB CON REACT');
-    expect(nombre).toHaveFocus();
+    await waitFor(() => expect(dialogo()).toBeNull());
+    expect(nombre()).toHaveAttribute('aria-invalid', 'true');
+    expect(nombre()).toHaveValue('DESARROLLO WEB CON REACT');
+    await waitFor(() => expect(nombre()).toHaveFocus());
+  });
+
+  test('con la sesión vencida (401) ofrece ingresar de nuevo y volver a la sección de habilidades', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.sinSesion('/api/habilidades', { metodo: 'post' }));
+    const router = montar('/admin?seccion=habilidades');
+
+    await completarYConfirmar(user, 'Rust', 'Programación de sistemas.');
+
+    const aviso = await screen.findByRole('alert', { name: FRASES.SESION_VENCIDA });
+    expect(within(aviso).getByText(/lo que escribiste no se guarda/)).toBeInTheDocument();
+    const ingresar = within(aviso).getByRole('link', { name: 'Ingresar de nuevo' });
+    expect(ingresar).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/admin?seccion=habilidades')}`
+    );
+    await user.click(ingresar);
+    expect(router.state.location.pathname).toBe('/ingresar');
+    expect(new URLSearchParams(router.state.location.search).get('volver')).toBe(
+      '/admin?seccion=habilidades'
+    );
+  });
+
+  test('sin permiso (403) avisa que no se agregó y ofrece ir al inicio', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.sinPermiso('/api/habilidades', { metodo: 'post' }));
+    montar('/admin?seccion=habilidades');
+
+    await completarYConfirmar(user, 'Rust', 'Programación de sistemas.');
+
+    const aviso = await screen.findByRole('alert', { name: FRASES.SIN_PERMISO });
+    expect(within(aviso).getByText('La habilidad no se agregó.')).toBeInTheDocument();
+    expect(within(aviso).getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/');
+    expect(nombre()).toHaveValue('Rust');
+  });
+
+  test('«Reintentar» después de un error del servidor no vuelve a preguntar si el texto es el mismo', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDelServidor('/api/habilidades', { metodo: 'post' }));
+    montar('/admin?seccion=habilidades');
+
+    await completarYConfirmar(user, 'Rust', 'Programación de sistemas.');
+    const aviso = await screen.findByRole('alert', { name: 'No pudimos agregar la habilidad' });
+    await waitFor(() => expect(dialogo()).toBeNull());
+
+    server.resetHandlers();
+    entrarComo('admin');
+    await user.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+
+    await waitFor(() =>
+      expect(screen.getAllByText('Agregaste la habilidad «Rust».').length).toBeGreaterThan(0)
+    );
+    expect(dialogo()).toBeNull();
   });
 
   test('si la lista no carga, el alta sigue a la vista', async () => {
@@ -190,6 +309,6 @@ describe('Administración: habilidades', () => {
     montar('/admin?seccion=habilidades');
 
     expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Agregar habilidad' })).toBeInTheDocument();
+    expect(agregar()).toBeInTheDocument();
   });
 });

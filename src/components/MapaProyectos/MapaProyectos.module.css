@@ -8,7 +8,11 @@
   min-width: 0;
 }
 
+/* position: relative y overflow: hidden: el enlace de salto «Ir a la lista de provincias» (SkipLink, solo desde 48em)
+   se ubica respecto del marco; fuera de foco queda corrido hacia arriba y el marco lo recorta, y con foco aparece
+   arriba a la izquierda, sobre el mapa. */
 .marco {
+  position: relative;
   display: grid;
   min-width: 0;
   border-radius: var(--radio);
@@ -20,6 +24,9 @@
 .lienzo {
   height: calc(var(--esp-8) * 6);
   min-width: 0;
+  /* Los z-index de Leaflet (paneles 400, controles 1000) quedan dentro del mapa: el enlace de salto con foco
+     (--capa-salto) se dibuja encima. */
+  isolation: isolate;
 }
 
 /* leaflet.css llega después (con el import diferido): las reglas que lo pisan llevan .lienzo y la clase de Leaflet */
@@ -140,6 +147,11 @@
   font-size: var(--texto-grande);
 }
 
+/* Recibe el foco por código desde el enlace de salto: no es un control, así que no lleva contorno (como el <h1>). */
+.tituloLista:focus {
+  outline: none;
+}
+
 .ayuda {
   margin: 0;
   max-width: var(--ancho-parrafo);
@@ -207,6 +219,15 @@
   color: var(--color-texto-suave);
 }
 
+/* Las provincias en 0, en una línea de texto al final de la lista. */
+.sinProyectos {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  overflow-wrap: anywhere;
+}
+
 .elegida {
   padding: 0 var(--esp-2);
   border: var(--borde-medio) solid var(--color-borde-control);
@@ -215,7 +236,8 @@
   font-weight: var(--peso-fuerte);
 }
 
-/* Tableta y escritorio: el mapa a la izquierda y la lista equivalente al lado. */
+/* Celular: una columna, la lista equivalente primero y el mapa debajo (el orden del DOM, MapaProyectos.jsx).
+   Tableta y escritorio: el mapa a la izquierda, primero también en el DOM, y la lista equivalente al lado. */
 @media (min-width: 48em) {
   .vista {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

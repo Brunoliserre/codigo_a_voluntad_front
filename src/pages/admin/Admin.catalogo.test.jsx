@@ -1,7 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
+import { salir } from '../../mocks/sesion.js';
 import entrada from './Admin.catalogo.jsx';
 import { MENSAJES } from './habilidad.js';
 
@@ -53,6 +55,44 @@ describe('Administración en /catalogo', () => {
     const nombre = await screen.findByRole('textbox', { name: /Nombre/ });
     expect(nombre).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText(MENSAJES.duplicada)).toBeInTheDocument();
+  });
+
+  test('alta con la sesión vencida: «Ingresar de nuevo» vuelve a la sección de habilidades', async () => {
+    mostrar('Alta con la sesión vencida');
+    const ingresar = await screen.findByRole('link', { name: 'Ingresar de nuevo' });
+    expect(ingresar).toHaveAttribute(
+      'href',
+      `/ingresar?volver=${encodeURIComponent('/admin?seccion=habilidades')}`
+    );
+    expect(screen.getByText(/lo que escribiste no se guarda/)).toBeInTheDocument();
+  });
+
+  test('alta sin permiso: el aviso lleva «Ir al inicio»', async () => {
+    mostrar('Alta sin permiso');
+    expect(await screen.findByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/');
+  });
+
+  test('alta que se puede probar: crea con la sesión de administración aunque otra muestra la haya cambiado', async () => {
+    const user = userEvent.setup();
+    mostrar('Alta que se puede probar');
+    const nombre = await screen.findByRole('textbox', { name: /Nombre/ });
+    // Lo que hacía fallar la variante: la sesión de MSW es global y otra cosa la cierra después de montarse
+    salir();
+
+    await user.type(nombre, 'Testing con Cypress');
+    await user.type(
+      screen.getByRole('textbox', { name: /Qué abarca/ }),
+      'Pruebas de punta a punta.'
+    );
+    await user.click(screen.getByRole('button', { name: 'Agregar habilidad' }));
+    await user.click(await screen.findByRole('button', { name: 'Agregar la habilidad' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByText('Agregaste la habilidad «Testing con Cypress».').length
+      ).toBeGreaterThan(0)
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   test('sin permiso: la pantalla entera se reemplaza', async () => {

@@ -433,6 +433,23 @@ describe('portada dentro del Layout', () => {
   });
 });
 
+describe('portada: ilustración de las hojas', () => {
+  test('va arriba del título, es decorativa y no recibe foco', async () => {
+    const { container } = montar();
+    const ilustracion = container.querySelector('svg').parentElement;
+
+    expect(ilustracion).toHaveAttribute('aria-hidden', 'true');
+    expect(ilustracion.querySelector('svg')).toHaveAttribute('focusable', 'false');
+    expect(ilustracion.querySelectorAll('a, button, input, [tabindex]')).toHaveLength(0);
+    // Primero en el orden del documento, antes del <h1>
+    const titulo = screen.getByRole('heading', { level: 1 });
+    expect(
+      ilustracion.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await esperarLosDestacados();
+  });
+});
+
 describe('portada: accesibilidad', () => {
   test('axe no encuentra problemas en la portada con datos (el contraste lo mide Cypress en /catalogo)', async () => {
     const { container } = montar();

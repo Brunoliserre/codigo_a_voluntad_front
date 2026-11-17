@@ -45,12 +45,24 @@
   min-width: 0;
 }
 
-/* La fila de chips se desliza de costado en el celular (overflow-x: auto), pero no es un bloque contenedor: los
-   textos solo para lectores de los chips con valor («Provincia:», position: absolute) se ubicaban respecto de la
-   página, quedaban fuera del recorte de la fila y la página scrolleaba de costado a 320 px. Con position: relative
-   la fila los contiene y los recorta. */
-.filaDeChips {
+/* Explorar parte la fila de chips en líneas a cualquier ancho, también por debajo de 30em, donde FilterBar la desliza
+   de costado: a 375 px el chip «Provincia» quedaba entero fuera de la pantalla (reemplaza el deslizamiento de la
+   decisión 64 en esta pantalla). Sin el margen negativo ni el relleno del deslizamiento, la fila queda dentro del
+   margen de la página. `.chips` delante para ganarle a las reglas de FilterBar.module.css sin depender del orden de
+   carga. position: relative contiene los textos solo para lectores de los chips con valor («Provincia:»,
+   position: absolute), que de otro modo se ubican respecto de la página. */
+.chips .filaDeChips {
   position: relative;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada control puede achicarse hasta el ancho de la fila y partir su texto (texto al 200 % a 320 px). */
+.chips .filaDeChips > * {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .casilla {

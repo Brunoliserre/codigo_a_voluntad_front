@@ -100,7 +100,8 @@ export default {
   variantes: [
     {
       nombre: 'Con datos',
-      descripcion: 'Los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos».',
+      descripcion:
+        'Los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos». Los chips se parten en líneas a cualquier ancho, sin deslizarse.',
       render: () => <Estado url="/proyectos" />,
     },
     {
@@ -112,7 +113,7 @@ export default {
     {
       nombre: 'Vista de mapa',
       descripcion:
-        '?vista=mapa&aceptaPostulaciones=true: un marcador por provincia con su cantidad (Leaflet se carga al elegir el mapa) y la lista equivalente. Sin orden ni paginador.',
+        '?vista=mapa&aceptaPostulaciones=true: un marcador por provincia con su cantidad (Leaflet se carga al elegir el mapa) y la lista equivalente (en el celular, antes que el mapa). El contador dice «Proyectos en N provincias». Sin orden ni paginador.',
       render: () => <Estado url="/proyectos?vista=mapa&aceptaPostulaciones=true" mapa />,
     },
     {

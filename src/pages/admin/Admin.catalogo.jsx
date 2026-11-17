@@ -1,3 +1,4 @@
+import { http } from 'msw';
 import { consultaDeColectivos } from '../../api/admin.js';
 import { claves } from '../../api/claves.js';
 import { consultaDeColaboradoras } from '../../api/colaboradoras.js';
@@ -11,11 +12,17 @@ import {
 import { enCantidad } from '../../mocks/escenarios.js';
 import { db } from '../../mocks/estado.js';
 import { ID } from '../../mocks/fixtures/ids.js';
+import { entrarComo } from '../../mocks/sesion.js';
 import { usuarios } from '../../mocks/fixtures/usuarios.js';
 import { paginar } from '../../mocks/respuestas.js';
 import { colaboradoraDTO, colectivoDTO, habilidadDTO } from '../../mocks/serializadores.js';
 import Admin from './Admin.jsx';
-import { MENSAJES, avisoDeServidorDeHabilidad } from './habilidad.js';
+import {
+  MENSAJES,
+  avisoDeServidorDeHabilidad,
+  avisoDeSesionVencidaDeHabilidad,
+  avisoSinPermisoDeHabilidad,
+} from './habilidad.js';
 import { LIMITE, Seccion } from './secciones.js';
 
 /*
@@ -63,7 +70,20 @@ function precargar(seccion, { estado = 'datos', lista, paginas = [1] } = {}) {
   };
 }
 
-function Estado({ seccion, url, formulario, sesionMock, ...opciones }) {
+/*
+ * La sesión de MSW es global en /catalogo (MuestraDePantalla): `sesionMock` la pone una sola vez, al montarse la
+ * muestra, y cualquier cosa que pase después la pisa para todas: otra muestra con `sesionMock` (de esta entrada o de
+ * otra visitada antes de volver), un POST /api/auth/logout, /auth/login o /auth/registro de otra muestra, o el
+ * reinicio de los datos de los mocks. Así POST /api/habilidades podía responder 401 (o 403) aunque la variante dijera
+ * tener la sesión de administración. Este handler vuelve a poner esa sesión en cada alta de la variante y deja pasar
+ * el pedido al handler de base (no responde nada), que valida, guarda y contesta 201 o 409 como siempre. Además, con
+ * `handlers` la muestra se dibuja recién cuando el worker de MSW está andando (mocksDeMuestra.js).
+ */
+const altaConSesionDeAdmin = http.post('/api/habilidades', () => {
+  entrarComo('admin');
+});
+
+function Estado({ seccion, url, formulario, sesionMock, handlers, ...opciones }) {
   const ruta = url ?? `/admin?seccion=${seccion}`;
   return (
     <MuestraDePantalla
@@ -71,6 +91,7 @@ function Estado({ seccion, url, formulario, sesionMock, ...opciones }) {
       patron="/admin"
       usuario={sesionAdmin}
       sesionMock={sesionMock}
+      handlers={handlers}
       preparar={precargar(seccion, opciones)}
     >
       <Admin formularioDeHabilidad={formulario} />
@@ -215,15 +236,29 @@ export default {
       ),
     },
     {
-      nombre: 'Alta sin permiso',
+      nombre: 'Alta con la sesión vencida',
       descripcion:
-        'La sesión dejó de ser de administración: el 403 al agregar, en un aviso sin botones.',
+        'El 401 al agregar: no se agregó, «Ingresar de nuevo» vuelve a esta sección y el aviso dice que lo escrito no se guarda.',
       render: () => (
         <Estado
           seccion={Seccion.HABILIDADES}
           formulario={{
             valoresIniciales: { titulo: 'Rust', descripcion: 'Programación de sistemas.' },
-            avisoInicial: { titulo: errorDeMuestra.sinPermiso().frase },
+            avisoInicial: avisoDeSesionVencidaDeHabilidad(),
+          }}
+        />
+      ),
+    },
+    {
+      nombre: 'Alta sin permiso',
+      descripcion:
+        'La sesión dejó de ser de administración: el 403 al agregar, con «Ir al inicio».',
+      render: () => (
+        <Estado
+          seccion={Seccion.HABILIDADES}
+          formulario={{
+            valoresIniciales: { titulo: 'Rust', descripcion: 'Programación de sistemas.' },
+            avisoInicial: avisoSinPermisoDeHabilidad(),
           }}
         />
       ),
@@ -231,8 +266,14 @@ export default {
     {
       nombre: 'Alta que se puede probar',
       descripcion:
-        'Con la sesión de administración de MSW: escribí un nombre nuevo y tocá «Agregar habilidad» para ver el aviso de confirmación y la lista actualizada.',
-      render: () => <Estado seccion={Seccion.HABILIDADES} sesionMock="admin" />,
+        'Con la sesión de administración de MSW: escribí un nombre nuevo, tocá «Agregar habilidad» y confirmá en el diálogo para ver el aviso de confirmación y la lista actualizada.',
+      render: () => (
+        <Estado
+          seccion={Seccion.HABILIDADES}
+          sesionMock="admin"
+          handlers={[altaConSesionDeAdmin]}
+        />
+      ),
     },
     // ---------- Toda la pantalla ----------
     {
