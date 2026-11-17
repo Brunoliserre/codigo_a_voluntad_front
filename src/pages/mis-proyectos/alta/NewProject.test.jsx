@@ -388,15 +388,32 @@ describe('Alta de proyecto: perfiles plegables', () => {
     expect(screen.queryByRole('heading', { name: 'Perfil 2' })).not.toBeInTheDocument();
   });
 
-  test('mientras se carga un perfil nuevo, «Quitar este perfil» no aparece', async () => {
+  test('mientras se carga un perfil nuevo dice «Descartar este perfil» y no «Quitar»', async () => {
     const user = userEvent.setup();
     await enElPaso2(user);
     expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
+    expect(boton('Descartar este perfil')).toBeInTheDocument();
 
     await completarPerfil(user, { nombre: 'Back-end' });
     await user.click(boton('Agregar otro perfil'));
     await screen.findByRole('heading', { name: 'Perfil 2' });
     expect(screen.queryByRole('button', { name: 'Quitar este perfil' })).not.toBeInTheDocument();
+  });
+
+  test('«Descartar este perfil» saca el nuevo a medio cargar y el foco va al título del anterior', async () => {
+    const user = userEvent.setup();
+    await enElPaso2(user);
+    await completarPerfil(user, { nombre: 'Back-end' });
+    await user.click(boton('Agregar otro perfil'));
+    await screen.findByRole('heading', { name: 'Perfil 2' });
+    await user.type(campo(/^Nombre del perfil/), 'Front');
+
+    await user.click(boton('Descartar este perfil'));
+
+    expect(screen.queryByRole('heading', { name: /^Perfil 2/ })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Perfil 1: Back-end' })).toHaveFocus()
+    );
   });
 
   test('un perfil ya cargado se puede quitar aunque sea el único, y el foco va a «Agregar un perfil»', async () => {

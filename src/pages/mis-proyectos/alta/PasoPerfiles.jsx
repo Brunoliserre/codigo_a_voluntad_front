@@ -19,8 +19,8 @@ import styles from './NewProject.module.css';
  *   va a su botón «Editar».
  * - «Editar» de otro perfil, y «Agregar otro perfil», validan primero el abierto como «Listo»: si falla, lo dejan
  *   abierto con el foco en el primer error.
- * - «Quitar este perfil» aparece en los perfiles ya cargados, aunque sea el único (decisión 84), y no en el que se está
- *   cargando por primera vez. Lleva el foco al título del perfil anterior; si no queda ninguno, a «Agregar un perfil».
+ * - «Quitar este perfil» aparece en los perfiles ya cargados, aunque sea el único (decisión 84); el que se está
+ *   cargando por primera vez dice «Descartar este perfil». Lleva el foco al título del perfil anterior; si no queda ninguno, a «Agregar un perfil».
  */
 export default function PasoPerfiles() {
   const {

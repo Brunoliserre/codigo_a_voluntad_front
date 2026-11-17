@@ -7,8 +7,9 @@ import styles from './NewProject.module.css';
 
 /**
  * Un perfil desplegado del paso 2: todos sus campos (CamposDePerfil), «Listo» (valida y pliega) y «Quitar este perfil».
- * «Quitar» no se muestra mientras el perfil se carga por primera vez (`quitable` false, decisión 84). Un perfil ya
- * cargado se puede quitar aunque sea el único: publicar sin perfiles lo frena la validación del paso. El título es un encabezado enfocable: ahí cae el foco al quitar el perfil
+ * Mientras el perfil se carga por primera vez (`quitable` false, decisión 84) el botón dice «Descartar este perfil»:
+ * todavía no es un perfil cargado. Hace lo mismo que «Quitar este perfil». Un perfil ya cargado se puede quitar aunque
+ * sea el único: publicar sin perfiles lo frena la validación del paso. El título es un encabezado enfocable: ahí cae el foco al quitar el perfil
  * de abajo.
  *
  * Va dentro de <FormProvider> y de <ContextoAlta>.
@@ -43,11 +44,9 @@ export default function PerfilAbierto({ indice, quitable, onListo, onQuitar }) {
         <Button variante="principal" tamano="chico" onClick={onListo}>
           Listo
         </Button>
-        {quitable && (
-          <Button variante="sutil" tamano="chico" onClick={onQuitar}>
-            Quitar este perfil
-          </Button>
-        )}
+        <Button variante="sutil" tamano="chico" onClick={onQuitar}>
+          {quitable ? 'Quitar este perfil' : 'Descartar este perfil'}
+        </Button>
       </div>
     </section>
   );
