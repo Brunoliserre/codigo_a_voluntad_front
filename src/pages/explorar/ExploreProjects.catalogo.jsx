@@ -7,6 +7,7 @@ import {
   ponerDatos,
   ponerError,
 } from '../../catalogo/estadosDeConsulta.js';
+import { precargarCantidades } from '../../components/MapaProyectos/cantidadesDeMuestra.js';
 import { Rol } from '../../lib/enums.js';
 import { enCantidad } from '../../mocks/escenarios.js';
 import { db } from '../../mocks/estado.js';
@@ -55,12 +56,20 @@ function proyectosDe(ruta) {
  * - `paginas`: otras URL de la misma lista que también se precargan (la que la pantalla pide al corregir la página).
  * - `listaCargando` o `listaConError`: en lugar de la lista.
  * - `opcionesConError`: las habilidades fallan (los chips de habilidades no se dibujan).
+ * - `mapa`: también las cantidades por provincia de la vista Mapa (N-403), con los filtros de la URL.
  */
-function precargar(ruta, { lista, paginas = [], listaCargando, listaConError, opcionesConError }) {
+function precargar(
+  ruta,
+  { lista, paginas = [], listaCargando, listaConError, opcionesConError, mapa }
+) {
   return (client) => {
     if (opcionesConError) ponerError(client, claves.catalogos.habilidades(), errorDeMuestra.red());
     else ponerDatos(client, claves.catalogos.habilidades(), habilidades());
     ponerDatos(client, claves.catalogos.provincias(), db.provincias.map(provinciaDTO));
+    if (mapa) {
+      const codigos = habilidades().map((h) => h.codigo);
+      precargarCantidades(client, filtrosParaLaApi(filtrosDe(ruta), codigos));
+    }
 
     if (listaCargando) return ponerCargando(client, claveDeLaLista(ruta));
     if (listaConError) return ponerError(client, claveDeLaLista(ruta), listaConError);
@@ -99,6 +108,12 @@ export default {
       descripcion:
         '?provincia=14&aceptaPostulaciones=true: el chip y la casilla leen la URL. Córdoba incluye a los colectivos de alcance nacional.',
       render: () => <Estado url="/proyectos?provincia=14&aceptaPostulaciones=true" />,
+    },
+    {
+      nombre: 'Vista de mapa',
+      descripcion:
+        '?vista=mapa&aceptaPostulaciones=true: un marcador por provincia con su cantidad (Leaflet se carga al elegir el mapa) y la lista equivalente. Sin orden ni paginador.',
+      render: () => <Estado url="/proyectos?vista=mapa&aceptaPostulaciones=true" mapa />,
     },
     {
       nombre: 'Varias páginas',

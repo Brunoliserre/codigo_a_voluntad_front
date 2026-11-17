@@ -504,12 +504,108 @@ describe('Explorar proyectos: errores', () => {
   });
 });
 
+describe('Explorar: vista Lista o Mapa (N-403)', () => {
+  const selector = () => screen.getByRole('group', { name: 'Forma de ver los resultados' });
+
+  test('arranca en la lista; «Mapa» lo escribe en la URL, saca el orden y dibuja el mapa con su lista', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?estado=ACTIVO&pagina=1');
+    await screen.findByText(/^Mostrando/);
+    const lista = within(selector()).getByRole('button', { name: 'Lista' });
+    const mapa = within(selector()).getByRole('button', { name: 'Mapa' });
+    expect(lista).toHaveAttribute('aria-pressed', 'true');
+    expect(mapa).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(mapa);
+    expect(parametros(router).get('vista')).toBe('mapa');
+    expect(parametros(router).get('estado')).toBe('ACTIVO');
+    expect(parametros(router).get('pagina')).toBe('1');
+    expect(mapa).toHaveAttribute('aria-pressed', 'true');
+    expect(mapa).toHaveFocus();
+    expect(
+      await screen.findByRole('region', { name: 'Proyectos por provincia' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Ordenar por' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Mostrando/)).not.toBeInTheDocument();
+    expect(tarjetas()).toHaveLength(0);
+
+    // «atrás» vuelve a la lista
+    await act(() => router.navigate(-1));
+    expect(parametros(router).has('vista')).toBe(false);
+    expect(await screen.findByText(/^Mostrando/)).toBeInTheDocument();
+  });
+
+  test('tocar la vista que ya está elegida no suma una entrada al historial', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos');
+    await screen.findByText(/^Mostrando/);
+    const antes = router.state.location.key;
+    await user.click(within(selector()).getByRole('button', { name: 'Lista' }));
+    expect(router.state.location.key).toBe(antes);
+  });
+
+  test('recargar con ?vista=mapa conserva la vista y los filtros: las cantidades usan los mismos filtros', async () => {
+    const pedidos = [];
+    const anotar = ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/proyectos' && url.searchParams.has('provincia')) {
+        pedidos.push(url.searchParams);
+      }
+    };
+    server.events.on('request:start', anotar);
+    montar('/proyectos?vista=mapa&estado=PAUSADO');
+    expect(within(selector()).getByRole('button', { name: 'Mapa' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    server.events.removeListener('request:start', anotar);
+    expect(pedidos).toHaveLength(db.provincias.length);
+    expect(pedidos.every((p) => p.get('estado') === 'PAUSADO' && p.get('limite') === '1')).toBe(
+      true
+    );
+  });
+
+  test('una provincia de la lista equivalente lleva a la lista filtrada por esa provincia, con los demás filtros', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?vista=mapa&aceptaPostulaciones=true');
+    const provincias = await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    await user.click(within(provincias).getByRole('link', { name: /^Córdoba:/ }));
+
+    expect(parametros(router).get('provincia')).toBe('14');
+    expect(parametros(router).get('aceptaPostulaciones')).toBe('true');
+    expect(parametros(router).has('vista')).toBe(false);
+    expect(within(selector()).getByRole('button', { name: 'Lista' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(await screen.findByRole('button', { name: /^Provincia/ })).toBeInTheDocument();
+  });
+
+  test('si fallan las cantidades, «Ver la lista de proyectos» vuelve a la lista', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('/api/proyectos', ({ request }) =>
+        new URL(request.url).searchParams.has('provincia') ? HttpResponse.error() : undefined
+      )
+    );
+    const router = montar('/proyectos?vista=mapa');
+    const aviso = await screen.findByRole('alert', {
+      name: 'No pudimos cargar los proyectos por provincia',
+    });
+    await user.click(within(aviso).getByRole('button', { name: 'Ver la lista de proyectos' }));
+    expect(parametros(router).has('vista')).toBe(false);
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+  });
+});
+
 describe('vista de estados en /catalogo', () => {
   // Lo que tiene que verse en cada variante. Todas juntas en la misma página, como en /catalogo, dentro del router
   // de la app: cada una con su URL y su caché, sin pedir nada a la red.
   const ESPERADO = {
     'Con datos': 'Mostrando 1 a 8 de 8 proyectos',
     'Con filtros en la URL': 'Mostrando 1 a 1 de 1 proyecto',
+    'Vista de mapa': 'Proyectos por provincia',
     'Varias páginas': 'Mostrando 13 a 24 de 30 proyectos',
     'Más allá de la última página': 'Mostrando 25 a 30 de 30 proyectos',
     'Sin resultados con filtros': 'No hay proyectos con esta búsqueda y estos filtros',
