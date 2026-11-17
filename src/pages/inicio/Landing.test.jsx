@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
+import { HttpResponse, http } from 'msw';
 import { useState } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import axe from 'axe-core';
@@ -13,6 +13,7 @@ import { FRASES } from '../../lib/errores.js';
 import { FRASE_NO_ENCONTRADO_EN_LA_PORTADA } from './fraseDeLaPortada.js';
 import { Rol } from '../../lib/enums.js';
 import { numero } from '../../lib/formato.js';
+import { claves } from '../../api/claves.js';
 import { entrarComo, escenarios, fixtures, ID } from '../../mocks';
 import { server } from '../../mocks/server.js';
 import { renderConQuery } from '../../test/conQuery.jsx';
@@ -42,8 +43,28 @@ const colectivo = {
 };
 const admin = fixtures.usuarios.find((u) => u.rol === Rol.ADMIN);
 
-const totalDeProyectos = fixtures.proyectos.length;
-const totalDeColaboradoras = fixtures.colaboradoras.length;
+// Lo que responde GET /api/cifras con los fixtures de base
+const cifrasDeBase = {
+  proyectosActivos: fixtures.proyectos.filter((p) => p.estado === 'ACTIVO').length,
+  colectivos: fixtures.colectivos.length,
+  colaboradoras: fixtures.colaboradoras.length,
+  colaboraciones: fixtures.colaboraciones.filter((c) =>
+    ['ACEPTADA', 'FINALIZADA'].includes(c.estado)
+  ).length,
+};
+const NOMBRE_DE_LAS_CIFRAS = 'Cifras de la plataforma, al día de hoy';
+
+/** GET /api/cifras con estas cifras; devuelve la lista de pedidos que llegaron. */
+function conCifras(cifras) {
+  const pedidos = [];
+  server.use(
+    http.get('/api/cifras', ({ request }) => {
+      pedidos.push(new URL(request.url));
+      return HttpResponse.json(cifras);
+    })
+  );
+  return pedidos;
+}
 
 /** Región de una sección de la portada, por el nombre de su encabezado. */
 const seccion = (nombre) => screen.getByRole('region', { name: nombre });
@@ -77,36 +98,92 @@ describe('portada: camino feliz', () => {
     await esperarLosDestacados();
   });
 
-  test('las cifras salen del total de los listados y dicen «al día de hoy» (D23)', async () => {
+  test('las cuatro cifras salen de GET /cifras, con su período y su fuente (N-402)', async () => {
+    conCifras({ proyectosActivos: 5, colectivos: 7, colaboradoras: 312, colaboraciones: 1234 });
     montar();
 
-    const cifras = seccion('Cifras de la plataforma, al día de hoy');
-    expect(await within(cifras).findByText(numero(totalDeProyectos))).toBeInTheDocument();
-    expect(within(cifras).getByText('proyectos')).toBeInTheDocument();
-    expect(within(cifras).getByText(numero(totalDeColaboradoras))).toBeInTheDocument();
-    expect(within(cifras).getByText('personas registradas para colaborar')).toBeInTheDocument();
+    const cifras = seccion(NOMBRE_DE_LAS_CIFRAS);
+    const items = await within(cifras).findAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      '5proyectos activos',
+      '7colectivos',
+      '312personas registradas para colaborar',
+      '1.234colaboraciones aceptadas o finalizadas',
+    ]);
     expect(
-      within(cifras).getByText('Al día de hoy, según los registros de la plataforma.')
+      within(cifras).getByText(/Al día de hoy, según los registros de la plataforma\./)
+    ).toBeInTheDocument();
+    // Lo que no cuenta, dicho: las postulaciones sin acuerdo no son colaboraciones
+    expect(
+      within(cifras).getByText(/no incluyen las postulaciones pendientes, rechazadas ni canceladas/)
     ).toBeInTheDocument();
     // Nadie dice «colaboradoras» en la interfaz (voz neutra, D22)
     expect(screen.queryByText(/colaboradoras/i)).not.toBeInTheDocument();
     await esperarLosDestacados();
   });
 
-  test('las cifras vienen de listados de una sola fila: piden limite=1, sin filtros', async () => {
-    const pedidos = [];
+  test('con los datos de base, las cifras son las de los fixtures', async () => {
+    montar();
+
+    const cifras = seccion(NOMBRE_DE_LAS_CIFRAS);
+    expect(await within(cifras).findAllByRole('listitem')).toHaveLength(4);
+    expect(
+      within(cifras).getByText('personas registradas para colaborar').previousSibling
+    ).toHaveTextContent(numero(cifrasDeBase.colaboradoras));
+    expect(within(cifras).getByText('colectivos').previousSibling).toHaveTextContent(
+      numero(cifrasDeBase.colectivos)
+    );
+    await esperarLosDestacados();
+  });
+
+  test('en singular, los rótulos concuerdan', async () => {
+    conCifras({ proyectosActivos: 1, colectivos: 1, colaboradoras: 1, colaboraciones: 1 });
+    montar();
+
+    const cifras = seccion(NOMBRE_DE_LAS_CIFRAS);
+    expect(await within(cifras).findByText('proyecto activo')).toBeInTheDocument();
+    expect(within(cifras).getByText('colectivo')).toBeInTheDocument();
+    expect(within(cifras).getByText('persona registrada para colaborar')).toBeInTheDocument();
+    expect(within(cifras).getByText('colaboración aceptada o finalizada')).toBeInTheDocument();
+    await esperarLosDestacados();
+  });
+
+  test('las cifras piden GET /cifras, una vez y sin parámetros, y ya no derivan de los listados', async () => {
+    const pedidosDeCifras = conCifras(cifrasDeBase);
+    const delListadoDeProyectos = [];
+    const delListadoDePersonas = [];
     server.use(
       http.get('/api/proyectos', ({ request }) => {
-        pedidos.push(new URL(request.url).searchParams);
-        // Sin devolver nada, MSW sigue con el handler de base
+        delListadoDeProyectos.push(new URL(request.url).searchParams);
+      }),
+      http.get('/api/colaboradoras', ({ request }) => {
+        delListadoDePersonas.push(new URL(request.url).searchParams);
       })
     );
     montar();
     await esperarLosDestacados();
+    await within(seccion(NOMBRE_DE_LAS_CIFRAS)).findAllByRole('listitem');
 
-    const delTotal = pedidos.find((consulta) => consulta.get('limite') === '1');
-    expect(delTotal).toBeDefined();
-    expect([...delTotal.keys()]).toEqual(['limite']);
+    expect(pedidosDeCifras).toHaveLength(1);
+    expect([...pedidosDeCifras[0].searchParams.keys()]).toEqual([]);
+    // Solo salió el pedido de los destacados (limite=3): ningún listado de una fila para contar
+    expect(delListadoDeProyectos.some((consulta) => consulta.get('limite') === '1')).toBe(false);
+    expect(delListadoDePersonas).toEqual([]);
+  });
+
+  test('una cifra en cero es un dato real y se muestra', async () => {
+    conCifras({ proyectosActivos: 0, colectivos: 3, colaboradoras: 0, colaboraciones: 0 });
+    montar();
+
+    const cifras = seccion(NOMBRE_DE_LAS_CIFRAS);
+    const items = await within(cifras).findAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      '0proyectos activos',
+      '3colectivos',
+      '0personas registradas para colaborar',
+      '0colaboraciones aceptadas o finalizadas',
+    ]);
+    await esperarLosDestacados();
   });
 
   test('los destacados son los activos que reciben postulaciones, hasta tres, con ProjectCard', async () => {
@@ -218,7 +295,7 @@ describe('portada: camino feliz', () => {
 
 describe('portada: estados', () => {
   test('cargando: esqueleto de las cifras y de las tarjetas, con su aviso para lectores de pantalla', async () => {
-    server.use(escenarios.cargando('/api/proyectos'), escenarios.cargando('/api/colaboradoras'));
+    server.use(escenarios.cargando('/api/proyectos'), escenarios.cargando('/api/cifras'));
     montar();
 
     expect(await screen.findByText('Cargando proyectos…')).toBeInTheDocument();
@@ -229,7 +306,7 @@ describe('portada: estados', () => {
     expect(screen.getByRole('search', { name: 'Buscar proyectos' })).toBeInTheDocument();
   });
 
-  test('vacío: sin proyectos con búsqueda abierta hay un camino a Explorar, y las cifras dicen cero', async () => {
+  test('vacío: sin proyectos con búsqueda abierta hay un camino a Explorar', async () => {
     server.use(escenarios.vacio('/api/proyectos'));
     montar();
 
@@ -243,10 +320,6 @@ describe('portada: estados', () => {
       within(destacados).getByRole('link', { name: 'Ver todos los proyectos' })
     ).toHaveAttribute('href', '/proyectos');
     expect(within(destacados).queryByRole('article')).not.toBeInTheDocument();
-
-    const cifras = seccion('Cifras de la plataforma, al día de hoy');
-    expect(await within(cifras).findByText('0')).toBeInTheDocument();
-    expect(within(cifras).getByText('proyectos')).toBeInTheDocument();
   });
 
   test('error de red: aviso con «Reintentar» y, al reintentar, la portada se completa', async () => {
@@ -258,13 +331,9 @@ describe('portada: estados', () => {
     const aviso = await within(destacados).findByRole('alert');
     expect(within(aviso).getByText('No pudimos cargar los proyectos')).toBeInTheDocument();
     expect(within(aviso).getByText(FRASES.RED)).toBeInTheDocument();
-    // La cifra de proyectos usa el mismo endpoint: falta, y la de personas se ve igual
-    const cifras = seccion('Cifras de la plataforma, al día de hoy');
-    expect(
-      await within(cifras).findByText('No pudimos cargar una de las cifras')
-    ).toBeInTheDocument();
-    expect(within(cifras).getByText(numero(totalDeColaboradoras))).toBeInTheDocument();
-    expect(within(cifras).queryByText('proyectos')).not.toBeInTheDocument();
+    // Las cifras son otro endpoint: que falle el listado de proyectos no las toca
+    const cifras = seccion(NOMBRE_DE_LAS_CIFRAS);
+    expect(await within(cifras).findAllByRole('listitem')).toHaveLength(4);
     // El resto de la portada sigue entera
     expect(screen.getByRole('search', { name: 'Buscar proyectos' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sumarme para colaborar' })).toBeInTheDocument();
@@ -293,18 +362,29 @@ describe('portada: estados', () => {
     await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(0));
   });
 
-  test('si fallan las dos cifras hay un solo aviso en la sección, con «Reintentar»', async () => {
-    server.use(
-      escenarios.errorDeRed('/api/proyectos'),
-      escenarios.errorDeRed('/api/colaboradoras')
-    );
-    montar();
+  test.each([
+    ['error de red', escenarios.errorDeRed],
+    ['sin permiso (403)', escenarios.sinPermiso],
+    ['no existe (404)', escenarios.noEncontrado],
+    ['error del servidor (500)', escenarios.errorDelServidor],
+  ])(
+    'si GET /cifras falla (%s), la sección no se muestra: ni título ni aviso de error',
+    async (_nombre, escenario) => {
+      server.use(escenario('/api/cifras'));
+      const { client } = montar();
+      await esperarLosDestacados();
+      await waitFor(() => expect(client.getQueryState(claves.cifras.todo())?.status).toBe('error'));
 
-    const cifras = seccion('Cifras de la plataforma, al día de hoy');
-    expect(await within(cifras).findByText('No pudimos cargar las cifras')).toBeInTheDocument();
-    expect(within(cifras).getAllByRole('button', { name: 'Reintentar' })).toHaveLength(1);
-    expect(within(cifras).queryByText(/Al día de hoy, según/)).not.toBeInTheDocument();
-  });
+      expect(screen.queryByRole('region', { name: NOMBRE_DE_LAS_CIFRAS })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: NOMBRE_DE_LAS_CIFRAS })).not.toBeInTheDocument();
+      expect(screen.queryByText(/cifras/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+      // El resto de la portada sigue entera
+      expect(screen.getByRole('search', { name: 'Buscar proyectos' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Sumarme para colaborar' })).toBeInTheDocument();
+    }
+  );
 });
 
 // ScrollRestoration (en el Layout) lleva la vista arriba al navegar; jsdom no implementa window.scrollTo.
@@ -353,6 +433,23 @@ describe('portada dentro del Layout', () => {
   });
 });
 
+describe('portada: ilustración de las hojas', () => {
+  test('va arriba del título, es decorativa y no recibe foco', async () => {
+    const { container } = montar();
+    const ilustracion = container.querySelector('svg').parentElement;
+
+    expect(ilustracion).toHaveAttribute('aria-hidden', 'true');
+    expect(ilustracion.querySelector('svg')).toHaveAttribute('focusable', 'false');
+    expect(ilustracion.querySelectorAll('a, button, input, [tabindex]')).toHaveLength(0);
+    // Primero en el orden del documento, antes del <h1>
+    const titulo = screen.getByRole('heading', { level: 1 });
+    expect(
+      ilustracion.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await esperarLosDestacados();
+  });
+});
+
 describe('portada: accesibilidad', () => {
   test('axe no encuentra problemas en la portada con datos (el contraste lo mide Cypress en /catalogo)', async () => {
     const { container } = montar();
@@ -383,20 +480,29 @@ describe('vista de estados de /catalogo', () => {
 
   // Lo que cada variante tiene que mostrar para ser la que dice ser
   const ESPERADO = {
-    'Con datos': esperarLosDestacados,
+    'Con datos': async () => {
+      await esperarLosDestacados();
+      expect(within(seccion(NOMBRE_DE_LAS_CIFRAS)).getAllByRole('listitem')).toHaveLength(4);
+    },
     'Con sesión de persona colaboradora': () =>
       screen.findByRole('link', { name: 'Ir a Mis postulaciones' }),
     'Con sesión de colectivo': () => screen.findByRole('link', { name: 'Ir a Mis proyectos' }),
     Vacío: () =>
       screen.findByRole('heading', { name: 'Por ahora ningún proyecto recibe postulaciones' }),
     'Plataforma sin datos': async () => {
-      expect(await screen.findAllByText('0')).toHaveLength(2);
+      const cifras = within(seccion(NOMBRE_DE_LAS_CIFRAS));
+      expect((await cifras.findAllByRole('listitem')).map((item) => item.textContent)).toEqual([
+        '0proyectos activos',
+        '0colectivos',
+        '0personas registradas para colaborar',
+        '0colaboraciones aceptadas o finalizadas',
+      ]);
     },
     Cargando: () => screen.findByText('Cargando proyectos…'),
     'Error de red': () => screen.findAllByText(FRASES.RED),
     'Sin permiso (403)': () => screen.findAllByText(FRASES.SIN_PERMISO),
     'No existe (404)': () => screen.findAllByText(FRASE_NO_ENCONTRADO_EN_LA_PORTADA),
-    'Falla una sola cifra': () => screen.findByText('No pudimos cargar una de las cifras'),
+    'Sin cifras': esperarLosDestacados,
   };
 
   test('cada variante tiene su comprobación', () => {
@@ -447,13 +553,25 @@ describe('vista de estados de /catalogo', () => {
     renderConQuery(<RouterProvider router={router} />);
 
     const region = (nombre) => screen.getByRole('region', { name: nombre });
+    // Un solo aviso por variante de error: el de los destacados. Las cifras no dibujan ninguno
     expect(
       await within(region('Sin permiso (403)')).findAllByText(FRASES.SIN_PERMISO)
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(
       within(region('No existe (404)')).getAllByText(FRASE_NO_ENCONTRADO_EN_LA_PORTADA)
-    ).toHaveLength(2);
-    expect(within(region('Error de red')).getAllByText(FRASES.RED)).toHaveLength(2);
+    ).toHaveLength(1);
+    expect(within(region('Error de red')).getAllByText(FRASES.RED)).toHaveLength(1);
+    for (const nombre of ['Error de red', 'Sin permiso (403)', 'No existe (404)', 'Sin cifras']) {
+      expect(
+        within(region(nombre)).queryByRole('region', { name: NOMBRE_DE_LAS_CIFRAS })
+      ).not.toBeInTheDocument();
+    }
+    for (const nombre of ['Con datos', 'Vacío', 'Plataforma sin datos', 'Cargando']) {
+      expect(
+        within(region(nombre)).getByRole('region', { name: NOMBRE_DE_LAS_CIFRAS })
+      ).toBeInTheDocument();
+    }
+    expect(within(region('Sin cifras')).queryByRole('alert')).not.toBeInTheDocument();
     expect(within(region('Con datos')).queryByRole('alert')).not.toBeInTheDocument();
     const destacadosDe = (nombre) =>
       within(within(region(nombre)).getByRole('region', { name: 'Búsquedas abiertas' }));

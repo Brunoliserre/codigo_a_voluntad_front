@@ -13,7 +13,7 @@ import styles from './Landing.module.css';
  *
  * De arriba hacia abajo:
  *   1. Título, bajada y buscador (lleva a /proyectos?q=…, Explorar).
- *   2. Cifras de la plataforma al día de hoy (D23): `total` de GET /proyectos y GET /colaboradoras.
+ *   2. Cifras de la plataforma al día de hoy (N-402): GET /cifras. Si falla, la sección no se muestra.
  *   3. Accesos por rol (D28): sin sesión, registrarse como persona que colabora o como colectivo; con sesión, ir a Mi
  *      actividad / Postulaciones o a Mis proyectos.
  *   4. Proyectos destacados (qué es un destacado: destacados.js) con ProjectCard.

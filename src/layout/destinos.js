@@ -101,7 +101,7 @@ export function destinosSinSesion() {
 export function inicioDe(rol) {
   if (rol === Rol.COLABORADORA) return '/mi-actividad/postulaciones';
   if (rol === Rol.COLECTIVO) return '/mis-proyectos';
-  // Provisoria (decisión de Nico del 14/11/2026): la administración queda fuera del alcance de la Entrega 3.
+  // Administración en la Entrega 3 (decisión 62, de Nico del 16/11/2026): /admin es el panel, ya no es provisoria.
   if (rol === Rol.ADMIN) return '/admin';
   return '/';
 }

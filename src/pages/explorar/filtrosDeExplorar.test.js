@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import {
+  VISTAS,
+  conVista,
   depurarFiltros,
   esperaElCatalogo,
   filtrosParaLaApi,
   hayFiltros,
   leerFiltros,
+  rutaDeLaProvincia,
+  sinFiltros,
 } from './filtrosDeExplorar.js';
 
 const leer = (query) => leerFiltros(new URLSearchParams(query));
@@ -56,5 +60,37 @@ describe('esperaElCatalogo', () => {
     expect(esperaElCatalogo(con, { isPending: true })).toBe(true);
     expect(esperaElCatalogo(con, { isPending: false })).toBe(false);
     expect(esperaElCatalogo(sin, { isPending: true })).toBe(false);
+  });
+});
+
+describe('la vista Lista o Mapa en la URL (N-403)', () => {
+  test('solo `vista=mapa` es el mapa; sin parámetro u otro valor, la lista', () => {
+    expect(leer('').vista).toBe(VISTAS.LISTA);
+    expect(leer('vista=mapa').vista).toBe(VISTAS.MAPA);
+    expect(leer('vista=satelite').vista).toBe(VISTAS.LISTA);
+  });
+
+  test('no es un filtro: no cuenta en hayFiltros, no viaja a la API y «Limpiar filtros» la conserva', () => {
+    expect(hayFiltros(leer('vista=mapa'))).toBe(false);
+    expect(filtrosParaLaApi(leer('vista=mapa&estado=ACTIVO'), [])).not.toHaveProperty('vista');
+    expect(sinFiltros(new URLSearchParams('vista=mapa&estado=ACTIVO')).toString()).toBe(
+      'vista=mapa'
+    );
+  });
+
+  test('conVista escribe solo el mapa y conserva los filtros y la página', () => {
+    const conMapa = conVista(new URLSearchParams('estado=ACTIVO&pagina=2'), VISTAS.MAPA);
+    expect(conMapa.toString()).toBe('estado=ACTIVO&vista=mapa&pagina=2');
+    expect(conVista(conMapa, VISTAS.LISTA).toString()).toBe('estado=ACTIVO&pagina=2');
+  });
+
+  test('rutaDeLaProvincia lleva a la lista de esa provincia, con los demás filtros y en la página 1', () => {
+    const parametros = new URLSearchParams('estado=ACTIVO&provincia=02&pagina=3&vista=mapa');
+    expect(rutaDeLaProvincia('/proyectos', parametros, '14')).toBe(
+      '/proyectos?estado=ACTIVO&provincia=14'
+    );
+    expect(rutaDeLaProvincia('/proyectos', new URLSearchParams(), '06')).toBe(
+      '/proyectos?provincia=06'
+    );
   });
 });

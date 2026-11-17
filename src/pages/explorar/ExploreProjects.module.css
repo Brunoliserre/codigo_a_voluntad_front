@@ -45,12 +45,24 @@
   min-width: 0;
 }
 
-/* La fila de chips se desliza de costado en el celular (overflow-x: auto), pero no es un bloque contenedor: los
-   textos solo para lectores de los chips con valor («Provincia:», position: absolute) se ubicaban respecto de la
-   página, quedaban fuera del recorte de la fila y la página scrolleaba de costado a 320 px. Con position: relative
-   la fila los contiene y los recorta. */
-.filaDeChips {
+/* Explorar parte la fila de chips en líneas a cualquier ancho, también por debajo de 30em, donde FilterBar la desliza
+   de costado: a 375 px el chip «Provincia» quedaba entero fuera de la pantalla (reemplaza el deslizamiento de la
+   decisión 64 en esta pantalla). Sin el margen negativo ni el relleno del deslizamiento, la fila queda dentro del
+   margen de la página. `.chips` delante para ganarle a las reglas de FilterBar.module.css sin depender del orden de
+   carga. position: relative contiene los textos solo para lectores de los chips con valor («Provincia:»,
+   position: absolute), que de otro modo se ubican respecto de la página. */
+.chips .filaDeChips {
   position: relative;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada control puede achicarse hasta el ancho de la fila y partir su texto (texto al 200 % a 320 px). */
+.chips .filaDeChips > * {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .casilla {
@@ -91,6 +103,66 @@
 
 .orden {
   min-width: 0;
+}
+
+/* El selector Lista/Mapa y el orden, juntos a la derecha del título (se apilan si no entran). */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+/* Forma de ver los resultados (N-403, el selector de la maqueta): el botón elegido se distingue por el relleno, la
+   sombra y el color, y lo dice aria-pressed. */
+.selectorVista {
+  display: inline-flex;
+  gap: var(--selector-vista-relleno);
+  padding: var(--selector-vista-relleno);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-alt);
+}
+
+.botonVista {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: var(--toque-minimo);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-4);
+  border: var(--borde-medio) solid transparent;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duracion-corta) var(--motion-curva-estado),
+    color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.botonVista:hover {
+  color: var(--color-accion-hover);
+}
+
+.botonVista[aria-pressed='true'] {
+  border-color: var(--color-borde);
+  background: var(--color-superficie);
+  color: var(--color-accion);
+  box-shadow: var(--sombra);
+}
+
+.botonVista:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion-chica);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botonVista {
+    transition: none;
+  }
 }
 
 .lista {

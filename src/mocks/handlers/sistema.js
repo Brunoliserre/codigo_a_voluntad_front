@@ -1,11 +1,11 @@
 import { db } from '../estado.js';
-import { habilidadDTO, localidadDTO, provinciaDTO } from '../serializadores.js';
+import { cifrasDTO, habilidadDTO, localidadDTO, provinciaDTO } from '../serializadores.js';
 import { exigirRol } from '../sesion.js';
 import { Rol } from '../dominio.js';
 import * as esquemas from '../esquemas.js';
 import { fallar, get, idDe, json, leerJson, post, validar, buscarPorId } from '../respuestas.js';
 
-/** GET /api/healthcheck, habilidades, provincias y localidades: datos de referencia, todos públicos salvo el alta. */
+/** GET /api/healthcheck, cifras, habilidades, provincias y localidades: datos de referencia, todos públicos salvo el alta. */
 
 // Como `crearHabilidad` del backend: solo minúsculas y los espacios a guion bajo, sin quitar tildes ni símbolos
 // («Diseño (UX)» da `diseño_(ux)`). El título ya viene recortado por el esquema
@@ -13,6 +13,9 @@ const codigoDeHabilidad = (titulo) => titulo.toLowerCase().replace(/\s+/g, '_');
 
 export const handlersDeSistema = [
   get('/healthcheck', () => json({ status: 'ok', timestamp: new Date().toISOString() })),
+
+  // Pública y sin parámetros (X-12, origin/dev del backend): solo conteos para la portada
+  get('/cifras', () => json(cifrasDTO())),
 
   // Un array sin paginar, como en origin/main (39b0251): X-02 no paginó este listado
   get('/habilidades', () => json(db.habilidades.map(habilidadDTO))),

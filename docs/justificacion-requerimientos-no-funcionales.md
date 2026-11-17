@@ -230,7 +230,8 @@ El enunciado lo pide, y la Ley 26.653 de accesibilidad web, que cita el material
   - Y uno que sigue abierto: el campo de Enviar mensaje queda sin nombre accesible (ver «Lo que quedó sin cubrir»).
 - **Una salvedad sobre el método.** Esa primera pasada simuló el 200 % cambiando el tamaño de letra de `<html>`, que no mueve los media queries. Los arreglos se verificaron después con el método real. Con ese método, uno de los hallazgos (la fila de chips de Buscar colaboradoras a 1280 px) no se reprodujo, y otro (la fila de chips de Explorar) se reprodujo solo en parte.
 - **Tests de Vitest** de foco y teclado: `src/components/ConfirmDialog/ConfirmDialog.test.jsx:39`, `:82`, `:110` y `:122` (foco inicial en la opción segura, el foco vuelve al cerrar, tocar afuera no cierra, Tab queda atrapado); `src/layout/Layout.test.jsx:51` (el salto al contenido es el primer foco); `src/layout/SectionNav.test.jsx:72` (se recorre con Tab); `src/components/Button/Button.test.jsx:106`.
-- **No se midió:** WAVE, que es la herramienta que cita la cátedra, ni un lector de pantalla real. Que el lector anuncie el título nuevo al navegar se deduce de que el foco pasa a otro elemento, pero no se escuchó.
+- **WAVE**, que es la herramienta que cita la cátedra: sin errores en la portada, Explorar (lista y mapa) y Administración (17/11/2026, revisión manual de Nico). El resto de las rutas no se pasó.
+- **No se midió:** un lector de pantalla real. Que el lector anuncie el título nuevo al navegar se deduce de que el foco pasa a otro elemento, pero no se escuchó.
 
 ---
 
@@ -264,7 +265,7 @@ Es la heurística 4 de Nielsen, consistencia y estándares: la misma acción se 
 
 **No medido:**
 
-- **WAVE**: no se pasó todavía; queda para una revisión manual.
+- **WAVE** en el resto de las rutas: solo se pasó por la portada, Explorar (lista y mapa) y Administración, sin errores.
 - **Lector de pantalla** (VoiceOver u otro): no se probó. Solo se revisaron el árbol de accesibilidad y los atributos.
 - **Safari y Firefox**: no se probó en Safari, y Firefox no estaba instalado. Todo lo medido corrió en Electron (Chromium), que Cypress ya marca como obsoleto.
 - **Prueba con personas**: el equipo decidió no hacerla. No hay evidencia de que los textos guíen cada paso más allá de la revisión propia.

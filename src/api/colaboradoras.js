@@ -6,7 +6,6 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
 /**
  * Colaboradoras (N-200). Ninguna pantalla pide /colaboradoras por fuera de estos hooks.
  *
- *   useTotalDeColaboradoras()   GET /colaboradoras?limite=1   `data` es el `total`: «personas registradas para colaborar»
  *   useColaboradoras(filtros)   GET /colaboradoras            el sobre { resultados, pagina, limite, total, totalPaginas }
  *   useColaboradora(id)         GET /colaboradoras/:id        el perfil público de una persona
  *   useContactoDeColaboradora(id)  GET /colaboradoras/:id/contacto  los valores de sus medios (Mi perfil; contacto
@@ -32,16 +31,6 @@ const FILTROS_DE_COLABORADORAS = Object.freeze(['q', 'habilidades', ...PAGINACIO
 
 export const consultaDeColaboradoras = (filtros) =>
   armarConsulta(filtros, FILTROS_DE_COLABORADORAS);
-
-export function useTotalDeColaboradoras(opciones = {}) {
-  return useQuery({
-    queryKey: claves.colaboradoras.total(),
-    queryFn: async ({ signal }) =>
-      (await api.get('/colaboradoras', { params: { limite: 1 }, signal })).data,
-    select: (sobre) => sobre.total,
-    ...opciones,
-  });
-}
 
 /** @param {object} [filtros] ver el encabezado. @param {object} [opciones] opciones extra de useQuery. */
 export function useColaboradoras(filtros = {}, opciones = {}) {

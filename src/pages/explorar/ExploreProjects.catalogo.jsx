@@ -7,6 +7,7 @@ import {
   ponerDatos,
   ponerError,
 } from '../../catalogo/estadosDeConsulta.js';
+import { precargarCantidades } from '../../components/MapaProyectos/cantidadesDeMuestra.js';
 import { Rol } from '../../lib/enums.js';
 import { enCantidad } from '../../mocks/escenarios.js';
 import { db } from '../../mocks/estado.js';
@@ -15,7 +16,7 @@ import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { ordenar, paginar } from '../../mocks/respuestas.js';
 import { habilidadDTO, provinciaDTO, proyectoDTO } from '../../mocks/serializadores.js';
 import ExploreProjects from './ExploreProjects.jsx';
-import { LIMITE, filtrosParaLaApi, leerFiltros } from './filtrosDeExplorar.js';
+import { LIMITE, VISTAS, filtrosParaLaApi, leerFiltros } from './filtrosDeExplorar.js';
 
 /*
  * Vista de estados de Explorar (N-202, N-108). Cada variante es la pantalla real dentro de <MuestraDePantalla>, con
@@ -55,18 +56,28 @@ function proyectosDe(ruta) {
  * - `paginas`: otras URL de la misma lista que también se precargan (la que la pantalla pide al corregir la página).
  * - `listaCargando` o `listaConError`: en lugar de la lista.
  * - `opcionesConError`: las habilidades fallan (los chips de habilidades no se dibujan).
+ * - `mapa`: también las cantidades por provincia de la vista Mapa (N-403), con los filtros de la URL.
  */
-function precargar(ruta, { lista, paginas = [], listaCargando, listaConError, opcionesConError }) {
+function precargar(
+  ruta,
+  { lista, paginas = [], listaCargando, listaConError, opcionesConError, mapa }
+) {
   return (client) => {
     if (opcionesConError) ponerError(client, claves.catalogos.habilidades(), errorDeMuestra.red());
     else ponerDatos(client, claves.catalogos.habilidades(), habilidades());
     ponerDatos(client, claves.catalogos.provincias(), db.provincias.map(provinciaDTO));
+    if (mapa) {
+      const codigos = habilidades().map((h) => h.codigo);
+      precargarCantidades(client, filtrosParaLaApi(filtrosDe(ruta), codigos));
+    }
 
     if (listaCargando) return ponerCargando(client, claveDeLaLista(ruta));
     if (listaConError) return ponerError(client, claveDeLaLista(ruta), listaConError);
     const proyectos = lista ?? proyectosDe(ruta);
     for (const otra of [ruta, ...paginas]) {
-      const sobre = paginar(proyectos, { pagina: filtrosDe(otra).pagina, limite: LIMITE });
+      // En la vista Mapa la pantalla pide solo el total (limite=1): el sobre tiene la forma de esa respuesta
+      const limite = filtrosDe(otra).vista === VISTAS.MAPA ? 1 : LIMITE;
+      const sobre = paginar(proyectos, { pagina: filtrosDe(otra).pagina, limite });
       ponerDatos(client, claveDeLaLista(otra), sobre);
     }
   };
@@ -91,7 +102,8 @@ export default {
   variantes: [
     {
       nombre: 'Con datos',
-      descripcion: 'Los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos».',
+      descripcion:
+        'Los proyectos de los fixtures, sin filtros: «Mostrando 1 a 8 de 8 proyectos». Los chips se parten en líneas a cualquier ancho, sin deslizarse.',
       render: () => <Estado url="/proyectos" />,
     },
     {
@@ -99,6 +111,12 @@ export default {
       descripcion:
         '?provincia=14&aceptaPostulaciones=true: el chip y la casilla leen la URL. Córdoba incluye a los colectivos de alcance nacional.',
       render: () => <Estado url="/proyectos?provincia=14&aceptaPostulaciones=true" />,
+    },
+    {
+      nombre: 'Vista de mapa',
+      descripcion:
+        '?vista=mapa&aceptaPostulaciones=true: un marcador por provincia con su cantidad (Leaflet se carga al elegir el mapa) y la lista equivalente (en el celular, antes que el mapa). El contador dice «Proyectos en N provincias». Sin orden ni paginador.',
+      render: () => <Estado url="/proyectos?vista=mapa&aceptaPostulaciones=true" mapa />,
     },
     {
       nombre: 'Varias páginas',

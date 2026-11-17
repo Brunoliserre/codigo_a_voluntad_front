@@ -10,6 +10,8 @@
  *   claves.proyectos.listado({ q: 'turnos' })       ['proyectos', 'listado', { q: 'turnos' }]
  *   claves.proyectos.detalle(id)                    ['proyectos', 'detalle', id]
  *   claves.proyectos.deColectivo(id, { estado })    ['proyectos', 'colectivo', id, { estado }]
+ *   claves.colectivos.listado({ pagina: 2 })        ['colectivos', 'listado', { pagina: 2 }]
+ *   claves.cifras.todo()                            ['cifras']                  ← GET /cifras de la portada
  *   claves.mensajes.deColaboradora(id)              ['mensajes', id]            ← lista y contador de no leídos
  *   claves.mensajes.listado(id, { leido: false })   ['mensajes', id, 'listado', { leido: false }]
  *   claves.mensajes.noLeidos(id)                    ['mensajes', id, 'noLeidos']
@@ -32,7 +34,6 @@ export const claves = Object.freeze({
   }),
   colaboradoras: Object.freeze({
     todo: () => ['colaboradoras'],
-    total: () => ['colaboradoras', 'total'],
     listados: () => ['colaboradoras', 'listado'],
     listado: (consulta = {}) => ['colaboradoras', 'listado', consulta],
     detalle: (id) => ['colaboradoras', 'detalle', id],
@@ -41,6 +42,8 @@ export const claves = Object.freeze({
   }),
   colectivos: Object.freeze({
     todo: () => ['colectivos'],
+    listados: () => ['colectivos', 'listado'],
+    listado: (consulta = {}) => ['colectivos', 'listado', consulta],
     detalle: (id) => ['colectivos', 'detalle', id],
   }),
   postulaciones: Object.freeze({
@@ -59,6 +62,9 @@ export const claves = Object.freeze({
     habilidades: () => ['catalogos', 'habilidades'],
     provincias: () => ['catalogos', 'provincias'],
     localidades: (provinciaId) => ['catalogos', 'localidades', provinciaId],
+  }),
+  cifras: Object.freeze({
+    todo: () => ['cifras'],
   }),
   mensajes: Object.freeze({
     todo: () => ['mensajes'],
