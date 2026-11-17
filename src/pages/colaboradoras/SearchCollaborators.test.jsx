@@ -147,6 +147,7 @@ describe('Buscar personas: filtro de mensajes', () => {
     expect(
       await screen.findByText(`Mostrando 1 a ${TOTAL} de ${TOTAL} personas`)
     ).toBeInTheDocument();
+    expect(pedidos.length).toBeGreaterThan(0);
     expect(pedidos.every((query) => !query.has('aceptaMensajes'))).toBe(true);
     expect(screen.getByRole('button', { name: 'Mensajes' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
@@ -173,7 +174,7 @@ describe('Buscar personas: filtro de mensajes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Mensajes' }));
     const hoja = await screen.findByRole('dialog', {
-      name: 'Si reciben mensajes por la plataforma',
+      name: 'Mensajes por la plataforma',
     });
     expect(
       within(hoja).getByText('Sin elegir, se muestran todas las personas.')
@@ -190,7 +191,7 @@ describe('Buscar personas: filtro de mensajes', () => {
     // Cambiar a la otra opción también la reemplaza en la URL
     await user.click(chip);
     const otra = await screen.findByRole('dialog', {
-      name: 'Si reciben mensajes por la plataforma',
+      name: 'Mensajes por la plataforma',
     });
     await user.click(within(otra).getByRole('radio', { name: 'Pueden recibir mensajes' }));
     expect(parametros(router).getAll('aceptaMensajes')).toEqual(['true']);
@@ -203,7 +204,7 @@ describe('Buscar personas: filtro de mensajes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Mensajes: Pueden recibir mensajes' }));
     const hoja = await screen.findByRole('dialog', {
-      name: 'Si reciben mensajes por la plataforma',
+      name: 'Mensajes por la plataforma',
     });
     await user.click(within(hoja).getByRole('button', { name: 'Limpiar' }));
 
@@ -236,7 +237,7 @@ describe('Buscar personas: filtro de mensajes', () => {
     chip.focus();
     await user.keyboard('{Enter}');
     const hoja = await screen.findByRole('dialog', {
-      name: 'Si reciben mensajes por la plataforma',
+      name: 'Mensajes por la plataforma',
     });
     const primera = within(hoja).getByRole('radio', { name: 'Pueden recibir mensajes' });
     await waitFor(() => expect(primera).toHaveFocus());

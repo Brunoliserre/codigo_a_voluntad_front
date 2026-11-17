@@ -36,6 +36,8 @@ import styles from './Admin.module.css';
  * - Si falla, el diálogo se cierra y el error va al formulario, como en el alta: el nombre repetido (409) junto al
  *   campo, con el foco ahí; 401 con «Ingresar de nuevo»; 403 con «Ir al inicio»; 404 con «Actualizar la lista»; un
  *   corte de red, un 5xx o un 400 sin campos, con «Reintentar», que no vuelve a preguntar si el texto es el mismo.
+ *   Si al reintentar la habilidad ya tiene ese nombre (el corte lo había guardado y la lista volvió a pedirse), no
+ *   manda nada: cierra con el Toast «El nombre ya es «…».» y el foco vuelve a «Editar el nombre».
  *
  * Props: `habilidad`, `editable` (la sesión es de administración), `nivel` del título, `alActualizarLista` (para el
  * 404) y, solo para /catalogo y los tests, `edicionInicial` (`{ titulo, error }`: el formulario ya abierto con ese
@@ -157,6 +159,12 @@ export default function HabilidadItem({
 
   async function reintentar(valores) {
     const nombre = aNombreNuevo(valores);
+    // Después de un corte la lista se vuelve a pedir: si el cambio se había guardado, ya no hay nada que mandar
+    if (esMismoNombre(nombre.titulo, habilidad.titulo)) {
+      mostrar(`El nombre ya es «${habilidad.titulo}».`);
+      cerrar();
+      return;
+    }
     if (nombre.titulo !== confirmado.current?.titulo) {
       pedirConfirmacion(valores);
       return;
@@ -254,7 +262,7 @@ export default function HabilidadItem({
             <Field
               etiqueta="Nombre nuevo"
               required
-              ayuda={`Hasta ${LARGO_MAXIMO_DEL_NOMBRE} caracteres. No puede repetirse: «React» y «react» son el mismo. Lo que abarca no cambia.`}
+              ayuda={`Hasta ${LARGO_MAXIMO_DEL_NOMBRE} caracteres. No puede ser el de otra habilidad: «React» y «react» cuentan como el mismo. Lo que abarca no cambia.`}
               autoComplete="off"
               {...register('titulo')}
               error={errors.titulo?.message}

@@ -1,7 +1,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, test } from 'vitest';
-import { entrarComo } from '../mocks';
+import { entrarComo, escenarios } from '../mocks';
 import { ID } from '../mocks/fixtures/ids.js';
 import { db } from '../mocks/estado.js';
 import { server } from '../mocks/server.js';
@@ -159,6 +159,49 @@ describe('useActualizarHabilidad', () => {
     expect(result.current.lista.data.find((h) => h.id === ID.habilidad.react).titulo).toBe(
       'Desarrollo web con React'
     );
+  });
+
+  test('con un corte de red rechaza con sinRespuesta y vuelve a pedir la lista (el cambio pudo guardarse)', async () => {
+    entrarComo('admin');
+    const pedidos = espiar('/api/habilidades');
+    server.use(escenarios.errorDeRed('/api/habilidades/:id', { metodo: 'patch' }));
+    const { result } = renderHookConQuery(() => ({
+      lista: useHabilidades(),
+      actualizar: useActualizarHabilidad(),
+    }));
+    await waitFor(() => expect(result.current.lista.isSuccess).toBe(true));
+    const antes = pedidos.length;
+
+    let error;
+    await act(async () => {
+      error = await result.current.actualizar
+        .mutateAsync({ id: ID.habilidad.react, titulo: 'React para la web' })
+        .catch((e) => e);
+    });
+
+    expect(error).toMatchObject({ sinRespuesta: true });
+    await waitFor(() => expect(pedidos.length).toBe(antes + 1));
+  });
+
+  test('con otro error que sí respondió no vuelve a pedir la lista', async () => {
+    entrarComo('admin');
+    const pedidos = espiar('/api/habilidades');
+    server.use(escenarios.errorDelServidor('/api/habilidades/:id', { metodo: 'patch' }));
+    const { result, client } = renderHookConQuery(() => ({
+      lista: useHabilidades(),
+      actualizar: useActualizarHabilidad(),
+    }));
+    await waitFor(() => expect(result.current.lista.isSuccess).toBe(true));
+    const antes = pedidos.length;
+
+    await act(async () => {
+      await result.current.actualizar
+        .mutateAsync({ id: ID.habilidad.react, titulo: 'React para la web' })
+        .catch(() => {});
+    });
+
+    expect(client.getQueryState(claves.catalogos.habilidades()).isInvalidated).toBe(false);
+    expect(pedidos).toHaveLength(antes);
   });
 
   test('sin rol de administración rechaza con 403', async () => {

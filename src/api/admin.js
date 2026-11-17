@@ -77,7 +77,8 @@ export function useCrearHabilidad() {
  * DTO de proyectos (los perfiles), de personas (perfil, Buscar personas) y de postulaciones (`colaboracionDTO`). Al
  * guardarse pone la habilidad devuelta en la lista de la caché (el listado de /admin se reordena sin esperar la red)
  * y marca vencidas todas esas consultas; espera solo a que vuelva la lista de habilidades. No se reintenta nunca
- * (queryClient.js).
+ * (queryClient.js). Si no hubo respuesta (`sinRespuesta`), el cambio pudo haberse guardado: marca vencida la lista
+ * de habilidades, sin esperarla, para que muestre el nombre como quedó.
  */
 export function useActualizarHabilidad() {
   const queryClient = useQueryClient();
@@ -97,6 +98,11 @@ export function useActualizarHabilidad() {
         queryClient.invalidateQueries({ queryKey });
       }
       return queryClient.invalidateQueries({ queryKey: claves.catalogos.habilidades() });
+    },
+    onError: (error) => {
+      if (error?.sinRespuesta) {
+        queryClient.invalidateQueries({ queryKey: claves.catalogos.habilidades() });
+      }
     },
   });
 }

@@ -234,7 +234,7 @@ export default function SearchCollaborators() {
             )}
             <FilterChip
               etiqueta="Mensajes"
-              leyenda="Si reciben mensajes por la plataforma"
+              leyenda="Mensajes por la plataforma"
               multiple={false}
               opciones={OPCIONES_DE_MENSAJES}
               valores={filtros.aceptaMensajes === null ? [] : [String(filtros.aceptaMensajes)]}

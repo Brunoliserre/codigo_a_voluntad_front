@@ -60,6 +60,14 @@ describe('clasificarErrorDeHabilidad', () => {
     });
   });
 
+  test('el nombre repetido avisa que puede ser uno que otra habilidad tuvo antes (el código no cambia)', () => {
+    for (const mensaje of [MENSAJES.duplicada, MENSAJES.duplicadaAlRenombrar]) {
+      expect(mensaje).toMatch(
+        /^Ya hay (una|otra) habilidad con ese nombre, o con uno que tuvo antes \(sin contar mayúsculas ni espacios\)\./
+      );
+    }
+  });
+
   test('un 400 con errores[] marca cada campo una vez', () => {
     const error = errorDeMuestra.conCodigo('DATOS_INVALIDOS');
     error.cuerpo = {

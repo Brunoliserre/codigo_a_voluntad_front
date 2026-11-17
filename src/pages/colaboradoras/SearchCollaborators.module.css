@@ -64,9 +64,23 @@
   min-width: 0;
 }
 
-/* Contiene los textos solo para lectores de los chips (ver ExploreProjects.module.css). */
-.filaDeChips {
+/* Con dos chips («Habilidades» y «Mensajes», decisión 90) la fila se parte en líneas a cualquier ancho, como Explorar
+   (decisión 66): deslizándose de costado, a 320 px con una habilidad elegida «Mensajes» asomaba apenas («Me») y
+   «No reciben mensajes» quedaba cortado. Sin el margen negativo ni el relleno del deslizamiento, la fila queda dentro
+   del margen de la página. `.chips` delante para ganarle a FilterBar.module.css sin depender del orden de carga.
+   position: relative contiene los textos solo para lectores de los chips (ver ExploreProjects.module.css). */
+.chips .filaDeChips {
   position: relative;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada control puede achicarse hasta el ancho de la fila y partir su texto (texto al 200 % a 320 px). */
+.chips .filaDeChips > * {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .resultados {

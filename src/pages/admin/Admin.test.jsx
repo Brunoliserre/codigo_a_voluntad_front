@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import ToastProvider from '../../components/Toast/ToastProvider.jsx';
@@ -553,10 +553,79 @@ describe('Administración: cambiar el nombre de una habilidad (decisión 91)', (
 
     await escribirYConfirmar(user, 'Web accesible');
     const aviso = await screen.findByRole('alert', { name: 'Esa habilidad ya no está' });
+    const pedidos = vi.fn();
+    server.use(
+      http.get('/api/habilidades', () => {
+        pedidos();
+      })
+    );
     await user.click(within(aviso).getByRole('button', { name: 'Actualizar la lista' }));
 
     expect(screen.getByRole('heading', { level: 3, name: 'Habilidades cargadas' })).toHaveFocus();
     expect(screen.queryByRole('textbox', { name: /Nombre nuevo/ })).toBeNull();
+    await waitFor(() => expect(pedidos).toHaveBeenCalledTimes(1));
+  });
+
+  test('con la sesión vencida (401) ofrece ingresar de nuevo y volver a la sección de habilidades', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.sinSesion('/api/habilidades/:id', { metodo: 'patch' }));
+    const router = montar(URL);
+
+    await escribirYConfirmar(user, 'Web accesible');
+
+    const aviso = await screen.findByRole('alert', { name: FRASES.SESION_VENCIDA });
+    expect(within(aviso).getByText(/El nombre no se cambió/)).toBeInTheDocument();
+    const ingresar = within(aviso).getByRole('link', { name: 'Ingresar de nuevo' });
+    expect(ingresar).toHaveAttribute('href', `/ingresar?volver=${encodeURIComponent(URL)}`);
+    await user.click(ingresar);
+    expect(router.state.location.pathname).toBe('/ingresar');
+    expect(parametros(router).get('volver')).toBe(URL);
+  });
+
+  test('con un error del servidor (5xx) avisa que no se cambió, conserva lo escrito y ofrece «Reintentar»', async () => {
+    const user = userEvent.setup();
+    server.use(escenarios.errorDelServidor('/api/habilidades/:id', { metodo: 'patch' }));
+    montar(URL);
+
+    await escribirYConfirmar(user, 'Web accesible');
+
+    const aviso = await screen.findByRole('alert', { name: 'No pudimos cambiar el nombre' });
+    expect(within(aviso).getByText('Lo que escribiste sigue acá.')).toBeInTheDocument();
+    expect(within(aviso).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    await waitFor(() => expect(dialogo()).toBeNull());
+    expect(campo()).toHaveValue('Web accesible');
+    expect(db.habilidades.find((h) => h.id === ID.habilidad.accesibilidad).titulo).toBe(ACTUAL);
+  });
+
+  test('si el corte había guardado el nombre, la lista se pone al día y «Reintentar» cierra sin mandar nada', async () => {
+    const user = userEvent.setup();
+    const pedidos = [];
+    server.use(
+      http.patch('/api/habilidades/:id', async ({ request, params }) => {
+        const { titulo } = await request.clone().json();
+        pedidos.push(titulo);
+        // Se guarda, pero la respuesta no llega
+        db.habilidades.find((h) => h.id === params.id).titulo = titulo;
+        return HttpResponse.error();
+      })
+    );
+    montar(URL);
+
+    await escribirYConfirmar(user, 'Web accesible');
+    const aviso = await screen.findByRole('alert', { name: FRASES.CORTE_AL_ENVIAR });
+    await waitFor(() => expect(dialogo()).toBeNull());
+    // La lista se volvió a pedir y ya trae el nombre nuevo
+    await waitFor(() => expect(titulos()).toContain('Web accesible'));
+    expect(titulos()).not.toContain(ACTUAL);
+
+    await user.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+
+    await waitFor(() =>
+      expect(screen.getAllByText('El nombre ya es «Web accesible».').length).toBeGreaterThan(0)
+    );
+    expect(pedidos).toEqual(['Web accesible']);
+    expect(screen.queryByRole('textbox', { name: /Nombre nuevo/ })).toBeNull();
+    await waitFor(() => expect(editar('Web accesible')).toHaveFocus());
   });
 
   test('«Cancelar» y Esc cierran sin pedir nada y el foco vuelve a «Editar el nombre» de esa habilidad', async () => {

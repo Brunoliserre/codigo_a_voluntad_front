@@ -20,10 +20,12 @@ export const MENSAJES = Object.freeze({
   titulo: 'Escribí el nombre de la habilidad. Por ejemplo, «Testing con Cypress».',
   tituloLargo: `El nombre puede tener hasta ${LARGO_MAXIMO_DEL_NOMBRE} caracteres. Acortalo.`,
   descripcion: 'Escribí qué abarca la habilidad, en una o dos oraciones.',
+  // El backend también compara con el código, que no cambia al renombrar: el nombre que una habilidad tuvo al darse
+  // de alta sigue tomado aunque ya no se vea en el listado
   duplicada:
-    'Ya hay una habilidad con ese nombre. Buscala en el listado de abajo o usá otro nombre.',
+    'Ya hay una habilidad con ese nombre, o con uno que tuvo antes (sin contar mayúsculas ni espacios). Buscala en el listado de abajo o usá otro nombre.',
   duplicadaAlRenombrar:
-    'Ya hay otra habilidad con ese nombre. Usá otro: «React» y «react» cuentan como el mismo.',
+    'Ya hay otra habilidad con ese nombre, o con uno que tuvo antes (sin contar mayúsculas ni espacios). Usá otro.',
   mismoNombre: 'Es el nombre que ya tiene. Escribí otro o tocá «Cancelar».',
   /** La descripción del diálogo del alta: qué se puede hacer después (decisiones 68 y 91). */
   despuesDelAlta:
