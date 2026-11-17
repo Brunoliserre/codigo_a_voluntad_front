@@ -1,0 +1,19 @@
+/* Logo compartido de la cabecera y el pie: el mismo círculo de .logo de Header.module.css. Solo tokens. */
+
+.logo {
+  flex: none;
+  width: var(--marca-tamano);
+  height: var(--marca-tamano);
+  padding: var(--marca-relleno);
+  border-radius: var(--radio-circulo);
+  background: var(--color-accion);
+}
+
+.trazo {
+  fill: none;
+  stroke: var(--color-accion-texto);
+}
+
+.punto {
+  fill: var(--color-resalte);
+}

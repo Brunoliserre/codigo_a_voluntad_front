@@ -252,7 +252,10 @@ export default function ConfirmApplication({ proyectoId, perfilId }) {
                   deshabilitada={postular.isPending}
                 />
               </div>
-              <div className={enMuestra ? styles.acciones : `${styles.acciones} ${styles.fijas}`}>
+              <div
+                className={enMuestra ? styles.acciones : `${styles.acciones} ${styles.fijas}`}
+                data-barra-pegada={enMuestra ? undefined : ''}
+              >
                 <Button
                   type="submit"
                   variante="principal"

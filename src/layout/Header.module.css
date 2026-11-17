@@ -4,7 +4,42 @@
   position: relative;
   z-index: var(--capa-encabezado);
   background: var(--color-superficie);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
   box-shadow: var(--sombra);
+}
+
+/* Flotante (Layout, fuera de /catalogo): queda pegada arriba al desplazarse, con fondo opaco, y el borde y la sombra
+   la separan de lo que pasa por debajo (el borde se ve también en oscuro, donde la sombra casi no se nota). El
+   Layout publica su alto en --cabecera-alto y la reserva en --reserva-cabecera (tokens.css). */
+/* Solo con :has(): la reserva de su alto (--reserva-cabecera, Layout.module.css) sube a <html> con :has(). Sin
+   :has() flotaría sin reservar nada y taparía el foco y los destinos de las anclas (WCAG 2.4.11): queda en el flujo. */
+@supports selector(:has(*)) {
+  .fija {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Lo de adentro ya está a la vista mientras flota: el scroll-padding-top de <html> (base.css, y el del índice de
+     la página de proyecto) lo daría por tapado y, al volver con Mayús+Tab a un enlace de la cabecera, la página
+     saltaba hacia arriba (~400 px a 1280 × 800). El margen negativo, del tamaño de ese scroll-padding, lo cancela.
+     Va dentro del @supports: sin :has() la cabecera no flota y el margen la dejaría fuera de la pantalla. */
+  .fija * {
+    scroll-margin-top: calc(-1 * (var(--reserva-cabecera) + var(--indice-alto) + var(--esp-2)));
+  }
+}
+
+/* Alto chico (menos de 30em) o texto grande en pantalla angosta (menos de 20em): deja de flotar y vuelve al flujo,
+   para no comerse la pantalla ni romper el reflow. Mismos cortes que --reserva-cabecera en 0 (Layout.module.css;
+   tokens.css, --medida-quiebre-alto-chico). Ahí la cabecera queda arriba de la página y sin margen negativo: el
+   navegador la trae entera a la vista al enfocarla. */
+@media (max-height: 29.99em), (max-width: 19.99em) {
+  .fija {
+    position: relative;
+  }
+
+  .fija * {
+    scroll-margin-top: 0;
+  }
 }
 
 .fila {
@@ -32,24 +67,6 @@
 
 .marca:hover {
   color: var(--color-texto);
-}
-
-.logo {
-  flex: none;
-  width: var(--marca-tamano);
-  height: var(--marca-tamano);
-  padding: var(--marca-relleno);
-  border-radius: var(--radio-circulo);
-  background: var(--color-accion);
-}
-
-.logoTrazo {
-  fill: none;
-  stroke: var(--color-accion-texto);
-}
-
-.logoPunto {
-  fill: var(--color-resalte);
 }
 
 /* Enlaces de la navegación: píldoras de 44 px. */

@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { FRASES } from '../../lib/errores.js';
 import { escenarios } from '../../mocks';
 import { db } from '../../mocks/estado.js';
+import { filtrarProyectos } from '../../mocks/handlers/proyectos.js';
 import { paginar } from '../../mocks/respuestas.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
 import { server } from '../../mocks/server.js';
@@ -504,12 +505,186 @@ describe('Explorar proyectos: errores', () => {
   });
 });
 
+describe('Explorar: vista Lista o Mapa (N-403)', () => {
+  const selector = () => screen.getByRole('group', { name: 'Forma de ver los resultados' });
+
+  test('arranca en la lista; «Mapa» lo escribe en la URL, saca el orden y dibuja el mapa con su lista', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?estado=ACTIVO&pagina=1');
+    await screen.findByText(/^Mostrando/);
+    const lista = within(selector()).getByRole('button', { name: 'Lista' });
+    const mapa = within(selector()).getByRole('button', { name: 'Mapa' });
+    expect(lista).toHaveAttribute('aria-pressed', 'true');
+    expect(mapa).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(mapa);
+    expect(parametros(router).get('vista')).toBe('mapa');
+    expect(parametros(router).get('estado')).toBe('ACTIVO');
+    expect(parametros(router).get('pagina')).toBe('1');
+    expect(mapa).toHaveAttribute('aria-pressed', 'true');
+    expect(mapa).toHaveFocus();
+    expect(
+      await screen.findByRole('region', { name: 'Proyectos por provincia' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Ordenar por' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Mostrando/)).not.toBeInTheDocument();
+    expect(tarjetas()).toHaveLength(0);
+
+    // «atrás» vuelve a la lista
+    await act(() => router.navigate(-1));
+    expect(parametros(router).has('vista')).toBe(false);
+    expect(await screen.findByText(/^Mostrando/)).toBeInTheDocument();
+  });
+
+  test('al pasar al mapa, el contador dice en cuántas provincias hay proyectos, sin sumarlos', async () => {
+    const user = userEvent.setup();
+    montar('/proyectos?estado=ACTIVO');
+    await screen.findByText(/^Mostrando/);
+    await user.click(within(selector()).getByRole('button', { name: 'Mapa' }));
+    const conProyectos = db.provincias.filter(
+      (p) => filtrarProyectos(db.proyectos, { estado: 'ACTIVO', provincia: p.id }).length > 0
+    ).length;
+    expect(conProyectos).toBeGreaterThan(1);
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        `Proyectos en ${conProyectos} provincias`
+      )
+    );
+  });
+
+  test('tocar la vista que ya está elegida no suma una entrada al historial', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos');
+    await screen.findByText(/^Mostrando/);
+    const antes = router.state.location.key;
+    await user.click(within(selector()).getByRole('button', { name: 'Lista' }));
+    expect(router.state.location.key).toBe(antes);
+  });
+
+  test('recargar con ?vista=mapa conserva la vista y los filtros: las cantidades usan los mismos filtros', async () => {
+    const pedidos = [];
+    const anotar = ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/proyectos' && url.searchParams.has('provincia')) {
+        pedidos.push(url.searchParams);
+      }
+    };
+    server.events.on('request:start', anotar);
+    montar('/proyectos?vista=mapa&estado=PAUSADO');
+    expect(within(selector()).getByRole('button', { name: 'Mapa' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    server.events.removeListener('request:start', anotar);
+    expect(pedidos).toHaveLength(db.provincias.length);
+    expect(pedidos.every((p) => p.get('estado') === 'PAUSADO' && p.get('limite') === '1')).toBe(
+      true
+    );
+  });
+
+  test('una provincia de la lista equivalente lleva a la lista filtrada por esa provincia, con los demás filtros', async () => {
+    const user = userEvent.setup();
+    const router = montar('/proyectos?vista=mapa&aceptaPostulaciones=true');
+    const provincias = await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    await user.click(within(provincias).getByRole('link', { name: /^Córdoba:/ }));
+
+    expect(parametros(router).get('provincia')).toBe('14');
+    expect(parametros(router).get('aceptaPostulaciones')).toBe('true');
+    expect(parametros(router).has('vista')).toBe(false);
+    expect(within(selector()).getByRole('button', { name: 'Lista' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(await screen.findByRole('button', { name: /^Provincia/ })).toBeInTheDocument();
+  });
+
+  test('en el mapa, el pedido de la pantalla trae solo el total: limite=1, sin orden ni página', async () => {
+    const pedidos = [];
+    const anotar = ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/proyectos' && !url.searchParams.has('provincia')) {
+        pedidos.push(url.searchParams);
+      }
+    };
+    server.events.on('request:start', anotar);
+    montar('/proyectos?vista=mapa&estado=ACTIVO&orden=titulo&pagina=2');
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    server.events.removeListener('request:start', anotar);
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0].get('limite')).toBe('1');
+    expect(pedidos[0].get('estado')).toBe('ACTIVO');
+    expect(pedidos[0].has('orden')).toBe(false);
+    expect(pedidos[0].has('pagina')).toBe(false);
+  });
+
+  test('en el mapa, un 403 de /proyectos sigue reemplazando la pantalla', async () => {
+    server.use(escenarios.sinPermiso('/api/proyectos'));
+    montar('/proyectos?vista=mapa');
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'No tenés permiso para ver esta página',
+      })
+    ).toBeInTheDocument();
+  });
+
+  test('al volver del mapa a la lista no se ve el sobre del mapa (una sola tarjeta) mientras llega la página', async () => {
+    const user = userEvent.setup();
+    let soltar;
+    const espera = new Promise((resolver) => {
+      soltar = resolver;
+    });
+    let totalesDelMapa = 0;
+    server.use(
+      http.get('/api/proyectos', async ({ request }) => {
+        const parametros = new URL(request.url).searchParams;
+        if (parametros.has('provincia')) return undefined;
+        if (parametros.get('limite') === '1') {
+          totalesDelMapa += 1;
+          return undefined;
+        }
+        await espera;
+        return undefined;
+      })
+    );
+    montar('/proyectos?vista=mapa');
+    await screen.findByRole('region', { name: 'Proyectos por provincia' });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Proyectos en/));
+    expect(totalesDelMapa).toBe(1);
+
+    await user.click(within(selector()).getByRole('button', { name: 'Lista' }));
+    expect(screen.queryByText(/^Mostrando 1 a 1 de/)).not.toBeInTheDocument();
+    expect(tarjetas()).toHaveLength(0);
+
+    soltar();
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+  });
+
+  test('si fallan las cantidades, «Ver la lista de proyectos» vuelve a la lista', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('/api/proyectos', ({ request }) =>
+        new URL(request.url).searchParams.has('provincia') ? HttpResponse.error() : undefined
+      )
+    );
+    const router = montar('/proyectos?vista=mapa');
+    const aviso = await screen.findByRole('alert', {
+      name: 'No pudimos cargar los proyectos por provincia',
+    });
+    await user.click(within(aviso).getByRole('button', { name: 'Ver la lista de proyectos' }));
+    expect(parametros(router).has('vista')).toBe(false);
+    expect(await screen.findByText('Mostrando 1 a 8 de 8 proyectos')).toBeInTheDocument();
+  });
+});
+
 describe('vista de estados en /catalogo', () => {
   // Lo que tiene que verse en cada variante. Todas juntas en la misma página, como en /catalogo, dentro del router
   // de la app: cada una con su URL y su caché, sin pedir nada a la red.
   const ESPERADO = {
     'Con datos': 'Mostrando 1 a 8 de 8 proyectos',
     'Con filtros en la URL': 'Mostrando 1 a 1 de 1 proyecto',
+    'Vista de mapa': /^Proyectos en \d+ provincias$/,
     'Varias páginas': 'Mostrando 13 a 24 de 30 proyectos',
     'Más allá de la última página': 'Mostrando 25 a 30 de 30 proyectos',
     'Sin resultados con filtros': 'No hay proyectos con esta búsqueda y estos filtros',
@@ -572,5 +747,42 @@ describe('vista de estados en /catalogo', () => {
     expect(within(tarjeta).getByRole('heading', { level: 4 })).toBeInTheDocument();
     expect(pedidos).toEqual([]);
     server.events.removeListener('request:start', anotar);
+  });
+});
+
+// Pedido de Nico (paso 4): buscador y filtros flotantes debajo de la cabecera, y el mapa fijo al lado de la lista.
+describe('Explorar: buscador, filtros y mapa flotantes', () => {
+  test('los chips quedan fuera del formulario de búsqueda, en su grupo, y el aviso de opciones no flota', async () => {
+    montar();
+    const busqueda = screen.getByRole('search', { name: 'Buscar proyectos' });
+    expect(
+      within(busqueda).getByRole('searchbox', { name: 'Buscar proyectos' })
+    ).toBeInTheDocument();
+    const filtros = await screen.findByRole('group', { name: 'Filtros' });
+    expect(busqueda).not.toContainElement(filtros);
+  });
+
+  test('publica la reserva de lo que flota en la pantalla y la quita al desmontar', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      }
+    );
+    try {
+      const router = createMemoryRouter([{ path: '/proyectos', element: <ExploreProjects /> }], {
+        initialEntries: ['/proyectos'],
+      });
+      const { container, unmount } = renderConQuery(<RouterProvider router={router} />);
+      const pantalla = container.firstElementChild;
+      // jsdom no aplica el CSS: nada queda pegado y la reserva es 0px (el alto real lo mide C2 con Cypress)
+      expect(pantalla.style.getPropertyValue('--reserva-filtros')).toBe('0px');
+      expect(document.documentElement.style.getPropertyValue('--reserva-filtros')).toBe('');
+      unmount();
+      expect(pantalla.style.getPropertyValue('--reserva-filtros')).toBe('');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

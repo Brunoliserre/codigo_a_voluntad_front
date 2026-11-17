@@ -1,0 +1,155 @@
+/* Administración (N-404). Mismo armado que Buscar personas y Mi actividad (los listados de la maqueta Huerta,
+   mi-actividad.html y explorar.html). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-*
+   (tokens.css). El color nunca es la única señal: cada dato va en palabras. */
+
+.pantalla {
+  display: grid;
+  /* Una columna que puede achicarse: con la columna implícita `auto`, el min-content de la fila de pestañas del
+     SectionNav (nowrap, se desliza dentro de su lista) ensanchaba la grilla a 366 px en un viewport de 320 px y
+     arrastraba la cabeza y las secciones. Mismo patrón que .pagina de ProjectView.module.css. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.cabeza {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.bajada {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+.seccion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.cabezaDeSeccion {
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: start;
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+/* Pagination le lleva el foco al cambiar de página: no es un control. */
+.subtitulo:focus {
+  outline: none;
+}
+
+.tituloDeBloque {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+.contador,
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.nota {
+  max-width: var(--ancho-parrafo);
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-3);
+  margin: 0 0 var(--esp-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* Las tarjetas de persona, en columnas como en Buscar personas. */
+.tarjetas {
+  gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+}
+
+/* Un colectivo o una habilidad (maqueta: .postulacion de mi-actividad.html). */
+.item {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
+  overflow-wrap: anywhere;
+}
+
+.nombre {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.texto {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+/* El alta de una habilidad. */
+.alta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-3);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-superficie-alt);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+/* Escritorio (--medida-quiebre-ancho): los colectivos y las habilidades también van en columnas. */
+@media (min-width: 64em) {
+  .lista:not(.tarjetas) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  }
+}

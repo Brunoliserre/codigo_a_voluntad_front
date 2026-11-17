@@ -1,22 +1,42 @@
+import SesionProvider from '../sesion/SesionProvider.jsx';
 import Footer from './Footer.jsx';
+import { sesionColectivo } from './muestras.js';
 
 export default {
   titulo: 'Footer',
   grupo: 'Componentes',
   descripcion:
-    'Pie del sitio: qué es Código a Voluntad, de quién es el trabajo y, con un tema fijado desde la cabecera, «Usar el tema del sistema».',
+    'Pie del sitio en columnas: la marca (lleva a la portada) y qué es Código a Voluntad, «En el sitio» y «Sobre este trabajo». Tres columnas desde 48em, dos desde 30em y una en el celular.',
   variantes: [
     {
-      nombre: 'Normal',
+      nombre: 'Sin sesión',
       descripcion:
-        'Sin sesión y con sesión es el mismo pie. Si se eligió claro u oscuro con el interruptor de la cabecera, aparece «Usar el tema del sistema», que borra la elección.',
-      render: () => <Footer />,
+        '«En el sitio» tiene Explorar proyectos, Crear cuenta e Ingresar. En el celular los enlaces van en fila para que el pie no quede alto.',
+      render: () => (
+        <SesionProvider usuario={null}>
+          <Footer />
+        </SesionProvider>
+      ),
+    },
+    {
+      nombre: 'Con sesión',
+      descripcion:
+        'Con la sesión iniciada no tiene sentido crear cuenta ni ingresar: «En el sitio» queda con Explorar proyectos.',
+      render: () => (
+        <SesionProvider usuario={sesionColectivo}>
+          <Footer />
+        </SesionProvider>
+      ),
     },
     {
       nombre: 'Con barra inferior',
       descripcion:
         'En el celular, con y sin sesión, el pie deja abajo el alto de la barra para que no tape su final.',
-      render: () => <Footer conBarraInferior />,
+      render: () => (
+        <SesionProvider usuario={null}>
+          <Footer conBarraInferior />
+        </SesionProvider>
+      ),
     },
   ],
 };

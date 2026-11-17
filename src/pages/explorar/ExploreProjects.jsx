@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useHabilidades, useProvincias } from '../../api/catalogos.js';
 import { useProyectos } from '../../api/proyectos.js';
 import Encabezado from '../../catalogo/Encabezado.jsx';
@@ -9,17 +9,21 @@ import Button from '../../components/Button/Button.jsx';
 import Checkbox from '../../components/Checkbox/Checkbox.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import Field from '../../components/Field/Field.jsx';
+import { Ayuda } from '../../components/Field/PartesCampo.jsx';
 import FilterBar from '../../components/FilterChip/FilterBar.jsx';
 import FilterChip from '../../components/FilterChip/FilterChip.jsx';
+import Icon from '../../components/Icon/Icon.jsx';
+import MapaProyectos from '../../components/MapaProyectos/MapaProyectos.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
 import { tramoDe } from '../../components/Pagination/paginas.js';
 import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
 import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
-import { textoTramo } from '../../lib/formato.js';
+import { cantidadDe, textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
 import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
 import TituloDePestana from '../errores/TituloDePestana.jsx';
@@ -27,12 +31,15 @@ import { tipoDeError } from '../errores/tipoDeError.js';
 import {
   MAX_BUSQUEDA,
   P,
+  VISTAS,
   conCambios,
+  conVista,
   depurarFiltros,
   esperaElCatalogo,
   filtrosParaLaApi,
   hayFiltros,
   leerFiltros,
+  rutaDeLaProvincia,
   sinFiltros,
 } from './filtrosDeExplorar.js';
 import styles from './ExploreProjects.module.css';
@@ -43,6 +50,13 @@ export const ESPERA_BUSQUEDA_MS = 400;
 const TITULO = 'Explorar proyectos';
 
 const opcionesDeEstado = opciones(EstadoProyecto);
+
+/** El contador en la vista Mapa: «Proyectos en 3 provincias». Vacío mientras no se sabe. */
+function textoDelMapa(provincias) {
+  if (provincias === null) return '';
+  if (provincias === 0) return 'Ninguna provincia tiene proyectos';
+  return `Proyectos en ${cantidadDe(provincias, 'provincia')}`;
+}
 const opcionesDeOrden = opciones(ORDENES);
 
 /**
@@ -66,9 +80,26 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Si el reintento vuelve a fallar, el aviso (role="alert") es el mismo nodo con el mismo texto y no se vuelve a
  *   anunciar: cada falla repetida se dice en una región aria-live aparte, siempre montada, con un nodo nuevo por
  *   falla (`key`). El foco queda en «Reintentar».
+ * - Vista Lista o Mapa (N-403): el grupo «Forma de ver los resultados» (dos botones con aria-pressed, como en la
+ *   maqueta) escribe `?vista=mapa` en la URL junto con los filtros (U9), con su entrada en el historial. El mapa
+ *   (MapaProyectos) dibuja la cantidad por provincia con los mismos filtros y su lista equivalente; cada provincia
+ *   lleva a esta misma pantalla en la vista Lista, filtrada por esa provincia. En el mapa no se ven el orden, el
+ *   contador de tramo ni el paginador, que son de la lista. Leaflet se carga recién al elegir el mapa. En el mapa el
+ *   contador (role="status") dice en cuántas provincias hay proyectos («Proyectos en N provincias»). El pedido de
+ *   /proyectos de la pantalla sigue en el mapa, pero solo por el total (`limite=1`): es el que hace que un 401, 403
+ *   o 404 reemplace la pantalla.
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
  *   useNivelDeTitulo bajan dos niveles en la muestra); TituloDePestana y las páginas de error ya no tocan la
  *   pestaña ni el foco ahí.
+ * - Buscador y filtros flotantes (pedido de Nico, paso 4): desde 48em la franja del buscador y los chips queda pegada
+ *   debajo de la cabecera mientras se desplazan los resultados. En el celular los chips se parten en dos o tres
+ *   líneas (decisión 66) y la franja entera pasaría de un tercio de la pantalla: ahí flota solo el formulario de
+ *   búsqueda y los chips quedan en el flujo. Por eso los chips van fuera del <form role="search">, en su grupo
+ *   «Filtros» (FilterBar), y la franja que los junta es un <div> sin rol que en el celular no dibuja caja
+ *   (display: contents): así el formulario se pega respecto de toda la pantalla. El aviso de opciones que no
+ *   cargaron va fuera de la franja: no flota. Con alto chico o texto grande nada flota (ExploreProjects.module.css).
+ *   El alto de lo que flota lo publica useReservaDeFiltros en --reserva-filtros, en la pantalla: lo usan el
+ *   scroll-margin-top de lo que sigue (el foco no queda debajo) y el `top` del mapa.
  */
 export default function ExploreProjects() {
   const nivelDeVacio = useNivelDeTitulo(3);
@@ -78,8 +109,19 @@ export default function ExploreProjects() {
   const [parametros, setParametros] = busqueda;
   // useId: en /catalogo hay varias pantallas en la misma página
   const idTituloLista = `explorar-${useId()}-proyectos`;
+  const idAyudaBusqueda = `explorar-${useId()}-ayuda`;
   const tituloLista = useRef(null);
+  const [pantalla, setPantalla] = useState(null);
+  const [franja, setFranja] = useState(null);
+  const [buscador, setBuscador] = useState(null);
+  useReservaDeFiltros(pantalla, buscador, franja);
   const filtrosDeLaUrl = leerFiltros(parametros);
+  const { pathname } = useLocation();
+  const enMapa = filtrosDeLaUrl.vista === VISTAS.MAPA;
+  const destinoDeLaProvincia = useCallback(
+    (provinciaId) => rutaDeLaProvincia(pathname, parametros, provinciaId),
+    [pathname, parametros]
+  );
   const { usuario } = useSesion();
 
   const habilidades = useHabilidades();
@@ -89,10 +131,13 @@ export default function ExploreProjects() {
   const filtros = depurarFiltros(filtrosDeLaUrl, codigosConocidos);
   // Sin `enabled: true` explícito: en /catalogo la caché de la muestra lo deja en false para no salir a la red
   const filtrosDeLaApi = filtrosParaLaApi(filtrosDeLaUrl, codigosConocidos);
-  const proyectos = useProyectos(
-    filtrosDeLaApi,
-    esperaElCatalogo(filtrosDeLaUrl, habilidades) ? { enabled: false } : {}
-  );
+  const esperando = esperaElCatalogo(filtrosDeLaUrl, habilidades);
+  // En el mapa se pide solo el total (filtrosParaLaApi: `limite: 1`). Al cambiar de vista, el sobre de la otra no
+  // sirve de placeholder: la lista mostraría una sola tarjeta y «Mostrando 1 a 1 de N» hasta que llegue la página.
+  const proyectos = useProyectos(filtrosDeLaApi, {
+    placeholderData: (previo) => (previo?.limite === filtrosDeLaApi.limite ? previo : undefined),
+    ...(esperando ? { enabled: false } : {}),
+  });
 
   const sobre = proyectos.data;
   const error = proyectos.error;
@@ -101,6 +146,7 @@ export default function ExploreProjects() {
 
   // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial. Mientras
   // tanto (y mientras se ve el placeholder de otra página) `corrigiendo`: se sigue cargando.
+  // En el mapa el pedido va sin página (el sobre dice `pagina: 1`): nunca corrige un ?pagina= que no es la 1
   const { corrigiendo } = usePaginaEnRango(proyectos, busqueda);
 
   // ---------- Reintentar sin perder el foco ----------
@@ -183,6 +229,28 @@ export default function ExploreProjects() {
     tituloLista.current?.focus();
   }
   const conFiltros = hayFiltros(filtros);
+  // En el mapa cada provincia cuenta la suya: la provincia del filtro no deja nada afuera
+  const conFiltrosEnElMapa = hayFiltros({ ...filtros, provincia: null });
+  // Cambiar de vista suma una entrada al historial («atrás» vuelve a la otra) y deja el foco en el botón
+  const cambiarVista = (vista) => {
+    if ((vista === VISTAS.MAPA) === enMapa) return;
+    setParametros((actuales) => conVista(actuales, vista));
+  };
+  // Al pasar del mapa a la lista (una provincia del mapa o de su lista, o «Ver la lista de proyectos») se desmonta el
+  // control que tenía el foco y el pathname no cambia, así que el Layout no lo mueve: si quedó en <body>, va al título
+  // de la lista, como al recuperarse de un error.
+  const vistaAnterior = useRef(enMapa);
+  useLayoutEffect(() => {
+    const veniaDelMapa = vistaAnterior.current && !enMapa;
+    vistaAnterior.current = enMapa;
+    if (!veniaDelMapa) return;
+    const activo = document.activeElement;
+    if (!activo || activo === document.body) tituloLista.current?.focus();
+  }, [enMapa]);
+  // Vista Mapa: cuántas provincias tienen proyectos (MapaProyectos avisa; null mientras carga y al desmontarse). El
+  // contador lo anuncia al pasar al mapa y al cambiar un filtro. No se suman proyectos: los de alcance nacional
+  // cuentan en todas.
+  const [provinciasConProyectos, setProvinciasConProyectos] = useState(null);
   const textoLimpiar = filtros.q.trim() ? 'Limpiar búsqueda y filtros' : 'Limpiar filtros';
 
   // La página de error pone su <h1> y su título de pestaña: acá no se pone el de Explorar, que lo taparía
@@ -200,7 +268,7 @@ export default function ExploreProjects() {
   const actualizando = proyectos.isPlaceholderData;
 
   return (
-    <div className={styles.pantalla}>
+    <div ref={setPantalla} className={styles.pantalla}>
       <TituloDePestana titulo={TITULO} />
       <div className={styles.cabeza}>
         <Encabezado nivel={1} className={styles.titulo}>
@@ -212,24 +280,33 @@ export default function ExploreProjects() {
         </p>
       </div>
 
-      <form
-        role="search"
-        aria-label="Buscar y filtrar proyectos"
-        className={styles.filtros}
-        onSubmit={alBuscar}
-      >
-        <Field
-          className={styles.buscador}
-          type="search"
-          etiqueta="Buscar proyectos"
-          ayuda="Se busca en el título y la descripción de cada proyecto."
-          name={P.Q}
-          value={texto}
-          onChange={alEscribir}
-          maxLength={MAX_BUSQUEDA}
-          autoComplete="off"
-          enterKeyHint="search"
-        />
+      <div ref={setFranja} className={styles.filtros}>
+        <form
+          ref={setBuscador}
+          role="search"
+          aria-label="Buscar proyectos"
+          className={styles.formulario}
+          onSubmit={alBuscar}
+        >
+          <Field
+            className={styles.buscador}
+            type="search"
+            etiqueta="Buscar proyectos"
+            aria-describedby={idAyudaBusqueda}
+            name={P.Q}
+            value={texto}
+            onChange={alEscribir}
+            maxLength={MAX_BUSQUEDA}
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+        </form>
+
+        {/* La ayuda va fuera del formulario: en el celular flota solo el campo y la ayuda se va con el
+            desplazamiento (ya se leyó; el lector la sigue anunciando por aria-describedby). */}
+        <Ayuda id={idAyudaBusqueda} className={styles.ayudaBusqueda}>
+          Se busca en el título y la descripción de cada proyecto.
+        </Ayuda>
 
         <div className={styles.chips}>
           <FilterBar
@@ -276,24 +353,24 @@ export default function ExploreProjects() {
             />
           </FilterBar>
         </div>
+      </div>
 
-        {fallaronLasOpciones && (
-          <Banner
-            tipo="aviso"
-            titulo="No pudimos cargar todas las opciones de los filtros"
-            onReintentar={() => {
-              if (habilidades.isError) habilidades.refetch();
-              if (provincias.isError) provincias.refetch();
-            }}
-            reintentando={habilidades.isFetching || provincias.isFetching}
-          >
-            <p>
-              Podés seguir buscando por texto y por estado. Para filtrar por habilidades o por
-              provincia, volvé a intentar.
-            </p>
-          </Banner>
-        )}
-      </form>
+      {fallaronLasOpciones && (
+        <Banner
+          tipo="aviso"
+          titulo="No pudimos cargar todas las opciones de los filtros"
+          onReintentar={() => {
+            if (habilidades.isError) habilidades.refetch();
+            if (provincias.isError) provincias.refetch();
+          }}
+          reintentando={habilidades.isFetching || provincias.isFetching}
+        >
+          <p>
+            Podés seguir buscando por texto y por estado. Para filtrar por habilidades o por
+            provincia, volvé a intentar.
+          </p>
+        </Banner>
+      )}
 
       <section
         aria-labelledby={idTituloLista}
@@ -312,7 +389,11 @@ export default function ExploreProjects() {
               Proyectos
             </Encabezado>
             <p role="status" className={styles.contador}>
-              {tramo && !cargando ? textoTramo(tramo, 'proyecto') : ''}
+              {enMapa
+                ? textoDelMapa(provinciasConProyectos)
+                : tramo && !cargando
+                  ? textoTramo(tramo, 'proyecto')
+                  : ''}
             </p>
             {conFiltros && (
               <Button
@@ -325,18 +406,47 @@ export default function ExploreProjects() {
               </Button>
             )}
           </div>
-          <Select
-            className={styles.orden}
-            etiqueta="Ordenar por"
-            name={P.ORDEN}
-            opciones={opcionesDeOrden}
-            value={filtros.orden}
-            onChange={(evento) =>
-              cambiar({
-                [P.ORDEN]: evento.target.value === ORDENES.RECIENTES ? null : evento.target.value,
-              })
-            }
-          />
+          <div className={styles.controles}>
+            <div
+              className={styles.selectorVista}
+              role="group"
+              aria-label="Forma de ver los resultados"
+            >
+              <button
+                type="button"
+                className={styles.botonVista}
+                aria-pressed={!enMapa}
+                onClick={() => cambiarVista(VISTAS.LISTA)}
+              >
+                <Icon nombre="lista" />
+                Lista
+              </button>
+              <button
+                type="button"
+                className={styles.botonVista}
+                aria-pressed={enMapa}
+                onClick={() => cambiarVista(VISTAS.MAPA)}
+              >
+                <Icon nombre="mapa" />
+                Mapa
+              </button>
+            </div>
+            {!enMapa && (
+              <Select
+                className={styles.orden}
+                etiqueta="Ordenar por"
+                name={P.ORDEN}
+                opciones={opcionesDeOrden}
+                value={filtros.orden}
+                onChange={(evento) =>
+                  cambiar({
+                    [P.ORDEN]:
+                      evento.target.value === ORDENES.RECIENTES ? null : evento.target.value,
+                  })
+                }
+              />
+            )}
+          </div>
         </div>
 
         <p
@@ -351,7 +461,19 @@ export default function ExploreProjects() {
             </span>
           )}
         </p>
-        {errorDeLaLista ? (
+        {enMapa ? (
+          <MapaProyectos
+            filtros={filtrosDeLaApi}
+            provinciaElegida={filtros.provincia}
+            destinoDe={destinoDeLaProvincia}
+            conFiltros={conFiltrosEnElMapa}
+            onLimpiarFiltros={limpiarYVolverALaLista}
+            textoLimpiar={textoLimpiar}
+            onVerLista={() => cambiarVista(VISTAS.LISTA)}
+            onResumen={setProvinciasConProyectos}
+            habilitado={!esperando}
+          />
+        ) : errorDeLaLista ? (
           <ErrorDePantalla
             error={errorDeLaLista}
             onReintentar={reintentar}

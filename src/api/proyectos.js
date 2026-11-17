@@ -1,4 +1,11 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { claves } from './claves.js';
 import { api } from './cliente.js';
 import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
@@ -7,7 +14,7 @@ import { armarConsulta, PAGINACION_Y_ORDEN } from './consulta.js';
  * Proyectos (N-200). Ninguna pantalla pide /proyectos por fuera de estos hooks.
  *
  *   useProyectos(filtros)        GET /proyectos           el sobre { resultados, pagina, limite, total, totalPaginas }
- *   useTotalDeProyectos(filtros) GET /proyectos?limite=1  solo `total` (cifras de la landing, D23)
+ *   useCantidadesPorProvincia(filtros, provincias)  GET /proyectos?provincia=…&limite=1 por provincia (mapa, N-403)
  *   useProyecto(id)              GET /proyectos/:id       el proyecto, con perfiles, logros y colaboraciones
  *   useProyectosDelColectivo(id, filtros)  GET /colectivos/:id/proyectos   el sobre de sus proyectos (Mis proyectos)
  *   useCrearProyecto()           POST /proyectos          publica un proyecto con sus perfiles (alta, colectivo con sesión)
@@ -70,16 +77,68 @@ export function useProyectos(filtros = {}, opciones = {}) {
   });
 }
 
-/** El total con esos filtros (sin `pagina` ni `limite`). `data` es un número. */
-export function useTotalDeProyectos(filtros = {}, opciones = {}) {
-  const consulta = consultaDeProyectos({ ...filtros, pagina: undefined, limite: 1 });
-  return useQuery({
-    queryKey: claves.proyectos.listado(consulta),
-    queryFn: ({ signal }) => pedirProyectos(consulta, signal),
-    select: (sobre) => sobre.total,
-    ...opciones,
+/**
+ * Cuántos proyectos hay en cada provincia con los filtros de Explorar (N-403). Cada cantidad es el `total` de
+ * GET /proyectos?provincia=<id>&limite=1 con los demás filtros activos: sale de la API, el front no la calcula.
+ *
+ * ?provincia= trae los proyectos de colectivos de esa provincia MÁS los de alcance nacional (X-05): un proyecto
+ * nacional cuenta en todas las provincias. Por eso las cantidades no se suman entre sí.
+ *
+ * La clave es `claves.proyectos.listado(consulta)` con la consulta de consultaDeCantidad ya normalizada: la misma
+ * familia que useProyectos, sin orden ni página (no cambian el total) y con `limite: 1`.
+ *
+ * Al cambiar un filtro cambian las 24 claves, y `keepPreviousData` no alcanza: dentro de useQueries cada clave nueva
+ * es un observador nuevo, sin datos previos, y las 24 quedarían en `pending` (el mapa volvería al esqueleto y Leaflet
+ * se rearmaría). Por eso cada provincia guarda su último sobre y lo usa de `placeholderData` mientras llega el nuevo:
+ * `isPlaceholderData` es true en esas consultas y la vista sigue montada con las cantidades anteriores.
+ */
+
+/** La consulta exacta que se pide para una provincia. La usan el hook y la vista de estados de /catalogo. */
+export const consultaDeCantidad = (filtros, provinciaId) =>
+  consultaDeProyectos({
+    ...filtros,
+    provincia: provinciaId,
+    orden: undefined,
+    pagina: undefined,
+    limite: 1,
   });
+
+/**
+ * @param {object} filtros los de useProyectos (filtrosParaLaApi de Explorar); `provincia`, `orden`, `pagina` y
+ *   `limite` se ignoran.
+ * @param {{ id: string }[] | undefined} provincias las de useProvincias. Sin provincias no se pide nada.
+ * @param {{ habilitado?: boolean }} [opciones] `habilitado: false` para esperar (por ejemplo, al catálogo de
+ *   habilidades). Sin él no se pasa `enabled`: en /catalogo la caché de la muestra decide.
+ * @returns {import('@tanstack/react-query').UseQueryResult<number>[]} una consulta por provincia, en el mismo orden.
+ */
+export function useCantidadesPorProvincia(filtros, provincias, { habilitado = true } = {}) {
+  // El último total real de cada provincia (por id), como sobre: `select` también se aplica al placeholder
+  const ultimos = useRef(new Map());
+  const cantidades = useQueries({
+    queries: (provincias ?? []).map((provincia) => {
+      const consulta = consultaDeCantidad(filtros, provincia.id);
+      return {
+        queryKey: claves.proyectos.listado(consulta),
+        queryFn: ({ signal }) => pedirProyectos(consulta, signal),
+        select: totalDelSobre,
+        placeholderData: () => ultimos.current.get(provincia.id),
+        ...(habilitado ? {} : { enabled: false }),
+      };
+    }),
+  });
+  // Después de cada dibujo: lo que llegó de verdad (no el placeholder) queda para el próximo cambio de filtros
+  useEffect(() => {
+    (provincias ?? []).forEach((provincia, i) => {
+      const cantidad = cantidades[i];
+      if (cantidad?.isSuccess && !cantidad.isPlaceholderData) {
+        ultimos.current.set(provincia.id, { total: cantidad.data });
+      }
+    });
+  });
+  return cantidades;
 }
+
+const totalDelSobre = (sobre) => sobre.total;
 
 /**
  * Los proyectos de un colectivo, con los mismos filtros, orden y paginación que useProyectos. Si lo pide el propio

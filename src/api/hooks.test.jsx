@@ -8,7 +8,7 @@ import { server } from '../mocks/server.js';
 import { renderHookConQuery } from '../test/conQuery.jsx';
 import { claves } from './claves.js';
 import { ErrorDeApi } from './cliente.js';
-import { useTotalDeColaboradoras } from './colaboradoras.js';
+import { useColaboradoras } from './colaboradoras.js';
 import ProveedorDeConsultas from './ProveedorDeConsultas.jsx';
 import { useMarcarLeido, useMensajes, useMensajesNoLeidos } from './mensajes.js';
 import {
@@ -17,7 +17,7 @@ import {
   usePostular,
   useRetirarPostulacion,
 } from './postulaciones.js';
-import { useProyecto, useProyectos, useTotalDeProyectos } from './proyectos.js';
+import { useProyecto, useProyectos } from './proyectos.js';
 
 /** Guarda la query de cada pedido a `ruta` sin responder: sigue el handler de base de los mocks. */
 function espiar(ruta, metodo = 'get') {
@@ -86,19 +86,6 @@ describe('proyectos', () => {
     const { result } = renderHookConQuery(() => useProyectos({ habilidades: [] }));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect([...pedidos[0].searchParams.keys()]).toEqual([]);
-  });
-
-  test('el total de proyectos y de colaboradoras para las cifras de la landing', async () => {
-    const pedidos = espiar('/api/colaboradoras');
-    const { result } = renderHookConQuery(() => ({
-      proyectos: useTotalDeProyectos(),
-      colaboradoras: useTotalDeColaboradoras(),
-    }));
-    await waitFor(() => expect(result.current.colaboradoras.isSuccess).toBe(true));
-    await waitFor(() => expect(result.current.proyectos.isSuccess).toBe(true));
-    expect(result.current.proyectos.data).toBe(fixtures.proyectos.length);
-    expect(result.current.colaboradoras.data).toBe(fixtures.colaboradoras.length);
-    expect(pedidos[0].searchParams.get('limite')).toBe('1');
   });
 
   test('un error llega como ErrorDeApi con la frase lista', async () => {
@@ -295,8 +282,8 @@ describe('mensajes de la persona', () => {
 
 describe('ProveedorDeConsultas', () => {
   function Cifra() {
-    const { data } = useTotalDeColaboradoras();
-    return <p>{data === undefined ? 'Cargando' : `${data} personas`}</p>;
+    const { data } = useColaboradoras({ limite: 1 });
+    return <p>{data === undefined ? 'Cargando' : `${data.total} personas`}</p>;
   }
 
   test('sin client arma uno propio: una muestra de /catalogo con hooks anda sin preparar nada', async () => {

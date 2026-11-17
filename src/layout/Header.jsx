@@ -4,24 +4,9 @@ import useSesion from '../sesion/useSesion.js';
 import InterruptorDeTema from '../tema/InterruptorDeTema.jsx';
 import AccountMenu from './AccountMenu.jsx';
 import { ariaCurrent, destinosDe, destinosSinSesion } from './destinos.js';
+import Logo from './Logo.jsx';
 import { Insignia, SinLeerOculto } from './Piezas.jsx';
 import styles from './Header.module.css';
-
-/** Logo de la maqueta: llaves de código y un punto. Decorativo: el enlace dice «Código a Voluntad». */
-function Logo() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" className={styles.logo}>
-      <path
-        className={styles.logoTrazo}
-        d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle className={styles.logoPunto} cx="27" cy="5" r="3" />
-    </svg>
-  );
-}
 
 /**
  * Un destino de la navegación de la cabecera, con aria-current y, si corresponde, el contador. El `principal`
@@ -73,14 +58,17 @@ function Destino({ destino, ruta, sinLeer }) {
  * - `sinLeer`    mensajes sin leer de la persona colaboradora, para el contador de «Mensajes». TODO(X-11): hoy no
  *                lo pasa nadie.
  * - `rutaActual` reemplaza la ruta del enrutador para marcar el destino actual (solo /catalogo y tests).
+ * - `fija`       la cabecera flota: queda pegada arriba al desplazarse (la pasa el Layout fuera de /catalogo). Con
+ *                alto chico o texto grande vuelve al flujo (Header.module.css).
+ * - `ref`        el <header>, para que el Layout mida su alto.
  */
-export default function Header({ sinLeer, rutaActual }) {
+export default function Header({ sinLeer, rutaActual, fija = false, ref }) {
   const { usuario } = useSesion();
   const { pathname } = useLocation();
   const ruta = rutaActual ?? pathname;
 
   return (
-    <header className={styles.cabecera}>
+    <header ref={ref} className={`${styles.cabecera} ${fija ? styles.fija : ''}`}>
       <div
         className={['contenedor', styles.fila, usuario && styles.conSesion]
           .filter(Boolean)

@@ -159,6 +159,7 @@ describe('handlers de base', () => {
     expect(rutas.sort()).toEqual(
       [
         'GET /api/healthcheck',
+        'GET /api/cifras',
         'POST /api/auth/registro',
         'GET /api/auth/email-disponible',
         'POST /api/auth/login',

@@ -16,6 +16,7 @@ import { tramoDe } from '../../components/Pagination/paginas.js';
 import usePaginaEnRango from '../../components/Pagination/usePaginaEnRango.js';
 import PersonaCard from '../../components/PersonaCard/PersonaCard.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import useReservaDeFiltros from '../../layout/useReservaDeFiltros.js';
 import { textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
 import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
@@ -54,6 +55,10 @@ const TITULO = 'Buscar personas';
  * - Errores con ErrorDePantalla: 401, 403 y 404 reemplazan la pantalla; la red caída o un 5xx van en un aviso dentro
  *   de la lista y la búsqueda sigue a la vista. Si fallan solo las habilidades, el chip no se dibuja y un aviso chico
  *   ofrece reintentar.
+ * - El buscador y el chip flotan debajo de la cabecera mientras se desplazan los resultados (pedido de Nico, paso 4),
+ *   como en Explorar; con alto chico o texto grande vuelven al flujo (SearchCollaborators.module.css). Por eso el
+ *   aviso de habilidades va fuera del formulario: no flota. Su alto lo publica useReservaDeFiltros en
+ *   --reserva-filtros, que usa el scroll-margin-top de lo que sigue: el foco no queda debajo.
  * - Quién la ve lo resuelve RutaPrivada (solo el colectivo, X-09): la pantalla no define un 403 propio.
  */
 export default function SearchCollaborators() {
@@ -66,6 +71,8 @@ export default function SearchCollaborators() {
   const idTituloLista = `personas-${idBase}-lista`;
   const idSinProyecto = `personas-${idBase}-sin-proyecto`;
   const tituloLista = useRef(null);
+  const [pantalla, setPantalla] = useState(null);
+  const [formulario, setFormulario] = useState(null);
   const filtrosDeLaUrl = leerFiltros(parametros);
   const { usuario } = useSesion();
 
@@ -86,6 +93,7 @@ export default function SearchCollaborators() {
   const error = personas.error;
   const reemplazaLaPantalla = personas.isError && tipoDeError(error) !== 'red';
   const { corrigiendo } = usePaginaEnRango(personas, busqueda);
+  useReservaDeFiltros(pantalla, formulario);
 
   // ---------- Búsqueda: el texto del campo sigue a la URL («atrás», «Limpiar filtros») ----------
   const [texto, setTexto] = useState(filtros.q);
@@ -142,7 +150,7 @@ export default function SearchCollaborators() {
   const actualizando = personas.isPlaceholderData;
 
   return (
-    <div className={styles.pantalla}>
+    <div ref={setPantalla} className={styles.pantalla}>
       <TituloDePestana titulo={TITULO} />
       <div className={styles.cabeza}>
         <Encabezado nivel={1} className={styles.titulo}>
@@ -178,6 +186,7 @@ export default function SearchCollaborators() {
       <form
         role="search"
         aria-label="Buscar y filtrar personas"
+        ref={setFormulario}
         className={styles.filtros}
         onSubmit={alBuscar}
       >
@@ -213,18 +222,18 @@ export default function SearchCollaborators() {
             )}
           </FilterBar>
         </div>
-
-        {habilidades.isError && (
-          <Banner
-            tipo="aviso"
-            titulo="No pudimos cargar las habilidades."
-            onReintentar={() => habilidades.refetch()}
-            reintentando={habilidades.isFetching}
-          >
-            <p>Podés seguir buscando por nombre o presentación.</p>
-          </Banner>
-        )}
       </form>
+
+      {habilidades.isError && (
+        <Banner
+          tipo="aviso"
+          titulo="No pudimos cargar las habilidades."
+          onReintentar={() => habilidades.refetch()}
+          reintentando={habilidades.isFetching}
+        >
+          <p>Podés seguir buscando por nombre o presentación.</p>
+        </Banner>
+      )}
 
       <section
         aria-labelledby={idTituloLista}

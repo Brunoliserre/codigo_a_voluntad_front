@@ -101,21 +101,18 @@ const RUTAS = [
     id: 'registro',
     ruta: '/registro',
     path: () => '/registro',
-    provisoria: true,
   },
   {
     id: 'registro-colaboradora',
     ruta: '/registro/:rol',
     variante: 'colaboradora',
     path: () => '/registro/colaboradora',
-    provisoria: true,
   },
   {
     id: 'registro-colectivo',
     ruta: '/registro/:rol',
     variante: 'colectivo',
     path: () => '/registro/colectivo',
-    provisoria: true,
   },
   { id: 'sesion-vencida', ruta: '/sesion-vencida', path: () => '/sesion-vencida' },
   {
@@ -158,7 +155,6 @@ const RUTAS = [
     ruta: '/mi-actividad/colaboraciones',
     path: () => '/mi-actividad/colaboraciones',
     cuenta: 'colaboradora',
-    provisoria: true,
   },
   {
     id: 'mensajes',
@@ -179,7 +175,6 @@ const RUTAS = [
     ruta: '/perfil',
     path: () => '/perfil',
     cuenta: 'colaboradora',
-    provisoria: true,
   },
   {
     id: 'postular',
@@ -242,7 +237,6 @@ const RUTAS = [
     ruta: '/mis-proyectos/:id/postulaciones',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/postulaciones`,
     cuenta: 'colectivo',
-    provisoria: true,
   },
   {
     id: 'perfiles',
@@ -256,7 +250,6 @@ const RUTAS = [
     ruta: '/mis-proyectos/:id/equipo',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/equipo`,
     cuenta: 'colectivo',
-    provisoria: true,
   },
   {
     id: 'avance',
@@ -320,7 +313,6 @@ const RUTAS = [
     ruta: '/organizacion',
     path: () => '/organizacion',
     cuenta: 'colectivo',
-    provisoria: true,
   },
   {
     id: 'sin-permiso-colectivo',
@@ -384,7 +376,17 @@ function armarInforme(ruta, tema, problemas) {
   }
   const lineas = [...grupos.values()].map((problema) => {
     const donde = problema.anchos.length ? `${problema.anchos.join(', ')} px` : 'al cargar';
-    return `  - [${tema} · ${donde}] ${problema.regla}: ${problema.detalle}`;
+    // Con sesión, el texto de los elementos, los valores de atributos de los selectores (axe arma algunos con el
+    // href, como un enlace a WhatsApp) y los errores de JavaScript pueden traer usuarios, nombres o teléfonos de la
+    // seed: no se imprimen. Queda la regla, el elemento sin sus valores y el ancho.
+    const detalle = !ruta.cuenta
+      ? problema.detalle
+      : problema.regla === 'error de JavaScript'
+        ? '[mensaje con sesión]'
+        : problema.detalle
+            .replace(/«.*»/g, '«[texto con sesión]»')
+            .replace(/\[[^\]]*=[^\]]*\]/g, '[…]');
+    return `  - [${tema} · ${donde}] ${problema.regla}: ${detalle}`;
   });
   return `${nombreDe(ruta)}${marcaDe(ruta)} en tema ${tema} (fuente raíz ${fuenteRaizDeEstaRuta || 'sin medir'}): ${problemas.length} problema${problemas.length === 1 ? '' : 's'}\n${lineas.join('\n')}`;
 }

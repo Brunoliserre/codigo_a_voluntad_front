@@ -1,0 +1,96 @@
+/* Botón flotante «Volver arriba» (pedido de Nico, paso 4). Solo tokens. */
+
+/* Centinela del IntersectionObserver: 1 px al comienzo del documento (va en un portal al <body>, que no está
+   posicionado, así que se ubica respecto del bloque inicial). No ocupa lugar ni agranda la página. */
+.centinela {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--tam-oculto);
+  height: var(--tam-oculto);
+  pointer-events: none;
+}
+
+/* Abajo a la derecha, arriba de la barra inferior del celular (--reserva-nav-inferior: su alto, su borde y el área
+   segura; 0px desde 48em o con texto grande en pantalla angosta, donde la barra no es fija) y con el área segura del
+   sistema cuando la barra no la cubre. Capa de la barra inferior: encima de la cabecera y de lo pegajoso, debajo de
+   los velos, los diálogos y los avisos. Círculo de superficie con contorno y sombra alta para despegarse del
+   contenido en los dos temas; el contorno (--color-borde-control) es el que separa, no solo el color. */
+.boton {
+  position: fixed;
+  inset-inline-end: calc(var(--margen-lateral) + env(safe-area-inset-right));
+  inset-block-end: calc(
+    max(var(--reserva-nav-inferior), env(safe-area-inset-bottom)) + var(--esp-4)
+  );
+  z-index: var(--capa-nav-inferior);
+  display: inline-grid;
+  place-items: center;
+  width: var(--toque-objetivo);
+  height: var(--toque-objetivo);
+  padding: 0;
+  border: var(--borde-medio) solid var(--color-borde-control);
+  border-radius: var(--radio-circulo);
+  background: var(--color-superficie);
+  color: var(--color-accion);
+  box-shadow: var(--sombra-alta);
+  cursor: pointer;
+  /* Oculto: fuera de la vista, del foco y del árbol de accesibilidad (visibility, además de inert en el JSX). La
+     visibilidad cambia al final de la salida para que el fundido se vea; con «reducir movimiento» las duraciones son
+     0 (tokens.css) y aparece y desaparece sin animación. */
+  opacity: 0;
+  translate: 0 var(--motion-desplazamiento-toast);
+  visibility: hidden;
+  transition:
+    opacity var(--motion-duracion-media) var(--motion-curva-salida),
+    translate var(--motion-duracion-media) var(--motion-curva-salida),
+    visibility 0s linear var(--motion-duracion-media),
+    background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.visible {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    opacity var(--motion-duracion-media) var(--motion-curva),
+    translate var(--motion-duracion-media) var(--motion-curva),
+    visibility 0s linear 0s,
+    background-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.boton:hover {
+  background: var(--color-superficie-alt);
+}
+
+/* El foco global (base.css) redondea con --radio-chico: acá sigue el círculo. */
+.boton:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+  border-radius: var(--radio-circulo);
+}
+
+.icono {
+  width: var(--nav-icono-tamano);
+  height: var(--nav-icono-tamano);
+}
+
+/* /catalogo: en su lugar y a la vista. */
+.boton[data-muestra] {
+  position: static;
+}
+
+/* Pantallas con una barra de acciones pegada abajo (Atrás/Siguiente del Stepper, Postularme, Guardar cambios de Mi
+   cuenta): la esquina de abajo a la derecha es de su botón principal, así que el botón no se muestra. Cada barra
+   lleva data-barra-pegada en su elemento. */
+:global(html):has([data-barra-pegada]) .boton:not([data-muestra]) {
+  display: none;
+}
+
+/* En el celular el aviso (Toast) ocupa casi todo el ancho justo arriba de la barra inferior: mientras hay uno, el
+   botón no se muestra (vuelve al irse el aviso). Desde 48em el aviso va centrado y angosto y no llega a la esquina.
+   Se reconoce por el atributo data-aviso de Toast, que solo existe mientras el aviso está a la vista. */
+@media (max-width: 47.99em) {
+  :global(body):has([data-aviso]) .boton:not([data-muestra]) {
+    display: none;
+  }
+}

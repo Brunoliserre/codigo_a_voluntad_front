@@ -11,7 +11,7 @@ import { handlersDeSistema } from './sistema.js';
  * `server` (Vitest) y `worker` (/catalogo). Una ruta de la API que no esté acá no tiene handler: en Vitest la
  * petición falla (`onUnhandledRequest: 'error'`) y en /catalogo pasa a la red.
  *
- *   /api/healthcheck, /api/habilidades, /api/provincias           -> sistema.js
+ *   /api/healthcheck, /api/cifras, /api/habilidades, /api/provincias -> sistema.js
  *   /api/auth/*                                                   -> auth.js
  *   /api/colectivos[/:id[/proyectos]]                             -> colectivos.js
  *   /api/colaboradoras[/:id[/contacto|/postulaciones]]            -> colaboradoras.js

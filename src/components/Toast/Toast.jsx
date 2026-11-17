@@ -96,6 +96,7 @@ export default function Toast({
     <div
       ref={raizRef}
       className={styles.toast}
+      data-aviso
       onFocus={alEntrarFoco}
       onBlur={alSalirFoco}
       onPointerEnter={() => setPuntero(true)}

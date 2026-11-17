@@ -1,0 +1,508 @@
+# Corrida al 200 % (fuente del navegador en 32px) con las pantallas de registro, mi cuenta, postulaciones recibidas y equipo ya medidas de fondo, antes del arreglo de Equipo. Es anterior a que el spec ocultara solo los textos con sesión: el usuario y el medio de contacto se reemplazaron a mano, y se sacaron las rutas del disco (quedan las URLs de localhost del corredor de pruebas).
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.3.0                                                                         │
+  │ Browser:        Electron 150 (headless) (deprecated)                                           │
+  │ Node Version:   v26.8.2 (node)                            │
+  │ Specs:          1 found (rutas-ui.cy.js)                                                       │
+  │ Searched:       cypress/e2e/rutas-ui.cy.js                                                     │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  rutas-ui.cy.js                                                                  (1 of 1)
+
+
+  Todas las rutas: reglas de UI
+
+OK / · tema claro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ / · claro (3463ms)
+
+OK / · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ / · oscuro (2739ms)
+
+OK /proyectos · tema claro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos · claro (2756ms)
+
+OK /proyectos · tema oscuro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos · oscuro (2736ms)
+
+OK /proyectos (error de red) · tema claro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos (error de red) · claro (3713ms)
+
+OK /proyectos (error de red) · tema oscuro · h1 «Explorar proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos (error de red) · oscuro (3685ms)
+
+OK /proyectos/:id (activo, sin sesión) · tema claro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (activo, sin sesión) · claro (2808ms)
+
+OK /proyectos/:id (activo, sin sesión) · tema oscuro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (activo, sin sesión) · oscuro (2822ms)
+
+OK /proyectos/:id (finalizado, sin sesión) · tema claro · h1 «App de inscripciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (finalizado, sin sesión) · claro (2778ms)
+
+OK /proyectos/:id (finalizado, sin sesión) · tema oscuro · h1 «App de inscripciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (finalizado, sin sesión) · oscuro (2761ms)
+
+OK /proyectos/:id (no existe) · tema claro · h1 «No encontramos este proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (no existe) · claro (2652ms)
+
+OK /proyectos/:id (no existe) · tema oscuro · h1 «No encontramos este proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (no existe) · oscuro (2677ms)
+
+OK /ingresar · tema claro · h1 «Ingresar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /ingresar · claro (2710ms)
+
+OK /ingresar · tema oscuro · h1 «Ingresar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /ingresar · oscuro (2668ms)
+
+OK /registro · tema claro · h1 «Crear tu cuenta»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /registro · claro (2693ms)
+
+OK /registro · tema oscuro · h1 «Crear tu cuenta»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /registro · oscuro (2674ms)
+
+OK /registro/:rol (colaboradora) · tema claro · h1 «Crear mi cuenta para colaborar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /registro/:rol (colaboradora) · claro (2737ms)
+
+OK /registro/:rol (colaboradora) · tema oscuro · h1 «Crear mi cuenta para colaborar»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /registro/:rol (colaboradora) · oscuro (2680ms)
+
+OK /registro/:rol (colectivo) · tema claro · h1 «Sumar mi colectivo»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /registro/:rol (colectivo) · claro (2673ms)
+
+OK /registro/:rol (colectivo) · tema oscuro · h1 «Sumar mi colectivo»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /registro/:rol (colectivo) · oscuro (2673ms)
+
+OK /sesion-vencida · tema claro · h1 «Tu sesión venció»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /sesion-vencida · claro (2668ms)
+
+OK /sesion-vencida · tema oscuro · h1 «Tu sesión venció»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /sesion-vencida · oscuro (2659ms)
+
+OK * (404) (sin sesión) · tema claro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ * (404) (sin sesión) · claro (2697ms)
+
+OK * (404) (sin sesión) · tema oscuro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ * (404) (sin sesión) · oscuro (2679ms)
+
+OK / (con sesión de colaboradora) · tema claro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ / (con sesión de colaboradora) · claro (2861ms)
+
+OK / (con sesión de colaboradora) · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ / (con sesión de colaboradora) · oscuro (2749ms)
+
+OK /proyectos/:id (activo, colaboradora) · tema claro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (activo, colaboradora) · claro (2877ms)
+
+OK /proyectos/:id (activo, colaboradora) · tema oscuro · h1 «Sistema de gestión de donaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (activo, colaboradora) · oscuro (2872ms)
+
+OK * (404) (con sesión de colaboradora) · tema claro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ * (404) (con sesión de colaboradora) · claro (2657ms)
+
+OK * (404) (con sesión de colaboradora) · tema oscuro · h1 «No encontramos esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ * (404) (con sesión de colaboradora) · oscuro (2644ms)
+
+OK /mi-actividad/postulaciones · tema claro · h1 «Mis postulaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mi-actividad/postulaciones · claro (2704ms)
+
+OK /mi-actividad/postulaciones · tema oscuro · h1 «Mis postulaciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mi-actividad/postulaciones · oscuro (2725ms)
+
+OK /mi-actividad/colaboraciones · tema claro · h1 «Mis colaboraciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mi-actividad/colaboraciones · claro (2710ms)
+
+OK /mi-actividad/colaboraciones · tema oscuro · h1 «Mis colaboraciones»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mi-actividad/colaboraciones · oscuro (2709ms)
+
+OK /mensajes (con mensajes) · tema claro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mensajes (con mensajes) · claro (2780ms)
+
+OK /mensajes (con mensajes) · tema oscuro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mensajes (con mensajes) · oscuro (2739ms)
+
+OK /mensajes (sin mensajes) · tema claro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mensajes (sin mensajes) · claro (2702ms)
+
+OK /mensajes (sin mensajes) · tema oscuro · h1 «Mensajes»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mensajes (sin mensajes) · oscuro (2708ms)
+
+OK /perfil · tema claro · h1 «Mi perfil»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /perfil · claro (2794ms)
+
+OK /perfil · tema oscuro · h1 «Mi perfil»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /perfil · oscuro (2788ms)
+
+OK /proyectos/:id/postular/:perfilId (formulario) · tema claro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id/postular/:perfilId (formulario) · claro (2703ms)
+
+OK /proyectos/:id/postular/:perfilId (formulario) · tema oscuro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id/postular/:perfilId (formulario) · oscuro (2718ms)
+
+OK /proyectos/:id/postular/:perfilId (ya postulada) · tema claro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id/postular/:perfilId (ya postulada) · claro (2713ms)
+
+OK /proyectos/:id/postular/:perfilId (ya postulada) · tema oscuro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id/postular/:perfilId (ya postulada) · oscuro (2738ms)
+
+OK /proyectos/:id/postular/:perfilId (proyecto finalizado) · tema claro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id/postular/:perfilId (proyecto finalizado) · claro (2739ms)
+
+OK /proyectos/:id/postular/:perfilId (proyecto finalizado) · tema oscuro · h1 «Confirmación de postulación»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id/postular/:perfilId (proyecto finalizado) · oscuro (2715ms)
+
+OK /mis-proyectos (sin permiso (colaboradora)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos (sin permiso (colaboradora)) · claro (2700ms)
+
+OK /mis-proyectos (sin permiso (colaboradora)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos (sin permiso (colaboradora)) · oscuro (2651ms)
+
+OK / (con sesión de colectivo) · tema claro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ / (con sesión de colectivo) · claro (2820ms)
+
+OK / (con sesión de colectivo) · tema oscuro · h1 «Una red que junta causas con quienes saben programar.»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ / (con sesión de colectivo) · oscuro (2779ms)
+
+OK /proyectos/:id (propio, colectivo) · tema claro · h1 «Sitio web institucional»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (propio, colectivo) · claro (2783ms)
+
+OK /proyectos/:id (propio, colectivo) · tema oscuro · h1 «Sitio web institucional»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /proyectos/:id (propio, colectivo) · oscuro (2809ms)
+
+OK /mis-proyectos · tema claro · h1 «Mis proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos · claro (2704ms)
+
+OK /mis-proyectos · tema oscuro · h1 «Mis proyectos»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos · oscuro (2698ms)
+
+OK /mis-proyectos/nuevo · tema claro · h1 «Nuevo proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/nuevo · claro (2719ms)
+
+OK /mis-proyectos/nuevo · tema oscuro · h1 «Nuevo proyecto»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/nuevo · oscuro (2753ms)
+
+OK /mis-proyectos/:id/postulaciones · tema claro · h1 «Postulaciones recibidas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/postulaciones · claro (2824ms)
+
+OK /mis-proyectos/:id/postulaciones · tema oscuro · h1 «Postulaciones recibidas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/postulaciones · oscuro (2808ms)
+
+OK /mis-proyectos/:id/perfiles (activo) · tema claro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/perfiles (activo) · claro (2712ms)
+
+OK /mis-proyectos/:id/perfiles (activo) · tema oscuro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/perfiles (activo) · oscuro (2717ms)
+
+/mis-proyectos/:id/equipo en tema claro (fuente raíz 32px): 3 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 329 px en un viewport de 320 px
+  - [claro · 320 px] desborde: h4#_r_e_ («Contacto de [usuario]») termina en x = 329.1 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: article._tarjeta_1ked0_116 > section._contacto_2fsag_3 > div._envoltorio_10bx6_4 («[medio de contacto]») termina en x = 329.1 px y el viewport mide 320 px
+
+    1) /mis-proyectos/:id/equipo · claro
+
+/mis-proyectos/:id/equipo en tema oscuro (fuente raíz 32px): 3 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 329 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: h4#_r_e_ («Contacto de [usuario]») termina en x = 329.1 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: article._tarjeta_1ked0_116 > section._contacto_2fsag_3 > div._envoltorio_10bx6_4 («[medio de contacto]») termina en x = 329.1 px y el viewport mide 320 px
+
+    2) /mis-proyectos/:id/equipo · oscuro
+
+OK /mis-proyectos/:id/avance (activo) · tema claro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/avance (activo) · claro (2724ms)
+
+OK /mis-proyectos/:id/avance (activo) · tema oscuro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/avance (activo) · oscuro (2705ms)
+
+OK /mis-proyectos/:id/editar (activo) · tema claro · h1 «Editar «Sitio web institucional»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/editar (activo) · claro (2692ms)
+
+OK /mis-proyectos/:id/editar (activo) · tema oscuro · h1 «Editar «Sitio web institucional»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/editar (activo) · oscuro (2731ms)
+
+OK /mis-proyectos/:id/perfiles (finalizado) · tema claro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/perfiles (finalizado) · claro (2686ms)
+
+OK /mis-proyectos/:id/perfiles (finalizado) · tema oscuro · h1 «Perfiles y búsquedas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/perfiles (finalizado) · oscuro (2690ms)
+
+OK /mis-proyectos/:id/avance (finalizado) · tema claro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/avance (finalizado) · claro (2661ms)
+
+OK /mis-proyectos/:id/avance (finalizado) · tema oscuro · h1 «Avance y logros»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/avance (finalizado) · oscuro (2666ms)
+
+OK /mis-proyectos/:id/editar (finalizado) · tema claro · h1 «Editar «App de inscripciones»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/editar (finalizado) · claro (2651ms)
+
+OK /mis-proyectos/:id/editar (finalizado) · tema oscuro · h1 «Editar «App de inscripciones»»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos/:id/editar (finalizado) · oscuro (2641ms)
+
+OK /colaboradoras · tema claro · h1 «Buscar personas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /colaboradoras · claro (2711ms)
+
+OK /colaboradoras · tema oscuro · h1 «Buscar personas»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /colaboradoras · oscuro (2695ms)
+
+OK /colaboradoras/:id · tema claro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /colaboradoras/:id · claro (2670ms)
+
+OK /colaboradoras/:id · tema oscuro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /colaboradoras/:id · oscuro (2676ms)
+
+OK /colaboradoras/:id/mensaje · tema claro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /colaboradoras/:id/mensaje · claro (2695ms)
+
+OK /colaboradoras/:id/mensaje · tema oscuro · h1 «[nombre de una persona]»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /colaboradoras/:id/mensaje · oscuro (2709ms)
+
+OK /organizacion · tema claro · h1 «Mi organización»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /organizacion · claro (2857ms)
+
+OK /organizacion · tema oscuro · h1 «Mi organización»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /organizacion · oscuro (2802ms)
+
+OK /mensajes (sin permiso (colectivo)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mensajes (sin permiso (colectivo)) · claro (2599ms)
+
+OK /mensajes (sin permiso (colectivo)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mensajes (sin permiso (colectivo)) · oscuro (2651ms)
+
+OK /admin · tema claro · h1 «Administración»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /admin · claro (2776ms)
+
+OK /admin · tema oscuro · h1 «Administración»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /admin · oscuro (2617ms)
+
+OK /mis-proyectos (sin permiso (administración)) · tema claro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+    ✓ /mis-proyectos (sin permiso (administración)) · claro (2684ms)
+
+OK /mis-proyectos (sin permiso (administración)) · tema oscuro · h1 «No tenés permiso para ver esta página»: 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas. Fuente raíz 32px.
+
+
+RESUMEN rutas-ui: 43 rutas x 5 anchos x 2 temas = 430 combinaciones; medidas 430, con problemas 2.
+Fuente raíz medida en la página: 32px (16px = texto normal, 32px = texto al 200 %). Navegador: Electron 150.0.7871.250 (sin ventana).
+Rutas con problemas (1):
+  /mis-proyectos/:id/equipo: desborde en 2 comb.
+Rutas sin problemas (42):
+  /
+  /proyectos
+  /proyectos (error de red)
+  /proyectos/:id (activo, sin sesión)
+  /proyectos/:id (finalizado, sin sesión)
+  /proyectos/:id (no existe)
+  /ingresar
+  /registro
+  /registro/:rol (colaboradora)
+  /registro/:rol (colectivo)
+  /sesion-vencida
+  * (404) (sin sesión)
+  / (con sesión de colaboradora)
+  /proyectos/:id (activo, colaboradora)
+  * (404) (con sesión de colaboradora)
+  /mi-actividad/postulaciones
+  /mi-actividad/colaboraciones
+  /mensajes (con mensajes)
+  /mensajes (sin mensajes)
+  /perfil
+  /proyectos/:id/postular/:perfilId (formulario)
+  /proyectos/:id/postular/:perfilId (ya postulada)
+  /proyectos/:id/postular/:perfilId (proyecto finalizado)
+  /mis-proyectos (sin permiso (colaboradora))
+  / (con sesión de colectivo)
+  /proyectos/:id (propio, colectivo)
+  /mis-proyectos
+  /mis-proyectos/nuevo
+  /mis-proyectos/:id/postulaciones
+  /mis-proyectos/:id/perfiles (activo)
+  /mis-proyectos/:id/avance (activo)
+  /mis-proyectos/:id/editar (activo)
+  /mis-proyectos/:id/perfiles (finalizado)
+  /mis-proyectos/:id/avance (finalizado)
+  /mis-proyectos/:id/editar (finalizado)
+  /colaboradoras
+  /colaboradoras/:id
+  /colaboradoras/:id/mensaje
+  /organizacion
+  /mensajes (sin permiso (colectivo))
+  /admin [pantalla en construcción]
+  /mis-proyectos (sin permiso (administración))
+
+    ✓ /mis-proyectos (sin permiso (administración)) · oscuro (2616ms)
+
+
+  84 passing (4m)
+  2 failing
+
+  1) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/equipo · claro:
+     Error: /mis-proyectos/:id/equipo en tema claro (fuente raíz 32px): 3 problemas
+  - [claro · 320 px] desborde: la página scrollea de costado: contenido de 329 px en un viewport de 320 px
+  - [claro · 320 px] desborde: h4#_r_e_ («Contacto de [usuario]») termina en x = 329.1 px y el viewport mide 320 px
+  - [claro · 320 px] desborde: article._tarjeta_1ked0_116 > section._contacto_2fsag_3 > div._envoltorio_10bx6_4 («[medio de contacto]») termina en x = 329.1 px y el viewport mide 320 px
+      at Context.eval (webpack:///./e2e/rutas-ui.cy.js:700:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+  2) Todas las rutas: reglas de UI
+       /mis-proyectos/:id/equipo · oscuro:
+     Error: /mis-proyectos/:id/equipo en tema oscuro (fuente raíz 32px): 3 problemas
+  - [oscuro · 320 px] desborde: la página scrollea de costado: contenido de 329 px en un viewport de 320 px
+  - [oscuro · 320 px] desborde: h4#_r_e_ («Contacto de [usuario]») termina en x = 329.1 px y el viewport mide 320 px
+  - [oscuro · 320 px] desborde: article._tarjeta_1ked0_116 > section._contacto_2fsag_3 > div._envoltorio_10bx6_4 («[medio de contacto]») termina en x = 329.1 px y el viewport mide 320 px
+      at Context.eval (webpack:///./e2e/rutas-ui.cy.js:700:18)
+      at getRet (http://localhost:5173/__cypress/runner/cypress_runner.js:122309:22)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+      at Promise.attempt.Promise.try (http://localhost:5173/__cypress/runner/cypress_runner.js:4284:29)
+      at Context.thenFn (http://localhost:5173/__cypress/runner/cypress_runner.js:122321:66)
+      at Context.then (http://localhost:5173/__cypress/runner/cypress_runner.js:122570:21)
+      at wrapped (http://localhost:5173/__cypress/runner/cypress_runner.js:156897:19)
+      at <unknown> (http://localhost:5173/__cypress/runner/cypress_runner.js:162982:15)
+      at tryCatcher (http://localhost:5173/__cypress/runner/cypress_runner.js:1776:23)
+
+
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        86                                                                               │
+  │ Passing:      84                                                                               │
+  │ Failing:      2                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  4                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     3 minutes, 59 seconds                                                            │
+  │ Spec Ran:     rutas-ui.cy.js                                                                   │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <repo>     (640x9044)
+     <repo>/cypress/screenshots/rutas-ui.cy.
+     js/claro/equipo-320.png
+  -  <repo>    (2560x1440)
+     <repo>/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mis-proyectosidequipo · claro (failed).png
+  -  <repo>     (640x9044)
+     <repo>/cypress/screenshots/rutas-ui.cy.
+     js/oscuro/equipo-320.png
+  -  <repo>    (2560x1440)
+     <repo>/cypress/screenshots/rutas-ui.cy.
+     js/Todas las rutas reglas de UI -- mis-proyectosidequipo · oscuro (failed).png
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✖  rutas-ui.cy.js                           03:59       86       84        2        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✖  1 of 1 failed (100%)                     03:59       86       84        2        -        -
+

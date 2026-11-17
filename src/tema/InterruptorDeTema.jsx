@@ -33,8 +33,8 @@ const entre = (minimo, valor, maximo) => Math.min(maximo, Math.max(minimo, valor
  * oscuro.
  *
  * - Sin elección guardada muestra el tema del sistema (prefers-color-scheme, y lo sigue si cambia) y no guarda
- *   nada. Al tocarlo o arrastrarlo queda fijado en claro u oscuro (tema.js). Para volver al sistema está «Usar el
- *   tema del sistema» en el pie (UsarTemaDelSistema.jsx).
+ *   nada. Al tocarlo o arrastrarlo queda fijado en claro u oscuro (tema.js) y se recuerda en
+ *   este navegador; no hay un control aparte para volver a seguir al sistema (se sacó del pie a pedido de Nico).
  * - Click, Enter y Espacio alternan. La perilla también se arrastra con el dedo o el mouse: sigue al puntero dentro
  *   de la pastilla y al soltar va al lado más cercano. Un arrastre de menos de 4 px cuenta como toque; uno que
  *   vuelve a su lado no cambia nada, y el click que manda el navegador al soltar un arrastre se ignora

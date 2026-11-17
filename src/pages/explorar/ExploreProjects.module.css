@@ -31,26 +31,79 @@
   color: var(--color-texto-suave);
 }
 
+/* Buscador y filtros flotantes (pedido de Nico, paso 4). Lo que flota se pega debajo de la cabecera flotante
+   (--reserva-cabecera, 0px si no flota) con fondo opaco a todo el ancho (cubre el margen lateral) y una línea fina
+   abajo que lo separa de las tarjetas. Va debajo de la cabecera (--capa-encabezado) y de los desplegables y hojas de
+   los chips, que van en un portal.
+   Celular: los chips se parten en dos o tres líneas (decisión 66) y la franja entera mide unos 300 px a 375 × 667,
+   más de un tercio de la pantalla. Flota solo el formulario de búsqueda (~150 px); la franja no dibuja caja
+   (display: contents), así el formulario se pega respecto de toda la pantalla y no solo de la franja, y los chips
+   siguen en el flujo. La franja es un <div> sin rol: display: contents no le quita nada a los lectores. */
 .filtros {
-  display: grid;
-  gap: var(--esp-3);
+  display: contents;
+}
+
+.formulario {
+  position: sticky;
+  top: var(--reserva-cabecera);
+  z-index: var(--capa-pegajosa);
   min-width: 0;
+  /* El relleno de arriba no agranda la separación con el título: el margen negativo lo devuelve */
+  margin: calc(-1 * var(--esp-2)) calc(-1 * var(--margen-lateral)) 0;
+  padding: var(--esp-2) var(--margen-lateral) var(--esp-3);
+  background: var(--color-fondo);
+  box-shadow: 0 var(--borde-fino) 0 var(--color-borde);
 }
 
 .buscador {
   min-width: 0;
 }
 
-.chips {
-  min-width: 0;
+/* La ayuda del buscador queda fuera del formulario: en el celular se va con el desplazamiento y no ocupa la franja
+   flotante (cabecera, buscador y barra inferior dejaban 387 px de lectura a 375 × 667). Sin caja de la franja, la
+   separación de la pantalla (--esp-5) la devuelve el margen negativo: queda pegada al formulario. */
+.ayudaBusqueda {
+  margin-top: calc(-1 * var(--esp-5) + var(--esp-1));
 }
 
-/* La fila de chips se desliza de costado en el celular (overflow-x: auto), pero no es un bloque contenedor: los
-   textos solo para lectores de los chips con valor («Provincia:», position: absolute) se ubicaban respecto de la
-   página, quedaban fuera del recorte de la fila y la página scrolleaba de costado a 320 px. Con position: relative
-   la fila los contiene y los recorta. */
-.filaDeChips {
+/* Sin caja de la franja, entre el buscador y los chips queda el espacio de la pantalla (--esp-5): el margen negativo
+   lo anula y la separación es la del relleno de abajo del formulario (--esp-3), la de siempre. */
+.chips {
+  min-width: 0;
+  margin-top: calc(-1 * var(--esp-5));
+}
+
+/* El foco nunca queda debajo de lo que flota (WCAG 2.4.11): al tabular hacia una tarjeta, un marcador del mapa o el
+   paginador, o al seguir un ancla, el navegador deja libre --reserva-filtros (useReservaDeFiltros: el alto de lo que
+   está pegado ahora, 0px si nada flota) además del scroll-padding-top de <html> (base.css, que ya descuenta la
+   cabecera). Va en lo que sigue a lo que flota y no en el scroll-padding de <html>: con el scroll-padding, al enfocar
+   el propio campo o un chip flotante la página saltaba hacia arriba (748 px a 1280 × 800). En el celular flota solo
+   el formulario: los chips, que lo siguen dentro de la franja, también dejan libre su alto. */
+.formulario ~ *,
+.formulario ~ * *,
+.filtros ~ *,
+.filtros ~ * * {
+  scroll-margin-top: var(--reserva-filtros, 0px);
+}
+
+/* Explorar parte la fila de chips en líneas a cualquier ancho, también por debajo de 30em, donde FilterBar la desliza
+   de costado: a 375 px el chip «Provincia» quedaba entero fuera de la pantalla (reemplaza el deslizamiento de la
+   decisión 64 en esta pantalla). Sin el margen negativo ni el relleno del deslizamiento, la fila queda dentro del
+   margen de la página. `.chips` delante para ganarle a las reglas de FilterBar.module.css sin depender del orden de
+   carga. position: relative contiene los textos solo para lectores de los chips con valor («Provincia:»,
+   position: absolute), que de otro modo se ubican respecto de la página. */
+.chips .filaDeChips {
   position: relative;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada control puede achicarse hasta el ancho de la fila y partir su texto (texto al 200 % a 320 px). */
+.chips .filaDeChips > * {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .casilla {
@@ -93,6 +146,66 @@
   min-width: 0;
 }
 
+/* El selector Lista/Mapa y el orden, juntos a la derecha del título (se apilan si no entran). */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+/* Forma de ver los resultados (N-403, el selector de la maqueta): el botón elegido se distingue por el relleno, la
+   sombra y el color, y lo dice aria-pressed. */
+.selectorVista {
+  display: inline-flex;
+  gap: var(--selector-vista-relleno);
+  padding: var(--selector-vista-relleno);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-alt);
+}
+
+.botonVista {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: var(--toque-minimo);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-4);
+  border: var(--borde-medio) solid transparent;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duracion-corta) var(--motion-curva-estado),
+    color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.botonVista:hover {
+  color: var(--color-accion-hover);
+}
+
+.botonVista[aria-pressed='true'] {
+  border-color: var(--color-borde);
+  background: var(--color-superficie);
+  color: var(--color-accion);
+  box-shadow: var(--sombra);
+}
+
+.botonVista:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion-chica);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botonVista {
+    transition: none;
+  }
+}
+
 .lista {
   display: grid;
   gap: var(--esp-4);
@@ -102,29 +215,87 @@
   list-style: none;
 }
 
-/* Tableta y escritorio: bajada visible, buscador de unos 36rem con los chips al lado (decisión 9) y un solo
+/* Tableta y escritorio: bajada visible, franja de filtros flotante (abajo, desde 64em, con los chips al lado) y un solo
    «Limpiar filtros», el del final de la fila de chips (decisión 10). */
 @media (min-width: 48em) {
   .bajada {
     display: block;
   }
 
+  /* Desde 48em flota la franja entera: en la tableta el buscador arriba y los chips debajo (unos 230 px a 768), en
+     escritorio los dos en una fila (unos 150 px a 1280). */
   .filtros {
-    grid-template-columns: minmax(0, var(--ancho-parrafo)) minmax(0, 1fr);
+    position: sticky;
+    top: var(--reserva-cabecera);
+    z-index: var(--capa-pegajosa);
+    display: grid;
     align-items: start;
-    column-gap: var(--esp-5);
+    gap: var(--esp-3) var(--esp-5);
+    min-width: 0;
+    margin: calc(-1 * var(--esp-2)) calc(-1 * var(--margen-lateral)) 0;
+    padding: var(--esp-2) var(--margen-lateral) var(--esp-3);
+    background: var(--color-fondo);
+    box-shadow: 0 var(--borde-fino) 0 var(--color-borde);
   }
 
-  /* Los chips quedan a la altura del campo, debajo de su etiqueta. */
+  .formulario {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
   .chips {
-    padding-top: var(--esp-6);
+    margin-top: 0;
   }
 
-  .filtros > :not(.buscador, .chips) {
-    grid-column: 1 / -1;
+  /* Desde 48em la ayuda flota con la franja, debajo del campo: se anula el margen del celular. */
+  .ayudaBusqueda {
+    margin-top: calc(-1 * var(--esp-3) + var(--esp-1));
+  }
+
+  /* Desde 48em los chips flotan con la franja: ya están a la vista y no reservan nada (si no, enfocarlos saltaría). */
+  .formulario ~ *,
+  .formulario ~ * * {
+    scroll-margin-top: 0;
   }
 
   .limpiarCelular {
     display: none;
+  }
+}
+
+/* Escritorio: buscador de unos 36rem con los chips al lado (decisión 9). Entre 48em y 64em la columna de los chips
+   quedaba en unos 136 px a 768 y cada chip se partía en dos líneas («Habilidad / es»): la franja flotante medía 360
+   px, más de un tercio de la pantalla. */
+@media (min-width: 64em) {
+  .filtros {
+    grid-template-columns: minmax(0, var(--ancho-parrafo)) minmax(0, 1fr);
+  }
+
+  /* Los chips quedan a la altura del campo, debajo de su etiqueta; la ayuda, debajo del campo. */
+  .formulario,
+  .ayudaBusqueda {
+    grid-column: 1;
+  }
+
+  .chips {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding-top: var(--esp-6);
+  }
+}
+
+/* Alto chico o texto grande en pantalla angosta: nada de esto flota, el buscador y los chips vuelven al flujo (y
+   useReservaDeFiltros publica 0px). Es el corte de los filtros flotantes (tokens.css, --medida-quiebre-alto-filtros):
+   menos de 40em de alto o de 20em de ancho, y en la tableta (48em a 64em de ancho) con menos de 64em de alto, donde la
+   franja apila buscador y chips y con la cabecera pasaba del tercio (49 % a 800 × 700 con sesión). Va al final para ganarle al bloque de 48em. */
+@media (max-height: 39.99em),
+  (max-width: 19.99em),
+  (min-width: 48em) and (max-width: 63.99em) and (max-height: 63.99em) {
+  .filtros,
+  .formulario {
+    position: static;
   }
 }

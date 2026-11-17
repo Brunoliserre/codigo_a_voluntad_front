@@ -8,6 +8,7 @@ import { crearQueryClientDePrueba } from './api/queryClient.js';
 import App from './App.jsx';
 import { FRASES } from './lib/errores.js';
 import { Rol } from './lib/enums.js';
+import { entrarComo } from './mocks';
 import { ID } from './mocks/fixtures/ids.js';
 import { usuarios } from './mocks/fixtures/usuarios.js';
 import { rutas } from './rutas.jsx';
@@ -34,7 +35,7 @@ beforeAll(() => {
   window.scrollTo = vi.fn();
 });
 
-// Todas las rutas de docs/ux/mapa-sitio.md, con parámetros de ejemplo, y el <h1> de su página provisoria.
+// Todas las rutas de docs/ux/mapa-sitio.md, con parámetros de ejemplo, y el <h1> de su página.
 // Las privadas se prueban con la sesión del rol que las ve (RutaPrivada deja pasar solo a ese rol).
 const MAPA = [
   ['/', 'Una red que junta causas con quienes saben programar.', null],
@@ -112,12 +113,10 @@ describe('mapa de rutas', () => {
     ).toBeInTheDocument();
   });
 
-  test('/admin es el inicio provisorio de la administración y lo dice', () => {
+  test('/admin abre el panel de administración con sus secciones', async () => {
     montar('/admin', admin);
     expect(
-      screen.getByText(
-        'Pantalla provisoria: la administración queda fuera del alcance de la Entrega 3.'
-      )
+      await screen.findByRole('navigation', { name: 'Secciones de administración' })
     ).toBeInTheDocument();
     expect(document.title).toBe('Administración · Código a Voluntad');
   });
@@ -204,7 +203,9 @@ describe('navegación', () => {
     const user = userEvent.setup();
     montar('/');
 
-    await user.click(screen.getByRole('link', { name: 'Explorar proyectos' }));
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Explorar proyectos' })
+    );
     expect(screen.getByRole('heading', { level: 1, name: 'Explorar proyectos' })).toHaveFocus();
     expect(document.title).toBe('Explorar proyectos · Código a Voluntad');
   });
@@ -237,6 +238,8 @@ function montarConSalida(ruta, usuarioInicial) {
 describe('foco al navegar desde el menú de cuenta', () => {
   test('«Mi perfil» deja el foco en el h1 «Mi perfil», no en el disparador', async () => {
     const user = userEvent.setup();
+    // Mi perfil pide el contacto de la persona, que es privado: los mocks necesitan la misma sesión
+    entrarComo('colaboradora');
     const router = montar('/proyectos', colaboradora);
     const disparador = within(screen.getByRole('banner')).getByRole('button', {
       name: 'Cuenta de anadev',

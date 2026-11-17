@@ -1,0 +1,281 @@
+/* Vista Mapa de Explorar (N-403). Solo tokens; el quiebre, con el valor literal de --medida-quiebre-* (tokens.css).
+   Las clases de Leaflet (leaflet-*) se ajustan con :global dentro de .lienzo, así no tocan nada fuera del mapa. */
+
+.vista {
+  display: grid;
+  gap: var(--esp-5);
+  align-items: start;
+  min-width: 0;
+}
+
+/* position: relative y overflow: hidden: el enlace de salto «Ir a la lista de provincias» (SkipLink, solo desde 48em)
+   se ubica respecto del marco; fuera de foco queda corrido hacia arriba y el marco lo recorta, y con foco aparece
+   arriba a la izquierda, sobre el mapa. */
+.marco {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: var(--color-mapa-tierra);
+}
+
+/* Alto del mapa: Argentina es alta y angosta. Sale de los espaciados (4,5 rem × 6 = 27 rem). */
+.lienzo {
+  height: calc(var(--esp-8) * 6);
+  min-width: 0;
+  /* Los z-index de Leaflet (paneles 400, controles 1000) quedan dentro del mapa: el enlace de salto con foco
+     (--capa-salto) se dibuja encima. */
+  isolation: isolate;
+}
+
+/* leaflet.css llega después (con el import diferido): las reglas que lo pisan llevan .lienzo y la clase de Leaflet */
+.lienzo:global(.leaflet-container) {
+  background: var(--color-mapa-tierra);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-mini);
+}
+
+.lienzo:global(.leaflet-container):focus-visible {
+  outline: var(--foco);
+  outline-offset: calc(var(--foco-ancho) * -1);
+}
+
+/* El ícono de Leaflet mide 0×0 y Leaflet lo ubica con transform en el centroide: el enlace se centra sobre ese punto. */
+.marcadorLeaflet {
+  background: none;
+  border: 0;
+}
+
+.lienzo:global(.leaflet-container) .marcador {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--toque-minimo);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-2);
+  border: var(--anillo-resalte) solid var(--color-superficie);
+  border-radius: var(--radio-pildora);
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+  box-shadow: var(--sombra);
+  font-family: var(--fuente-texto);
+  font-size: var(--mapa-pin-texto);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-compacto);
+  text-decoration: none;
+  /* Leaflet apaga los eventos del ícono que no es interactivo; el enlace los necesita */
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.lienzo:global(.leaflet-container) .marcador:hover {
+  background: var(--color-accion-hover);
+}
+
+.lienzo:global(.leaflet-container) .marcador:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+
+/* La provincia del filtro: otra forma (cuadrado redondeado) y otro color, además del texto de la lista. */
+.lienzo:global(.leaflet-container) .marcadorElegido {
+  border-radius: var(--radio-chico);
+  background: var(--color-resalte);
+  color: var(--color-resalte-texto);
+  font-size: var(--mapa-pin-texto-resalte);
+}
+
+.lienzo:global(.leaflet-container) .marcadorElegido:hover {
+  background: var(--color-resalte);
+}
+
+/* Botones de zoom de Leaflet: 44 px o más y foco de 3 px */
+.lienzo:global(.leaflet-container) :global(.leaflet-control-zoom a) {
+  width: var(--toque-minimo);
+  height: var(--toque-minimo);
+  line-height: var(--toque-minimo);
+  font-size: var(--texto-grande);
+  color: var(--color-texto);
+  background: var(--color-superficie);
+}
+
+.lienzo:global(.leaflet-container) :global(.leaflet-control-zoom a:focus-visible),
+.lienzo:global(.leaflet-container) :global(.leaflet-control-attribution a:focus-visible) {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion-chica);
+}
+
+/* Atribución de OpenStreetMap: una franja de 44 px de alto abajo a la derecha (no es texto corrido de un párrafo, así
+   que su enlace no entra en la excepción «en línea» de WCAG 2.5.8 y mide 44 px de alto como cualquier control).
+   Fondo opaco de superficie para que se lea en claro y oscuro sobre los teselados; el enlace va subrayado. */
+.lienzo:global(.leaflet-container) :global(.leaflet-control-attribution) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 var(--esp-2);
+  font-size: var(--texto-mini);
+  line-height: var(--interlineado-compacto);
+  color: var(--color-texto);
+  background: var(--color-superficie);
+}
+
+.lienzo:global(.leaflet-container) :global(.leaflet-control-attribution a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-1);
+  color: var(--color-accion);
+  text-decoration: underline;
+  text-decoration-thickness: var(--subrayado-grosor);
+  overflow-wrap: anywhere;
+}
+
+.provincias {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.tituloLista {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+/* Recibe el foco por código desde el enlace de salto: no es un control, así que no lleva contorno (como el <h1>). */
+.tituloLista:focus {
+  outline: none;
+}
+
+.ayuda {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-3);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+
+.enlace,
+.sinEnlace {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-2);
+  min-height: var(--toque-minimo);
+  margin: 0;
+  padding: var(--esp-2) 0;
+  min-width: 0;
+}
+
+.enlace {
+  color: var(--color-accion);
+  text-decoration: underline;
+  text-decoration-thickness: var(--subrayado-grosor);
+}
+
+.enlace:hover {
+  color: var(--color-accion-hover);
+}
+
+.enlace:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion-chica);
+}
+
+.nombre {
+  font-weight: var(--peso-medio);
+  overflow-wrap: anywhere;
+}
+
+.cantidad {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.enlace .cantidad {
+  color: inherit;
+}
+
+.sinEnlace {
+  color: var(--color-texto-suave);
+}
+
+/* Las provincias en 0, en una línea de texto al final de la lista. */
+.sinProyectos {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  overflow-wrap: anywhere;
+}
+
+.elegida {
+  padding: 0 var(--esp-2);
+  border: var(--borde-medio) solid var(--color-borde-control);
+  border-radius: var(--radio-chico);
+  font-size: var(--texto-mini);
+  font-weight: var(--peso-fuerte);
+}
+
+/* Celular: una columna, la lista equivalente primero y el mapa debajo (el orden del DOM, MapaProyectos.jsx).
+   Tableta y escritorio: el mapa a la izquierda, primero también en el DOM, y la lista equivalente al lado. */
+@media (min-width: 48em) {
+  .vista {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  /* El mapa queda fijo mientras se desplaza la lista de provincias al lado (pedido de Nico, paso 4): se pega debajo de
+     la cabecera y de la franja de filtros de Explorar (--reserva-cabecera y --reserva-filtros, que publica
+     useReservaDeFiltros en la pantalla de Explorar; fuera de ella, 0px). align-items: start de .vista evita que se estire. */
+  .marco {
+    position: sticky;
+    top: calc(var(--reserva-cabecera) + var(--reserva-filtros, 0px) + var(--esp-3));
+  }
+
+  /* Nunca más alto que lo que queda de pantalla debajo de lo que flota: así se ve entero mientras flota. El mínimo
+     (13,5 rem) entra siempre que la cabecera y los filtros flotan (desde 40em de alto). Leaflet recalcula su tamaño
+     cuando cambia (MapaLeaflet.jsx). */
+  .lienzo {
+    height: clamp(
+      calc(var(--esp-8) * 3),
+      calc(100dvh - var(--reserva-cabecera) - var(--reserva-filtros, 0px) - 2 * var(--esp-3)),
+      calc(var(--esp-8) * 8)
+    );
+  }
+}
+
+/* Alto chico o texto grande en pantalla angosta (el corte de la cabecera flotante, tokens.css): el mapa vuelve al
+   flujo, como la cabecera. Usa el corte de la cabecera y no el de los filtros porque flota al costado de la lista,
+   no encima: entre 30 y 40em de alto sigue fijo debajo de la cabecera, con los filtros ya en el flujo. */
+@media (max-height: 29.99em), (max-width: 19.99em) {
+  .marco {
+    position: relative;
+  }
+}
+
+/* Sin animaciones del mapa con «reducir movimiento» (además de las opciones de Leaflet en MapaLeaflet.jsx) */
+@media (prefers-reduced-motion: reduce) {
+  .lienzo:global(.leaflet-container) :global(*) {
+    transition: none;
+    animation: none;
+  }
+}
