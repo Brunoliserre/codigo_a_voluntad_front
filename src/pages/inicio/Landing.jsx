@@ -52,7 +52,7 @@ export default function Landing() {
             />
             <path className={styles.nervio} d="M99.8 99.6L46.6 43.3" />
             <path
-              className={styles.hojaMostaza}
+              className={styles.hojaApoyo}
               d="M216 104C241.6 113.8 283.4 74.4 288 36C242.6 31.2 200.8 70.6 216 104z"
             />
             <path className={styles.nervio} d="M220.3 99.9L275 48.2" />
