@@ -376,7 +376,11 @@ function armarInforme(ruta, tema, problemas) {
   }
   const lineas = [...grupos.values()].map((problema) => {
     const donde = problema.anchos.length ? `${problema.anchos.join(', ')} px` : 'al cargar';
-    return `  - [${tema} · ${donde}] ${problema.regla}: ${problema.detalle}`;
+    // Con sesión, el texto de los elementos puede traer usuarios, nombres o teléfonos de la seed: no se imprime.
+    const detalle = ruta.cuenta
+      ? problema.detalle.replace(/«[^»]*»/g, '«[texto con sesión]»')
+      : problema.detalle;
+    return `  - [${tema} · ${donde}] ${problema.regla}: ${detalle}`;
   });
   return `${nombreDe(ruta)}${marcaDe(ruta)} en tema ${tema} (fuente raíz ${fuenteRaizDeEstaRuta || 'sin medir'}): ${problemas.length} problema${problemas.length === 1 ? '' : 's'}\n${lineas.join('\n')}`;
 }

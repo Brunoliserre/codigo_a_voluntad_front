@@ -9,9 +9,12 @@
   background: var(--color-fondo);
 }
 
+/* El título lleva el nombre de usuario, que puede ser una sola palabra larga: con el texto al 200 % a 320 px no
+   entraba y empujaba la tarjeta fuera de la pantalla. Se parte como los valores de abajo. */
 .titulo {
   margin: 0;
   font-size: var(--texto-grande);
+  overflow-wrap: anywhere;
 }
 
 .medios {
