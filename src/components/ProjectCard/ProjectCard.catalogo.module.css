@@ -3,7 +3,7 @@
   max-width: var(--ancho-tarjeta-min);
 }
 
-/* Grilla como la de Explorar: una <ul> con un <li> por tarjeta. */
+/* Grilla como la de Explorar: las columnas de la ListaDeProyectos, con un <li> por tarjeta. */
 .grilla {
   display: grid;
   gap: var(--esp-4);

@@ -1,7 +1,7 @@
 import Banner from '../../components/Banner/Banner.jsx';
 import Button from '../../components/Button/Button.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
-import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
+import ProjectCard, { ListaDeProyectos } from '../../components/ProjectCard/ProjectCard.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { Link } from 'react-router-dom';
 import { useNivelDeTitulo } from '../../catalogo/enMuestra.js';
@@ -65,13 +65,13 @@ export default function FeaturedProjects() {
           </EmptyState>
         )}
         {proyectos.length > 0 && (
-          <ul className={styles.grilla}>
+          <ListaDeProyectos className={styles.grilla}>
             {proyectos.map((proyecto) => (
               <li key={proyecto.id}>
                 <ProjectCard proyecto={proyecto} nivelTitulo={Math.min(4, nivelDeLasTarjetas)} />
               </li>
             ))}
-          </ul>
+          </ListaDeProyectos>
         )}
       </Skeleton>
     </LandingSection>

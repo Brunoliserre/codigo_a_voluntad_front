@@ -135,9 +135,56 @@
   font-size: var(--texto-chico);
 }
 
-.avance {
+/* Tres tramos (cabecera, cuerpo y pie) con el mismo espacio que la tarjeta entre sus partes: separar el contenido en
+   tramos no cambia lo que se ve. El pie (el avance) va abajo de todo. */
+.cabecera,
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+/* Un proyecto sin perfiles no tiene nada en el cuerpo: sin esto sumaría un espacio de más. */
+.cuerpo:empty {
+  display: none;
+}
+
+.pie {
+  min-width: 0;
   margin-top: auto;
+}
+
+.avance {
   padding-top: var(--esp-2);
+}
+
+/* ListaDeProyectos: cada <li> y su tarjeta ocupan tres filas de la grilla de la lista y las heredan (subgrid), así
+   los tramos de las tarjetas de una fila miden lo mismo y el cuerpo y el pie empiezan a la misma altura. El espacio
+   entre tramos sigue siendo --esp-3 (el row-gap propio del subgrid); entre filas de tarjetas queda el de la lista.
+   Sin subgrid, la lista se ve como siempre. Las columnas, los márgenes y la viñeta los pone la pantalla. */
+@supports (grid-template-rows: subgrid) {
+  .lista > li,
+  .lista > li > .tarjeta {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: var(--esp-3);
+  }
+
+  .lista .cabecera {
+    grid-row: 1;
+  }
+
+  .lista .cuerpo {
+    grid-row: 2;
+  }
+
+  /* Arriba de su fila, no abajo: el avance empieza a la misma altura en toda la fila. */
+  .lista .pie {
+    grid-row: 3;
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 29.99em) {

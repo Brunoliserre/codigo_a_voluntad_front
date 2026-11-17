@@ -1,7 +1,7 @@
 import { ID } from '../../mocks/fixtures/index.js';
 import { db } from '../../mocks/estado.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
-import ProjectCard from './ProjectCard.jsx';
+import ProjectCard, { ListaDeProyectos } from './ProjectCard.jsx';
 import styles from './ProjectCard.catalogo.module.css';
 
 // Los proyectos salen de los fixtures pasados por el mismo serializador que usan los handlers de MSW: es la
@@ -127,14 +127,14 @@ export default {
       nombre: 'Pausado y de alcance nacional',
       descripcion: 'Un proyecto pausado y uno de un colectivo sin ubicación (alcance nacional).',
       render: () => (
-        <ul className={styles.grilla}>
+        <ListaDeProyectos className={styles.grilla}>
           <li>
             <ProjectCard proyecto={pausado} />
           </li>
           <li>
             <ProjectCard proyecto={nacional} />
           </li>
-        </ul>
+        </ListaDeProyectos>
       ),
     },
     {
@@ -161,15 +161,16 @@ export default {
     },
     {
       nombre: 'En una grilla',
-      descripcion: 'Como en Explorar: una <ul> con un <li> por tarjeta.',
+      descripcion:
+        'Como en Explorar: `ListaDeProyectos` (la <ul>, con la grilla de la pantalla en `className`) y un <li> por tarjeta. En cada fila, «Perfiles que buscan gente» (o «Habilidades») y el avance empiezan a la misma altura aunque el título, la ubicación o la descripción ocupen distinta cantidad de líneas.',
       render: () => (
-        <ul className={styles.grilla}>
+        <ListaDeProyectos className={styles.grilla}>
           {[conBusqueda, sinBusqueda, finalizado].map((p) => (
             <li key={p.id}>
               <ProjectCard proyecto={p} />
             </li>
           ))}
-        </ul>
+        </ListaDeProyectos>
       ),
     },
   ],

@@ -6,7 +6,7 @@ import { ID } from '../../mocks/fixtures/index.js';
 import { db } from '../../mocks/estado.js';
 import { proyectoDTO } from '../../mocks/serializadores.js';
 import catalogo from './ProjectCard.catalogo.jsx';
-import ProjectCard from './ProjectCard.jsx';
+import ProjectCard, { ListaDeProyectos } from './ProjectCard.jsx';
 import {
   habilidadesDelProyecto,
   ocupadosPorPerfil,
@@ -264,6 +264,56 @@ describe('ProjectCard', () => {
     expect(segunda.getAttribute('aria-labelledby')).not.toBe(
       primera.getAttribute('aria-labelledby')
     );
+  });
+
+  test('el contenido va en tres tramos: cabecera, cuerpo (lo que busca) y pie (el avance)', () => {
+    montar(proyecto(ID.proyecto.turnos), { pendientes: 2 });
+
+    const tarjeta = screen.getByRole('article', { name: 'Sistema de turnos para el comedor' });
+    const tramos = [...tarjeta.children];
+    expect(tramos).toHaveLength(3);
+    const [cabecera, cuerpo, pie] = tramos;
+    expect(within(cabecera).getByRole('heading', { level: 3 })).toBeInTheDocument();
+    expect(within(cabecera).getByText('2 postulaciones pendientes')).toBeInTheDocument();
+    expect(
+      within(cuerpo).getByRole('list', { name: 'Perfiles que buscan gente' })
+    ).toBeInTheDocument();
+    expect(within(pie).getByRole('progressbar')).toBeInTheDocument();
+    expect(within(cabecera).queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  test('sin perfiles que busquen gente, las habilidades y el motivo van en el cuerpo', () => {
+    montar(proyecto(ID.proyecto.catalogoBibliotecas));
+
+    const tarjeta = screen.getByRole('article');
+    const [cabecera, cuerpo, pie] = tarjeta.children;
+    expect(within(cuerpo).getByRole('list', { name: 'Habilidades' })).toBeInTheDocument();
+    expect(within(cuerpo).getByText('No recibe postulaciones por ahora.')).toBeInTheDocument();
+    expect(within(cabecera).queryByRole('list')).not.toBeInTheDocument();
+    expect(within(pie).getByText(/^Avance/)).toBeInTheDocument();
+  });
+
+  test('ListaDeProyectos es la lista de las tarjetas, con la clase de la pantalla', () => {
+    render(
+      <MemoryRouter>
+        <ListaDeProyectos className="grilla-de-la-pantalla" aria-label="Proyectos">
+          <li>
+            <ProjectCard proyecto={proyecto(ID.proyecto.turnos)} />
+          </li>
+          <li>
+            <ProjectCard proyecto={proyecto(ID.proyecto.catalogoBibliotecas)} />
+          </li>
+        </ListaDeProyectos>
+      </MemoryRouter>
+    );
+
+    const lista = screen.getByRole('list', { name: 'Proyectos' });
+    expect(lista).toHaveClass('grilla-de-la-pantalla');
+    const items = within(lista)
+      .getAllByRole('listitem')
+      .filter((li) => li.parentElement === lista);
+    expect(items).toHaveLength(2);
+    items.forEach((li) => expect(within(li).getByRole('article')).toBeInTheDocument());
   });
 
   test('ayudantes: ubicación, habilidades y ocupados', () => {

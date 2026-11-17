@@ -57,12 +57,19 @@ const MAX_PERFILES = 2;
  * - `conDescripcion` muestra la descripción (por defecto sí). En la portada puede ir sin ella.
  * - `className` va al <article>; el resto de las props, también.
  *
- * Varias tarjetas van en una lista: la pantalla pone <ul> y un <li> por tarjeta.
+ * El contenido va en tres tramos, siempre en este orden: la cabecera (título, colectivo y ubicación, descripción,
+ * estado y pendientes), el cuerpo (los perfiles que buscan gente o las habilidades, y el motivo si no recibe
+ * postulaciones) y el pie (el avance).
+ *
+ * Varias tarjetas van en una lista: ListaDeProyectos (abajo) pone la <ul>, y la pantalla, un <li> por tarjeta y su
+ * grilla de columnas (`className`). En esa lista los tramos de las tarjetas de una misma fila quedan alineados
+ * (CSS subgrid): «Perfiles que buscan gente» (o «Habilidades») y el avance empiezan a la misma altura aunque los
+ * títulos, la ubicación o la descripción ocupen distinta cantidad de líneas. Sin subgrid se ve como una lista común.
  *
  * Ejemplo
- *   <ul className={estilos.grilla}>
+ *   <ListaDeProyectos className={estilos.grilla}>
  *     {proyectos.map((p) => <li key={p.id}><ProjectCard proyecto={p} /></li>)}
- *   </ul>
+ *   </ListaDeProyectos>
  */
 export default function ProjectCard({
   proyecto,
@@ -110,73 +117,99 @@ export default function ProjectCard({
 
   return (
     <article {...rest} className={clases} aria-labelledby={idTitulo}>
-      <Titulo id={idTitulo} className={styles.titulo}>
-        <Link to={enlace ?? `/proyectos/${proyecto.id}`} className={styles.enlace}>
-          {proyecto.titulo}
-        </Link>
-      </Titulo>
+      <div className={styles.cabecera}>
+        <Titulo id={idTitulo} className={styles.titulo}>
+          <Link to={enlace ?? `/proyectos/${proyecto.id}`} className={styles.enlace}>
+            {proyecto.titulo}
+          </Link>
+        </Titulo>
 
-      <p className={styles.meta}>
-        <span>{proyecto.colectivo?.nombre ?? 'Colectivo sin nombre'}</span>
-        <span>
-          <Icon nombre="pin" /> {textoUbicacion(proyecto.colectivo?.ubicacion)}
-        </span>
-      </p>
-
-      {conDescripcion && proyecto.descripcion ? (
-        <p className={styles.descripcion}>{proyecto.descripcion}</p>
-      ) : null}
-
-      <p className={styles.estado}>
-        <span className="visually-hidden">Estado del proyecto: </span>
-        <StatusPill
-          texto={rotulo(EstadoProyecto, proyecto.estado)}
-          tono={tono(EstadoProyecto, proyecto.estado)}
-        />
-      </p>
-
-      {typeof pendientes === 'number' ? (
-        <p className={`${styles.pendientes} ${pendientes > 0 ? styles.hayPendientes : ''}`}>
-          {textoPendientes(pendientes)}
+        <p className={styles.meta}>
+          <span>{proyecto.colectivo?.nombre ?? 'Colectivo sin nombre'}</span>
+          <span>
+            <Icon nombre="pin" /> {textoUbicacion(proyecto.colectivo?.ubicacion)}
+          </span>
         </p>
-      ) : null}
 
-      {buscan.length > 0 ? (
-        <div className={styles.bloque}>
-          <p className={styles.rotulo} id={`${idTitulo}-perfiles`}>
-            Perfiles que buscan gente
+        {conDescripcion && proyecto.descripcion ? (
+          <p className={styles.descripcion}>{proyecto.descripcion}</p>
+        ) : null}
+
+        <p className={styles.estado}>
+          <span className="visually-hidden">Estado del proyecto: </span>
+          <StatusPill
+            texto={rotulo(EstadoProyecto, proyecto.estado)}
+            tono={tono(EstadoProyecto, proyecto.estado)}
+          />
+        </p>
+
+        {typeof pendientes === 'number' ? (
+          <p className={`${styles.pendientes} ${pendientes > 0 ? styles.hayPendientes : ''}`}>
+            {textoPendientes(pendientes)}
           </p>
-          <ul className={styles.perfiles} aria-labelledby={`${idTitulo}-perfiles`}>
-            {visibles.map(({ perfil, cupoCorto }) => {
-              const pide = textoHabilidades(perfil);
-              return (
-                <li key={perfil.id}>
-                  <span>
-                    <b>{perfil.descripcion}</b> · <b className={styles.cifra}>{cupoCorto}</b>
-                  </span>
-                  {pide ? (
-                    <span className={styles.pide}>
-                      <span className="visually-hidden">Pide: </span>
-                      {pide}
+        ) : null}
+      </div>
+
+      {/* Sin nada adentro (un proyecto sin perfiles) el tramo no ocupa lugar: :empty lo oculta. */}
+      <div className={styles.cuerpo}>
+        {buscan.length > 0 ? (
+          <div className={styles.bloque}>
+            <p className={styles.rotulo} id={`${idTitulo}-perfiles`}>
+              Perfiles que buscan gente
+            </p>
+            <ul className={styles.perfiles} aria-labelledby={`${idTitulo}-perfiles`}>
+              {visibles.map(({ perfil, cupoCorto }) => {
+                const pide = textoHabilidades(perfil);
+                return (
+                  <li key={perfil.id}>
+                    <span>
+                      <b>{perfil.descripcion}</b> · <b className={styles.cifra}>{cupoCorto}</b>
                     </span>
-                  ) : null}
-                </li>
-              );
-            })}
-            {restantes > 0 ? <li className={styles.mas}>{textoMasPerfiles(restantes)}</li> : null}
-          </ul>
-        </div>
-      ) : (
-        // Sin perfiles que busquen gente el rótulo no promete una búsqueda.
-        <SkillList rotulo="Habilidades" habilidades={habilidades} />
-      )}
+                    {pide ? (
+                      <span className={styles.pide}>
+                        <span className="visually-hidden">Pide: </span>
+                        {pide}
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
+              {restantes > 0 ? <li className={styles.mas}>{textoMasPerfiles(restantes)}</li> : null}
+            </ul>
+          </div>
+        ) : (
+          // Sin perfiles que busquen gente el rótulo no promete una búsqueda.
+          <SkillList rotulo="Habilidades" habilidades={habilidades} />
+        )}
 
-      {motivoSinPostulaciones ? <p className={styles.motivo}>{motivoSinPostulaciones}</p> : null}
+        {motivoSinPostulaciones ? <p className={styles.motivo}>{motivoSinPostulaciones}</p> : null}
+      </div>
 
-      <AvanceProyecto
-        className={styles.avance}
-        {...(cantidadLogros === 0 ? { total: 0 } : { porcentaje: proyecto.porcentajeActual ?? 0 })}
-      />
+      <div className={styles.pie}>
+        <AvanceProyecto
+          className={styles.avance}
+          {...(cantidadLogros === 0
+            ? { total: 0 }
+            : { porcentaje: proyecto.porcentajeActual ?? 0 })}
+        />
+      </div>
     </article>
+  );
+}
+
+/**
+ * La <ul> de una lista de ProjectCard: con un <li> por tarjeta, alinea por fila los tramos de las tarjetas
+ * (cabecera, cuerpo y pie; ver ProjectCard). Las columnas las pone la pantalla con `className` (su grilla); en una
+ * sola columna no cambia nada.
+ *
+ * Props
+ * - `children` los <li>, cada uno con una ProjectCard como único hijo.
+ * - `className` la grilla de la pantalla (display: grid y grid-template-columns); el resto de las props va a la <ul>.
+ */
+export function ListaDeProyectos({ className, children, ...rest }) {
+  return (
+    <ul {...rest} className={[styles.lista, className].filter(Boolean).join(' ')}>
+      {children}
+    </ul>
   );
 }

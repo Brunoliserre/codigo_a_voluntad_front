@@ -110,13 +110,10 @@ describe('portada: camino feliz', () => {
       '312personas registradas para colaborar',
       '1.234colaboraciones aceptadas o finalizadas',
     ]);
+    // Sin nota visible de período y fuente (decisión 80): el período queda en el título oculto de la sección
     expect(
-      within(cifras).getByText(/Al día de hoy, según los registros de la plataforma\./)
-    ).toBeInTheDocument();
-    // Lo que no cuenta, dicho: las postulaciones sin acuerdo no son colaboraciones
-    expect(
-      within(cifras).getByText(/no incluyen las postulaciones pendientes, rechazadas ni canceladas/)
-    ).toBeInTheDocument();
+      within(cifras).queryByText(/según los registros de la plataforma/)
+    ).not.toBeInTheDocument();
     // Nadie dice «colaboradoras» en la interfaz (voz neutra, D22)
     expect(screen.queryByText(/colaboradoras/i)).not.toBeInTheDocument();
     await esperarLosDestacados();
