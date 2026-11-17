@@ -126,7 +126,11 @@ export default function Resumen({ irAPaso }) {
         </Seccion>
         <dl className={styles.datos}>
           <Dato termino="Email">{v.email?.trim()}</Dato>
-          <Dato termino="Contraseña">La que elegiste (no se muestra)</Dato>
+          <Dato termino="Contraseña">
+            {/* Asteriscos a la vista; el lector no los deletrea y oye que no se muestra. */}
+            <span aria-hidden="true">************</span>
+            <span className="visually-hidden">No se muestra</span>
+          </Dato>
         </dl>
         <Button variante="sutil" tamano="chico" onClick={() => irAPaso(1, { foco: idDe('email') })}>
           Editar la cuenta

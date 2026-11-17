@@ -2,17 +2,16 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import Banner from '../../components/Banner/Banner.jsx';
 import Checkbox from '../../components/Checkbox/Checkbox.jsx';
 import Field from '../../components/Field/Field.jsx';
-import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
-import { opciones, TipoMedioDeContacto, TipoPronombre } from '../../lib/enums.js';
+import { opciones, TipoPronombre } from '../../lib/enums.js';
 import { FRASES } from '../../lib/errores.js';
 import { useRegistro } from './contexto.js';
+import MediosDeContacto from './MediosDeContacto.jsx';
 import ResumenDeErrores from './ResumenDeErrores.jsx';
 import { comoLista } from './reglas.js';
 import styles from './Registro.module.css';
 
 const AYUDA_CUENTA = 'Solo tu usuario, sin la dirección.';
-const AYUDA_TELEFONO = 'Con código de área, por ejemplo +54 9 11 2332-4212.';
 
 // Lo que cambia entre el registro y Mi perfil (ficha tomas-mi-perfil.md)
 const TEXTOS = {
@@ -26,19 +25,15 @@ const TEXTOS = {
   },
 };
 
-// Una ayuda y, si hay, la nota de un medio repetido que se quita al guardar: las dos se leen con el campo
-const conNota = (ayuda, nota) => [ayuda, nota].filter(Boolean).join(' ') || undefined;
-
 /**
  * Paso 2 de 3 de quien colabora, «Tu perfil»: cómo la ven, habilidades, GitHub y GitLab, y mensajes y contacto. Los
- * medios son tres campos fijos, uno por tipo (decisión 58). Mi perfil dibuja este mismo paso (`modo: 'edicion'`).
+ * medios son tres campos fijos, uno por tipo (decisión 58), cada uno con su casilla de preferido (MediosDeContacto). Mi perfil dibuja este mismo paso (`modo: 'edicion'`).
  */
 export default function PasoColaboradora() {
   const {
     idDe,
     habilidades,
     modo = 'registro',
-    avisosDeMedios = {},
     sinHabilidades = false,
     sinMedios = false,
   } = useRegistro();
@@ -181,41 +176,10 @@ export default function PasoColaboradora() {
         <legend className={styles.leyenda}>Mensajes y contacto</legend>
         <p className={styles.bajada}>
           Tus medios de contacto los ve un colectivo solo mientras formás parte del equipo de uno de
-          sus proyectos.
+          sus proyectos. Si querés, marcá uno como tu medio preferido.
         </p>
         {sinMedios && <p className={styles.bajada}>Todavía no cargaste medios de contacto.</p>}
-        <Field
-          id={idDe('medioEmail')}
-          etiqueta="Email de contacto"
-          type="email"
-          opcional
-          autoComplete="email"
-          ayuda={conNota(undefined, avisosDeMedios.medioEmail)}
-          {...register('medioEmail')}
-          error={errors.medioEmail?.message}
-        />
-        <Field
-          id={idDe('medioWhatsapp')}
-          etiqueta="WhatsApp"
-          type="tel"
-          inputMode="tel"
-          opcional
-          autoComplete="tel"
-          ayuda={conNota(AYUDA_TELEFONO, avisosDeMedios.medioWhatsapp)}
-          {...register('medioWhatsapp')}
-          error={errors.medioWhatsapp?.message}
-        />
-        <Field
-          id={idDe('medioSms')}
-          etiqueta="Teléfono para SMS"
-          type="tel"
-          inputMode="tel"
-          opcional
-          autoComplete="tel"
-          ayuda={conNota(AYUDA_TELEFONO, avisosDeMedios.medioSms)}
-          {...register('medioSms')}
-          error={errors.medioSms?.message}
-        />
+        <MediosDeContacto />
         <Checkbox
           id={idDe('aceptaMensajesInternos')}
           etiqueta="Quiero recibir mensajes de los colectivos en la plataforma"
@@ -228,15 +192,6 @@ export default function PasoColaboradora() {
           ayuda="Para esto hace falta aceptar los mensajes en la plataforma y cargar al menos un medio."
           {...register('aceptaNotificacionesExternas')}
           error={errors.aceptaNotificacionesExternas?.message}
-        />
-        <Select
-          id={idDe('medioPreferido')}
-          etiqueta="Medio preferido"
-          opcional
-          placeholder="Sin preferencia"
-          opciones={opciones(TipoMedioDeContacto)}
-          {...register('medioPreferido')}
-          error={errors.medioPreferido?.message}
         />
       </fieldset>
     </div>
