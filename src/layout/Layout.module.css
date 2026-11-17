@@ -35,6 +35,14 @@
   }
 }
 
+/* Texto grande en pantalla angosta: la barra deja de ser fija (MobileNav.module.css) y no tapa nada. */
+@media (max-width: 19.99em) {
+  :global(html):has(.conBarra) {
+    --reserva-nav-inferior: 0px;
+    scroll-padding-bottom: 0;
+  }
+}
+
 @media (min-width: 48em) {
   :global(html):has(.conBarra) {
     scroll-padding-bottom: 0;

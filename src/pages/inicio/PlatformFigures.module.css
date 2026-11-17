@@ -1,5 +1,5 @@
-/* Cifras de la portada (D23): son dos, así que van en dos columnas en todos los anchos y el bloque no se estira.
-   Solo tokens. */
+/* Cifras de la portada (D23): son dos, así que van en dos columnas y el bloque no se estira. Con el texto muy
+   agrandado la pantalla queda angosta en em y pasan a una columna. Solo tokens. */
 
 .cifras {
   display: grid;
@@ -14,6 +14,7 @@
 
 .cifra {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-2);
   align-content: center;
   padding: var(--esp-5) var(--esp-4);
@@ -35,6 +36,7 @@
 .rotulo {
   color: var(--color-texto-suave);
   font-size: var(--texto-chico);
+  overflow-wrap: anywhere;
 }
 
 .nota {
@@ -48,4 +50,10 @@
   width: 100%;
   max-width: var(--ancho-cifras);
   margin: 0 auto;
+}
+
+@media (max-width: 19.99em) {
+  .cifras {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

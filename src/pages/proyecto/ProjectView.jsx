@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useProyecto } from '../../api/proyectos.js';
 import AvanceProyecto from '../../components/AvanceProyecto/AvanceProyecto.jsx';
@@ -70,7 +70,7 @@ function Enlaces({ proyecto }) {
  * Así las pestañas y el primer
  * «Postularme» suben hacia la primera pantalla. En escritorio, todo a la vista como hasta ahora.
  */
-function Cabecera({ proyecto, esDueno, plegar = false }) {
+function Cabecera({ proyecto, esDueno, plegar = false, tituloRef }) {
   const ubicacion = textoUbicacion(proyecto.colectivo);
   const nombreColectivo = proyecto.colectivo?.nombre?.trim();
   const parrafos = String(proyecto.descripcion ?? '')
@@ -114,7 +114,7 @@ function Cabecera({ proyecto, esDueno, plegar = false }) {
         <Breadcrumbs
           items={[{ texto: 'Explorar proyectos', href: '/proyectos' }, { texto: proyecto.titulo }]}
         />
-        <Encabezado nivel={1} className={styles.titulo}>
+        <Encabezado nivel={1} ref={tituloRef} className={styles.titulo}>
           {proyecto.titulo}
         </Encabezado>
         <div className={styles.datos}>
@@ -361,7 +361,33 @@ function useFocoEnPerfil(proyecto) {
   }, [hash, proyecto]);
 }
 
-function Contenido({ proyecto }) {
+/**
+ * El estado de carga, con el <h1> desde el primer dibujo (el Layout le lleva el foco al navegar). Al desmontarse anota
+ * en `focoAlSalir` (un ref de ProjectView) si el foco seguía en él: la cleanup de un efecto de layout de un árbol que
+ * se borra corre antes de sacar sus nodos del DOM, así que document.activeElement todavía es el <h1>.
+ */
+function Cargando({ focoAlSalir }) {
+  const tituloRef = useRef(null);
+  useLayoutEffect(() => {
+    const titulo = tituloRef.current;
+    return () => {
+      if (titulo && titulo.ownerDocument.activeElement === titulo) focoAlSalir.current = true;
+    };
+  }, [focoAlSalir]);
+  return (
+    <>
+      <TituloDePestana titulo={TITULO_CARGANDO} />
+      <div className={styles.pagina}>
+        <Encabezado nivel={1} ref={tituloRef} className="visually-hidden">
+          {TITULO_CARGANDO}
+        </Encabezado>
+        <Skeleton cargando etiqueta={`${TITULO_CARGANDO}…`} forma="lista" cantidad={3} />
+      </div>
+    </>
+  );
+}
+
+function Contenido({ proyecto, tituloRef }) {
   const { usuario } = useSesion();
   const { activa, unaPorVez } = useSeccionActiva(IDS_DE_SECCIONES);
   useFocoEnPerfil(proyecto);
@@ -388,7 +414,7 @@ function Contenido({ proyecto }) {
 
   return (
     <div className={unaPorVez ? `${styles.pagina} ${styles.plegada}` : styles.pagina}>
-      <Cabecera proyecto={proyecto} esDueno={esDueno} plegar={unaPorVez} />
+      <Cabecera proyecto={proyecto} esDueno={esDueno} plegar={unaPorVez} tituloRef={tituloRef} />
       <SectionNav modo="anclas" etiqueta="Secciones del proyecto" items={SECCIONES} />
       {SECCIONES.map(({ id, texto }) => (
         <section
@@ -437,6 +463,20 @@ export default function ProjectView({ id }) {
   const consulta = useProyecto(id);
   const { cargando: cargandoSesion } = useSesion();
   const { data: proyecto, isPending, isError, error, refetch, isFetching } = consulta;
+  const cargando = isPending || cargandoSesion;
+  const tituloRef = useRef(null);
+  const focoDeLaCarga = useRef(false);
+
+  // Si el foco estaba en el <h1> de la carga (lo pone ahí el Layout al navegar), pasa al <h1> del proyecto en el mismo
+  // commit, antes de pintar: sin esto queda en <body>, porque el <h1> de la carga se desmonta (N-302).
+  useLayoutEffect(() => {
+    if (cargando || !focoDeLaCarga.current) return;
+    focoDeLaCarga.current = false;
+    const titulo = tituloRef.current;
+    if (!titulo) return;
+    if (!titulo.hasAttribute('tabindex')) titulo.setAttribute('tabindex', '-1');
+    titulo.focus({ preventScroll: true });
+  }, [cargando]);
 
   // Sin datos, el error reemplaza a la pantalla y pone su propio título de pestaña
   if (isError && !proyecto) {
@@ -454,18 +494,8 @@ export default function ProjectView({ id }) {
     );
   }
 
-  if (isPending || cargandoSesion) {
-    return (
-      <>
-        <TituloDePestana titulo={TITULO_CARGANDO} />
-        <div className={styles.pagina}>
-          <Encabezado nivel={1} className="visually-hidden">
-            {TITULO_CARGANDO}
-          </Encabezado>
-          <Skeleton cargando etiqueta={`${TITULO_CARGANDO}…`} forma="lista" cantidad={3} />
-        </div>
-      </>
-    );
+  if (cargando) {
+    return <Cargando focoAlSalir={focoDeLaCarga} />;
   }
 
   return (
@@ -482,7 +512,7 @@ export default function ProjectView({ id }) {
           </Banner>
         </div>
       ) : null}
-      <Contenido proyecto={proyecto} />
+      <Contenido proyecto={proyecto} tituloRef={tituloRef} />
     </>
   );
 }

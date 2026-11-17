@@ -472,3 +472,29 @@ describe('página de proyecto: una recarga que falla con los datos a la vista', 
     );
   });
 });
+
+describe('página de proyecto: foco al terminar de cargar (N-302)', () => {
+  test('si el foco estaba en el <h1> de la carga, pasa al <h1> del proyecto (no cae en <body>)', async () => {
+    montar(ID.proyecto.turnos);
+    // Lo que hace el Layout al navegar: enfoca el <h1> del primer dibujo
+    const cargando = screen.getByRole('heading', { level: 1, name: 'Cargando el proyecto' });
+    cargando.setAttribute('tabindex', '-1');
+    cargando.focus();
+    expect(cargando).toHaveFocus();
+
+    const real = await titulo('Sistema de turnos para el comedor');
+    expect(real).toHaveFocus();
+    expect(real).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('si el foco no estaba en el <h1> de la carga, no lo mueve', async () => {
+    montar(ID.proyecto.turnos);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Cargando el proyecto' })
+    ).not.toHaveFocus();
+
+    const real = await titulo('Sistema de turnos para el comedor');
+    expect(real).not.toHaveFocus();
+    expect(document.body).toHaveFocus();
+  });
+});

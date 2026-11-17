@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useHabilidades, useProvincias } from '../../api/catalogos.js';
 import { useProyectos } from '../../api/proyectos.js';
@@ -18,6 +18,7 @@ import ProjectCard from '../../components/ProjectCard/ProjectCard.jsx';
 import Select from '../../components/Select/Select.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
 import { EstadoProyecto, ORDENES, opciones } from '../../lib/enums.js';
+import { FRASES } from '../../lib/errores.js';
 import { textoTramo } from '../../lib/formato.js';
 import useSesion from '../../sesion/useSesion.js';
 import ErrorDePantalla from '../errores/ErrorDePantalla.jsx';
@@ -59,6 +60,12 @@ const opcionesDeOrden = opciones(ORDENES);
  * - Los datos salen solo de los hooks de src/api (N-200): useProyectos, useHabilidades y useProvincias.
  * - Los errores van con ErrorDePantalla: 401, 403 y 404 reemplazan la pantalla (la página de error trae su <h1> y
  *   su título de pestaña); la red caída o un 5xx van en un aviso dentro de la lista y el resto sigue a la vista.
+ * - «Reintentar» no se desmonta mientras reintenta: sin datos previos, TanStack Query pasa la consulta a `pending`
+ *   y la lista dibujaría el esqueleto, y el foco del botón caería en <body>. El aviso sigue (con «Reintentando…»)
+ *   hasta que la consulta vuelve a fallar o trae datos; al traerlos, si el foco se perdió, va al <h2> «Proyectos».
+ * - Si el reintento vuelve a fallar, el aviso (role="alert") es el mismo nodo con el mismo texto y no se vuelve a
+ *   anunciar: cada falla repetida se dice en una región aria-live aparte, siempre montada, con un nodo nuevo por
+ *   falla (`key`). El foco queda en «Reintentar».
  * - En /catalogo va dentro de <MuestraDePantalla>: los encabezados se escriben con el nivel de la app (Encabezado y
  *   useNivelDeTitulo bajan dos niveles en la muestra); TituloDePestana y las páginas de error ya no tocan la
  *   pestaña ni el foco ahí.
@@ -81,8 +88,9 @@ export default function ExploreProjects() {
   // Lo que filtra de verdad: sin los códigos de habilidad que no están en el catálogo
   const filtros = depurarFiltros(filtrosDeLaUrl, codigosConocidos);
   // Sin `enabled: true` explícito: en /catalogo la caché de la muestra lo deja en false para no salir a la red
+  const filtrosDeLaApi = filtrosParaLaApi(filtrosDeLaUrl, codigosConocidos);
   const proyectos = useProyectos(
-    filtrosParaLaApi(filtrosDeLaUrl, codigosConocidos),
+    filtrosDeLaApi,
     esperaElCatalogo(filtrosDeLaUrl, habilidades) ? { enabled: false } : {}
   );
 
@@ -94,6 +102,38 @@ export default function ExploreProjects() {
   // Una página más allá de la última: se muestra la última y la URL se corrige sin sumar al historial. Mientras
   // tanto (y mientras se ve el placeholder de otra página) `corrigiendo`: se sigue cargando.
   const { corrigiendo } = usePaginaEnRango(proyectos, busqueda);
+
+  // ---------- Reintentar sin perder el foco ----------
+  // El error que se está reintentando, atado a la consulta: si cambian los filtros, ya no corresponde.
+  const claveDeLaConsulta = JSON.stringify(filtrosDeLaApi);
+  const [reintento, setReintento] = useState(null);
+  const errorReintentado =
+    reintento?.clave === claveDeLaConsulta && !proyectos.isSuccess ? reintento.error : null;
+  const errorDeLaLista = proyectos.isError ? error : errorReintentado;
+  function reintentar() {
+    setReintento({ clave: claveDeLaConsulta, error, fallas: proyectos.errorUpdateCount });
+    proyectos.refetch();
+  }
+  // El reintento volvió a fallar: TanStack Query suma una falla (`errorUpdateCount`) después de la del momento de
+  // reintentar. Se anuncia aparte, con la cuenta como `key`: un nodo nuevo por falla, aunque el texto sea el mismo.
+  const fallaDelReintento =
+    reintento?.clave === claveDeLaConsulta &&
+    proyectos.isError &&
+    proyectos.errorUpdateCount > reintento.fallas
+      ? proyectos.errorUpdateCount
+      : null;
+  // Llegó la lista: el reintento termina (estado derivado, como `qVisto`) y se cuenta para mover el foco
+  const [recuperaciones, setRecuperaciones] = useState(0);
+  if (reintento && proyectos.isSuccess) {
+    setReintento(null);
+    setRecuperaciones((n) => n + 1);
+  }
+  // Antes de pintar: el aviso ya se desmontó y, si el foco quedó en <body>, pasa al título de la lista
+  useLayoutEffect(() => {
+    if (recuperaciones === 0) return;
+    const activo = document.activeElement;
+    if (!activo || activo === document.body) tituloLista.current?.focus();
+  }, [recuperaciones]);
 
   // ---------- Búsqueda: el texto del campo sigue a la URL (atrás, «Limpiar filtros») ----------
   const [texto, setTexto] = useState(filtros.q);
@@ -299,10 +339,22 @@ export default function ExploreProjects() {
           />
         </div>
 
-        {proyectos.isError ? (
+        <p
+          className="visually-hidden"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="falla-repetida"
+        >
+          {fallaDelReintento !== null && (
+            <span key={fallaDelReintento}>
+              Seguimos sin poder cargar los proyectos. {error?.frase ?? FRASES.INESPERADO}
+            </span>
+          )}
+        </p>
+        {errorDeLaLista ? (
           <ErrorDePantalla
-            error={error}
-            onReintentar={() => proyectos.refetch()}
+            error={errorDeLaLista}
+            onReintentar={reintentar}
             reintentando={proyectos.isFetching}
             red={{ variante: 'banner', recurso: 'los proyectos' }}
           />
