@@ -101,21 +101,18 @@ const RUTAS = [
     id: 'registro',
     ruta: '/registro',
     path: () => '/registro',
-    provisoria: true,
   },
   {
     id: 'registro-colaboradora',
     ruta: '/registro/:rol',
     variante: 'colaboradora',
     path: () => '/registro/colaboradora',
-    provisoria: true,
   },
   {
     id: 'registro-colectivo',
     ruta: '/registro/:rol',
     variante: 'colectivo',
     path: () => '/registro/colectivo',
-    provisoria: true,
   },
   { id: 'sesion-vencida', ruta: '/sesion-vencida', path: () => '/sesion-vencida' },
   {
@@ -158,7 +155,6 @@ const RUTAS = [
     ruta: '/mi-actividad/colaboraciones',
     path: () => '/mi-actividad/colaboraciones',
     cuenta: 'colaboradora',
-    provisoria: true,
   },
   {
     id: 'mensajes',
@@ -179,7 +175,6 @@ const RUTAS = [
     ruta: '/perfil',
     path: () => '/perfil',
     cuenta: 'colaboradora',
-    provisoria: true,
   },
   {
     id: 'postular',
@@ -242,7 +237,6 @@ const RUTAS = [
     ruta: '/mis-proyectos/:id/postulaciones',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/postulaciones`,
     cuenta: 'colectivo',
-    provisoria: true,
   },
   {
     id: 'perfiles',
@@ -256,7 +250,6 @@ const RUTAS = [
     ruta: '/mis-proyectos/:id/equipo',
     path: (d) => `/mis-proyectos/${d.propioActivo.id}/equipo`,
     cuenta: 'colectivo',
-    provisoria: true,
   },
   {
     id: 'avance',
@@ -320,7 +313,6 @@ const RUTAS = [
     ruta: '/organizacion',
     path: () => '/organizacion',
     cuenta: 'colectivo',
-    provisoria: true,
   },
   {
     id: 'sin-permiso-colectivo',
