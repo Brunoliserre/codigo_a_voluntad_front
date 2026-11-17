@@ -19,7 +19,7 @@ import {
  *   useMarcarLeido()   mutate({ mensajeId, leido = true })
  *                                                  PATCH /colaboradoras/:id/mensajes/:mensajeId  { leido }
  *
- * Contrato del backend (dev, ramas feat/contador-no-leidos 340741c y feat/mensaje-no-leido 6becac4):
+ * Contrato del backend (origin/dev a9b1756, con los PR #58 de N-207 y #59 de X-11 mergeados):
  * - GET …/mensajes/no-leidos responde 200 `{ total }` (entero ≥ 0, el mismo número que el `total` de
  *   …/mensajes?leido=false). Solo la colaboradora misma: 401 sin sesión, 403 otra persona o un colectivo; 400 si
  *   se manda cualquier parámetro de query; 404 si la colaboradora de la sesión ya no existe.
