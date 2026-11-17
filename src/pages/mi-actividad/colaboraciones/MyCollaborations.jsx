@@ -99,7 +99,12 @@ export default function MyCollaborations({ enfocar = true }) {
             ref={(el) => titulos.current.set(colaboracion.id, el)}
             className={styles.subtitulo}
           >
-            <Link to={`/proyectos/${encodeURIComponent(proyecto.id)}`}>{proyecto.titulo}</Link>
+            <Link
+              to={`/proyectos/${encodeURIComponent(proyecto.id)}`}
+              className={styles.enlaceDeTitulo}
+            >
+              {proyecto.titulo}
+            </Link>
           </Encabezado>
           <p className={styles.atajo}>
             <StatusPill

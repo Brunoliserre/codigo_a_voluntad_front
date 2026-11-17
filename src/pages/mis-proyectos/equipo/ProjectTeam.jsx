@@ -261,7 +261,12 @@ function Integrante({ integrante, nombre, activo, onRecargar, onDesasociar }) {
     <article className={styles.tarjeta} aria-labelledby={idTitulo}>
       <Encabezado nivel={3} id={idTitulo} className={styles.subtituloChico}>
         {colaboradora ? (
-          <Link to={`/colaboradoras/${encodeURIComponent(colaboradora.id)}`}>{nombre}</Link>
+          <Link
+            to={`/colaboradoras/${encodeURIComponent(colaboradora.id)}`}
+            className={styles.enlaceDeTitulo}
+          >
+            {nombre}
+          </Link>
         ) : (
           nombre
         )}

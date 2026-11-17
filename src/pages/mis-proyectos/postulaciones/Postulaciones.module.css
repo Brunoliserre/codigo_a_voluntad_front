@@ -130,3 +130,11 @@
   margin: 0;
   color: var(--color-texto-suave);
 }
+
+/* Un enlace que es todo el título (el nombre de una persona, un proyecto): con alto de toque, como el nombre en
+   PostulanteCard. */
+.enlaceDeTitulo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
