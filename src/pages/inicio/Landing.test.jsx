@@ -226,7 +226,7 @@ describe('portada: camino feliz', () => {
 
     expect(router.state.location.pathname).toBe('/proyectos');
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('turnos de comedor');
-    // Quien escribió un texto busca proyectos que lo nombren: lo lleva a la lista, no al mapa (decisión 65).
+    // Quien escribió un texto busca proyectos que lo nombren: lo lleva a la lista, no al mapa (decisión 74).
     expect(new URLSearchParams(router.state.location.search).get('vista')).toBe('lista');
     expect(await screen.findByText('Explorar proyectos (prueba)')).toBeInTheDocument();
   });

@@ -5,7 +5,7 @@ import styles from './ProjectSearch.module.css';
 
 /**
  * Buscador de la portada (patrón de ecommerce: buscador arriba). Lleva a Explorar con la búsqueda en la URL y en
- * la vista Lista: `/proyectos?q=turnos&vista=lista` (decisión 65). Quien escribió un texto busca proyectos que lo
+ * la vista Lista: `/proyectos?q=turnos&vista=lista` (decisión 74). Quien escribió un texto busca proyectos que lo
  * nombren: la lista muestra cuáles son, con su título y su descripción, y el mapa solo diría cuántos hay en cada
  * provincia. Sin texto lleva a `/proyectos` (nunca a `?q=` vacío), como el enlace a Explorar de la cabecera: abre en
  * la vista por defecto del ancho (la Lista en el celular, el Mapa desde 48em; decisión 74). Es un <form> con rol de búsqueda; el envío lo resuelve el enrutador, sin recargar la página.
