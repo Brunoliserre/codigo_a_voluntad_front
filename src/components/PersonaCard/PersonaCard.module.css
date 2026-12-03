@@ -1,0 +1,57 @@
+/* Tarjeta de persona (decisión 45). Solo tokens, como PostulanteCard. */
+
+.tarjeta {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-4);
+  /* Borde para que se distinga del fondo de la página (en /admin va directo sobre él; decisión 88) */
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-2);
+}
+
+.nombre {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+.pronombres,
+.meta,
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* La presentación se corta a dos renglones (decisión 45); entera, en el perfil público. */
+.presentacion {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin-top: var(--esp-1);
+}
+
+.nota {
+  flex-basis: 100%;
+}

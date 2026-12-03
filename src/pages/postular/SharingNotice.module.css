@@ -1,0 +1,66 @@
+/* Qué se comparte y cuándo (maqueta: .postularme-compartir y .campo-anonima). Solo tokens. */
+
+.papel {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--escala-5);
+}
+
+.ficha {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+}
+
+.fila {
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.fila dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-fuerte);
+}
+
+.fila dd {
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+}
+
+.anonima {
+  padding-top: var(--esp-4);
+  border-top: var(--borde-fino) solid var(--color-borde);
+}
+
+.nota {
+  margin: 0;
+  max-width: var(--postularme-ancho-texto);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Texto grande en pantalla angosta (menos de 20em): el relleno de 1,5rem de cada lado se come casi toda la pantalla
+   y la ayuda de la casilla (que se sangra bajo el texto de la etiqueta) no entra. Se achica el relleno y las palabras
+   largas se pueden partir, así el papel nunca es más ancho que la pantalla. Con el texto normal no cambia nada. */
+@media (max-width: 19.99em) {
+  .papel {
+    padding: var(--esp-3);
+  }
+
+  .fila dd,
+  .anonima,
+  .nota {
+    overflow-wrap: anywhere;
+  }
+}

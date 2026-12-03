@@ -1,0 +1,119 @@
+/* Portado de .cargando, .cargando-aviso y .esqueleto de la maqueta Huerta (estilos.css). */
+
+/* Junta el aviso (role="status", que NO puede ir dentro de la región ocupada) con la región con aria-busy. */
+.envoltorio {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.region {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+/* Aviso visible con el detalle de una espera larga. La etiqueta va en negrita: el color solo acompaña. */
+.aviso {
+  padding: var(--esp-4) var(--esp-5);
+  border-radius: var(--radio);
+  background: var(--color-advertencia-fondo);
+}
+
+.textoAviso {
+  margin: 0;
+}
+
+.textoAviso strong {
+  display: block;
+}
+
+.lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+}
+
+.tarjeta {
+  display: grid;
+  gap: var(--esp-3);
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie-alt);
+}
+
+.lineas {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.bloque {
+  display: block;
+  height: var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background-color: var(--color-superficie-fuerte);
+}
+
+/* Anchos de una tarjeta: rótulo corto, título, dos líneas de texto. */
+.tarjeta .bloque:nth-child(1) {
+  width: 45%;
+}
+
+.tarjeta .bloque:nth-child(2) {
+  width: 85%;
+  height: var(--esp-5);
+}
+
+.tarjeta .bloque:nth-child(4) {
+  width: 70%;
+}
+
+/* Anchos de las líneas de texto: la última, más corta, como un párrafo real. */
+.lineas .bloque:nth-child(3n + 2) {
+  width: 92%;
+}
+
+.lineas .bloque:nth-child(3n) {
+  width: 78%;
+}
+
+.lineas .bloque:last-child {
+  width: 60%;
+}
+
+/* Brillo: una franja clara que cruza cada bloque. Solo si la persona no pidió «reducir movimiento».
+   Dura 2 vueltas de --motion-duracion-brillo (3,2 s) más el desfase máximo entre bloques: menos de 5 s.
+   Después queda quieto, así que una espera larga no distrae. */
+@media (prefers-reduced-motion: no-preference) {
+  .bloque {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--color-superficie) 50%,
+      transparent 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 50% 100%;
+    background-position-x: -100%;
+    animation: brillo var(--motion-duracion-brillo) var(--motion-curva-brillo) 2;
+  }
+
+  .bloque:nth-child(3n + 2) {
+    animation-delay: var(--motion-retraso-brillo);
+  }
+
+  .bloque:nth-child(3n) {
+    animation-delay: calc(2 * var(--motion-retraso-brillo));
+  }
+}
+
+@keyframes brillo {
+  from {
+    background-position-x: -100%;
+  }
+
+  to {
+    background-position-x: 200%;
+  }
+}

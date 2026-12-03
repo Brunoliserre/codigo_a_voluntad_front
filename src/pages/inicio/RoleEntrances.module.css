@@ -1,0 +1,119 @@
+/* Accesos por rol de la portada: dos carteles con pasos numerados. Solo tokens. */
+
+.carteles {
+  display: grid;
+  /* minmax(0, 1fr): sin esto la columna implícita (auto) crece hasta el ancho del texto y el cartel se sale de la
+     pantalla cuando el texto se agranda (200 %). */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-4);
+}
+
+.cartel {
+  display: grid;
+  gap: var(--esp-3);
+  align-content: start;
+  justify-items: start;
+  padding: var(--esp-6) var(--esp-5);
+  border-radius: var(--radio-grande);
+}
+
+/* El color del cartel acompaña: cada uno lleva su título, y los pasos están numerados con texto. */
+.cartelColaboradora {
+  background: var(--color-exito-fondo);
+}
+
+.cartelColectivo {
+  background: var(--color-advertencia-fondo);
+}
+
+.tituloCartel {
+  margin: 0;
+  font-size: var(--escala-7);
+  font-weight: var(--peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.textoCartel {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.pasos {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-3);
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.pasos li {
+  display: grid;
+  grid-template-columns: var(--paso-num-tamano) minmax(0, 1fr);
+  gap: var(--esp-3);
+  align-items: start;
+  counter-increment: paso;
+  overflow-wrap: anywhere;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: var(--paso-num-tamano);
+  height: var(--paso-num-tamano);
+  border-radius: var(--radio-circulo);
+  background: var(--color-superficie);
+  color: var(--color-accion);
+  font-family: var(--fuente-titulos);
+  font-weight: var(--peso-fuerte);
+}
+
+.cartelColectivo .pasos li::before {
+  color: var(--color-apoyo);
+}
+
+/* Pantalla angosta en em (el texto agrandado también la achica): menos aire a los costados y el número del paso
+   arriba del texto, para que las palabras tengan ancho. */
+@media (max-width: 19.99em) {
+  .cartel {
+    padding-inline: var(--esp-3);
+  }
+
+  .tituloCartel {
+    font-size: var(--titulo-3);
+  }
+
+  .pasos li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-2);
+  }
+}
+
+/* El botón no se estira si su fila queda más alta (por ejemplo, si el otro botón ocupa dos renglones). */
+.accion {
+  align-self: start;
+}
+
+/* Lado a lado, los dos carteles alinean título, texto, pasos y botón: el texto de arriba de cada uno tiene distinto
+   largo y, sin esto, un botón quedaba más abajo que el otro. Con subgrid, cada cartel ocupa cuatro filas de la grilla
+   de afuera y las comparte con el otro. Sin subgrid, la fila de los pasos se lleva el alto que sobra y el botón queda
+   abajo de todo en los dos (las tarjetas de una misma fila ya tienen el mismo alto). Apilados, en el celular, cada
+   cartel sigue con su alto natural. */
+@media (min-width: 48em) {
+  .carteles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cartel {
+    grid-template-rows: auto auto 1fr auto;
+    align-content: stretch;
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .cartel {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+  }
+}

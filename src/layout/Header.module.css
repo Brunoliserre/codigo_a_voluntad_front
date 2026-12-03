@@ -1,0 +1,168 @@
+/* Cabecera: portada de .encabezado, .marca y .nav de la maqueta A2 Huerta. Solo tokens. */
+
+.cabecera {
+  position: relative;
+  z-index: var(--capa-encabezado);
+  background: var(--color-superficie);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+  box-shadow: var(--sombra);
+}
+
+/* Flotante (Layout, fuera de /catalogo): queda pegada arriba al desplazarse, con fondo opaco, y el borde y la sombra
+   la separan de lo que pasa por debajo (el borde se ve también en oscuro, donde la sombra casi no se nota). El
+   Layout publica su alto en --cabecera-alto y la reserva en --reserva-cabecera (tokens.css). */
+/* Solo con :has(): la reserva de su alto (--reserva-cabecera, Layout.module.css) sube a <html> con :has(). Sin
+   :has() flotaría sin reservar nada y taparía el foco y los destinos de las anclas (WCAG 2.4.11): queda en el flujo. */
+@supports selector(:has(*)) {
+  .fija {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Lo de adentro ya está a la vista mientras flota: el scroll-padding-top de <html> (base.css, y el del índice de
+     la página de proyecto) lo daría por tapado y, al volver con Mayús+Tab a un enlace de la cabecera, la página
+     saltaba hacia arriba (~400 px a 1280 × 800). El margen negativo, del tamaño de ese scroll-padding, lo cancela.
+     Va dentro del @supports: sin :has() la cabecera no flota y el margen la dejaría fuera de la pantalla. */
+  .fija * {
+    scroll-margin-top: calc(-1 * (var(--reserva-cabecera) + var(--indice-alto) + var(--esp-2)));
+  }
+}
+
+/* Alto chico (menos de 30em) o texto grande en pantalla angosta (menos de 20em): deja de flotar y vuelve al flujo,
+   para no comerse la pantalla ni romper el reflow. Mismos cortes que --reserva-cabecera en 0 (Layout.module.css;
+   tokens.css, --medida-quiebre-alto-chico). Ahí la cabecera queda arriba de la página y sin margen negativo: el
+   navegador la trae entera a la vista al enfocarla. */
+@media (max-height: 29.99em), (max-width: 19.99em) {
+  .fija {
+    position: relative;
+  }
+
+  .fija * {
+    scroll-margin-top: 0;
+  }
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  padding-block: var(--esp-2);
+}
+
+/* Marca: lleva a la portada. */
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  margin-right: auto;
+  color: var(--color-texto);
+  font-family: var(--fuente-titulos);
+  font-size: var(--escala-5);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulos);
+  text-decoration: none;
+}
+
+.marca:hover {
+  color: var(--color-texto);
+}
+
+/* Enlaces de la navegación: píldoras de 44 px. */
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-4);
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+}
+
+.enlace:hover {
+  background: var(--color-superficie-alt);
+  color: var(--color-texto);
+}
+
+/* Página actual: fondo, color y contorno; no solo el color. */
+.enlace[aria-current] {
+  background: var(--color-exito-fondo);
+  color: var(--color-accion);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-accion);
+}
+
+/* En el celular los destinos (y, con sesión, la cuenta) van en la barra inferior (decisiones 22 y 61). */
+.soloEscritorio {
+  display: none;
+}
+
+@media (min-width: 48em) {
+  .soloEscritorio {
+    display: block;
+    min-width: 0;
+  }
+}
+
+/* ---------- Con sesión ---------- */
+
+/* El interruptor de tema y la cuenta van juntos: si la fila se parte, bajan los dos alineados a la derecha (en la
+   primera fila el margen automático de la marca se lleva el espacio libre; en la segunda manda el flex-end). */
+.conSesion {
+  justify-content: flex-end;
+}
+
+.extremo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+/* Entre 48em y 64em la pastilla compacta (compactoHasta="tableta"), menos aire entre las piezas, la marca un escalón
+   más chica y los enlaces con menos relleno: así destinos, interruptor y cuenta entran en una fila desde 853 px
+   (colaboradora con contador), como antes del interruptor. Con la pastilla grande y el aire de siempre la fila
+   recién entraba desde 930 px. Por debajo de 853 px el interruptor y la cuenta bajan juntos a una segunda fila. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .conSesion {
+    column-gap: var(--esp-2);
+  }
+
+  .conSesion .marca {
+    font-size: var(--escala-4);
+  }
+
+  .conSesion .enlace {
+    padding-inline: var(--esp-3);
+  }
+
+  .conSesion .extremo {
+    gap: var(--esp-1);
+  }
+}
+
+/* Celular, con y sin sesión: la marca un escalón más chica y menos aire entre la marca y el interruptor, para que
+   entren en una fila desde 320 px (60 px de alto). Si no entran (texto agrandado), la fila se parte en dos: no hay
+   nowrap ni desborde. */
+@media (max-width: 47.99em) {
+  .fila {
+    column-gap: var(--esp-2);
+    justify-content: flex-end; /* si se parte, lo que baja queda a la derecha; la marca sigue a la izquierda */
+  }
+
+  .marca {
+    font-size: var(--escala-4);
+  }
+}

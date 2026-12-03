@@ -1,0 +1,107 @@
+/* Tarjeta de postulación (maqueta: .postulante). Solo tokens. El estado se lee en el StatusPill: el fondo de
+   aceptada y el contorno de rechazada acompañan, no son la única señal. */
+
+.tarjeta {
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.aceptada {
+  background: var(--color-exito-fondo);
+}
+
+.rechazada,
+.cancelada,
+.finalizada {
+  background: transparent;
+  color: var(--color-texto-suave);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-borde);
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-1) var(--esp-3);
+}
+
+.nombre {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+/* El nombre es el enlace al perfil público: 44 px de alto para tocarlo. */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--texto-chico);
+}
+
+.presentacion {
+  margin: 0;
+  padding-left: var(--esp-3);
+  border-left: var(--banner-marca-ancho) solid var(--color-borde);
+}
+
+.presentacion p {
+  margin: 0;
+}
+
+.contacto {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.contactoTitulo {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-fuerte);
+}
+
+.medios {
+  margin: 0;
+  padding-left: var(--sangria-lista);
+}
+
+/* Los enlaces de contacto alcanzan los 44 px de alto con su renglón. */
+.medios a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin-top: var(--esp-1);
+}
+
+.motivo {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

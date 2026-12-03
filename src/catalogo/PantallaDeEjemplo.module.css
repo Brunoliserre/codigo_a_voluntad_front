@@ -1,0 +1,6 @@
+/* El enlace del título mide al menos --toque-minimo de alto (lineamientos 6.1), como el de ProjectCard. */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--toque-minimo);
+}

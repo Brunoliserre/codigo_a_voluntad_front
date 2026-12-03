@@ -1,0 +1,68 @@
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.3.0                                                                         │
+  │ Browser:        Electron 150 (headless) (deprecated)                                           │
+  │ Node Version:   v26.8.2 (node)                            │
+  │ Specs:          1 found (catalogo-ui.cy.js)                                                    │
+  │ Searched:       cypress/e2e/catalogo-ui.cy.js                                                  │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  catalogo-ui.cy.js                                                               (1 of 1)
+
+
+  Catálogo: reglas de UI
+    ✓ el índice lista las entradas del catálogo (1160ms)
+
+Catálogo en tema claro: 63 entradas en 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+Entradas: muestra-de-pantalla, tokens, account-menu, avance-proyecto, banner, bottom-sheet, breadcrumbs, button, checkbox, confirm-dialog, cupo-chip, cupo-perfil, disclosure, empty-state, error-page, field, filter-chip, footer, header, icon, interruptor-de-tema, layout, logro-list, mapa-proyectos, message-item, mobile-nav, occupant-list, pagination, persona-card, postulante-card, project-card, section-nav, select, skeleton, skill-list, skip-link, status-pill, stepper, toast, volver-arriba, admin, avance-ylogros, inbox, search-collaborators, confirm-application-page, register-page, edit-project, send-message, project-team, explore-projects, login-page, my-organization, my-profile, my-collaborations, my-applications-page, my-projects, new-project, project-view, errores, collaborator-profile, perfiles-ybusquedas, landing, received-applications
+
+    ✓ tema claro: sin problemas de axe, sin desborde y con controles de 44 px o más (55878ms)
+
+Catálogo en tema oscuro: 63 entradas en 5 anchos (320, 375, 768, 1280, 1920 px) sin problemas.
+Entradas: muestra-de-pantalla, tokens, account-menu, avance-proyecto, banner, bottom-sheet, breadcrumbs, button, checkbox, confirm-dialog, cupo-chip, cupo-perfil, disclosure, empty-state, error-page, field, filter-chip, footer, header, icon, interruptor-de-tema, layout, logro-list, mapa-proyectos, message-item, mobile-nav, occupant-list, pagination, persona-card, postulante-card, project-card, section-nav, select, skeleton, skill-list, skip-link, status-pill, stepper, toast, volver-arriba, admin, avance-ylogros, inbox, search-collaborators, confirm-application-page, register-page, edit-project, send-message, project-team, explore-projects, login-page, my-organization, my-profile, my-collaborations, my-applications-page, my-projects, new-project, project-view, errores, collaborator-profile, perfiles-ybusquedas, landing, received-applications
+
+    ✓ tema oscuro: sin problemas de axe, sin desborde y con controles de 44 px o más (57694ms)
+
+
+  3 passing (2m)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        3                                                                                │
+  │ Passing:      3                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     1 minute, 54 seconds                                                             │
+  │ Spec Ran:     catalogo-ui.cy.js                                                                │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✔  catalogo-ui.cy.js                        01:54        3        3        -        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✔  All specs passed!                        01:54        3        3        -        -        -
+

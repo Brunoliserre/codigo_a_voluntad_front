@@ -1,0 +1,51 @@
+/* Crear cuenta: elegir el rol. Solo tokens. */
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: var(--ancho-parrafo);
+}
+
+.titulo {
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar: no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Título y bajada dentro del botón: en dos líneas, alineados a la izquierda */
+.rol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding-block: var(--esp-2);
+  text-align: start;
+}
+
+/* El ícono del rol, a la izquierda: un poco más grande que el texto, porque acompaña a dos líneas */
+.rolIcono {
+  font-size: var(--texto-grande);
+}
+
+.rolTitulo {
+  font-weight: var(--peso-fuerte);
+}
+
+.rolBajada {
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-normal);
+}

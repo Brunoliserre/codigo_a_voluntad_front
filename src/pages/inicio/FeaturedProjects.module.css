@@ -1,0 +1,10 @@
+/* Grilla de proyectos destacados: una <ul> con un <li> por tarjeta, como en Explorar. Solo tokens. */
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

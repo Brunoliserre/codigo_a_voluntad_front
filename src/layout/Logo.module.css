@@ -1,0 +1,23 @@
+/* Logo compartido de la cabecera y el pie (decisión 92): suelto, sin ficha, del mismo tamaño que tenía el círculo.
+   Solo tokens. Contraste de cada parte contra el fondo de la cabecera (--color-superficie) y del pie
+   (--color-superficie-alt), medido en los dos temas: el tallo 11,7:1 o más, la hoja verde 5,2:1 o más y la de apoyo
+   (miel en claro, mostaza en oscuro) 4,8:1 o más. */
+
+.logo {
+  flex: none;
+  width: var(--marca-tamano);
+  height: var(--marca-tamano);
+}
+
+.tallo {
+  fill: none;
+  stroke: var(--color-texto);
+}
+
+.hojaVerde {
+  fill: var(--color-accion);
+}
+
+.hojaApoyo {
+  fill: var(--color-apoyo);
+}

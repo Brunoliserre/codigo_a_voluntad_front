@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      # /catalogo y los mocks (MSW) son solo de desarrollo (D4, D19). Hoy quedan fuera del build porque la ruta
+      # está bajo `import.meta.env.DEV` y un plugin de vite.config.js borra dist/mockServiceWorker.js. Un import
+      # estático por error en otro archivo los metería en producción sin que nadie se entere: este paso falla si
+      # el build los contiene.
+      - name: Verificar que el build no lleva el catálogo ni los mocks
+        run: |
+          if [ -e dist/mockServiceWorker.js ]; then
+            echo "dist/mockServiceWorker.js no debería estar en el build"
+            exit 1
+          fi
+          if grep -rlE "Catálogo · Código a Voluntad|setupWorker|mockServiceWorker" dist; then
+            echo "El build contiene el catálogo o MSW (los archivos de arriba)"
+            exit 1
+          fi
+
+  # Chequeo de UI sobre /catalogo (N-110, D27): Cypress + axe a 320, 375, 768, 1280 y 1920 px, en claro y oscuro.
+  # /catalogo solo existe en el servidor de desarrollo, así que el chequeo corre contra `vite` y no contra el build.
+  # Corre en paralelo con «verificar». Falla si algún componente rompe una regla (desborde, controles de menos de
+  # 44 px o problemas serios de axe).
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_BASE_URL: http://127.0.0.1:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cachear el binario de Cypress
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Instalar el binario de Cypress si falta
+        run: npx cypress install
+      - name: Levantar Vite en desarrollo
+        run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > vite.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:5173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "Vite no respondió en 60 s:"
+          cat vite.log
+          exit 1
+      - name: Chequeo de UI del catálogo
+        run: npx cypress run --spec cypress/e2e/catalogo-ui.cy.js
+      - name: Subir capturas de los problemas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalogo-ui-capturas
+          path: cypress/screenshots
+          if-no-files-found: ignore
+      - name: Mostrar el log de Vite
+        if: failure()
+        run: cat vite.log

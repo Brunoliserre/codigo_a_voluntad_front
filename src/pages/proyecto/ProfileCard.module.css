@@ -1,0 +1,76 @@
+/* Tarjeta de un perfil en la página de proyecto (maqueta: .papel.perfil-tarjeta). Solo tokens.
+   Las habilidades las dibuja SkillList. */
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+  overflow-wrap: anywhere;
+  scroll-margin-top: var(--esp-6);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.estado {
+  margin: 0;
+}
+
+.datos {
+  display: grid;
+  gap: var(--esp-1);
+  margin: 0;
+  font-size: var(--texto-chico);
+}
+
+.datos div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--esp-2);
+}
+
+.datos dt {
+  color: var(--color-texto-suave);
+}
+
+.datos dt::after {
+  content: ':';
+}
+
+.datos dd {
+  margin: 0;
+}
+
+/* La acción (o el motivo de que no la haya) va debajo del cupo, como en la maqueta (proyecto.html). */
+.accion {
+  display: grid;
+  gap: var(--esp-2);
+  justify-items: start;
+}
+
+.motivo,
+.nota {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  font-size: var(--texto-chico);
+}
+
+.nota {
+  color: var(--color-texto-suave);
+}
+
+/* En el celular, la tarjeta con menos aire: el primer «Postularme» queda más arriba (lineamientos 8.2). */
+@media (max-width: 47.99em) {
+  .tarjeta {
+    gap: var(--esp-2);
+    padding: var(--esp-4);
+  }
+}

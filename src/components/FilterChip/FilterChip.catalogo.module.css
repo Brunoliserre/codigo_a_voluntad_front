@@ -1,0 +1,17 @@
+/* Solo para la entrada del catálogo: imita el «Limpiar filtros» que Explorar pone debajo del contador. Solo tokens. */
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.soloCelular {
+  margin-top: var(--esp-2);
+}
+
+@media (min-width: 48em) {
+  .soloCelular {
+    display: none;
+  }
+}

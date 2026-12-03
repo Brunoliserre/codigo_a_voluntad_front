@@ -1,0 +1,9 @@
+/* Marco de la gestión de un proyecto. Solo tokens. */
+
+/* El enlace a la página pública está solo en su párrafo (no es parte de un texto corrido): lleva el alto mínimo de un
+   control, 44 px, y se centra en él. El texto y el subrayado quedan igual. */
+.enlacePublico {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--toque-minimo);
+}

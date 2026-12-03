@@ -1,0 +1,131 @@
+/* Mis proyectos (ficha bruno-mis-proyectos.md). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.cabezaTexto {
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+/* Como en Explorar (decisión 8): en el celular la bajada se oculta y el primer proyecto sube. */
+.bajada {
+  display: none;
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+/* Filtros flotantes (pedido de Nico, paso 4, como en Explorar): la fila de chips queda pegada debajo de la cabecera
+   flotante mientras se desplaza la lista. --reserva-cabecera vale 0px si la cabecera no flota. Fondo opaco de la
+   página y una línea de borde abajo para separarla de las tarjetas que pasan por debajo (el color no es la única
+   señal: hay borde). El margen negativo lleva el fondo hasta el borde de la pantalla; el relleno devuelve el aire
+   (en el celular la fila de FilterBar ya se estira hasta ese mismo borde). Por debajo de la cabecera (--capa-encabezado)
+   y de los desplegables, que van en un portal. */
+.filtros {
+  position: sticky;
+  top: var(--reserva-cabecera);
+  z-index: var(--capa-pegajosa);
+  min-width: 0;
+  margin-inline: calc(var(--margen-lateral) * -1);
+  padding: var(--esp-2) var(--margen-lateral);
+  background: var(--color-fondo);
+  box-shadow: 0 var(--borde-fino) 0 var(--color-borde);
+}
+
+/* Al tabular por las tarjetas o el paginador, el navegador deja libre --reserva-filtros (useReservaDeFiltros: el alto
+   de los filtros mientras flotan, 0px si no) además del scroll-padding-top de <html> (base.css, que ya descuenta la
+   cabecera): el foco nunca queda debajo (WCAG 2.4.11). Va en lo que sigue a los filtros y no en <html>: así, al
+   enfocar el chip, que ya está a la vista, la página no salta. El mismo criterio que Explorar y Buscar personas. */
+.filtros ~ *,
+.filtros ~ * * {
+  scroll-margin-top: var(--reserva-filtros, 0px);
+}
+
+/* Alto chico o texto grande en pantalla angosta: los filtros vuelven al flujo para no comerse la pantalla ni romper el
+   reflow con el texto al 200 % (y useReservaDeFiltros publica 0px). Es el corte de los filtros flotantes (tokens.css,
+   --medida-quiebre-alto-filtros): menos de 40em de alto o de 20em de ancho, el mismo de Explorar y Buscar personas. */
+@media (max-height: 39.99em), (max-width: 19.99em) {
+  .filtros {
+    position: static;
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+.resultados {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.resultadosCabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.resultadosTitulo {
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: start;
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.contador {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.orden {
+  min-width: 0;
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  margin: 0 0 var(--esp-5);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48em) {
+  .bajada {
+    display: block;
+  }
+}

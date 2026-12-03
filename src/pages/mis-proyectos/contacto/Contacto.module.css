@@ -1,0 +1,57 @@
+/* Bloque de contacto de Equipo y contactos (ficha de contacto restringido). Solo tokens. */
+
+.contacto {
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+}
+
+/* El título lleva el nombre de usuario, que puede ser una sola palabra larga: con el texto al 200 % a 320 px no
+   entraba y empujaba la tarjeta fuera de la pantalla. Se parte como los valores de abajo. */
+.titulo {
+  margin: 0;
+  font-size: var(--texto-grande);
+  overflow-wrap: anywhere;
+}
+
+.medios {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.medio {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.medio dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Los valores no se cortan con elipsis: se parten para leerse enteros a 320 px */
+.medio dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Los enlaces sueltos llevan el alto de toque, como los del Banner */
+.medio dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
+
+.preferido {
+  font-weight: var(--peso-fuerte);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}

@@ -1,0 +1,194 @@
+/* Botón (y enlace con el mismo estilo). Solo tokens.
+   Cada variante define sus colores en variables locales (--boton-…) y una sola regla los aplica, así el
+   deshabilitado, el ocupado y el hover no se repiten por variante. Las variables apuntan a tokens. */
+
+.boton {
+  --boton-fondo: var(--color-superficie-alt);
+  --boton-texto: var(--color-texto);
+  --boton-sombra: none;
+  --boton-fondo-hover: var(--color-superficie-fuerte);
+  --boton-texto-hover: var(--color-texto);
+  --boton-sombra-hover: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: var(--toque-minimo);
+  min-height: var(--toque-objetivo);
+  padding: var(--esp-2) var(--esp-5);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
+  box-shadow: var(--boton-sombra);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-compacto);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duracion-corta) var(--motion-curva-estado),
+    color var(--motion-duracion-corta) var(--motion-curva-estado),
+    box-shadow var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+/* Un enlace con estilo de botón no toma el color ni el subrayado de los enlaces del texto. */
+.boton:hover,
+.boton:visited {
+  color: var(--boton-texto);
+  text-decoration: none;
+}
+
+/* base.css pone un radio chico al contorno de foco; el botón conserva su píldora. */
+.boton:focus-visible {
+  border-radius: var(--radio-pildora);
+}
+
+.boton:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--boton-fondo-hover);
+  color: var(--boton-texto-hover);
+  box-shadow: var(--boton-sombra-hover);
+}
+
+/* ---------- Variantes ---------- */
+
+/* secundario: relleno neutro */
+.boton[data-variante='secundario'] {
+  --boton-fondo: var(--color-superficie-alt);
+  --boton-fondo-hover: var(--color-superficie-fuerte);
+}
+
+.boton[data-variante='principal'] {
+  --boton-fondo: var(--color-accion);
+  --boton-texto: var(--color-accion-texto);
+  --boton-fondo-hover: var(--color-accion-hover);
+  --boton-texto-hover: var(--color-accion-texto);
+}
+
+/* sutil (el «tonal» de la maqueta): contorno verde que se llena al pasar el puntero */
+.boton[data-variante='sutil'] {
+  --boton-fondo: transparent;
+  --boton-texto: var(--color-accion);
+  --boton-sombra: inset 0 0 0 var(--borde-medio) var(--color-accion);
+  --boton-fondo-hover: var(--color-accion);
+  --boton-texto-hover: var(--color-accion-texto);
+  --boton-sombra-hover: inset 0 0 0 var(--borde-medio) var(--color-accion);
+}
+
+.boton[data-variante='contorno'] {
+  --boton-fondo: transparent;
+  --boton-texto: var(--color-texto);
+  --boton-sombra: inset 0 0 0 var(--borde-medio) var(--color-borde-control);
+  --boton-fondo-hover: var(--color-superficie-alt);
+  --boton-sombra-hover: inset 0 0 0 var(--borde-medio) var(--color-borde-control);
+}
+
+.boton[data-variante='apoyo'] {
+  --boton-fondo: var(--color-apoyo);
+  --boton-texto: var(--color-apoyo-texto);
+  --boton-fondo-hover: var(--color-apoyo);
+  --boton-texto-hover: var(--color-apoyo-texto);
+  --boton-sombra-hover: inset 0 0 0 var(--borde-medio) var(--color-apoyo-texto);
+}
+
+.boton[data-variante='peligro'] {
+  --boton-fondo: var(--color-error-fondo);
+  --boton-texto: var(--color-error);
+  --boton-fondo-hover: var(--color-error-fondo);
+  --boton-texto-hover: var(--color-error);
+  --boton-sombra-hover: inset 0 0 0 var(--borde-medio) var(--color-error);
+}
+
+.boton[data-variante='peligro-lleno'] {
+  --boton-fondo: var(--color-peligro-fondo);
+  --boton-texto: var(--color-peligro-texto);
+  --boton-fondo-hover: var(--color-peligro-fondo);
+  --boton-texto-hover: var(--color-peligro-texto);
+  --boton-sombra-hover: inset 0 0 0 var(--borde-medio) var(--color-peligro-texto);
+}
+
+/* ---------- Tamaños y ancho ---------- */
+
+.boton[data-tamano='chico'] {
+  min-height: var(--toque-minimo);
+  padding: var(--esp-1) var(--esp-4);
+}
+
+.completo {
+  display: flex;
+  width: 100%;
+}
+
+/* ---------- Estados ---------- */
+
+/* Deshabilitado: se ve inactivo con borde punteado (decisión 43, como la flecha inactiva de Pagination), así no se
+   confunde con la variante de contorno y no depende solo del color. */
+.boton:disabled,
+.boton[aria-disabled='true']:not([aria-busy='true']) {
+  --boton-fondo: var(--color-superficie-alt);
+  --boton-texto: var(--color-texto-suave);
+  --boton-sombra: none;
+  border: var(--borde-fino) dashed var(--color-borde-control);
+  cursor: not-allowed;
+}
+
+/* Ocupado: conserva el aspecto de su variante (no se ve apagado) y el cursor dice que está trabajando. */
+.cargando {
+  cursor: progress;
+}
+
+/* ---------- Piezas de adentro ---------- */
+
+/* Los dos textos (en reposo y ocupado) comparten la celda: el ancho es el del más largo. */
+.texto {
+  display: inline-grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.texto > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.reserva {
+  visibility: hidden;
+}
+
+/* Lugar del ícono: el indicador ocupa el mismo sitio que el ícono. */
+.marca {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.marca > * {
+  grid-area: 1 / 1;
+}
+
+.giro {
+  width: var(--spinner-tamano);
+  height: var(--spinner-tamano);
+  border-radius: var(--radio-circulo);
+  border: var(--spinner-trazo) solid currentColor;
+  border-right-color: transparent;
+  animation: girar var(--motion-duracion-giro) linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* «Reducir movimiento»: el indicador queda quieto; el texto «Enviando…» ya dice que está en curso. */
+@media (prefers-reduced-motion: reduce) {
+  .giro {
+    animation: none;
+  }
+}

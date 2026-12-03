@@ -1,0 +1,110 @@
+/* Boceto A/B de la página de proyecto (N-003, D14). Lo usan las cuatro páginas de las dos variantes.
+   Solo tokens de ../../estilos.css más uno propio, abajo. Lo que es propio de una variante va al final,
+   en su bloque: A (índice de anclas) y B (SectionNav con subrutas). */
+
+:root {
+  /* Token nuevo (solo variante A): alto del índice fijo, para que el salto a una sección no quede tapado. */
+  --indice-alto: calc(44px + 2 * var(--esp-2));
+}
+
+/* ---------- Cabecera del proyecto (idéntica en A y B) ---------- */
+.proyecto-cabecera { padding-block: var(--esp-6) var(--esp-5); display: grid; gap: var(--esp-5); align-items: start; }
+.proyecto-cabecera .migas { margin-bottom: 0; }
+.proyecto-cabecera h1 { margin: 0 0 var(--esp-3); }
+.proyecto-datos { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-4); align-items: center; color: var(--color-texto-suave); margin-bottom: var(--esp-4); }
+.proyecto-datos p { margin: 0; }
+.proyecto-datos strong { color: var(--color-texto); }
+.proyecto-descripcion p:last-child { margin-bottom: 0; }
+.ficha { display: grid; gap: var(--esp-4); }
+.ficha h2 { font-size: var(--texto-grande); margin: 0; }
+.enlaces-proyecto { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--esp-2); }
+.enlaces-proyecto .btn { width: 100%; justify-content: flex-start; }
+.enlaces-proyecto .btn span { margin-right: auto; }
+.ficha .ayuda { margin: 0; }
+
+/* ---------- Bloques de contenido (idénticos en A y B) ---------- */
+.bloque { padding-block: var(--esp-5) var(--esp-6); }
+.bloque-cabeza { margin-bottom: var(--esp-5); }
+.bloque-cabeza h2 { margin: 0 0 var(--esp-2); }
+.bloque-cabeza p { margin: 0; color: var(--color-texto-suave); }
+
+/* Perfiles con cupo */
+.perfiles-grilla { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--esp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.perfil-tarjeta { display: grid; gap: var(--esp-3); align-content: start; }
+.perfil-tarjeta h3 { margin: 0; }
+.perfil-tarjeta .cupo { max-width: none; }
+.perfil-tarjeta .cupo-texto { color: var(--color-texto); font-weight: 600; }
+.perfil-tarjeta .btn { justify-self: start; }
+.perfil-tarjeta--lleno { background: var(--color-superficie-alt); box-shadow: none; }
+.perfil-tarjeta--lleno .barra { background: var(--color-superficie-fuerte); }
+.perfil-tarjeta--lleno .barra > span { background: var(--color-texto-suave); }
+.perfil-tarjeta .postular-nota { margin: 0; }
+
+/* Equipo: un lugar por fila, ocupado o libre */
+.equipo-grupos { display: grid; gap: var(--esp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); align-items: start; }
+.equipo-grupo h3 { margin: 0 0 var(--esp-3); font-size: var(--texto-grande); }
+.lugares { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--esp-2); }
+.lugar { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3) var(--esp-4); border-radius: var(--radio); background: var(--color-superficie); box-shadow: var(--sombra); }
+.lugar p { margin: 0; }
+.lugar .nombre { font-weight: 700; }
+.lugar .meta { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.avatar--anonima { background: var(--color-superficie-fuerte); color: var(--color-texto-suave); }
+.avatar--anonima svg { width: var(--esp-5); height: var(--esp-5); fill: currentColor; }
+.avatar { flex: none; }
+.lugar--libre { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-borde-control); }
+.lugar--libre .avatar { background: transparent; color: var(--color-texto-suave); box-shadow: inset 0 0 0 1.5px var(--color-borde-control); }
+.lugar--libre a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.nota-equipo { margin: var(--esp-5) 0 0; }
+
+/* Avance y logros (vista pública: solo lectura) */
+.avance-grande .avance-texto { font-family: var(--fuente-texto); font-size: var(--texto-chico); font-weight: 400; color: var(--color-texto-suave); }
+.logros-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--esp-2); max-width: 48rem; }
+.logro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-2) var(--esp-4); padding: var(--esp-3) var(--esp-4); border-radius: var(--radio); background: var(--color-superficie); box-shadow: var(--sombra); }
+.logro p { margin: 0; }
+.logro--cumplido { background: var(--color-exito-fondo); box-shadow: none; }
+.logro .estado svg { width: 1em; height: 1em; fill: currentColor; }
+
+/* Enlace de salida a la explicación del boceto */
+.pie .contenedor > p:last-child a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 48em) {
+  .proyecto-cabecera { grid-template-columns: 1.6fr 1fr; gap: var(--esp-5) var(--esp-6); }
+  .proyecto-cabecera .ficha { margin-top: var(--esp-6); }
+}
+
+/* ========== Variante A: una sola página con índice de anclas ========== */
+.indice { position: sticky; top: 0; z-index: 5; background: var(--color-fondo); box-shadow: 0 1px 0 var(--color-borde); }
+.indice ul { list-style: none; margin: 0; padding: var(--esp-2) 0; display: flex; flex-wrap: nowrap; gap: var(--esp-2); overflow-x: auto; scrollbar-width: none; }
+.indice ul::-webkit-scrollbar { display: none; }
+.indice li { flex: none; }
+.indice a { display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 44px; padding: 0 var(--esp-4); border-radius: var(--radio-pildora); background: var(--color-superficie); box-shadow: inset 0 0 0 1.5px var(--color-borde-control); color: var(--color-texto); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.indice a:hover { background: var(--color-superficie-alt); color: var(--color-texto); }
+.indice a svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
+.indice a:focus-visible { outline-offset: -3px; border-radius: var(--radio-pildora); }
+.indice-rotulo { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--texto-chico); color: var(--color-texto-suave); }
+/* Cada sección deja lugar al índice fijo al saltar. */
+.una-pagina .bloque { scroll-margin-top: calc(var(--indice-alto) + var(--esp-4)); }
+.una-pagina .bloque + .bloque { border-top: 1px solid var(--color-borde); }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.una-pagina) { scroll-behavior: smooth; }
+}
+
+/* ========== Variante B: subrutas con SectionNav (pestañas subrayadas, decisión 6) ========== */
+/* Mismo aspecto que .pestanas [role="tab"] de estilos.css, pero con enlaces reales y aria-current (SectionNav). */
+.seccion-nav { margin-bottom: var(--esp-2); border-bottom: 1px solid var(--color-borde); }
+.seccion-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: var(--esp-1); overflow-x: auto; scrollbar-width: none; }
+.seccion-nav ul::-webkit-scrollbar { display: none; }
+.seccion-nav li { flex: none; }
+.seccion-nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--esp-3); border-bottom: 3px solid transparent; color: var(--color-texto-suave); font-weight: 700; text-decoration: none; white-space: nowrap; transition: color var(--motion-duracion-corta) var(--motion-curva-estado), border-color var(--motion-duracion-corta) var(--motion-curva-estado); }
+.seccion-nav a:hover { color: var(--color-texto); }
+.seccion-nav a[aria-current="page"] { color: var(--color-accion); border-bottom-color: var(--color-accion); }
+.seccion-nav a:focus-visible { outline-offset: -3px; border-radius: 0; }
+
+/* ---------- Página índice del boceto ---------- */
+.boceto-intro { padding-block: var(--esp-6) var(--esp-4); }
+.boceto-intro p { color: var(--color-texto-suave); }
+.variantes { list-style: none; padding: 0; margin: 0 0 var(--esp-7); display: grid; gap: var(--esp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
+.variante { display: grid; gap: var(--esp-3); align-content: start; }
+.variante h2 { margin: 0; font-size: var(--escala-6); }
+.variante p { margin: 0; }
+.variante .enlaces { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--esp-2); }

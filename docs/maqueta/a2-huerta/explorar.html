@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorar proyectos · Código a Voluntad</title>
+<meta name="description" content="Proyectos de colectivos y organizaciones sociales que buscan quién colabore: filtrá por estado de la búsqueda y perfil, en lista o en mapa.">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="estilos.css">
+<script src="../shared/app.js"></script>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 0 1 10.5 3a7.5 7.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.5a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2.5a1 1 0 0 1-2 0V19.5a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.5a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0L7.8 6.4A1 1 0 0 1 6.4 7.8L4.6 6a1 1 0 0 1 0-1.4zm11.6 11.6a1 1 0 0 1 1.4 0l1.8 1.8a1 1 0 0 1-1.4 1.4l-1.8-1.8a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.8-1.8a1 1 0 0 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.2 7.8a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.8 1.8a1 1 0 0 1-1.4 0z"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="16" width="18" height="3" rx="1.5"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2zm1 2.2 4 1.3v12.3l-4-1.3z"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Maqueta con datos de ejemplo<span class="franja-extra"> · Concepto A2, Huerta</span></span>
+    <a href="../index.html">Volver al comparador</a>
+  </div>
+</div>
+<header class="encabezado">
+  <div class="contenedor">
+    <a class="marca" href="landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <details class="menu-movil" data-menu-movil>
+      <summary><span class="visually-hidden">Menú</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+      <div class="menu-panel">
+        <nav aria-label="Principal">
+          <ul class="nav">
+            <li><a href="explorar.html" aria-current="page">Explorar proyectos</a></li>
+            <li><a href="ingresar.html">Ingresar</a></li>
+          </ul>
+        </nav>
+        <div class="acciones-cuenta">
+          <a class="btn btn--primario btn--chico" href="crear-cuenta.html">Crear cuenta</a>
+          <button type="button" class="btn btn--sutil btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+            <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+            <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="contenido" class="contenedor">
+  <div class="titulo-pagina">
+    <h1>Explorar proyectos</h1>
+    <p>Colectivos de todo el país que necesitan una mano con su software. No hace falta cuenta para mirar.</p>
+  </div>
+
+  <div class="explorar">
+    <form class="filtros" data-filter-form data-filter-chips role="search" aria-label="Filtrar proyectos">
+      <div class="filtros-buscar">
+        <label for="f-q">Buscar</label>
+        <input id="f-q" name="q" type="search" placeholder="Proyecto, colectivo o localidad" aria-describedby="f-q-ayuda" autocomplete="off">
+        <p class="ayuda" id="f-q-ayuda">La localidad se busca acá, por ejemplo «Tandil».</p>
+      </div>
+      <div class="filtros-chips" role="group" aria-label="Filtros">
+        <details class="filtro-chip" data-chip="perfil" data-chip-base="Perfil">
+          <summary><span class="visually-hidden" data-chip-contexto></span><span data-chip-rotulo>Perfil</span></summary>
+          <div class="filtro-panel">
+            <fieldset>
+              <legend>Perfil buscado</legend>
+              <label class="opcion"><input type="checkbox" name="perfil" value="front">Front-end</label>
+              <label class="opcion"><input type="checkbox" name="perfil" value="back">Back-end</label>
+              <label class="opcion"><input type="checkbox" name="perfil" value="diseno">Diseño UX/UI</label>
+              <label class="opcion"><input type="checkbox" name="perfil" value="datos">Datos</label>
+              <label class="opcion"><input type="checkbox" name="perfil" value="mobile">Mobile</label>
+              <label class="opcion"><input type="checkbox" name="perfil" value="infra">Infraestructura</label>
+            </fieldset>
+            <button class="btn btn--primario btn--chico filtro-listo" type="button" data-chip-cerrar data-solo-con-js hidden>Listo</button>
+          </div>
+        </details>
+        <!-- D11: el chip de provincia queda oculto (fuera del DOM) y vuelve cuando exista el filtro X-05 (?provincia= en GET /proyectos).
+        <details class="filtro-chip" data-chip="provincia" data-chip-base="Provincia">
+          <summary><span class="visually-hidden" data-chip-contexto></span><span data-chip-rotulo>Provincia</span></summary>
+          <div class="filtro-panel">
+            <label for="f-provincia">Provincia</label>
+            <select id="f-provincia" name="provincia">
+              <option value="">Todas las provincias</option>
+              <option>Buenos Aires</option>
+              <option>Chaco</option>
+              <option>Ciudad de Buenos Aires</option>
+              <option>Córdoba</option>
+              <option>Mendoza</option>
+              <option>Neuquén</option>
+              <option>Santa Fe</option>
+              <option>Santiago del Estero</option>
+            </select>
+            <button class="btn btn--primario btn--chico filtro-listo" type="button" data-chip-cerrar data-solo-con-js hidden>Listo</button>
+          </div>
+        </details>
+        -->
+        <label class="filtro-check"><input type="checkbox" name="abierta" value="1"><span>Búsqueda abierta</span></label>
+        <button class="btn btn--sutil btn--chico filtros-limpiar" type="button" data-filter-reset data-solo-con-filtros hidden>Limpiar filtros</button>
+      </div>
+      <div class="botones" data-solo-sin-js>
+        <button class="btn btn--primario btn--chico" type="submit">Buscar</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="titulo-resultados">
+      <div class="resultados-cabeza">
+        <div class="resultados-titulo">
+          <h2 id="titulo-resultados">Proyectos</h2>
+          <p class="contador"><span data-result-count>8 proyectos</span> <button class="btn btn--sutil btn--chico filtros-limpiar filtros-limpiar--contador" type="button" data-filter-reset data-solo-con-filtros hidden>Limpiar filtros</button></p>
+        </div>
+        <div class="selector-vista" role="group" aria-label="Forma de ver los resultados">
+          <button type="button" data-view-btn="lista" aria-pressed="true"><svg aria-hidden="true"><use href="#i-lista"/></svg>Lista</button>
+          <button type="button" data-view-btn="mapa" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mapa"/></svg>Mapa</button>
+        </div>
+      </div>
+
+      <div class="cargando" data-loading hidden>
+        <div class="cargando-aviso" role="status">
+          <p><strong>Estamos despertando el servidor…</strong>La primera búsqueda del día puede tardar cerca de un minuto porque el servidor gratuito arranca en frío. No hace falta recargar.</p>
+        </div>
+        <ul class="esqueletos" aria-hidden="true">
+          <li class="papel esqueleto"><span></span><span></span><span></span><span></span></li>
+          <li class="papel esqueleto"><span></span><span></span><span></span><span></span></li>
+          <li class="papel esqueleto"><span></span><span></span><span></span><span></span></li>
+          <li class="papel esqueleto"><span></span><span></span><span></span><span></span></li>
+        </ul>
+      </div>
+
+      <div data-results>
+        <div data-view-panel="lista">
+          <ul class="lista-proyectos">
+            <li data-card data-pin="1" data-provincia="Ciudad de Buenos Aires" data-abierta="true" data-perfiles="back front diseno">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p1-t">
+                <h3 id="p1-t"><a href="proyecto.html">Registro de raciones y donaciones</a></h3>
+                <p class="tarjeta-meta"><span>Comedor Los Pibes del Sur</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> Villa Lugano, Ciudad de Buenos Aires</span></p>
+                <p class="descripcion">Hoy las raciones se anotan en un cuaderno. Queremos saber cuántas porciones servimos por día y qué donaciones entran.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip">Back-end · <b>1 libre de 2</b></li>
+                  <li class="chip chip--lleno">Front-end · completo</li>
+                  <li class="chip">Diseño UX/UI · <b>1 libre de 1</b></li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--abierta">Búsqueda abierta</span><div class="medidor"><p class="medidor-texto"><b>3 de 7 logros cumplidos</b> · 43&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 43%"></span></div></div></div>
+                  <a class="btn btn--chico btn--tonal" href="proyecto.html">Ver y postularme<span class="visually-hidden">: Registro de raciones y donaciones</span></a>
+                </div>
+              </article>
+            </li>
+            <li data-card data-pin="2" data-provincia="Santa Fe" data-abierta="true" data-perfiles="front back datos">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p2-t">
+                <h3 id="p2-t"><a href="proyecto.html">Tienda en línea de la cooperativa</a></h3>
+                <p class="tarjeta-meta"><span>Cooperativa Textil La Huella</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> Rosario, Santa Fe</span></p>
+                <p class="descripcion">Vendemos por WhatsApp y se pierden pedidos. Buscamos un catálogo simple con pedidos y retiro en el taller.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip">Front-end · <b>2 libres de 2</b></li>
+                  <li class="chip">Back-end · <b>1 libre de 1</b></li>
+                  <li class="chip">Datos · <b>1 libre de 1</b></li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--abierta">Búsqueda abierta</span><div class="medidor"><p class="medidor-texto"><b>1 de 6 logros cumplidos</b> · 17&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 17%"></span></div></div></div>
+                  <a class="btn btn--chico btn--tonal" href="proyecto.html">Ver y postularme<span class="visually-hidden">: Tienda en línea de la cooperativa</span></a>
+                </div>
+              </article>
+            </li>
+            <li data-card data-pin="3" data-provincia="Buenos Aires" data-abierta="true" data-perfiles="front back">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p3-t">
+                <h3 id="p3-t"><a href="proyecto.html">Catálogo y préstamos en línea</a></h3>
+                <p class="tarjeta-meta"><span>Biblioteca Popular Alas de Papel</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> Tandil, Buenos Aires</span></p>
+                <p class="descripcion">Más de 6.000 libros en fichas de papel. Queremos que las personas socias consulten y reserven desde el celular.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip">Front-end · <b>1 libre de 2</b></li>
+                  <li class="chip chip--lleno">Back-end · completo</li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--abierta">Búsqueda abierta</span><div class="medidor"><p class="medidor-texto"><b>4 de 8 logros cumplidos</b> · 50&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 50%"></span></div></div></div>
+                  <a class="btn btn--chico btn--tonal" href="proyecto.html">Ver y postularme<span class="visually-hidden">: Catálogo y préstamos en línea</span></a>
+                </div>
+              </article>
+            </li>
+            <li data-card data-pin="4" data-provincia="Mendoza" data-abierta="false" data-perfiles="front datos">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p4-t">
+                <h3 id="p4-t"><a href="proyecto.html">Grilla y archivo de programas</a></h3>
+                <p class="tarjeta-meta"><span>Radio Comunitaria La Ronda</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> Guaymallén, Mendoza</span></p>
+                <p class="descripcion">Grilla semanal y archivo de programas grabados para escuchar cuando quieras.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip chip--lleno">Front-end · completo</li>
+                  <li class="chip chip--lleno">Datos · completo</li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--cerrada">Búsqueda cerrada</span><div class="medidor"><p class="medidor-texto"><b>5 de 6 logros cumplidos</b> · 83&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 83%"></span></div></div></div>
+                  <p class="tarjeta-cerrada">No recibe postulaciones. <a href="proyecto.html">Ver proyecto<span class="visually-hidden">: Grilla y archivo de programas</span></a></p>
+                </div>
+              </article>
+            </li>
+            <li data-card data-pin="5" data-provincia="Córdoba" data-abierta="true" data-perfiles="datos front mobile">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p5-t">
+                <h3 id="p5-t"><a href="proyecto.html">Mapa de reclamos del barrio</a></h3>
+                <p class="tarjeta-meta"><span>Asamblea Vecinal Barrio Alberdi</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> Córdoba, Córdoba</span></p>
+                <p class="descripcion">Registrar reclamos de luz, agua y calles, y verlos en un mapa para llevarlos al municipio.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip">Datos · <b>1 libre de 1</b></li>
+                  <li class="chip">Front-end · <b>1 libre de 1</b></li>
+                  <li class="chip">Mobile · <b>1 libre de 1</b></li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--abierta">Búsqueda abierta</span><div class="medidor"><p class="medidor-texto"><b>0 de 5 logros cumplidos</b> · 0&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 0%"></span></div></div></div>
+                  <a class="btn btn--chico btn--tonal" href="proyecto.html">Ver y postularme<span class="visually-hidden">: Mapa de reclamos del barrio</span></a>
+                </div>
+              </article>
+            </li>
+            <li data-card data-pin="6" data-provincia="Neuquén" data-abierta="false" data-perfiles="back infra">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p6-t">
+                <h3 id="p6-t"><a href="proyecto.html">Lecturas de medidores y facturación</a></h3>
+                <p class="tarjeta-meta"><span>Cooperativa de Agua Confluencia</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> Neuquén, Neuquén</span></p>
+                <p class="descripcion">Las lecturas de medidores se pasan a mano a una planilla. Queremos cargarlas en el recorrido y facturar sin errores.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip chip--lleno">Back-end · completo</li>
+                  <li class="chip chip--lleno">Infraestructura · completo</li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--cerrada">Búsqueda cerrada</span><div class="medidor"><p class="medidor-texto"><b>2 de 6 logros cumplidos</b> · 33&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 33%"></span></div></div></div>
+                  <p class="tarjeta-cerrada">No recibe postulaciones. <a href="proyecto.html">Ver proyecto<span class="visually-hidden">: Lecturas de medidores y facturación</span></a></p>
+                </div>
+              </article>
+            </li>
+            <li data-card data-pin="7" data-provincia="Santiago del Estero" data-abierta="true" data-perfiles="diseno front">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p7-t">
+                <h3 id="p7-t"><a href="proyecto.html">Calendario de siembra y turnos de huerta</a></h3>
+                <p class="tarjeta-meta"><span>Huerta Comunitaria El Algarrobo</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> La Banda, Santiago del Estero</span></p>
+                <p class="descripcion">Organizar qué se siembra cada mes y los turnos de riego entre quienes participan de la huerta.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip">Diseño UX/UI · <b>1 libre de 1</b></li>
+                  <li class="chip">Front-end · <b>1 libre de 1</b></li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--abierta">Búsqueda abierta</span><div class="medidor"><p class="medidor-texto"><b>2 de 4 logros cumplidos</b> · 50&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 50%"></span></div></div></div>
+                  <a class="btn btn--chico btn--tonal" href="proyecto.html">Ver y postularme<span class="visually-hidden">: Calendario de siembra y turnos de huerta</span></a>
+                </div>
+              </article>
+            </li>
+            <li data-card data-pin="8" data-provincia="Chaco" data-abierta="true" data-perfiles="front back diseno">
+              <article class="papel tarjeta-proyecto" aria-labelledby="p8-t">
+                <h3 id="p8-t"><a href="proyecto.html">Inscripciones a talleres y apoyo escolar</a></h3>
+                <p class="tarjeta-meta"><span>Centro Cultural Qom Lashepi</span><span><svg aria-hidden="true"><use href="#i-pin"/></svg> Resistencia, Chaco</span></p>
+                <p class="descripcion">Inscribir a quienes asisten a talleres y apoyo escolar, con aviso a las familias.</p>
+                <ul class="chips" aria-label="Perfiles buscados">
+                  <li class="chip">Front-end · <b>1 libre de 1</b></li>
+                  <li class="chip">Back-end · <b>1 libre de 1</b></li>
+                  <li class="chip">Diseño UX/UI · <b>1 libre de 1</b></li>
+                </ul>
+                <div class="tarjeta-pie">
+                  <div class="avance"><span class="estado estado--abierta">Búsqueda abierta</span><div class="medidor"><p class="medidor-texto"><b>1 de 5 logros cumplidos</b> · 20&nbsp;%</p><div class="pista" aria-hidden="true"><span style="--avance: 20%"></span></div></div></div>
+                  <a class="btn btn--chico btn--tonal" href="proyecto.html">Ver y postularme<span class="visually-hidden">: Inscripciones a talleres y apoyo escolar</span></a>
+                </div>
+              </article>
+            </li>
+          </ul>
+        </div>
+
+        <div class="vista-mapa" data-view-panel="mapa" hidden>
+          <div class="mapa-marco papel">
+            <svg viewBox="0 0 363 758" role="img" aria-labelledby="mapa-titulo mapa-desc" class="mapa">
+  <title id="mapa-titulo">Mapa de Argentina con proyectos de ejemplo</title>
+  <desc id="mapa-desc">Ilustración simplificada. Los números corresponden a la lista de proyectos que acompaña al mapa.</desc>
+  <g class="mapa-tierra">
+    <path d="M135.2 17.6L145.6 24.2L164.7 30.8L175.1 22.0L194.2 22.0L216.7 48.4L242.7 66.0L267.0 88.0L284.3 94.6L303.4 140.8L315.5 138.6L336.3 101.2L352.8 114.4L350.2 134.2L329.4 151.8L306.9 173.8L284.3 202.4L275.6 242.0L270.4 275.0L270.4 286.0L287.8 312.4L291.2 327.8L299.9 336.6L286.0 374.0L265.2 387.2L225.4 396.0L202.8 393.8L206.3 413.6L192.4 431.2L159.5 435.6L154.3 440.0L156.0 462.0L180.3 475.2L168.2 481.8L156.0 490.6L150.8 517.0L143.9 528.0L112.7 547.8L116.2 563.2L140.4 589.6L111.0 622.6L100.6 640.2L86.7 673.2L97.1 689.7L69.3 684.2L36.4 682.0L29.5 673.2L12.1 638.0L26.0 594.0L36.4 572.0L39.9 550.0L41.6 506.0L38.1 484.0L36.4 440.0L45.1 407.0L53.7 374.0L60.7 330.0L69.3 286.0L71.1 264.0L64.1 231.0L74.5 198.0L86.7 154.0L97.1 132.0L93.6 99.0L116.2 66.0L121.4 39.6Z"/>
+    <path d="M93.6 695.2L111.0 717.2L131.8 734.8L152.6 741.4L124.8 748.0L93.6 745.8Z"/>
+    <path d="M220.2 666.6L249.6 666.6L256.6 679.8L232.3 686.4L221.9 677.6Z M249.6 668.8L277.4 666.6L282.6 675.4L267.0 688.6L254.8 682.0Z"/>
+  </g>
+  <g class="mapa-pines" aria-hidden="true">
+    <g class="mapa-pin mapa-pin--abierta" data-pin="1" transform="translate(269.6 299.2)"><circle r="13"/><text dy="5">1</text></g>
+    <g class="mapa-pin mapa-pin--abierta" data-pin="2" transform="translate(231.6 262.9)"><circle r="13"/><text dy="5">2</text></g>
+    <g class="mapa-pin mapa-pin--abierta" data-pin="3" transform="translate(257.8 359.0)"><circle r="13"/><text dy="5">3</text></g>
+    <g class="mapa-pin mapa-pin--cerrada" data-pin="4" transform="translate(90.3 261.6)"><circle r="13"/><text dy="5">4</text></g>
+    <g class="mapa-pin mapa-pin--abierta" data-pin="5" transform="translate(170.2 229.2)"><circle r="13"/><text dy="5">5</text></g>
+    <g class="mapa-pin mapa-pin--cerrada" data-pin="6" transform="translate(103.0 394.9)"><circle r="13"/><text dy="5">6</text></g>
+    <g class="mapa-pin mapa-pin--abierta" data-pin="7" transform="translate(169.2 148.1)"><circle r="13"/><text dy="5">7</text></g>
+    <g class="mapa-pin mapa-pin--abierta" data-pin="8" transform="translate(260.4 141.9)"><circle r="13"/><text dy="5">8</text></g>
+  </g>
+</svg>
+            <ul class="mapa-leyenda">
+              <li><span class="punto punto--abierta" aria-hidden="true"></span>Búsqueda abierta</li>
+              <li><span class="punto punto--cerrada" aria-hidden="true"></span>Búsqueda cerrada</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Proyectos en el mapa</h3>
+            <p class="ayuda u-margen-abajo-3">El mapa es una ilustración aproximada y sigue los mismos filtros que la lista.</p>
+            <ol class="lista-mapa">
+            <li data-pin="1"><span class="num num--abierta" aria-hidden="true">1</span><div><p><strong>Registro de raciones y donaciones</strong></p><p class="meta">Comedor Los Pibes del Sur · Villa Lugano, Ciudad de Buenos Aires · Búsqueda abierta</p></div></li>
+            <li data-pin="2"><span class="num num--abierta" aria-hidden="true">2</span><div><p><strong>Tienda en línea de la cooperativa</strong></p><p class="meta">Cooperativa Textil La Huella · Rosario, Santa Fe · Búsqueda abierta</p></div></li>
+            <li data-pin="3"><span class="num num--abierta" aria-hidden="true">3</span><div><p><strong>Catálogo y préstamos en línea</strong></p><p class="meta">Biblioteca Popular Alas de Papel · Tandil, Buenos Aires · Búsqueda abierta</p></div></li>
+            <li data-pin="4"><span class="num num--cerrada" aria-hidden="true">4</span><div><p><strong>Grilla y archivo de programas</strong></p><p class="meta">Radio Comunitaria La Ronda · Guaymallén, Mendoza · Búsqueda cerrada</p></div></li>
+            <li data-pin="5"><span class="num num--abierta" aria-hidden="true">5</span><div><p><strong>Mapa de reclamos del barrio</strong></p><p class="meta">Asamblea Vecinal Barrio Alberdi · Córdoba, Córdoba · Búsqueda abierta</p></div></li>
+            <li data-pin="6"><span class="num num--cerrada" aria-hidden="true">6</span><div><p><strong>Lecturas de medidores y facturación</strong></p><p class="meta">Cooperativa de Agua Confluencia · Neuquén, Neuquén · Búsqueda cerrada</p></div></li>
+            <li data-pin="7"><span class="num num--abierta" aria-hidden="true">7</span><div><p><strong>Calendario de siembra y turnos de huerta</strong></p><p class="meta">Huerta Comunitaria El Algarrobo · La Banda, Santiago del Estero · Búsqueda abierta</p></div></li>
+            <li data-pin="8"><span class="num num--abierta" aria-hidden="true">8</span><div><p><strong>Inscripciones a talleres y apoyo escolar</strong></p><p class="meta">Centro Cultural Qom Lashepi · Resistencia, Chaco · Búsqueda abierta</p></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="vacio papel" data-empty hidden>
+        <h3>No encontramos proyectos con esos filtros</h3>
+        <p>Probá con otra búsqueda, sacá algún perfil o buscá por una palabra más general.</p>
+        <div class="botones">
+          <button class="btn btn--primario" type="button" data-filter-reset>Limpiar filtros</button>
+          <a class="btn" href="landing.html">Volver al inicio</a>
+        </div>
+      </div>
+
+      <p class="demos">Estados de la maqueta: <a href="explorar.html?q=ushuaia">ver sin resultados</a> <a href="explorar.html?cargando=1">ver cargando</a> <a href="explorar.html">ver con resultados</a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Código a Voluntad</strong> · TP de Desarrollo de Software, UTN FRBA, grupo 7.</p>
+    <p>Las ocho tarjetas llevan al mismo detalle de ejemplo.</p>
+    <p><a href="../index.html">Volver al comparador</a></p>
+  </div>
+</footer>
+<div id="anuncio" role="status" class="visually-hidden"></div>
+</body>
+</html>

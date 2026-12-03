@@ -1,0 +1,152 @@
+/* Perfiles y búsquedas (ficha bruno-perfiles-y-cupo.md). Solo tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+/* Recibe el foco por código al quitar un perfil: no es un control, así que sin contorno. */
+.subtitulo:focus {
+  outline: none;
+}
+
+/* Los perfiles son tarjetas; el formulario en el lugar, una tarjeta más suave. */
+.perfil {
+  display: grid;
+  gap: var(--esp-3);
+  justify-items: start;
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.formularioDePerfil {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie-alt);
+}
+
+/* La búsqueda de un perfil va dentro de su tarjeta, separada por una línea. */
+.busqueda {
+  display: grid;
+  gap: var(--esp-3);
+  justify-items: start;
+  width: 100%;
+  min-width: 0;
+  padding-top: var(--esp-3);
+  border-top: var(--borde-fino) solid var(--color-borde);
+}
+
+.subtituloDeBusqueda {
+  margin: 0;
+  font-size: var(--escala-4);
+}
+
+.estadoDeBusqueda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.fraseDeBusqueda {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.abrirBusqueda {
+  display: grid;
+  gap: var(--esp-3);
+  justify-items: start;
+  width: 100%;
+  max-width: var(--ancho-parrafo);
+}
+
+.perfiles {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.listaDePerfiles {
+  display: grid;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfilTitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código (al quitar o cerrar un formulario): no es un control, así que sin contorno. */
+.perfilTitulo:focus {
+  outline: none;
+}
+
+.perfilDatos {
+  margin: 0;
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.cupoSinLimite {
+  margin: 0;
+}
+
+.notaDeCupo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.notaChica {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.accionesDelPerfil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.campos {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+  max-width: var(--ancho-parrafo);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}

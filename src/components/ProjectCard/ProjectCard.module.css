@@ -1,0 +1,194 @@
+/* Tarjeta de proyecto (maqueta: .papel.tarjeta-proyecto). Solo tokens. Sin sombra extra al pasar el puntero
+   (lineamientos 6.4): lo que cambia es el título, que se subraya.
+   Enlace estirado: el ::after del enlace del título cubre toda la tarjeta, así se toca en cualquier lugar sin
+   anidar interactivos. La tarjeta no tiene otro control. */
+
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+  height: 100%;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+  overflow-wrap: anywhere;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+/* El enlace mismo mide al menos 44 px de alto (lineamientos 6.1), no solo su ::after: con un título de una línea
+   el texto queda centrado en ese alto. */
+.enlace {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--toque-minimo);
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-grande);
+}
+
+.tarjeta:hover .enlace {
+  color: var(--color-accion);
+  text-decoration: underline;
+}
+
+/* El foco se dibuja sobre toda la tarjeta (el ::after), no solo sobre el texto del título. */
+.enlace:focus-visible {
+  outline: none;
+}
+
+.enlace:focus-visible::after {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.descripcion {
+  margin: 0;
+}
+
+.estado {
+  margin: 0;
+}
+
+.pendientes {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Lo que espera una respuesta se lee más fuerte, pero la señal es el texto («3 postulaciones pendientes»). */
+.hayPendientes {
+  color: var(--color-texto);
+  font-weight: var(--peso-medio);
+}
+
+.bloque {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.rotulo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-medio);
+}
+
+/* Perfiles que buscan gente (boceto de tarjetas, variante 3): un renglón por perfil, con el nombre y el cupo corto
+   arriba y lo que pide debajo, en texto suave. La raya de la izquierda solo agrupa: el texto lo dice todo. */
+.perfiles {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfiles > li {
+  display: grid;
+  min-width: 0;
+  padding-inline-start: var(--esp-3);
+  box-shadow: inset var(--borde-medio) 0 0 var(--color-borde);
+  font-size: var(--texto-chico);
+}
+
+.cifra {
+  font-weight: var(--peso-fuerte);
+  color: var(--color-accion);
+  white-space: nowrap; /* «1 libre» no se parte en dos renglones */
+}
+
+.pide {
+  color: var(--color-texto-suave);
+}
+
+.perfiles > li.mas {
+  box-shadow: none;
+  color: var(--color-texto-suave);
+}
+
+.motivo {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Tres tramos (cabecera, cuerpo y pie) con el mismo espacio que la tarjeta entre sus partes: separar el contenido en
+   tramos no cambia lo que se ve. El pie (el avance) va abajo de todo. */
+.cabecera,
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+/* Un proyecto sin perfiles no tiene nada en el cuerpo: sin esto sumaría un espacio de más. */
+.cuerpo:empty {
+  display: none;
+}
+
+.pie {
+  min-width: 0;
+  margin-top: auto;
+}
+
+.avance {
+  padding-top: var(--esp-2);
+}
+
+/* ListaDeProyectos: cada <li> y su tarjeta ocupan tres filas de la grilla de la lista y las heredan (subgrid), así
+   los tramos de las tarjetas de una fila miden lo mismo y el cuerpo y el pie empiezan a la misma altura. El espacio
+   entre tramos sigue siendo --esp-3 (el row-gap propio del subgrid); entre filas de tarjetas queda el de la lista.
+   Sin subgrid, la lista se ve como siempre. Las columnas, los márgenes y la viñeta los pone la pantalla. */
+@supports (grid-template-rows: subgrid) {
+  .lista > li,
+  .lista > li > .tarjeta {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: var(--esp-3);
+  }
+
+  .lista .cabecera {
+    grid-row: 1;
+  }
+
+  .lista .cuerpo {
+    grid-row: 2;
+  }
+
+  /* Arriba de su fila, no abajo: el avance empieza a la misma altura en toda la fila. */
+  .lista .pie {
+    grid-row: 3;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 29.99em) {
+  .tarjeta {
+    padding: var(--esp-4);
+  }
+}

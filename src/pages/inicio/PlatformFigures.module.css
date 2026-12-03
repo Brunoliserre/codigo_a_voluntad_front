@@ -1,0 +1,51 @@
+/* Cifras de la portada (N-402): son cuatro. En el celular van de a dos y desde 48em, en una fila. Con el texto muy
+   agrandado la pantalla queda angosta en em y pasan a una columna. Solo tokens. */
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cifra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-2);
+  align-content: center;
+  padding: var(--esp-5) var(--esp-4);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie-alt);
+  text-align: center;
+}
+
+.valor {
+  display: block;
+  font-family: var(--fuente-titulos);
+  font-weight: var(--peso-fuerte);
+  font-size: var(--cifra);
+  line-height: 1;
+  color: var(--color-accion);
+  font-variation-settings: 'opsz' var(--optico-titulo-1);
+}
+
+.rotulo {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48em) {
+  .cifras {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 19.99em) {
+  .cifras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

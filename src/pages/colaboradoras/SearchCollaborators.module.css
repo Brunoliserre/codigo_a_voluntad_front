@@ -1,0 +1,171 @@
+/* Buscar personas (N-115). Mismo armado que Explorar (ExploreProjects.module.css), sin el selector de orden. Solo
+   tokens; los quiebres, con el valor literal de --medida-quiebre-* (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.cabeza {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+/* Como en Explorar (decisión 8): en el celular la bajada se oculta y la primera tarjeta sube. */
+.bajada {
+  display: none;
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+/* Buscador y chip flotantes (pedido de Nico, paso 4, como en Explorar): se pegan debajo de la cabecera flotante
+   (--reserva-cabecera, 0px si no flota) mientras se desplazan los resultados. Fondo opaco a todo el ancho (cubre el
+   margen lateral) y una línea fina abajo que lo separa de las tarjetas. Debajo de la cabecera (--capa-encabezado) y
+   de los desplegables y hojas de los chips, que van en un portal. */
+.filtros {
+  position: sticky;
+  top: var(--reserva-cabecera);
+  z-index: var(--capa-pegajosa);
+  margin-inline: calc(-1 * var(--margen-lateral));
+  padding: var(--esp-2) var(--margen-lateral);
+  background: var(--color-fondo);
+  box-shadow: 0 var(--borde-fino) 0 var(--color-borde);
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+/* El foco nunca queda debajo del buscador flotante (WCAG 2.4.11): al tabular hacia una tarjeta, el paginador o el
+   título de la lista, el navegador deja libre --reserva-filtros (useReservaDeFiltros: el alto del buscador mientras
+   flota, 0px si no) además del scroll-padding-top de <html> (base.css, que ya descuenta la cabecera). Va en lo que
+   sigue al buscador y no en <html>: así, al enfocar el campo o el chip, que ya están a la vista, la página no salta.
+   El mismo criterio que Explorar y Mis proyectos. */
+.filtros ~ *,
+.filtros ~ * * {
+  scroll-margin-top: var(--reserva-filtros, 0px);
+}
+
+.buscador,
+.chips {
+  min-width: 0;
+}
+
+/* Con dos chips («Habilidades» y «Mensajes», decisión 90) la fila se parte en líneas a cualquier ancho, como Explorar
+   (decisión 66): deslizándose de costado, a 320 px con una habilidad elegida «Mensajes» asomaba apenas («Me») y
+   «No reciben mensajes» quedaba cortado. Sin el margen negativo ni el relleno del deslizamiento, la fila queda dentro
+   del margen de la página. `.chips` delante para ganarle a FilterBar.module.css sin depender del orden de carga.
+   position: relative contiene los textos solo para lectores de los chips (ver ExploreProjects.module.css). */
+.chips .filaDeChips {
+  position: relative;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada control puede achicarse hasta el ancho de la fila y partir su texto (texto al 200 % a 320 px). */
+.chips .filaDeChips > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.resultados {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.resultadosTitulo {
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: start;
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+}
+
+.subtitulo:focus {
+  outline: none;
+}
+
+.contador {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-tarjeta-min)), 1fr));
+  margin: 0 0 var(--esp-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* Tableta y escritorio: bajada visible y un solo «Limpiar filtros», el de la fila de chips (decisión 10). En la
+   tableta el buscador va arriba y el chip debajo, como en Explorar. */
+@media (min-width: 48em) {
+  .bajada {
+    display: block;
+  }
+
+  .filtros {
+    align-items: start;
+    column-gap: var(--esp-5);
+  }
+
+  .limpiarCelular {
+    display: none;
+  }
+}
+
+/* Escritorio: buscador de unos 36rem con el chip al lado (decisión 9). Entre 48em y 64em la columna del chip quedaba
+   en unos 86 px a 768 y el chip se partía letra a letra (204 px de alto con un filtro activo): el buscador flotante
+   medía 329 px, casi un tercio de la pantalla él solo. */
+@media (min-width: 64em) {
+  .filtros {
+    grid-template-columns: minmax(0, var(--ancho-parrafo)) minmax(0, 1fr);
+  }
+
+  /* El chip queda a la altura del campo, debajo de su etiqueta. */
+  .chips {
+    padding-top: var(--esp-6);
+  }
+
+  .filtros > :not(.buscador, .chips) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Alto chico o texto grande en pantalla angosta: el buscador deja de flotar y vuelve al flujo (y useReservaDeFiltros
+   publica 0px). Es el corte de los filtros flotantes (tokens.css, --medida-quiebre-alto-filtros): menos de 40em de
+   alto o de 20em de ancho, y en la tableta (48em a 64em) con menos de 64em de alto, como Explorar: ahí el buscador y el
+   chip van apilados y con la cabecera pasaban del tercio. */
+@media (max-height: 39.99em),
+  (max-width: 19.99em),
+  (min-width: 48em) and (max-width: 63.99em) and (max-height: 63.99em) {
+  .filtros {
+    position: static;
+    margin-inline: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,57 @@
+/* Fila de chips: `.filtros-chips` de la maqueta A2 Huerta (estilos.css). Solo tokens. */
+
+/* Celular: una sola línea que se desliza de costado, sin barra visible. El margen negativo lleva la fila hasta el
+   borde de la pantalla y el relleno devuelve el aire (también para el contorno de foco). `scroll-padding-inline`
+   hace que, al enfocar un control, la fila lo deje dentro de ese aire y no pegado al borde (ver FilterBar.jsx). */
+.fila {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--esp-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: calc(var(--esp-2) * -1) calc(var(--margen-lateral) * -1);
+  padding: var(--esp-2) var(--margen-lateral);
+  scroll-padding-inline: var(--margen-lateral);
+}
+
+.fila::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ningún control es más ancho que la pantalla: un texto largo (la casilla «Solo los que reciben postulaciones») se
+   parte en líneas en vez de salirse. */
+.fila > * {
+  flex: none;
+  max-inline-size: 100%;
+}
+
+/* `limpiarEnCelular={false}`: «Limpiar filtros» de la barra no se dibuja en el celular (decisión 10: ahí va debajo
+   del contador de la pantalla). Dos clases para ganarle al display del Button. */
+.fila > .limpiarSoloEscritorio {
+  display: none;
+}
+
+/* Desde 30em (--medida-quiebre-chico) los chips se parten en líneas si no entran. Con el texto al 200 % el
+   navegador duplica el tamaño de fuente por omisión y los em cuentan el doble: una pantalla de 1280 px mide 40em y
+   la fila ya no se desliza, así que ninguna etiqueta queda cortada en el borde sin barra para llegar a ella. */
+@media (min-width: 30em) {
+  .fila {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fila > * {
+    flex: 0 1 auto;
+  }
+}
+
+/* Tableta y escritorio: «Limpiar filtros» de la barra se ve (en el celular lo dibuja la pantalla). */
+@media (min-width: 48em) {
+  .fila > .limpiarSoloEscritorio {
+    display: inline-flex;
+  }
+}

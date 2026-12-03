@@ -1,0 +1,130 @@
+/* SectionNav: portado de .seccion-nav (pestañas) e .indice (anclas en escritorio) de la maqueta A2 Huerta.
+   Solo tokens. Una fila sin saltos de línea; si no entra, se desliza en horizontal. */
+
+.nav {
+  max-width: 100%;
+  margin-bottom: var(--esp-4);
+}
+
+.lista {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.lista::-webkit-scrollbar {
+  display: none;
+}
+
+.lista li {
+  flex: none;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.contador {
+  min-width: var(--insignia-tamano);
+  padding: 0 var(--esp-2);
+  border-radius: var(--radio-pildora);
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+  font-size: var(--texto-mini);
+  text-align: center;
+}
+
+/* ---------- Pestañas subrayadas (decisión 6): rutas, y anclas en el celular ---------- */
+
+.pestanas {
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+
+.pestanas .enlace {
+  min-height: var(--toque-objetivo);
+  padding: 0 var(--esp-3);
+  border-bottom: var(--borde-pestana) solid transparent;
+  color: var(--color-texto-suave);
+  font-weight: var(--peso-fuerte);
+  transition:
+    color var(--motion-duracion-corta) var(--motion-curva-estado),
+    border-color var(--motion-duracion-corta) var(--motion-curva-estado);
+}
+
+.pestanas .enlace:hover {
+  color: var(--color-texto);
+}
+
+/* La actual: subrayado de 3 px además del color. */
+.pestanas .enlace[aria-current] {
+  color: var(--color-accion);
+  border-bottom-color: var(--color-accion);
+}
+
+.pestanas .enlace:focus-visible {
+  outline-offset: calc(var(--borde-pestana) * -1);
+  border-radius: 0;
+}
+
+/* ---------- Índice de anclas (escritorio, página de proyecto) ---------- */
+
+/* Se pega debajo de la cabecera flotante (--reserva-cabecera, 0px si la cabecera no flota). */
+.indice {
+  position: sticky;
+  top: var(--reserva-cabecera);
+  z-index: var(--capa-pegajosa);
+  background: var(--color-fondo);
+  box-shadow: 0 var(--borde-fino) 0 var(--color-borde);
+}
+
+.indice .lista {
+  gap: var(--esp-2);
+  padding: var(--esp-2) 0;
+}
+
+.indice .enlace {
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-borde-control);
+  color: var(--color-texto);
+  font-weight: var(--peso-medio);
+}
+
+.indice .enlace:hover {
+  background: var(--color-superficie-alt);
+  color: var(--color-texto);
+}
+
+.indice .enlace[aria-current] {
+  background: var(--color-exito-fondo);
+  box-shadow: inset 0 0 0 var(--borde-medio) var(--color-accion);
+  color: var(--color-accion);
+  font-weight: var(--peso-fuerte);
+}
+
+.indice .enlace:focus-visible {
+  outline-offset: calc(var(--borde-pestana) * -1);
+  border-radius: var(--radio-pildora);
+}
+
+/* El índice fijo y la cabecera flotante no tapan el foco ni el destino de un ancla. */
+:global(html):has(.indice) {
+  scroll-padding-top: calc(var(--reserva-cabecera) + var(--indice-alto) + var(--esp-2));
+}
+
+/* El scroll-padding de arriba también corre a los enlaces del propio índice: al enfocarlos con Tab la página saltaba
+   ~370 px. Un margen negativo igual lo cancela (como .fija * en Header.module.css). */
+.indice * {
+  scroll-margin-top: calc(-1 * (var(--reserva-cabecera) + var(--indice-alto) + var(--esp-2)));
+}

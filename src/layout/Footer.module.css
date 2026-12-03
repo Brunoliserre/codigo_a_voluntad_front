@@ -1,0 +1,150 @@
+/* Pie en columnas: variante B del boceto, sin la franja de abajo. Solo tokens. */
+
+.pie {
+  margin-top: var(--esp-7);
+  padding-block: var(--esp-6);
+  background: var(--color-superficie-alt);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Una columna en el celular, con poco aire entre bloques para que el pie no quede alto. */
+.grilla {
+  display: grid;
+  gap: var(--esp-5);
+}
+
+/* Marca: la misma de la cabecera (logo y nombre), que lleva a la portada. */
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--toque-minimo);
+  color: var(--color-texto);
+  font-family: var(--fuente-titulos);
+  font-size: var(--escala-4);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulos);
+  text-decoration: none;
+}
+
+.marca:hover {
+  color: var(--color-texto);
+}
+
+.frase {
+  margin: var(--esp-2) 0 0;
+  max-width: var(--ancho-medidor);
+  color: var(--color-texto);
+  font-size: var(--texto-base);
+}
+
+/* Títulos de columna: <h2> por el esquema de la página, pero con la letra del texto y chicos, sin competir con
+   los títulos de la pantalla. */
+.titulo {
+  margin: 0 0 var(--esp-1);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-chico);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-compacto);
+  font-variation-settings: normal;
+  letter-spacing: normal;
+}
+
+/* En una columna los enlaces van en fila (y bajan si no entran): tres renglones de 44 px serían mucho alto. */
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--esp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Enlace del pie: subrayado (el color no es la única señal) y 44 px de alto como mínimo (lineamientos 6.1). */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  font-weight: var(--peso-medio);
+}
+
+.creditos {
+  display: grid;
+  gap: var(--esp-1);
+  margin: 0;
+}
+
+.creditos dd {
+  margin: 0;
+}
+
+.creditos strong {
+  color: var(--color-texto);
+}
+
+/* Dos columnas: la marca arriba a todo el ancho; «En el sitio» y «Sobre este trabajo» al lado, con los enlaces uno
+   debajo del otro. */
+@media (min-width: 30em) {
+  .grilla {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-5) var(--esp-6);
+  }
+
+  .presentacion {
+    grid-column: 1 / -1;
+  }
+
+  .lista {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Tres columnas: marca y frase, «En el sitio» y «Sobre este trabajo». */
+@media (min-width: 48em) {
+  .pie {
+    padding-block: var(--esp-7);
+  }
+
+  .grilla {
+    grid-template-columns: 2fr 1fr 1.4fr;
+    gap: var(--esp-7);
+  }
+
+  .presentacion {
+    grid-column: auto;
+  }
+
+  .marca {
+    font-size: var(--escala-5);
+  }
+}
+
+/* Con barra inferior en el celular, el final del pie queda arriba de ella. */
+.conBarra {
+  padding-bottom: calc(var(--esp-6) + var(--nav-inferior-alto) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48em) {
+  .conBarra {
+    padding-bottom: var(--esp-7);
+  }
+}
+
+/* Texto grande en pantalla angosta (decisión 63): la barra va estática, después del pie, y no tapa nada; no hay alto
+   que reservar. Es el mismo corte que pone --reserva-nav-inferior en 0 en Layout.module.css. */
+@media (max-width: 19.99em) {
+  .conBarra {
+    padding-bottom: var(--esp-6);
+  }
+}
+
+/* Celular: los créditos dejan libre la esquina de abajo a la derecha, donde flota «Volver arriba» (48 px más el aire),
+   así un texto más largo nunca queda debajo del botón. */
+@media (max-width: 47.99em) {
+  .creditos {
+    padding-inline-end: calc(var(--toque-objetivo) + var(--esp-2));
+  }
+}

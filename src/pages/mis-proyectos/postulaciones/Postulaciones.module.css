@@ -1,0 +1,140 @@
+/* Postulaciones recibidas y Equipo y contactos (fichas de Tomás). Solo tokens; el quiebre, con el valor literal de
+   --medida-quiebre-medio (tokens.css). */
+
+.pantalla {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-2);
+  font-variation-settings: 'opsz' var(--optico-titulo-2);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por código al navegar (Layout): no es un control, así que no lleva contorno. */
+.titulo:focus {
+  outline: none;
+}
+
+.bajada {
+  margin: 0;
+  max-width: var(--ancho-parrafo);
+  color: var(--color-texto-suave);
+}
+
+.atajo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-chico);
+}
+
+/* Cada perfil es una tarjeta, como en Perfiles y búsquedas. */
+.perfil {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding: var(--esp-5);
+  border-radius: var(--radio-grande);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+  overflow-wrap: anywhere;
+}
+
+.subtituloChico {
+  margin: 0;
+  font-size: var(--texto-grande);
+}
+
+/* Reciben el foco por código (después de desasociar, o de resolver una postulación): sin contorno. */
+.subtitulo:focus,
+.subtituloChico:focus {
+  outline: none;
+}
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.pestana {
+  min-height: var(--toque-minimo);
+  padding: var(--esp-1) var(--esp-3);
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pestana[aria-selected='true'] {
+  border-color: var(--color-accion);
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+  font-weight: var(--peso-fuerte);
+}
+
+.pestana:focus-visible {
+  outline: var(--foco-ancho) solid var(--color-foco);
+  outline-offset: var(--foco-separacion);
+}
+
+.selectorDeEstado {
+  max-width: 20rem;
+}
+
+.panel {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.vacioDePestana {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.vacioDePestana p {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+/* Un enlace que es todo el título (el nombre de una persona, un proyecto): con alto de toque, como el nombre en
+   PostulanteCard. */
+.enlaceDeTitulo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}

@@ -1,0 +1,35 @@
+/* Portado de .vacio y .vacio .botones de la maqueta Huerta (estilos.css). */
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-6) var(--esp-4);
+  text-align: center;
+  background: var(--color-superficie);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--titulo-3);
+  overflow-wrap: anywhere;
+}
+
+.descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--esp-2);
+}
+
+@media (min-width: 30em) {
+  .vacio {
+    padding: var(--esp-7) var(--esp-5);
+  }
+}

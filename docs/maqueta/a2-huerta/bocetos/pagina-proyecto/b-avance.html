@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avance y logros · Registro de raciones y donaciones</title>
+<meta name="description" content="Boceto de la página pública de un proyecto: cabecera con enlaces, perfiles con cupo, equipo y logros.">
+<link rel="stylesheet" href="../../fuentes/fuentes.css">
+<link rel="stylesheet" href="../estilos-ronda-2.css">
+<link rel="stylesheet" href="boceto.css">
+<script src="../../../shared/app.js"></script>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 0 1 10.5 3a7.5 7.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.5a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2.5a1 1 0 0 1-2 0V19.5a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.5a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0L7.8 6.4A1 1 0 0 1 6.4 7.8L4.6 6a1 1 0 0 1 0-1.4zm11.6 11.6a1 1 0 0 1 1.4 0l1.8 1.8a1 1 0 0 1-1.4 1.4l-1.8-1.8a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.8-1.8a1 1 0 0 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.2 7.8a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.8 1.8a1 1 0 0 1-1.4 0z"/></symbol>
+  <symbol id="i-codigo" viewBox="0 0 24 24"><path d="M8.7 6.3a1 1 0 0 1 0 1.4L4.4 12l4.3 4.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0zm6.6 0a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4l4.3-4.3-4.3-4.3a1 1 0 0 1 0-1.4z"/></symbol>
+  <symbol id="i-sitio" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 9h-3a15.6 15.6 0 0 0-1.3-5.6A8 8 0 0 1 18.9 11zM12 4.1c.9 1.2 1.8 3.5 2 6.9h-4c.2-3.4 1.1-5.7 2-6.9zM9.4 5.4A15.6 15.6 0 0 0 8.1 11h-3a8 8 0 0 1 4.3-5.6zM5.1 13h3a15.6 15.6 0 0 0 1.3 5.6A8 8 0 0 1 5.1 13zm6.9 6.9c-.9-1.2-1.8-3.5-2-6.9h4c-.2 3.4-1.1 5.7-2 6.9zm2.6-1.3a15.6 15.6 0 0 0 1.3-5.6h3a8 8 0 0 1-4.3 5.6z"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.8-3.6-5-8-5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.7 5.3a1 1 0 0 1 0 1.4l-11 11a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L9 15.6 19.3 5.3a1 1 0 0 1 1.4 0z"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M12 3a1 1 0 0 1 1 1v13.6l5.3-5.3a1 1 0 0 1 1.4 1.4l-7 7a1 1 0 0 1-1.4 0l-7-7a1 1 0 1 1 1.4-1.4l5.3 5.3V4a1 1 0 0 1 1-1z"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<div class="franja">
+  <div class="contenedor">
+    <span>Boceto con datos de ejemplo<span class="franja-extra"> · Variante B: subruta «Avance y logros»</span></span>
+    <a href="index.html">Volver al boceto</a>
+  </div>
+</div>
+<header class="encabezado">
+  <div class="contenedor">
+    <a class="marca" href="../../landing.html" aria-label="Código a Voluntad, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="marca-trazo" d="M11 10l-5 6 5 6M21 10l5 6-5 6M18 8l-4 16"/><circle class="marca-punto" cx="27" cy="5" r="3"/></svg>
+      Código a Voluntad
+    </a>
+    <details class="menu-movil" data-menu-movil>
+      <summary><span class="visually-hidden">Menú</span><svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-abrir" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-cerrar" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+      <div class="menu-panel">
+        <nav aria-label="Principal">
+          <ul class="nav">
+            <li><a href="../../explorar.html">Explorar proyectos</a></li>
+            <li><a href="../../mi-actividad.html">Ingresar</a></li>
+          </ul>
+        </nav>
+        <div class="acciones-cuenta">
+          <a class="btn btn--primario btn--chico" href="../../landing.html#roles">Crear cuenta</a>
+          <button type="button" class="btn btn--sutil btn-tema" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">
+            <svg class="icono-luna" aria-hidden="true"><use href="#i-luna"/></svg><svg class="icono-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+            <span class="texto-btn" aria-hidden="true">Modo oscuro</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="contenido" class="contenedor">
+  <div class="proyecto-cabecera">
+    <div>
+      <nav aria-label="Migas de pan">
+        <ol class="migas">
+          <li><a href="../../explorar.html">Explorar proyectos</a></li>
+          <li><span aria-current="page">Registro de raciones y donaciones</span></li>
+        </ol>
+      </nav>
+      <h1>Registro de raciones y donaciones</h1>
+      <div class="proyecto-datos">
+        <p><strong>Comedor Los Pibes del Sur</strong></p>
+        <p><svg class="icono-inline" aria-hidden="true" width="16" height="16"><use href="#i-pin"/></svg> Villa Lugano, Ciudad de Buenos Aires</p>
+        <span class="estado estado--abierta">Convocatoria abierta</span>
+      </div>
+      <div class="proyecto-descripcion">
+        <p>Hoy las raciones se anotan en un cuaderno. El comedor quiere saber cuántas porciones sirve por día y qué donaciones entran, para pedir mejor y rendir cuentas al barrio.</p>
+        <p>El equipo se reúne por videollamada los jueves a las 19 h. Se espera una dedicación de 4 a 6 horas por semana.</p>
+      </div>
+    </div>
+    <aside class="papel ficha" aria-labelledby="t-ficha">
+      <h2 id="t-ficha">El proyecto en marcha</h2>
+      <div class="avance">
+        <span class="avance-texto">3 de 7 logros cumplidos (43 %)</span>
+        <div class="barra" aria-hidden="true"><span style="width:43%"></span></div>
+      </div>
+      <ul class="enlaces-proyecto">
+        <li><a class="btn btn--contorno btn--chico" href="https://example.com/comedor-los-pibes/registro-raciones"><svg aria-hidden="true"><use href="#i-codigo"/></svg><span>Repositorio del código</span></a></li>
+        <li><a class="btn btn--contorno btn--chico" href="https://example.com/raciones"><svg aria-hidden="true"><use href="#i-sitio"/></svg><span>Sitio en producción</span></a></li>
+      </ul>
+      <p class="ayuda">Contactos del colectivo: se habilitan solo cuando aceptan tu postulación.</p>
+    </aside>
+  </div>
+  <nav class="seccion-nav" aria-label="Secciones del proyecto">
+    <ul>
+      <li><a href="b-perfiles.html">Perfiles</a></li>
+      <li><a href="b-equipo.html">Equipo</a></li>
+      <li><a href="b-avance.html" aria-current="page">Avance y logros</a></li>
+    </ul>
+  </nav>
+  <section class="bloque" aria-labelledby="t-avance">
+    <div class="bloque-cabeza">
+      <h2 id="t-avance">Avance y logros</h2>
+      <p>Los logros los marca el colectivo a medida que el equipo los termina.</p>
+    </div>
+    <div class="avance-grande">
+      <p>3 de 7 logros cumplidos <span class="avance-texto">(43 %)</span></p>
+      <div class="barra" aria-hidden="true"><span style="width:43%"></span></div>
+    </div>
+    <ol class="logros-lista">
+      <li class="logro logro--cumplido"><p>Relevar las planillas y cuadernos actuales</p><span class="estado estado--aceptada"><svg aria-hidden="true"><use href="#i-check"/></svg>Cumplido el 12/9/2026</span></li>
+      <li class="logro logro--cumplido"><p>Definir qué datos guarda cada ración</p><span class="estado estado--aceptada"><svg aria-hidden="true"><use href="#i-check"/></svg>Cumplido el 26/9/2026</span></li>
+      <li class="logro logro--cumplido"><p>Alta de familias y personas que retiran</p><span class="estado estado--aceptada"><svg aria-hidden="true"><use href="#i-check"/></svg>Cumplido el 17/10/2026</span></li>
+      <li class="logro"><p>Carga de donaciones recibidas</p><span class="estado">Pendiente</span></li>
+      <li class="logro"><p>Reporte mensual para presentar en el municipio</p><span class="estado">Pendiente</span></li>
+      <li class="logro"><p>Que las cocineras puedan cargar desde el celular</p><span class="estado">Pendiente</span></li>
+      <li class="logro"><p>Capacitación al equipo del comedor</p><span class="estado">Pendiente</span></li>
+    </ol>
+  </section>
+</main>
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Código a Voluntad</strong> · TP de Desarrollo de Software, UTN FRBA, grupo 7.</p>
+    <p>Variante B del boceto de la página de proyecto: una subruta por sección, con la misma cabecera. Esta es «Avance y logros».</p>
+    <p><a href="index.html">Volver al boceto</a></p>
+  </div>
+</footer>
+<div id="anuncio" role="status" class="visually-hidden"></div>
+</body>
+</html>

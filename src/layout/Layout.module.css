@@ -1,0 +1,80 @@
+/* Marco de la página. Solo tokens. */
+
+/* Pie al fondo en páginas cortas: el marco ocupa como mínimo el alto de la pantalla y el contenido crece para
+   llenarlo, así el pie baja hasta el borde de abajo en vez de quedar a la mitad. En páginas largas no cambia nada:
+   el pie va al final, en el flujo (no es un pie fijo). 100dvh (con 100vh de respaldo) es el alto visible real del
+   celular, con la barra del navegador: si la página entra justo, no aparece scroll. Todo lo que tapa abajo ya está
+   adentro del marco: la reserva de la barra inferior es el padding del pie (Footer.module.css, .conBarra) y, con
+   texto grande (menos de 20em, decisión 63), la barra estática va después del pie, también adentro. */
+.marco:not([data-muestra]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.marco:not([data-muestra]) .contenido {
+  flex: 1 0 auto;
+}
+
+.contenido {
+  padding-block: var(--esp-5);
+}
+
+/* /catalogo: el marco no ocupa toda la pantalla y se ve como una muestra. */
+.marco[data-muestra] {
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.marco[data-muestra] .contenido {
+  width: auto;
+  margin-inline: var(--margen-lateral);
+}
+
+/* Con barra inferior en el celular (decisiones 22 y 61): al tabular, el navegador deja libre el alto de la barra
+   para que no tape el foco. Desde 48em no hay barra. */
+:global(html):has(.conBarra) {
+  scroll-padding-bottom: calc(
+    var(--nav-inferior-alto) + env(safe-area-inset-bottom) + var(--esp-4)
+  );
+}
+
+/* Lo que tapa la barra en el celular: su alto y su borde superior, más el área segura del sistema, que la barra ya
+   cubre. Lo que se pega abajo (la barra Atrás/Siguiente del Stepper) se apoya en --reserva-nav-inferior; desde 48em
+   queda en el 0px de tokens.css. */
+@media (max-width: 47.99em) {
+  :global(html):has(.conBarra) {
+    --reserva-nav-inferior: calc(
+      var(--nav-inferior-alto) + var(--borde-fino) + env(safe-area-inset-bottom)
+    );
+  }
+}
+
+/* Texto grande en pantalla angosta: la barra deja de ser fija (MobileNav.module.css) y no tapa nada. */
+@media (max-width: 19.99em) {
+  :global(html):has(.conBarra) {
+    --reserva-nav-inferior: 0px;
+    scroll-padding-bottom: 0;
+  }
+}
+
+@media (min-width: 48em) {
+  :global(html):has(.conBarra) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+/* Cabecera flotante (Header.module.css, .fija): mientras flota tapa su alto arriba. --reserva-cabecera lo publica
+   para el scroll-padding-top de <html> (base.css) y para lo que se pega debajo (índice de SectionNav, filtros). */
+:global(html):has(.conBarra) {
+  --reserva-cabecera: var(--cabecera-alto);
+}
+
+/* Alto chico o texto grande en pantalla angosta: la cabecera vuelve al flujo y no reserva nada. */
+@media (max-height: 29.99em), (max-width: 19.99em) {
+  :global(html):has(.conBarra) {
+    --reserva-cabecera: 0px;
+  }
+}

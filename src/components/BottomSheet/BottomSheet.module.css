@@ -1,0 +1,114 @@
+/* Hoja inferior: portada de `.filtro-panel` en el celular de la maqueta A2 Huerta (estilos.css). Radix monta velo y
+   hoja en un portal al final del body: van con --capa-velo y --capa-hoja. Solo tokens. */
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-velo);
+  background: var(--color-velo);
+}
+
+/* Pegada al borde de abajo, a todo el ancho, con las esquinas de arriba redondeadas. Si el contenido es más alto
+   que la pantalla, se desplaza el cuerpo: el título y el pie quedan a la vista. */
+.hoja {
+  position: fixed;
+  z-index: var(--capa-hoja);
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--esp-8));
+  padding: var(--esp-5) var(--margen-lateral) calc(var(--esp-4) + env(safe-area-inset-bottom));
+  border-radius: var(--radio-grande) var(--radio-grande) 0 0;
+  box-shadow: var(--sombra-alta);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  transform-origin: bottom center;
+}
+
+/* El foco va siempre a un campo o a «Cerrar»: el contorno de la hoja misma no hace falta. */
+.hoja:focus {
+  outline: none;
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-2);
+}
+
+.titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--titulo-3);
+  font-variation-settings: normal;
+}
+
+.descripcion {
+  margin: 0 0 var(--esp-3);
+  color: var(--color-texto-suave);
+}
+
+.cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* deja lugar para que el contorno de foco de las opciones no se recorte */
+  margin-inline: calc(var(--foco-ancho) * -2);
+  padding: var(--foco-ancho) calc(var(--foco-ancho) * 2);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  margin-top: var(--esp-4);
+  padding-top: var(--esp-4);
+  border-top: var(--borde-fino) solid var(--color-borde);
+}
+
+/* Movimiento (A2: blando): fundido y escala leve desde abajo al entrar, fundido al salir. Radix espera el fin de la
+   animación para desmontar. Con «reducir movimiento» no hay animación. */
+.velo[data-state='open'] {
+  animation: fundido-entrar var(--motion-duracion-media) var(--motion-curva-estado) both;
+}
+
+.velo[data-state='closed'],
+.hoja[data-state='closed'] {
+  animation: fundido-salir var(--motion-duracion-corta) var(--motion-curva-salida) forwards;
+}
+
+.hoja[data-state='open'] {
+  animation: hoja-entrar var(--motion-duracion-media) var(--motion-curva) both;
+}
+
+@keyframes hoja-entrar {
+  from {
+    opacity: 0;
+    scale: var(--motion-escala-entrada);
+  }
+}
+
+@keyframes fundido-entrar {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fundido-salir {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velo[data-state],
+  .hoja[data-state] {
+    animation: none;
+  }
+}
