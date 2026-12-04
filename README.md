@@ -1,53 +1,96 @@
-# TP Frontend — Código a Voluntad
+# Código a Voluntad — Front
 
-TP de Desarrollo de Software, UTN FRBA 2C 2026, Grupo 7.
-Frontend en React (Vite). Consume la API del repo `ddsw-martes-2c2026-backend-group-7`.
+Plataforma que conecta **colectivos y organizaciones sociales** que necesitan software con **personas
+desarrolladoras** que quieren colaborar de forma voluntaria. Los colectivos publican proyectos con los perfiles
+que buscan y un cupo para cada uno. Las colaboradoras exploran proyectos, se postulan y se suman al equipo.
 
-## Requisitos
+Este repo es la **aplicación web**. La API está en
+[codigo_a_voluntad_back](https://github.com/Brunoliserre/codigo_a_voluntad_back).
 
-- Node 20.19 o superior
-- El backend corriendo en `http://localhost:3000` (ver el README del backend)
+Trabajo Práctico Integrador de **Desarrollo de Software** (UTN FRBA, 2.º cuatrimestre de 2026), hecho en equipo.
+
+## Demo
+
+**https://codigo-a-voluntad-front.vercel.app**
+
+La API está en el plan gratuito de Render y se duerme si nadie la usa. Si la primera carga falla o tarda,
+esperá un minuto y recargá.
+
+Cuentas de prueba, todas con la contraseña `demo1234`:
+
+| Rol          | Email                     | Para probar                                            |
+| ------------ | ------------------------- | ------------------------------------------------------ |
+| Colectivo    | `laura@comedoralegre.org` | Crear y editar proyectos, revisar postulaciones        |
+| Colaboradora | `lucia.gomez@mail.com`    | Explorar proyectos, postularse, ver sus colaboraciones |
+
+## Qué se puede hacer
+
+- **Explorar proyectos** con filtros por habilidad, provincia y estado. Los filtros viven en la URL, así que se
+  pueden compartir. También se pueden ver en un mapa con la cantidad de proyectos por provincia.
+- **Postularse** a un perfil de un proyecto, opcionalmente de forma anónima, y seguir el estado de cada
+  postulación.
+- **Gestionar proyectos** como colectivo: alta en tres pasos con borrador, perfiles con cupo, postulaciones
+  recibidas, equipo, avance y logros.
+- **Buscar personas** por habilidad, ver su perfil público y mandarles mensajes respetando sus preferencias de
+  contacto.
+- **Panel de administración** con los colectivos, las personas registradas y el alta de habilidades.
+
+## Stack
+
+**React 19** · **Vite** · **React Router 7** · **TanStack Query** · **React Hook Form** + **Zod** · **Radix UI** ·
+**Leaflet** · **Vitest** + Testing Library + **MSW** · **Cypress** + axe · **GitHub Actions**
+
+Desplegado en **Vercel**. Vercel reenvía las llamadas a `/api` a la API en Render, así que para el navegador todo
+sale del mismo origen: la cookie de sesión (httpOnly) funciona sin CORS.
+
+## Lo más interesante
+
+- **Estado del servidor con TanStack Query.** Caché, invalidación después de cada cambio y limpieza al cerrar
+  sesión.
+- **Formularios validados con Zod.** Los esquemas se testean aparte, y los errores de la API se muestran según su
+  `codigo` estable, no según el texto del mensaje.
+- **Accesibilidad como requisito.** El CI corre Cypress + axe sobre un catálogo de componentes en cinco anchos
+  (de 320 a 1920 px), en tema claro y oscuro. Falla si algo desborda, si un control mide menos de 44 px o si axe
+  encuentra problemas serios.
+- **Catálogo de componentes en desarrollo** con datos simulados por MSW. Un plugin de Vite y un paso del CI
+  aseguran que ni el catálogo ni los mocks lleguen al build de producción.
+- **120 archivos de tests** con Vitest y Testing Library, más pruebas end-to-end con Cypress de los flujos
+  completos (postularse y aceptar, navegación por rol).
 
 ## Cómo correrlo
+
+Necesita la [API](https://github.com/Brunoliserre/codigo_a_voluntad_back) corriendo en `http://localhost:3000`.
 
 ```bash
 npm install
 npm run dev
 ```
 
-La app queda en `http://localhost:5173`. Las llamadas a `/api` se reenvían al backend con el proxy
-de Vite, así que no hace falta configurar CORS.
+La app queda en `http://localhost:5173`. Vite reenvía `/api` a la API.
 
-## Servir el build desde el backend
+| Script          | Qué hace                             |
+| --------------- | ------------------------------------ |
+| `npm test`      | Tests con Vitest                     |
+| `npm run e2e`   | Cypress (necesita el front y la API) |
+| `npm run build` | Build de producción en `dist/`       |
+| `npm run lint`  | ESLint                               |
 
-En producción no hay servidor de Vite: Express sirve el front y la API desde el mismo origen, así que la cookie
-de sesión viaja sola y no hace falta CORS. El backend lee la carpeta del build de `FRONT_DIST` (por defecto
-`public/`) y, si tiene un `index.html`, lo sirve: cualquier `GET` que no empiece con `/api` devuelve esa página
-y React Router resuelve la ruta en el navegador. Una ruta de `/api` que no existe sigue respondiendo 404 en JSON.
+## Documentación
 
-```bash
-# En este repo
-npm run build
+- [Guía de desarrollo](docs/desarrollo.md): build, scripts y cómo servir el front desde la API.
+- [Decisiones de UX y mapa del sitio](docs/ux/).
+- [Requerimientos no funcionales](docs/justificacion-requerimientos-no-funcionales.md).
 
-# En el repo del backend (la ruta es la de tu copia de este repo)
-FRONT_DIST=../ddsw-martes-2c2026-frontend-group-7/dist npm start
-```
+## Equipo
 
-También sirve copiar el contenido de `dist/` a `public/` del backend y arrancar sin la variable. El build no
-incluye `/catalogo` ni el service worker de MSW (solo existen en desarrollo): en producción `/catalogo` muestra la 404.
+- **Bruno Liserre** ([@Brunoliserre](https://github.com/Brunoliserre))
+- **Nicolás Delorte** ([@ndelorte](https://github.com/ndelorte))
+- **Tomás Masia**
 
-## Scripts
+Con el acompañamiento de la cátedra, en particular **María Belén Tripodi** y **Facundo Semmartin**.
 
-| Script                 | Qué hace                                          |
-| ---------------------- | ------------------------------------------------- |
-| `npm run dev`          | Levanta el front con recarga automática           |
-| `npm run build`        | Genera la versión de producción en `dist/`        |
-| `npm test`             | Tests de integración (Vitest + Testing Library)   |
-| `npm run e2e`          | Abre Cypress (necesita front y backend corriendo) |
-| `npm run lint`         | ESLint                                            |
-| `npm run format`       | Prettier (escribe)                                |
-| `npm run format:check` | Prettier (solo verifica)                          |
+### Mi parte en este repo
 
-## Stack
-
-React · React Router · TanStack Query · React Hook Form + Zod · Vitest · Cypress
+Setup inicial del proyecto (Vite, Vitest, Cypress y CI), toda la gestión de proyectos del colectivo (alta en tres
+pasos, edición, perfiles y cupos, avance, logros y finalización), la búsqueda de personas, el perfil público y el
+envío de mensajes.
