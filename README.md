@@ -85,7 +85,7 @@ La app queda en `http://localhost:5173`. Vite reenvía `/api` a la API.
 
 - **Bruno Liserre** ([@Brunoliserre](https://github.com/Brunoliserre))
 - **Nicolás Delorte** ([@ndelorte](https://github.com/ndelorte))
-- **Tomás Masia**
+- **Tomás Masia** ([@TomasMasia](https://github.com/TomasMasia))
 
 Con el acompañamiento de la cátedra, en particular **María Belén Tripodi** y **Facundo Semmartin**.
 
